@@ -56,7 +56,7 @@
     {
       "heading": "Items that set plans",
       "lines": [
-        "Early in the game, a finished item that suits one kind of carry is a signal, and following it is often the easiest direction.",
+        "Early in the game, a finished item that suits one kind of carry is a signal, and following it is often the easiest plan.",
         "Later, when your board is mostly built, don't tear it apart for one item. Give it to the strongest unit whose job its stats suit, even if it isn't among that unit's recommended items.",
         "An emblem works the same way: early it can point you at a trait, while late it's only worth using if it switches a trait up a step."
       ],
@@ -70,7 +70,7 @@
       "lines": [
         "Holding parts is like holding gold: it buys a better item later and costs strength now.",
         "With high health and your carry's key item one part away, waiting can be right; otherwise build now.",
-        "When you hold three parts, you build one item and keep one part, so keep the part that finishes something useful for most boards."
+        "With three parts you build one item and keep one: the part your carry's key item needs once it's set, or else one useful for most boards."
       ],
       "figure": {
         "kind": "checklist",
@@ -212,7 +212,7 @@
       ],
       "why": [
         "An early item on your strongest unit helps you start winning, and it also points you toward that unit's board.",
-        "Combine the two parts that make an item your 3-cost unit can use, and keep the part that makes strong items for the most boards.",
+        "Combine the two parts that make an item your 3-cost unit can use; your plan isn't settled at 2-5, so keep the part that suits the most boards.",
         "The items stay useful even if the plan changes, because selling the holder later returns them to your bench."
       ],
       "changes": [

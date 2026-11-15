@@ -297,9 +297,9 @@ function items(ctx: PracticeContext): PracticePlan | null {
     },
     tasks: [
       {
-        instruction: `Put an item part on ${carry.name}, your ranged carry.`,
-        why: "Your carry is the unit you want to deal most of the damage. Ranged units attack from the back row, so they live longer.",
-        hint: `Press an item part in the storage on the left, under the traits. Then press ${carry.name} in the back row.`,
+        instruction: `Put an item part on ${carry.name}, your carry at the back.`,
+        why: "Your carry is the unit you want to deal most of the damage, so it gets your items first.",
+        hint: `Press an item part in the storage on the left, under the traits. Then press ${carry.name} at the back of your board.`,
         praise: "One part on. A part gives a small bonus by itself.",
         done: (s) => (onBoardAt(s, carry.id)?.items.length ?? 0) >= 1,
       },

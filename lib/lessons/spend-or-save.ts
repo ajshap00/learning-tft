@@ -16,8 +16,9 @@
  * - High health: hold, unless you are keeping a long win streak alive (level
  *   when a unit waits; roll when you hold pairs or have gold above the top
  *   interest step; with none of these a roll or level buys little, so hold)
- *   or a unit waits and you have gold above the top interest step to spend on
- *   experience.
+ *   or you have gold above the top interest step to spend: on experience when
+ *   a unit waits, else on a slow roll when you hold pairs (interest stays at
+ *   its most, since only gold that earns none is spent).
  *
  * The table reads one round on its own and knows nothing of the round number.
  * Timing is the lesson's job, not the table's: the round before an augment
@@ -78,6 +79,7 @@ type RuleId =
   | "high-streak-hold"
   | "high-streak-level"
   | "high-spare-xp"
+  | "high-spare-roll"
   | "high-hold";
 
 /** One sentence per rule, in the coach voice: what to do and why. */
@@ -105,6 +107,8 @@ const REASONS: Record<RuleId, string> = {
   "high-streak-level": "Your health is high, but a long win streak is worth keeping, so level and add the strong unit from your bench.",
   "high-spare-xp":
     "Your health is high and you have gold above the top interest step, so spend that spare on experience and add the strong unit from your bench.",
+  "high-spare-roll":
+    "Your health is high and you hold pairs, so slow roll only the gold above the top interest step: you look for copies and your interest stays at its most.",
   "high-hold": "Your health is high, so you can let it pay for a few losses while your gold keeps earning interest.",
 };
 
@@ -125,7 +129,8 @@ function ruleFor(s: Situation): RuleId {
     if (s.pairs) return "high-streak-roll";
     return s.gold === "lot" ? "high-streak-spare" : "high-streak-hold";
   }
-  return s.unitReady && s.gold === "lot" ? "high-spare-xp" : "high-hold";
+  if (s.gold === "lot" && s.unitReady) return "high-spare-xp";
+  return s.gold === "lot" && s.pairs ? "high-spare-roll" : "high-hold";
 }
 
 const RULE_MOVE: Record<RuleId, Move> = {
@@ -142,6 +147,7 @@ const RULE_MOVE: Record<RuleId, Move> = {
   "high-streak-hold": "hold",
   "high-streak-level": "level",
   "high-spare-xp": "level",
+  "high-spare-roll": "roll",
   "high-hold": "hold",
 };
 

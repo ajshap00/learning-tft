@@ -117,9 +117,10 @@ describe("spend-or-save decision table", () => {
     }
   });
 
-  it("high health holds unless it keeps a win streak or spends spare gold on a waiting unit", () => {
+  it("high health holds unless it keeps a win streak or spends spare gold on a waiting unit or a slow roll for pairs", () => {
     for (const s of find({ health: "high", winStreak: false })) {
-      expect(decide(s).move, situationKey(s)).toBe(s.unitReady && s.gold === "lot" ? "level" : "hold");
+      const expected = s.gold === "lot" ? (s.unitReady ? "level" : s.pairs ? "roll" : "hold") : "hold";
+      expect(decide(s).move, situationKey(s)).toBe(expected);
     }
     for (const s of find({ health: "high", winStreak: true })) {
       // The lesson: spend to keep the streak, but rolling works best with pairs and levelling needs a unit to add.
@@ -326,13 +327,13 @@ describe("opening check", () => {
   const every = (): OpeningCheck[] => {
     const out: OpeningCheck[] = [];
     for (let n = 0; n < 16; n++) {
-      out.push({ itemOnUpgrade: !!(n & 1), upgrades: !!(n & 2), strongAugment: !!(n & 4), scouted: !!(n & 8) });
+      out.push({ itemOnUpgrade: !!(n & 1), upgrades: !!(n & 2), clearWins: !!(n & 4), scouted: !!(n & 8) });
     }
     return out;
   };
 
   it("the halfway reason does not name a box that may already be ticked", () => {
-    const v = openingVerdict({ itemOnUpgrade: true, upgrades: true, strongAugment: false, scouted: false });
+    const v = openingVerdict({ itemOnUpgrade: true, upgrades: true, clearWins: false, scouted: false });
     expect(v.plan).toBe("save");
     expect(v.reason).not.toMatch(/once an item lands/);
     expect(v.reason).toMatch(/scouting/);
@@ -349,8 +350,8 @@ describe("opening check", () => {
   });
 
   it("all four ticked plays for wins; the loss-streak opening saves", () => {
-    expect(openingVerdict({ itemOnUpgrade: true, upgrades: true, strongAugment: true, scouted: true }).plan).toBe("play-for-wins");
-    expect(openingVerdict({ itemOnUpgrade: false, upgrades: false, strongAugment: false, scouted: true }).plan).toBe("save");
+    expect(openingVerdict({ itemOnUpgrade: true, upgrades: true, clearWins: true, scouted: true }).plan).toBe("play-for-wins");
+    expect(openingVerdict({ itemOnUpgrade: false, upgrades: false, clearWins: false, scouted: true }).plan).toBe("save");
   });
 
   it("draws the opening on its spaces: the item on the 2-star holder, three 2-stars with upgrades", () => {
@@ -363,7 +364,7 @@ describe("opening check", () => {
       { unit: ranged[1], row: 3, col: 1 },
       { unit: melee[1], row: 0, col: 2 },
     ];
-    const none = { itemOnUpgrade: false, upgrades: false, strongAugment: false, scouted: false };
+    const none = { itemOnUpgrade: false, upgrades: false, clearWins: false, scouted: false };
     const off = openingBoard(pieces, ranged[1].id, none);
     expect(off).toHaveLength(pieces.length);
     expect(off.every((p) => p.stars === 1 && !p.holdsItem)).toBe(true);

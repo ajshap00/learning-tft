@@ -44,7 +44,7 @@
       "lines": [
         "Your board is where your team fights, while spare units sit on your bench and don't fight.",
         "Selling a 1-star unit gives back all the gold you paid, so sell the units you won't upgrade rather than keeping them around.",
-        "An upgraded unit gives back {{upgradedSellLoss}} gold less than its copies cost, so a 2-star 3-cost unit takes 9 gold to make and sells for 8.",
+        "An upgraded unit gives back {{upgradedSellLoss}} gold less than its copies cost, so a 2-star 3-cost unit takes {{twoStarCost3Gold}} gold to make and sells for {{twoStarCost3Sell}}.",
         "The exception is {{fullSellBackCost}}-cost units, which always give back everything their copies cost."
       ],
       "figure": {"kind": "bench", "show": "sell"}
@@ -95,6 +95,7 @@
     }
   ],
   "inGame": [
+    "Buy your early pairs with only the gold above your last full {{interestPerGold}}, so your savings keep earning interest. Lesson 7 shows when the big spending comes.",
     "Try it next game: in stages 1 and 2, buy pairs of cheap units, and count how many 2-stars you finish."
   ],
   "mistake": "Holding one or two copies of lots of different units fills your bench, but an upgrade needs {{copiesToUpgrade}} copies of the same unit. Pick a few units to upgrade instead, and sell the rest.",

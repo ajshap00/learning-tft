@@ -89,6 +89,7 @@ The drafts below are the first version (one screen, one visual, 3 or 4 short lin
 - Your team fights another player's team automatically each round.
 - Lose a fight and you lose health. At 0 you are out.
 - Finishing in the top 4 counts as a good game. First place is the goal.
+- "Stage" is taught here (a lesson 1 term), because losses grow each stage; lesson 2 teaches reading "3-2". The picture's key also says what the level badge means (2026-11-14).
 
 Visual: 8 player portraits with health bars.
 Check: "You finish 3rd. Good result or bad result?" Answer: good, top 4.
@@ -96,7 +97,8 @@ Check: "You finish 3rd. Good result or bad result?" Answer: good, top 4.
 ### Lesson 2: Know your rounds (`game-flow`)
 - A game is split into stages (1, 2, 3...) and each stage into rounds (2-1, 2-2...).
 - Most rounds are fights against other players.
-- Some rounds are against monsters. They drop items and gold.
+- Some rounds are against monsters. They drop item parts and gold (lesson 2 says "item parts" throughout).
+- "Set" is explained where it first appears, at augments (a season with its own units and items), and is in the glossary (2026-11-14).
 - Carousel rounds let every player grab one unit with an item from a shared circle. Players with the lowest health pick first.
 
 Visual: a stage timeline with icons for player fight, monster round, carousel.
@@ -107,6 +109,7 @@ Check: "Who picks first on the carousel?" Answer: players with the lowest health
 - Interest: +1 gold for every 10 gold you are holding, up to +5 at 50 gold.
 - Win streaks and loss streaks pay bonus gold.
 - Gold is spent on three things: units, rerolling the shop (2 gold), and buying experience (4 gold).
+- Joining rule with lesson 4 (2026-11-14): until the big spending (stage 4's big roll, then stage 5 on), spend only the gold above your last full 10; lessons 7 and 9 show when the big spending comes.
 
 Visual: gold pile with interest markers at 10, 20, 30, 40, 50.
 Check: "You have 34 gold at the end of the round. How much interest?" Answer: 3.
@@ -116,6 +119,7 @@ Check: "You have 34 gold at the end of the round. How much interest?" Answer: 3.
 - Three copies of the same unit combine into a 2-star version. It is much stronger.
 - Three 2-star copies combine into a 3-star.
 - Units you are not using sit on your bench. You can sell them back.
+- Read more repeats lesson 3's rule: buy early pairs with only the gold above your last full 10, and points to lesson 7 for the big spending (2026-11-14).
 
 Visual: three identical units merging.
 Check: "How many copies of a unit make a 3-star?" Answer: 9.
@@ -142,7 +146,8 @@ Check: "Better: 3 items on your best unit, or 1 item each on 3 units?" Answer: u
 - Your level sets how many units you can field. Level 6 means 6 units.
 - Higher levels also make expensive units appear more often in the shop.
 - Buying experience makes your board bigger. Rerolling helps you find copies to upgrade.
-- Beginner rule: do not spend below 50 gold in the early game unless you are losing a lot of health.
+- Beginner rule: once you have 50 gold, do not spend below it before your big roll-down unless you are losing a lot of health.
+- The big roll-down comes at level 8 in stage 4 for most plans; plans built on cheap units roll down earlier, at a low level (2026-11-14).
 
 Visual: level bar with board slots unlocking.
 Check: "You are level 5. How many units can you put on the board?" Answer: 5.
@@ -150,7 +155,8 @@ Check: "You are level 5. How many units can you put on the board?" Answer: 5.
 ### Lesson 8: Position for success (`positioning`)
 - Tanks go in the front rows. Damage dealers go in the back.
 - Units mostly attack the nearest enemy.
-- Keep your carry away from the corner the enemy is attacking.
+- Keep your carry away from the corner the enemy is attacking, and away from the enemy's strongest units (the default).
+- "Put a carry that hits the back row on the same side as the enemy carry" is not taught in Fundamentals (removed 2026-11-14; it needs unit roles, so it belongs in Intermediate).
 - You can move units freely between fights.
 
 Visual: board with front row and back row highlighted.
@@ -159,8 +165,16 @@ Check: "Where does a fragile ranged damage dealer go?" Answer: back row.
 ### Lesson 9: Your first-game gameplan (`first-game-plan`)
 Added after the first draft: the earlier lessons joined into one plan for a first game, with the `game-plan` picture.
 
+One spending timeline (owner, 2026-11-14), used in the cards, the picture (`components/lesson/visuals/GamePlan.tsx`), Read more, lesson 3's "big spending" line and lesson 7:
+- Early game, stage 1: pairs of cheap units, combined items, strongest board.
+- Middle, stages 2 and 3: save toward 50 gold, spending only on level ups that keep you on pace and on cheap copies from the gold above your last full 10.
+- Stage 4: the big roll at level 8, carry and main tank first.
+- Stage 5 on: spend freely, because gold held when you are knocked out is wasted.
+- Exceptions stay conditional: losing a lot of health means spending earlier; plans built on cheap units roll earlier at a low level.
+- Riot-powered coaching is for invited testers: the "After each game" card and recap work for everyone (the checklist), and only testers are told about the coaching grade.
+
 ### Finish screen
-The track's `finishTitle` and `finishMessage` in `content/lessons/tracks.json` ("You are ready to play": play `{{practiceGames}}` games without worrying about winning, then come back).
+The track's `finishTitle` and `finishMessage` in `content/lessons/tracks.json` ("You are ready to play": play `{{practiceGames}}` games without worrying about winning, then come back). The "Link your Riot ID" prompt shows only to invited testers (`getRiotTester`); everyone else is pointed to lesson 9's checklist and the recommended boards.
 
 ### Check questions (rules, 2026-11-12)
 Each lesson has 3 questions, asked one at a time (`checks` in the lesson JSON, 1 to 4 allowed). Each tests understanding of that lesson's own text (a short situation, "which of these", "what happens if"), never trivia, and never a fact the lesson did not teach. 3 options, one clearly best; the explanation restates the idea. A miss is "Not quite", never "wrong". The text lives in `content/lessons/*/*.json`.
@@ -173,7 +187,7 @@ Files in `content/lessons/next-steps/`, numbered by `order`. Same shape as quick
 |---|---|---|---|---|
 | 1 | Master two go-to boards (`starter-boards`) | Play one or two boards for several games; piloting; how to pick one; notes after a game; when to add another | starter-boards | none |
 | 2 | Grow your board step by step (`board-transitions`) | Early, mid, late; swap one or two units at a time; upgraded cheap units early; move items when the new carry is ready | board-stages | none |
-| 3 | Win streaks and loss streaks (`streaks`) | Both streaks pay growing bonus gold; mixed results pay none; win streak keeps health; loss streak gets an earlier carousel pick but spends health; stabilise by stage 3 or 4 | streak-track | none |
+| 3 | Win streaks and loss streaks (`streaks`) | Both streaks pay growing bonus gold; mixed results pay none; win streak keeps health; loss streak gets an earlier carousel pick but spends health; stabilize by stage 4, sooner if health drops fast | streak-track | none |
 | 4 | Build items now or later? (`tempo-and-slamming`) | Tempo vs greedy; slamming; when to slam and when to wait | slam-or-wait | slam two parts into an item on a board unit |
 | 5 | Know your unit roles (`unit-classes`) | A role's two halves (Attack, Magic or Hybrid; a job); mana; how tanks, fighters, marksmen, casters, assassins and specialists gain mana and their extra effect; where each stands; building a team from roles (items get one line, lesson 6 covers them) | role-chart (the set's units by role, rules from the game files) | none |
 | 6 | Who gets the item? (`who-gets-the-item`) | Carry and main tank first; stack up to the item limit; match items; item holders; selling returns items | item-handout | give a defensive part to the front unit, an offensive part to the back unit |
@@ -256,7 +270,7 @@ The Advanced track keeps its first three lessons and adds seven built around rea
 | 7 | Choose items your board needs (`item-calls`) | Flexible and specific items; judge by the actual holder; choose by how you lose; items that set plans (early) or not (late); parts you keep | 2-5 three parts and a 3-cost unit with a pair: build for it, keep the most useful part. 4-2 front line falls first: build the tank's item |
 | 8 | When rivals want your units (`contested-boards`) | Count copies against pool sizes; 2-star vs 3-star needs; when contesting is fine; position for the matchup; change plans for the lobby | 3-3 one rival on a 2-cost carry, plenty left: keep slow rolling. 4-1 two rivals hold 8 of a 3-cost carry: take the 2-star, level and add stronger units |
 | 9 | Augments that fit this game (`augments-in-context`) | Value depends on board and moment; power now or scaling; strong but not for you; when an augment changes the plan; everything works together | 2-1 strong opening: economy card (healthy, early and ahead). 4-2 low health, mostly built board: combat card (economy and off-board trait are weak here) |
-| 10 | Win the late game (`late-game-cap-out`) | What a final board needs; essential units and flex slots; roll or level late; capping out; play the matchup; safe or bold | 5-2 level 9, 1-star carry and tank: roll at 9. 5-5 a board that jumps your carry: move it beside the tank. 6-2 three left, third nearly out: take the bold roll for first |
+| 10 | Win the late game (`late-game-cap-out`) | What a final board needs; core units and flex slots; roll or level late; capping out; play the matchup; safe or bold | 5-2 level 9, 1-star carry and tank: roll at 9. 5-5 a board that jumps your carry: move it beside the tank. 6-2 three left, third nearly out: take the bold roll for first |
 
 **The situation part** (`scenarios` on a lesson whose `visual` is `"situations"`; `lib/lessons/scenarios.ts`, checked by the loader). Each lesson has 2 or 3. A situation has:
 - `id`, `title` (up to 8 words), `setup` (2 to 4 sentences);
@@ -270,7 +284,7 @@ Numbers in a situation's text come from its own moment through extra placeholder
 On the page (`components/lesson/ScenarioWalk.tsx`), the situations are a step of their own, "Situations" ("Moments" on phones), between the idea and the quick check; the idea step has no picture of its own (the cards' figures still show). A row of tabs picks a situation; the moment's numbers show as the site's own fact tiles (stage, health with its band, gold with interest, level with experience, streak), the board as a labelled picture of the game (`ScenarioScene.tsx`). The player may pick a move first (locked once picked, "Not quite" for a weaker one) or open the walkthrough without picking; it is never gated. A lesson also lists `buildsOn` (lesson ids), shown under the title as links.
 
 Writing rules for situations, on top of the usual voice rules:
-- Teach judgement, not rules: say what information matters, the risk of every option, why the best one wins in this moment, and how the answer changes. A pure economy choice agrees with the spend-or-save table (`lib/lessons/spend-or-save.ts`) for that health band, pairs, waiting unit and gold; where the answer rests on something the table leaves out (slow rolling only gold above the top interest step keeps the interest, late-game interest has few rounds to pay back, a contest), the walkthrough says so. Options are shown shuffled (seeded per situation).
+- Teach judgement, not rules: say what information matters, the risk of every option, why the best one wins in this moment, and how the answer changes. A pure economy choice agrees with the spend-or-save table (`lib/lessons/spend-or-save.ts`) for that health band, pairs, waiting unit and gold; the table slow rolls the gold above the top interest step at high health with pairs (2026-11-14), and where the answer rests on something the table leaves out (late-game interest has few rounds to pay back, a contest), the walkthrough says so. Options are shown shuffled (seeded per situation).
 - `tests/lessons-advanced.test.ts` checks what each setup says about its picture (carry cost and stars, holder's items, tank's items) against the board the scene draws, and the shop-odds facts the lessons rely on; add a claim there for every new situation.
 - The text never names a unit, trait, item or augment; it says "your 4-cost carry", "the holder", "a combat card". The picture names them (alt text too). Check the setup against what the picture will show (stars, items, bench) before committing.
 - Checks test judgement with a short situation, never recall.

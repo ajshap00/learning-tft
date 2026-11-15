@@ -4,7 +4,7 @@
   "track": "decisions",
   "order": 3,
   "title": "Your opening: win or save?",
-  "subtitle": "Finding a direction, your first item, and whether to play for wins.",
+  "subtitle": "Finding a team plan, your first item, and whether to play for wins.",
   "icon": "dawn",
   "goal": "read your opening and choose whether to play for wins or save and accept some losses.",
   "visual": "opening-check",
@@ -12,11 +12,11 @@
   "pictureTask": "Tick and untick the four boxes, and watch how the answer and what it sets up change.",
   "sections": [
     {
-      "heading": "The opening is about direction",
+      "heading": "The opening finds your plan",
       "lines": [
-        "In stages 1 and 2 your main job is finding a direction: a plan for the team you'll build.",
+        "In stages 1 and 2 your main job is finding your team plan: the team you'll build this game.",
         "Play the strongest board the shop gives you, and commit to one plan when the game hands you a clear signal.",
-        "A clear signal is an early copy of a key unit plus an item it can use, or an augment that points one way.",
+        "A clear signal is an early copy of a core unit plus an item it can use, or an augment that points one way.",
         "Augments are offered at {{augmentRounds}}, so your first one arrives at the very start of stage 2."
       ],
       "figure": {
@@ -44,14 +44,15 @@
       "lines": [
         "When you build an item, look at which part you'll have left over.",
         "Every item takes {{componentsPerItem}} parts, so when you hold three parts you choose which two to combine and which one to keep for later.",
-        "Prefer leaving a part that makes strong items for many boards, because the next part you pick up is then more likely to finish something useful."
+        "Once your carry is set, keep the part its most important item still needs.",
+        "Until then, prefer leaving a part that makes strong items for many boards, because the next part you pick up is then more likely to finish something useful."
       ],
       "figure": {
         "kind": "checklist",
         "title": "Before you combine two parts",
         "items": [
           "Which part will be left over?",
-          "Does that part make strong items for many boards?",
+          "Does it suit many boards, or your set carry's item?",
           "Combine the pair that leaves the better part"
         ]
       },
@@ -60,7 +61,7 @@
     {
       "heading": "When to play for wins",
       "lines": [
-        "Play for a win streak when most of these are true: you have an item on a 2-star unit, some upgrades and an item or combat augment.",
+        "Play for a win streak when most of these are true: you have an item on a 2-star unit, some upgrades and clear wins in your fights so far.",
         "A streak pays bonus gold from {{streakStep1Length}} wins in a row, up to +{{maxStreakGold}} gold a round at {{streakStep3Length}} or more, plus +{{pvpWinGold}} gold for each win against another player.",
         "Then scout the next opponents: they should look beatable, because a streak you can't keep pays little."
       ],
@@ -73,7 +74,7 @@
     {
       "heading": "Check before you commit",
       "lines": [
-        "Say it's 2-1: you have an item on a 2-star unit and some upgrades, and you've taken a combat augment.",
+        "Say it's 2-3: you have an item on a 2-star unit and some upgrades, and you won both fights this stage with units to spare.",
         "That's three boxes, so scout before you commit: if the next opponents look beatable, every box is ticked and you spend to keep winning.",
         "If they look stronger, save for now and scout again, because a win streak you can't keep pays little."
       ],
@@ -83,7 +84,7 @@
         "items": [
           "An item on a 2-star unit",
           "Some upgrades",
-          "An item or combat augment",
+          "Clear wins so far",
           "The next opponents look beatable"
         ],
         "ticked": [
@@ -97,14 +98,14 @@
     {
       "heading": "When to save instead",
       "lines": [
-        "Saving and accepting some losses suits an opening with no clear direction, few upgrades and an economy augment.",
+        "Saving and accepting some losses suits an opening with no clear team plan, few upgrades and fights you've been losing.",
         "Saving means holding your gold while you still play your strongest board, not losing on purpose.",
         "The losses bring earlier carousel picks and streak gold, while the gold you hold earns interest.",
         "The risk is real: you must be strong by stage 4, because from far behind there's no reliable way back."
       ],
       "figure": {
-        "kind": "augments",
-        "show": "economy"
+        "kind": "streak",
+        "results": "LLLL"
       },
       "focus": "plans"
     },
@@ -143,10 +144,6 @@
       "meaning": "The first two stages of a game."
     },
     {
-      "term": "direction",
-      "meaning": "The plan for the team you're building this game."
-    },
-    {
       "term": "signal",
       "meaning": "Something the game hands you that points to one plan."
     }
@@ -155,7 +152,7 @@
     "At the first carousel, at 2-{{carouselRound}}, a part that makes strong items for many boards keeps your options open.",
     "When your first augment is offered, ask which checklist your board matches.",
     "Scout before stage 2 ends to see whether the boards you'll meet are stronger than yours.",
-    "If you saved through stage 2, pick the round in stage 3 or 4 when you'll spend your gold.",
+    "If you saved through stage 2, plan your big spend for stage 4, or earlier in stage 3 if your health drops fast.",
     "Next game, decide by the end of stage 2 whether you're playing for wins or saving, then keep that plan for a few rounds."
   ],
   "mistake": "Changing your plan every round, or holding every part for a perfect item while you keep losing, gives you the worst of both. You end up with mixed results, no streak gold and no items helping in fights. Pick one plan for a few rounds, and build a good-enough item when it fits.",
@@ -170,7 +167,7 @@
       "options": [
         {
           "id": "a",
-          "text": "An early key unit plus an item it can use"
+          "text": "An early core unit plus an item it can use"
         },
         {
           "id": "b",
@@ -182,10 +179,10 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "A key unit with an item it can use, or an augment that points one way, tells you which plan to commit to. Upgrades with no item, or a card that suits no plan, don't point anywhere yet."
+      "explanation": "A core unit with an item it can use, or an augment that points one way, tells you which plan to commit to. Upgrades with no item, or a card that suits no plan, don't point anywhere yet."
     },
     {
-      "question": "You've built an item. Which leftover part is best to keep?",
+      "question": "It's early stage 2 and you have no team plan yet. You've built an item. Which leftover part is best to keep?",
       "options": [
         {
           "id": "a",
@@ -201,7 +198,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "A part that makes strong items for many boards is more likely to finish something useful with whatever you pick up next. A part that suits one carry or one unit only helps if that plan works out."
+      "explanation": "With no plan yet, a part that makes strong items for many boards is more likely to finish something useful with whatever you pick up next. A part that suits one carry or one unit only helps if that plan works out; once your carry is set, keep the part its item needs."
     },
     {
       "question": "Why does winning some fights and losing others pay least?",

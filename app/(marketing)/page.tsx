@@ -11,12 +11,14 @@ import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { getLandingPreview, type LandingPreview } from "@/lib/landing";
 import { countWord } from "@/lib/format";
-import { TRACK_IDS } from "@/lib/lessons";
+import { TRACK_IDS, getLesson } from "@/lib/lessons";
 import { LESSONS_HREF } from "@/lib/lessons/types";
 import { QUIZ_SUBJECTS } from "@/lib/quizzes/types";
 import { getShowcaseArt } from "@/lib/sets/showcase";
 
 const LESSON_HREF = (id: string) => `/lessons/${TRACK_IDS[0]}/${id}`;
+/** The Fundamentals lesson that shows how to pick a recommended board for a first game. */
+const BOARD_LESSON_ID = "first-game-plan";
 
 /** What makes it beginner-friendly, under the hero's actions. */
 const PROMISES = [
@@ -112,6 +114,7 @@ const TEXT_LINK = "font-bold text-primary underline underline-offset-4 hover:tex
 function LearningPath({ preview }: { preview: LandingPreview }) {
   const { firstLesson, board, recipe, byCost, tracks, quizMoment } = preview;
   const total = tracks.reduce((sum, track) => sum + track.count, 0);
+  const boardLesson = getLesson(TRACK_IDS[0], BOARD_LESSON_ID);
   const steps: Step[] = [
     {
       title: "Learn a concept",
@@ -137,11 +140,22 @@ function LearningPath({ preview }: { preview: LandingPreview }) {
       title: "Apply it in a real game",
       detail: (
         <>
-          Play a real game: nothing here watches it while you play. Before you start, pick one of the{" "}
+          Play a real game: nothing here watches it while you play. Once you&apos;ve finished {tracks[0]?.level ?? "the first level"}, pick one of the{" "}
           <Link href="/boards" className={TEXT_LINK}>
             recommended boards
           </Link>{" "}
-          to aim for. The cheat sheet has the screen, item recipes, traits, units, levels and game words in one place.
+          to aim for
+          {boardLesson && (
+            <>
+              {" "}
+              (
+              <Link href={LESSON_HREF(boardLesson.id)} className={TEXT_LINK}>
+                lesson {boardLesson.order}
+              </Link>{" "}
+              shows how)
+            </>
+          )}
+          . The cheat sheet has the screen, item recipes, traits, units, levels and game words in one place.
         </>
       ),
       link: { label: "Open the cheat sheet", href: "/cheat-sheet" },

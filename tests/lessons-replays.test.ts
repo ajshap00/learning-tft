@@ -452,8 +452,8 @@ const TABLE: Record<string, Omit<TableSituation, "health" | "gold"> & { gold?: T
   "gold-r1-below-a-step": { pairs: false, unitReady: false, winStreak: false, move: "hold" },
   "gold-r2-spend-late": { pairs: false, unitReady: false, winStreak: false, move: "roll" },
   "gold-r3-losing-streak": { pairs: false, unitReady: false, winStreak: false, move: "hold" },
-  // A slow roll of the gold above 50 keeps interest (said in the walkthrough).
-  "level-or-reroll-r1-spare-gold": { pairs: true, unitReady: false, winStreak: false, move: "hold" },
+  // High health, pairs and gold above 50: the table's slow roll of the spare (interest kept, said in the walkthrough).
+  "level-or-reroll-r1-spare-gold": { pairs: true, unitReady: false, winStreak: false, move: "roll" },
   "level-or-reroll-r2-unit-ready": { pairs: false, unitReady: true, winStreak: false, move: "level" },
   "level-or-reroll-r3-usual-time": { pairs: true, unitReady: false, winStreak: false, move: "roll" },
   // Buying one copy and building an item is not rolling or levelling.

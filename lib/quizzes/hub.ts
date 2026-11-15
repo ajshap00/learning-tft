@@ -6,7 +6,7 @@
 // or scored. Also, on the server, which lessons each subject comes from.
 import { allGrades, practiseNext, strongestAndLowest, type Gradebook, type SubjectGrade } from "./gradebook";
 import { TRACK_IDS, type TrackId } from "@/lib/lessons/types";
-import { KIND_LESSON, KIND_SUBJECT, SUBJECT_TRACK, type GeneratedKind, type QuizKit, type QuizLesson, type QuizSubject } from "./types";
+import { KIND_LESSON, KIND_SUBJECT, QUIZ_SUBJECTS, SUBJECT_TRACK, type GeneratedKind, type QuizKit, type QuizLesson, type QuizSubject } from "./types";
 
 export interface HubSubject {
   id: QuizSubject;
@@ -98,4 +98,47 @@ export function subjectLessons(kit: Pick<QuizKit, "lessons" | "advanced">): Part
     out[subject] = [...byHref.values()].sort((a, b) => b.count - a.count).map((e) => e.lesson);
   }
   return out;
+}
+
+/**
+ * The /quizzes hash that starts one subject's quiz (the lesson recap's "Practice it in the … quiz"). Not
+ * "quiz-<id>": the track sections already use those ids, and "decisions" is both a subject and a track.
+ */
+const PRACTICE_HASH = "practice-";
+
+/** The link that opens a subject's quiz on /quizzes. */
+export function practiceHref(subject: QuizSubject): string {
+  return `/quizzes#${PRACTICE_HASH}${subject}`;
+}
+
+/** The subject a /quizzes hash (without the "#") asks to practice, or undefined when it names none. */
+export function practiceFromHash(hash: string): QuizSubject | undefined {
+  if (!hash.startsWith(PRACTICE_HASH)) return undefined;
+  const id = hash.slice(PRACTICE_HASH.length);
+  return QUIZ_SUBJECTS.some((s) => s.id === id) ? (id as QuizSubject) : undefined;
+}
+
+/**
+ * The quiz to point to at the end of a lesson: a subject whose questions link to this lesson
+ * (`bySubject`, from subjectLessons), and only once every lesson they link to comes at or before
+ * this one in course order (`courseOrder`: every lesson's href, track by track). A player who reads
+ * the course in order has then met everything the quiz asks. The first such subject among `offered`
+ * (gradebook order), or undefined.
+ */
+export function lessonQuizPointer(
+  href: string,
+  bySubject: Partial<Record<QuizSubject, QuizLesson[]>>,
+  courseOrder: readonly string[],
+  offered: readonly QuizSubject[],
+): QuizSubject | undefined {
+  const at = courseOrder.indexOf(href);
+  if (at < 0) return undefined;
+  const upTo = (l: QuizLesson) => {
+    const i = courseOrder.indexOf(l.href);
+    return i >= 0 && i <= at;
+  };
+  return offered.find((s) => {
+    const list = bySubject[s] ?? [];
+    return list.some((l) => l.href === href) && list.every(upTo);
+  });
 }

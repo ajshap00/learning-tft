@@ -57,7 +57,7 @@ export default function BoardsPage() {
         <>
           {/* One text node, and the link inline: if the web font arrives late and the text rewraps, nothing jumps sideways. */}
           <p className="m-0 mt-4 max-w-prose text-base text-ink-muted">
-            {`${pickAdvice(mains)} Boards are grouped as Strong, Playable or Niche by their average place and 1st-place rate this patch, with the strongest first in each group: a low average place and high top 4 and 1st-place rates. Each card shows how many games back its numbers. Pick one for its plan. New words are in the `}
+            {`${pickAdvice(mains)} Boards are grouped as Strong, Playable or Niche by their average place and 1st-place rate this patch. Within a group, how widely a board is recommended counts most toward its place, then its average place and top 4 rate, then its 1st-place rate, so the order won't always follow the two numbers on the card. Each card shows how many games back its numbers. Pick one for its plan. New words are in the `}
             <Link href="/cheat-sheet#words" className="font-bold text-ink underline decoration-accent underline-offset-4">
               cheat sheet
             </Link>

@@ -74,6 +74,10 @@
       "meaning": "One turn of the game, usually with one fight."
     },
     {
+      "term": "stage",
+      "meaning": "A group of rounds. Stages count up: 1, 2, 3."
+    },
+    {
       "term": "health",
       "meaning": "What keeps you in the game. Losing fights lowers it."
     },

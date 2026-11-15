@@ -60,7 +60,7 @@ describe("quiz kit", () => {
   it("every generated question kind can be made from the current set", () => {
     const kinds = availableKinds(kit);
     for (const kind of Object.keys(MAKERS)) expect(kinds, kind).toContain(kind);
-    expect(Object.keys(MAKERS)).toHaveLength(16);
+    expect(Object.keys(MAKERS)).toHaveLength(18);
   });
 });
 
@@ -205,7 +205,7 @@ describe("spend-or-save", () => {
     expect(qs.length).toBe(80);
     for (const q of qs) {
       wellFormed(q);
-      expect(q.subject).toBe("decisions");
+      expect(q.subject).toBe("game-decisions");
       expect(q.prompt).toBe("What is the best move?");
       expect(q.options.map((o) => o.text).sort()).toEqual(["Hold", "Level and roll", "Level up", "Roll"]);
       const situation = byKey.get(q.key)!;
@@ -222,9 +222,10 @@ describe("spend-or-save", () => {
     expect(new Set(qs.map((q) => q.correctOptionId)).size).toBe(4);
   });
 
-  it("mixed runs can include it", () => {
-    const kinds = new Set(Array.from({ length: 30 }, (_, i) => makeRun(kit, "mixed", i + 1)).flat().map((q) => q.kind));
-    expect(kinds.has("spend-or-save")).toBe(true);
+  it("the Advanced mix can include it (its lesson is Advanced), the Fundamentals mix never does", () => {
+    const kinds = (mix: "mixed" | "mixed-advanced") => new Set(Array.from({ length: 30 }, (_, i) => makeRun(kit, mix, i + 1)).flat().map((q) => q.kind));
+    expect(kinds("mixed-advanced").has("spend-or-save")).toBe(true);
+    expect(kinds("mixed").has("spend-or-save")).toBe(false);
   });
 });
 

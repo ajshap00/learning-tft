@@ -44,7 +44,7 @@
         "Before a fight, look at where the enemy's carry and strongest units stand.",
         "Between rounds, click a player in the player list to see their board.",
         "The side of their board with fewer or weaker units is called the weak side, and many players aim units that jump into the back row at it.",
-        "If your carry is good at hitting back-row enemies, many players put it on the same side as the enemy carry, so it reaches that carry sooner."
+        "Then place your carry away from their strongest units, so they have to get through the rest of your team to reach it."
       ],
       "figure": {"kind": "board", "step": "final", "highlight": "weak-side"}
     },
@@ -146,7 +146,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Keep your carry away from the side the enemy attacks, so their strongest units must get through the rest of your team first. Moving units between fights is free."
+      "explanation": "Keep your carry away from the side the enemy attacks, so their strongest units must get through the rest of your team first. Behind your tanks on the left, it still stands right where they attack. Moving units between fights is free."
     }
   ]
 }

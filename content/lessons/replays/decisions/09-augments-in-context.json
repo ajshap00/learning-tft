@@ -147,6 +147,7 @@
           "title": "Two combat cards and a caster carry",
           "setup": [
             "It's 4-2, your third augment round, and your board is built around a 4-cost carry that casts spells, still 1-star with two items.",
+            "Your fights have been close, with wins and losses taking turns.",
             "Your health is medium, and you're offered an economy card, a combat card that boosts attack speed and a combat card that boosts ability power."
           ],
           "state": {
@@ -189,7 +190,7 @@
           "why": [
             "Judge each new piece by what your board already does: a boost to the stat your carry uses beats a general one.",
             "An attack speed card helps a carry built on attacks far more than a carry that waits to cast.",
-            "Late in the game, power now is the surer buy, so the combat card that fits beats the economy card."
+            "With medium health and close fights late in the game, power now is the surer buy, so the combat card that fits beats the economy card."
           ],
           "changes": [
             {
@@ -338,7 +339,7 @@
             },
             {
               "if": "If you were clearly ahead, winning easily",
-              "then": "The economy card becomes a real option with this much health, though power now is still usually the better buy this late."
+              "then": "The economy card would fit, because healthy and ahead you can afford to wait for what it pays."
             },
             {
               "if": "At the first augment round",

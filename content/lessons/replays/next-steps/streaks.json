@@ -54,7 +54,7 @@
             "Two pairs on the bench, one of them your carry, mean each roll has real chances to upgrade units that already fight."
           ],
           "why": [
-            "A loss streak has to end before your health runs out, and by about stage 3 or 4 it's time to spend the gold it saved.",
+            "A loss streak has to end before your health runs out, and by stage 4, or sooner if your health drops fast, it's time to spend the gold it saved.",
             "This board's plan is to stay at level 6 and roll, so rolling here works with the plan instead of against it.",
             "Finishing those pairs is what makes the board strong enough to start winning, which is worth far more now than one more round of streak gold."
           ],
@@ -123,7 +123,7 @@
           "options": [
             {
               "id": "a",
-              "text": "Soon, by about stage 3 or 4, while you still have health"
+              "text": "Soon, by stage 4 at the latest, while you still have health"
             },
             {
               "id": "b",
@@ -135,7 +135,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Every loss costs health and losses grow each stage, so a loss streak has to end in time. Spend the saved gold on stabilizing by about stage 3 or 4."
+          "explanation": "Every loss costs health and losses grow each stage, so a loss streak has to end in time. Spend the saved gold on stabilizing by stage 4, or sooner if your health drops fast."
         }
       ],
       "figures": {

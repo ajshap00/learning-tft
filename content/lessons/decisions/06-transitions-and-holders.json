@@ -45,7 +45,7 @@
       "heading": "Commit or stay flexible",
       "lines": [
         "Early on, stay flexible: play your strongest units, build items that many carries use and keep two or three possible plans in mind.",
-        "Commit to one plan when the game hands you a clear signal, such as a 2-star key unit and items that suit it.",
+        "Commit to one plan when the game hands you a clear signal, such as a 2-star core unit and items that suit it.",
         "Committing too late costs you too: by stage 4 you need the pieces of one board, not a bench full of maybes."
       ],
       "figure": {
@@ -143,7 +143,7 @@
       "options": [
         {
           "id": "a",
-          "text": "When the game gives a clear signal, like a 2-star key unit with its items"
+          "text": "When the game gives a clear signal, like a 2-star core unit with its items"
         },
         {
           "id": "b",
@@ -201,16 +201,16 @@
       "matters": [
         "Your health is high and stage 2 losses are small, so there's no rush to spend.",
         "Your holder's items are ones several possible carries can use, so they keep more than one plan open.",
-        "Nothing on your board is a clear signal yet: no 2-star key unit and no augment pointing one way."
+        "Nothing on your board is a clear signal yet: no 2-star core unit and no augment pointing one way."
       ],
       "why": [
         "With no clear signal, the strongest move is to keep playing your best units while your items and gold keep several plans possible.",
         "The holder keeps those items winning fights now, and whichever carry you end up with can take them later.",
-        "Commit as soon as a signal arrives, such as a key unit at 2-star or a fitting augment, ideally before stage 3 ends."
+        "Commit as soon as a signal arrives, such as a core unit at 2-star or a fitting augment, ideally before stage 3 ends."
       ],
       "changes": [
         {
-          "if": "If you found a 2-star key unit",
+          "if": "If you found a 2-star core unit",
           "then": "Commit now, because that's the clear signal: point your items and purchases at its board."
         },
         {

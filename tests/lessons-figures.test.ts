@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TRACK_IDS, getLessons, validateLesson } from "@/lib/lessons";
+import { TRACK_IDS, getLessons, lessonValues, validateLesson as validateWith } from "@/lib/lessons";
 import { FIGURE_CHOICES, FIGURE_KINDS, FINAL_ONLY_HIGHLIGHTS, figureText, type FigureSpec } from "@/lib/lessons/figures";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
@@ -7,6 +7,9 @@ import { healthBar, hybridNote, resolveFigure, SHOP_BUTTONS_LEVEL, type FigureVi
 import { hexesTouch } from "@/lib/lessons/example-boards";
 import rules from "@/data/rules.json";
 import rawGold from "@/content/lessons/quick-start/03-gold.json";
+
+/** The gold lesson names worked examples (lib/lessons/rule-examples.ts), so it is checked with every lesson value. */
+const validateLesson = (raw: unknown) => validateWith(raw, lessonValues());
 
 /** One spec per choice of every enum parameter, plus the number-driven kinds at their edges. */
 function everyChoice(): FigureSpec[] {

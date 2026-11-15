@@ -235,6 +235,18 @@
       ]
     },
     {
+      "term": "set",
+      "alsoCalled": [
+        "season"
+      ],
+      "meaning": "A season of the game. Each new set brings its own units, traits and items, while the core rules mostly stay the same. Patches then tune the set as it runs.",
+      "group": "The basics",
+      "lessonId": "game-flow",
+      "see": [
+        "buff and nerf"
+      ]
+    },
+    {
       "term": "econ",
       "alsoCalled": [
         "economy"
@@ -509,6 +521,23 @@
       "group": "Items",
       "see": [
         "utility item"
+      ]
+    },
+    {
+      "term": "damage amp and omnivamp",
+      "alsoCalled": [
+        "damage amp",
+        "omnivamp"
+      ],
+      "meaning": "Damage amp raises all the damage a unit deals by that percent. Omnivamp heals a unit for that percent of all the damage it deals, from attacks and abilities alike.",
+      "group": "Items"
+    },
+    {
+      "term": "mana regen",
+      "meaning": "Mana a unit gains every second by itself, so its mana bar fills faster and it casts its ability sooner.",
+      "group": "Items",
+      "see": [
+        "mana"
       ]
     },
     {

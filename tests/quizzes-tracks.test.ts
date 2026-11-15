@@ -3,7 +3,7 @@ import { seededRng } from "@/lib/game/sandbox";
 import { TRACK_IDS, type TrackId } from "@/lib/lessons/types";
 import { makeAttempt, parseAttempt, serializeAttempt } from "@/lib/quizzes/attempt";
 import { availableKinds, choiceNeedsPart, choiceSection, choiceTrack, isMix, kindInChoice, type RunChoice } from "@/lib/quizzes/bank";
-import { emptyGradebook } from "@/lib/quizzes/gradebook";
+import { emptyGradebook, recordAnswer, subjectGrade } from "@/lib/quizzes/gradebook";
 import { addResult, emptyHistory, parseHistory, serializeHistory } from "@/lib/quizzes/history";
 import { splitQuizKit } from "@/lib/quizzes/kit";
 import { getQuizKit } from "@/lib/quizzes/load";
@@ -15,43 +15,71 @@ import {
   QUIZ_SUBJECTS,
   SUBJECT_TRACK,
   TRACK_MIX,
-  quizSubjectForLesson,
   type GeneratedKind,
-  type QuizSubject,
 } from "@/lib/quizzes/types";
+import { lessonQuizPointer, practiceFromHash, practiceHref, subjectLessons } from "@/lib/quizzes/hub";
+import { getLessons } from "@/lib/lessons";
+import { offeredSubjects } from "@/lib/quizzes/bank";
 
 const kit = getQuizKit()!;
 /** Each authored scenario's subject and its own lesson's track (from its link, /lessons/<track>/<lesson>). */
 const scenarios = kit.advanced.map((s) => ({ subject: s.subject, track: s.lesson.href.split("/")[2] as TrackId }));
-
-/**
- * The rule SUBJECT_TRACK follows, worked out from the data: one vote per
- * generated kind (its KIND_LESSON track) and per authored scenario (its own
- * lesson's track); most votes wins, a tie goes to the earlier track.
- */
-function derivedTrack(subject: QuizSubject): TrackId | undefined {
-  const votes = new Map<TrackId, number>();
-  const vote = (track: TrackId) => votes.set(track, (votes.get(track) ?? 0) + 1);
-  for (const [kind, { track }] of Object.entries(KIND_LESSON) as [GeneratedKind, { track: TrackId }][]) if (KIND_SUBJECT[kind] === subject) vote(track);
-  for (const s of scenarios) if (s.subject === subject) vote(s.track);
-  let best: TrackId | undefined;
-  for (const track of TRACK_IDS) if ((votes.get(track) ?? 0) > (best ? votes.get(best)! : 0)) best = track;
-  return best;
-}
+const trackIndex = (track: TrackId) => TRACK_IDS.indexOf(track);
+/** Every lesson's link in course order, track by track. */
+const courseOrder = TRACK_IDS.flatMap((track) => getLessons(track).map((l) => `/lessons/${track}/${l.id}`));
 
 describe("subjects by lesson track", () => {
-  it("puts each subject under the track whose lessons its questions link to most (a tie goes to the earlier track)", () => {
-    for (const { id } of QUIZ_SUBJECTS) expect(SUBJECT_TRACK[id], id).toBe(derivedTrack(id));
+  it("each generated kind reviews a lesson of the track its subject is practiced under", () => {
+    for (const [kind, { track }] of Object.entries(KIND_LESSON) as [GeneratedKind, { track: TrackId }][]) {
+      expect(SUBJECT_TRACK[KIND_SUBJECT[kind]], kind).toBe(track);
+    }
   });
 
-  it("agrees with the lesson recap's quiz pointer: a lesson's subject is practiced under a track that teaches it", () => {
-    for (const [kind, { track, id }] of Object.entries(KIND_LESSON) as [GeneratedKind, { track: TrackId; id: string }][]) {
-      const subject = quizSubjectForLesson(id);
-      expect(subject, kind).toBeDefined();
-      // Some lesson of the subject's own track teaches it (it has a vote there).
-      const home = SUBJECT_TRACK[subject!.id];
-      const teaches = [...Object.entries(KIND_LESSON).filter(([k]) => KIND_SUBJECT[k as GeneratedKind] === subject!.id).map(([, l]) => l.track), ...scenarios.filter((s) => s.subject === subject!.id).map((s) => s.track)];
-      expect(teaches, `${kind} (${track})`).toContain(home);
+  it("each authored scenario links to a lesson of its subject's track or an earlier one, never a later one", () => {
+    for (const s of scenarios) expect(trackIndex(s.track), `${s.subject} -> ${s.track}`).toBeLessThanOrEqual(trackIndex(SUBJECT_TRACK[s.subject]));
+  });
+
+  it("the moved kinds sit with their lessons: shop odds and who holds an item in Intermediate, spend or save in Advanced", () => {
+    expect(KIND_SUBJECT["common-cost"]).toBe("shop-odds");
+    expect(KIND_SUBJECT["who-holds-it"]).toBe("boards");
+    expect(SUBJECT_TRACK["shop-odds"]).toBe("next-steps");
+    expect(KIND_SUBJECT["spend-or-save"]).toBe("game-decisions");
+    for (const kind of ["where-stands", "streak-gold"] as const) expect(KIND_LESSON[kind].track, kind).toBe("quick-start");
+  });
+
+  it("asks assassins and the middle streak steps in Intermediate, under the lessons that teach them", () => {
+    expect(KIND_LESSON["role-stands"]).toEqual({ track: "next-steps", id: "unit-classes" });
+    expect(KIND_LESSON["streak-steps"]).toEqual({ track: "next-steps", id: "streaks" });
+    const steps = kit.rules.streakSteps;
+    const middle = steps.slice(0, -1).map((step) => `g${step.gold}`);
+    const roles = Array.from({ length: 60 }, (_, i) => makeRun(kit, "roles", i + 1)).flat();
+    const streaks = Array.from({ length: 60 }, (_, i) => makeRun(kit, "streaks", i + 1)).flat();
+    for (const q of [...roles, ...streaks]) expect(q.lesson?.href, q.key).toMatch(/^\/lessons\/next-steps\/(unit-classes|streaks)$/);
+    // Assassins, a back corner: the answer is the back row and the explanation names the corner.
+    const assassins = roles.filter((q) => q.picture.type === "rows" && q.picture.unit.role?.job === "assassin");
+    expect(assassins.length).toBeGreaterThan(0);
+    for (const q of assassins) {
+      expect(q.correctOptionId).toBe("back");
+      expect(q.explanation).toMatch(/corner/);
+    }
+    // Every step is asked, each answer from rules.json: streak gold for n in a row is the last step reached.
+    for (const g of middle) expect(streaks.some((q) => q.correctOptionId === g), g).toBe(true);
+    for (const q of streaks) {
+      const n = Number(q.key.split(":")[2]);
+      const gold = steps.filter((st) => n >= st.from).at(-1)?.gold ?? 0;
+      expect(q.correctOptionId, q.key).toBe(`g${gold}`);
+    }
+  });
+
+  it("the Fundamentals mixed quiz only links to Fundamentals lessons, and never asks about assassins or the middle streak steps", () => {
+    const middle = kit.rules.streakSteps.slice(1, -1).map((step) => step.gold);
+    for (let seed = 1; seed <= 200; seed++) {
+      for (const q of makeRun(kit, "mixed", seed)) {
+        expect(q.lesson?.href, `${seed}: ${q.key}`).toMatch(/^\/lessons\/quick-start\//);
+        expect(SUBJECT_TRACK[q.subject], `${seed}: ${q.key}`).toBe("quick-start");
+        expect(`${q.context ?? ""} ${q.takeaway ?? ""}`, `${seed}: ${q.key}`).not.toMatch(/assassin/i);
+        if (q.kind === "streak-gold") expect(middle.map((g) => `g${g}`), q.key).not.toContain(q.correctOptionId);
+      }
     }
   });
 
@@ -102,10 +130,63 @@ describe("subjects by lesson track", () => {
     }
   });
 
+  it("an attempt saved before a kind changed subject still loads, and its answers count where they were asked", () => {
+    const attempt = makeAttempt(kit, "shop-odds", { rng: seededRng(9), now: 1_000, before: emptyGradebook() })!;
+    expect(attempt.questions.length).toBeGreaterThan(0);
+    const old = { ...attempt, questions: attempt.questions.map((q) => ({ ...q, subject: "shop" as const })) };
+    const back = parseAttempt(serializeAttempt(old), 2_000)!;
+    expect(back.questions.every((q) => q.subject === "shop")).toBe(true);
+    expect(subjectGrade(recordAnswer(emptyGradebook(), back.questions[0].subject, true), "shop").answered).toBe(1);
+  });
+
   it("a paused Intermediate mix and its results survive a reload", () => {
     const attempt = makeAttempt(kit, "mixed-intermediate", { rng: seededRng(9), now: 1_000, before: emptyGradebook() })!;
     expect(parseAttempt(serializeAttempt(attempt), 2_000)?.choice).toBe("mixed-intermediate");
     const history = addResult(emptyHistory(), "mixed-intermediate", { right: 3, total: 5, at: 1 });
     expect(parseHistory(serializeHistory(history)).results["mixed-intermediate"]).toEqual([{ right: 3, total: 5, at: 1 }]);
+  });
+});
+
+describe("the quiz link at the end of a lesson", () => {
+  const bySubject = subjectLessons(kit);
+  const offered = offeredSubjects(kit);
+  const pointer = (track: TrackId, id: string) => lessonQuizPointer(`/lessons/${track}/${id}`, bySubject, courseOrder, offered);
+
+  it("shows only where every lesson the subject asks about comes at or before this one", () => {
+    for (const href of courseOrder) {
+      const subject = lessonQuizPointer(href, bySubject, courseOrder, offered);
+      if (!subject) continue;
+      const lessons = bySubject[subject]!.map((l) => l.href);
+      expect(lessons, href).toContain(href);
+      for (const l of lessons) expect(courseOrder.indexOf(l), `${subject}: ${l} after ${href}`).toBeLessThanOrEqual(courseOrder.indexOf(href));
+    }
+  });
+
+  it("points Fundamentals lessons at their own subjects, and hides it before a subject's last lesson", () => {
+    expect(pointer("quick-start", "how-you-win")).toBe("decisions");
+    expect(pointer("quick-start", "gold")).toBe("gold");
+    expect(pointer("quick-start", "shop-and-upgrades")).toBe("shop");
+    expect(pointer("quick-start", "first-game-plan")).toBeUndefined();
+    // Boards also asks about "Who gets the item", a later Intermediate lesson; shop odds has its own lesson.
+    expect(pointer("next-steps", "starter-boards")).toBeUndefined();
+    expect(pointer("next-steps", "shop-odds")).toBe("shop-odds");
+    expect(pointer("next-steps", "unit-classes")).toBe("roles");
+    expect(pointer("next-steps", "streaks")).toBe("streaks");
+    // Game decisions draws on Advanced lessons up to the last one.
+    expect(pointer("decisions", "spend-or-save")).toBeUndefined();
+    expect(pointer("decisions", "late-game-cap-out")).toBe("game-decisions");
+  });
+
+  it("opens the subject's quiz through its own hash, apart from the track sections' ids", () => {
+    for (const { id } of QUIZ_SUBJECTS) {
+      const href = practiceHref(id);
+      expect(href.startsWith("/quizzes#")).toBe(true);
+      const hash = href.split("#")[1];
+      expect(practiceFromHash(hash)).toBe(id);
+      expect(TRACK_IDS.map((t) => `quiz-${t}`)).not.toContain(hash);
+    }
+    expect(practiceFromHash("quiz-gradebook")).toBeUndefined();
+    expect(practiceFromHash("practice-nope")).toBeUndefined();
+    expect(practiceFromHash("")).toBeUndefined();
   });
 });

@@ -210,7 +210,7 @@ export const CHECKLIST: readonly ChecklistItem[] = [
   { id: "health", group: "tank", label: "Health", hint: "More hits before your front line falls.", kind: "scale" },
   { id: "resists", group: "tank", label: "Resistances", hint: "Armor and magic resist, both.", kind: "scale" },
   { id: "healing", group: "tank", label: "Healing on the damage dealer", hint: "Keeps the carry alive while it works.", kind: "yes-no" },
-  { id: "stop-damage", group: "tank", label: "Stop enemy damage", hint: "Stuns, weakening effects or reaching their back line.", kind: "yes-no" },
+  { id: "stop-damage", group: "tank", label: "Stop enemy damage", hint: "Stuns, effects that cut enemy damage, or reaching their back line.", kind: "yes-no" },
 ];
 
 /** What the made-up board already has when the picture opens. */

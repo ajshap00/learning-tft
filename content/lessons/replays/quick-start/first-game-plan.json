@@ -5,7 +5,7 @@
   "replays": [
     {
       "id": "r1",
-      "label": "New situation: the early game at 2-5",
+      "label": "New situation: pairs and parts at 2-5",
       "situations": [
         {
           "id": "first-game-plan-r1-early-game",
@@ -17,7 +17,7 @@
           ],
           "state": { "stage": "2-5", "health": 94, "gold": 6, "level": 4, "xp": 6, "results": "WLW" },
           "scene": { "plan": "reroll", "carryCost": 2, "pairs": 2, "parts": 2, "highlight": "carry" },
-          "question": "What does your early-game plan say to do?",
+          "question": "What does your plan say to do?",
           "options": [
             {
               "id": "build",
@@ -37,7 +37,7 @@
           ],
           "bestOptionId": "build",
           "matters": [
-            "Early on, the plan is units that pair up, combined items and your strongest board.",
+            "In stage 2 the plan is to save, but a cheap copy from the gold above your last full {{interestPerGold}} still fits, and all your gold is above it.",
             "A third copy turns your pair into a 2-star at once, and a cheap 2-star is often stronger than a pricier 1-star.",
             "Your two parts make one of your carry's items, which helps in every fight from now on."
           ],
@@ -47,7 +47,7 @@
             "Even if you lose a fight or two meanwhile, early losses cost only a little health."
           ],
           "changes": [
-            { "if": "If buying dropped you below 30 gold", "then": "Think twice: a cheap upgrade can still be worth it, but dropping below 30 costs you a coin of interest every round." },
+            { "if": "If buying dropped you below {{interestStep3Gold}} gold", "then": "Think twice: a cheap upgrade can still be worth it, but dropping below {{interestStep3Gold}} costs you a coin of interest every round." },
             { "if": "If the parts made a poor item", "then": "Combine them anyway rather than wait, because parts on the bench do nothing." }
           ]
         }
@@ -85,12 +85,12 @@
         }
       ],
       "figures": {
-        "Middle of the game": { "kind": "gold", "show": "interest", "gold": 40 }
+        "Middle: stages 2 and 3": { "kind": "gold", "show": "interest", "gold": 40 }
       }
     },
     {
       "id": "r2",
-      "label": "New situation: saving and leveling mid-game",
+      "label": "New situation: leveling to 8 at 4-1",
       "situations": [
         {
           "id": "first-game-plan-r2-steady-pace",
@@ -127,9 +127,9 @@
             "A strong unit is ready for the board, so the new slot is filled at once."
           ],
           "why": [
-            "The plan for the middle of the game is to save toward {{maxInterestGold}} and level at a steady pace, and this move does both.",
+            "In stage 4 the plan is to reach level 8 first, and paying with the gold above {{maxInterestGold}} keeps your savings whole for the big roll.",
             "A common pace is level 8 around {{level8Round}}, so leveling now keeps your board growing on time.",
-            "Your health is high, so there's no need to spend your savings on rerolls yet."
+            "The big roll comes once you're level 8, so leveling first gets more out of every reroll you make."
           ],
           "changes": [
             { "if": "With 40 gold instead", "then": "Wait a round: leveling would drop you further from {{maxInterestGold}}, and your high health can wait." },
@@ -170,18 +170,18 @@
         }
       ],
       "figures": {
-        "Late game": { "kind": "board", "step": "final", "highlight": "tank" }
+        "Late game: stage 5 on": { "kind": "board", "step": "final", "highlight": "tank" }
       }
     },
     {
       "id": "r3",
-      "label": "New situation: a big spending moment",
+      "label": "New situation: the big roll",
       "situations": [
         {
           "id": "first-game-plan-r3-spend-savings",
           "title": "Time to spend at 4-2",
           "setup": [
-            "It's 4-2, one of the big spending moments, and you're level 8 with 58 gold saved.",
+            "It's 4-2, time for the big roll, and you're level 8 with 58 gold saved.",
             "Your 4-cost carry is 1-star with a second copy on the bench, another unit has a pair, and your main tank is still 1-star.",
             "Your health is medium after a run of mixed results."
           ],
@@ -212,9 +212,9 @@
             "Your health is medium, so another weak round has a real cost."
           ],
           "why": [
-            "Spending your savings to upgrade the units your team relies on is what the plan saves for, and the start of stage 4 is one of those moments.",
+            "Spending your savings to upgrade the units your team relies on is what the plan saves for, and the big roll at level 8 in stage 4 is that moment.",
             "Start with your carry's copies and your main tank's, and stop once the board looks able to win.",
-            "Keep what's left, so you can start saving toward {{maxInterestGold}} again."
+            "Keep what's left once the board can win: from stage 5 on, it goes into upgrades as they show up."
           ],
           "changes": [
             { "if": "With high health and a board that wins", "then": "Roll only the gold above {{maxInterestGold}} and keep your savings, because the board is already doing its job." },
@@ -245,14 +245,14 @@
           "explanation": "Level up at a steady pace while you save toward {{maxInterestGold}}, so your board keeps growing. A common pace is level 6 around {{level6Round}}, level 7 around {{level7Round}} and level 8 around {{level8Round}}."
         },
         {
-          "question": "After a game, where on this site do you find its coaching grade and a lesson that can help?",
+          "question": "Looking back after a game, you see you still held 30 gold when you were knocked out. What's one thing to try next game?",
           "options": [
-            { "id": "a", "text": "Your Profile page" },
-            { "id": "b", "text": "The Boards page" },
-            { "id": "c", "text": "The cheat sheet" }
+            { "id": "a", "text": "Spend everything once you're about to be knocked out" },
+            { "id": "b", "text": "Save even more, so more gold is left at the end" },
+            { "id": "c", "text": "Stop leveling, so you have more gold to hold" }
           ],
           "correctOptionId": "a",
-          "explanation": "Your Profile page gives each game a coaching grade and points you to a lesson that can help."
+          "explanation": "Gold you still hold when you're knocked out is wasted. Picking one fix like this after each game is how every game teaches you something."
         }
       ],
       "figures": {

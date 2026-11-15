@@ -47,22 +47,22 @@
           ],
           "bestOptionId": "save",
           "matters": [
-            "The win-streak checklist asks for an item on a 2-star unit, some upgrades and an item or combat card, and you tick none of them.",
-            "An economy card pays more the longer you save, so it points toward saving.",
+            "The win-streak checklist asks for an item on a 2-star unit, some upgrades and clear wins so far, and you tick none of them.",
+            "You've lost both fights, so there's no win streak to protect, and a loss streak is already starting.",
             "Stage 2 losses are cheap: one with two enemy units left costs {{lossWith2}} health."
           ],
           "why": [
-            "Saving suits an opening with no clear direction, few upgrades and an economy card, which is exactly this one.",
+            "Saving suits an opening with no clear team plan, few upgrades and lost fights, which is exactly this one.",
             "Saving means holding your gold while you still field your best units, not losing on purpose.",
             "Each loss adds loss streak gold and an earlier carousel pick, while the gold you hold earns interest."
           ],
           "changes": [
             {
-              "if": "If you'd taken a combat card",
+              "if": "If you'd won both fights clearly",
               "then": "That ticks one box, but you'd still want an item on a 2-star and some upgrades before spending to win."
             },
             {
-              "if": "If a key unit arrived with an item",
+              "if": "If a core unit arrived with an item",
               "then": "That's a clear signal, so point your plan at its board, and decide again by the end of stage 2."
             },
             {
@@ -105,10 +105,10 @@
           "options": [
             { "id": "a", "text": "How to keep the loss streak going through stage 4" },
             { "id": "b", "text": "Which round in stage 5 to spend the gold" },
-            { "id": "c", "text": "Which round in stage 3 or 4 to spend the gold" }
+            { "id": "c", "text": "When to spend: stage 4, or sooner if health drops fast" }
           ],
           "correctOptionId": "c",
-          "explanation": "Saving only pays if the gold becomes a strong board in time, and you must be strong by stage 4. Pick the round you'll spend it."
+          "explanation": "Saving only pays if the gold becomes a strong board in time, and you must be strong by stage 4. Plan the big spend for stage 4, and spend sooner if your health drops fast."
         }
       ]
     },
@@ -120,8 +120,8 @@
           "id": "opening-worth-a-streak",
           "title": "Three wins and every box ticked",
           "setup": [
-            "It's 2-5, you've won all three fights this stage and your best unit is a 2-star 1-cost unit holding an item.",
-            "Two more units have pairs on the bench, and you took a combat card at your first augment.",
+            "It's 2-5, you've won all three fights this stage with units to spare, and your best unit is a 2-star 1-cost unit holding an item.",
+            "Two more units have pairs on the bench, and you took an economy card at your first augment.",
             "Your health is full, and scouting shows the boards you could meet next have no 2-star units holding items."
           ],
           "state": {
@@ -159,7 +159,7 @@
           ],
           "bestOptionId": "spend",
           "matters": [
-            "All four boxes are ticked: an item on a 2-star unit, some upgrades, a combat card and next opponents that look beatable.",
+            "All four boxes are ticked: an item on a 2-star unit, some upgrades, clear wins so far and next opponents that look beatable.",
             "Your streak is {{streakLength}} long, so it pays +{{streakGold}} gold a round on top of the +{{pvpWinGold}} gold each win pays.",
             "Two pairs mean a few rerolls can finish an upgrade."
           ],
@@ -178,7 +178,7 @@
               "then": "Build one from your parts first, because an item on an upgraded unit is the most reliable way to keep winning."
             },
             {
-              "if": "If you'd taken an economy card",
+              "if": "If your three wins had been close",
               "then": "Three boxes are still ticked, so scout: if the next opponents look beatable, keeping the streak can still be right."
             }
           ],
@@ -197,7 +197,7 @@
             { "id": "c", "text": "Safe enough, if you roll to add upgrades now" }
           ],
           "correctOptionId": "a",
-          "explanation": "Play for wins when most boxes are true: an item on a 2-star unit, some upgrades, an item or combat card and beatable opponents. One box out of four isn't enough."
+          "explanation": "Play for wins when most boxes are true: an item on a 2-star unit, some upgrades, clear wins so far and beatable opponents. One box out of four isn't enough."
         },
         {
           "question": "You can't make the exact item your best unit wants. What fits?",
@@ -281,7 +281,7 @@
               "then": "Spend earlier, in stage 3, because the plan only works with health left for the rest of the game."
             },
             {
-              "if": "If a 2-star key unit with fitting items arrived",
+              "if": "If a 2-star core unit with fitting items arrived",
               "then": "That's new information and a stronger board, so playing for wins can become the better plan."
             },
             {
@@ -304,7 +304,7 @@
             { "id": "c", "text": "When it's the strongest card on offer" }
           ],
           "correctOptionId": "b",
-          "explanation": "A clear signal is something that points one way: an early key unit with an item it can use, or an augment that points toward one plan."
+          "explanation": "A clear signal is something that points one way: an early core unit with an item it can use, or an augment that points toward one plan."
         },
         {
           "question": "You saved through stage 2 and reach stage 4 with lots of gold but a weak board. What's the danger?",

@@ -7,7 +7,8 @@ import { describe, expect, it } from "vitest";
 import { pathToRegexp as untypedPathToRegexp } from "next/dist/compiled/path-to-regexp";
 import { LESSON_NOT_FOUND_PATH, lessonIdsByTrack, unknownLessonRewrites } from "@/config/lesson-routes";
 import { TRACK_IDS, getLessons } from "@/lib/lessons";
-import { lowercaseLessonPath } from "@/proxy";
+import { NextRequest } from "next/server";
+import { PROFILE_PATH, config as proxyConfig, lowercaseLessonPath, proxy } from "@/proxy";
 
 const pathToRegexp = untypedPathToRegexp as (path: string, keys: unknown[], options: Record<string, unknown>) => RegExp;
 const rewrites = unknownLessonRewrites();
@@ -76,5 +77,16 @@ describe("mixed-case lesson URLs", () => {
   it("then land on the rewrites: lowercase unknown ids answer 404", () => {
     expect(rewritten(lowercaseLessonPath("/lessons/Nope/X") ?? "")).toBe(true);
     expect(rewritten(lowercaseLessonPath(`/lessons/${track}/${lesson.id.toUpperCase()}`) ?? "")).toBe(false);
+  });
+});
+
+// The menus call the /matches page Profile, so a typed or shared /profile goes there for good.
+describe("/profile", () => {
+  it("redirects permanently to /matches", () => {
+    const response = proxy(new NextRequest("http://localhost:3000/profile"));
+    expect(response.status).toBe(308);
+    expect(new URL(response.headers.get("location")!).pathname).toBe(PROFILE_PATH);
+    expect(PROFILE_PATH).toBe("/matches");
+    expect(proxyConfig.matcher).toContain("/profile");
   });
 });

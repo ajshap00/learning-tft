@@ -1009,7 +1009,7 @@
         }
       ],
       "correctOptionId": "c",
-      "explanation": "Economy fits when you have health to spare and few upgrades anyway, and gold suits a plan of saving up to spend later. A combat augment helps most when your health is low or your board can already win, and a trait augment only helps a board that plays that trait."
+      "explanation": "Economy fits when you have health to spare and few upgrades anyway, and gold suits a plan of saving up to spend later. A combat augment helps most when your health is low or your fights are close, and a trait augment only helps a board that plays that trait."
     },
     {
       "id": "ns-direction-augment-strong-board",
@@ -1035,7 +1035,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "With low health you need fights won soon, and your board already has upgrades, so a combat augment helps right away. Augments that hand you a direction help most when you have no plan, and switching now would mean a half-built board while late losses cost a lot."
+      "explanation": "With low health you need fights won soon, and your board is mostly built, so a combat augment helps right away. Augments that hand you a team plan help most when you have no plan, and switching now would mean a half-built board while late losses cost a lot."
     },
     {
       "id": "ns-economy-early-vs-late",

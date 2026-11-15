@@ -271,7 +271,7 @@ export function HealthRace({ alt, pictures = [] }: { alt: string; pictures?: (st
             >
               4
             </span>
-            The small number on a picture is that player&apos;s level
+            The small number on a picture is that player&apos;s level, which sets how many of their units can fight
           </span>
         </p>
       </Scene>

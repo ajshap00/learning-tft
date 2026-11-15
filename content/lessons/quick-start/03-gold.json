@@ -25,7 +25,7 @@
       "lines": [
         "Interest is free gold for saving: at the end of each round you get +{{interestPerStep}} gold for every {{interestPerGold}} gold you hold.",
         "It tops out at +{{maxInterest}} gold a round once you hold {{maxInterestGold}} gold, so saving beyond that earns nothing extra.",
-        "Only full steps of {{interestPerGold}} count, so 29 gold pays the same as 20, while ending the round on 30 earns one more gold."
+        "Only full steps of {{interestPerGold}} count, so {{goldBelowInterestStep3}} gold pays the same as {{interestStep2Gold}}, while ending the round on {{interestStep3Gold}} earns {{interestPerStep}} more gold."
       ],
       "figure": {"kind": "gold", "show": "interest", "gold": 34}
     },
@@ -52,7 +52,8 @@
       "lines": [
         "A common mistake is spending every coin each round, which leaves you on a few gold and earning no interest at all.",
         "Keep some back instead: holding {{maxInterestGold}} gold pays +{{maxInterest}} gold of interest every round on top of your income.",
-        "Spend down low only at the big spending moments later in the game, or when you're about to be knocked out, because gold you still hold then is wasted."
+        "The big spending comes later: one big round of rerolls in stage 4, then spending freely from stage 5, as lessons 7 and 9 show.",
+        "Until then, spend only the gold above your last full {{interestPerGold}}, which is often enough for a cheap copy you're collecting."
       ],
       "figure": {"kind": "gold", "show": "interest", "gold": 6}
     }

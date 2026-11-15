@@ -34,7 +34,7 @@
       "heading": "Monster rounds",
       "lines": [
         "Some rounds put you up against monsters instead of other players.",
-        "Monsters drop gold and items, and an item makes the unit holding it stronger, so these rounds help you build your team.",
+        "Monsters drop gold and item parts, which combine into items, and an item makes the unit holding it stronger, so these rounds help you build your team.",
         "After the opening encounter, the rest of stage 1 is monster rounds, and from stage 2 on, round {{monsterRound}} of every stage is one too."
       ],
       "figure": {"kind": "stages", "stage": "2-7", "focus": "monster"}
@@ -52,6 +52,7 @@
     {
       "heading": "Augment rounds",
       "lines": [
+        "Every few months the game starts a new set, a season with its own units and items.",
         "In most sets you also pick an augment at {{augmentRounds}}, a bonus that lasts for the rest of the game.",
         "You choose one of three, and you can usually reroll a card you don't want, which swaps it for a new one.",
         "Some augments pay gold, some give items, and some boost a trait, a group label whose bonus switches on with enough units, so pick one that fits your team."
@@ -61,12 +62,8 @@
   ],
   "terms": [
     {
-      "term": "stage",
-      "meaning": "A group of rounds. Stages count up: 1, 2, 3."
-    },
-    {
       "term": "monster round",
-      "meaning": "A round against monsters that drop gold and items."
+      "meaning": "A round against monsters that drop gold and item parts."
     },
     {
       "term": "item",
@@ -122,7 +119,7 @@
       "options": [
         {
           "id": "a",
-          "text": "Items and gold"
+          "text": "Item parts and gold"
         },
         {
           "id": "b",
@@ -134,7 +131,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Monsters drop items and gold, which is why monster rounds help you build your team."
+      "explanation": "Monsters drop item parts and gold, which is why monster rounds help you build your team."
     },
     {
       "question": "Someone says \"round 3-2\". What do they mean?",

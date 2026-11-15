@@ -233,7 +233,7 @@
           "then": "Don't roll at level 6 to keep the streak. Level when a strong unit on your bench is ready for the board, and otherwise keep the gold for your stage 4 spike."
         }
       ],
-      "exception": "If the streak came from lucky matchups rather than a strong board, it isn't worth protecting: let it end, keep the interest and plan your own spike.",
+      "exception": "If the streak came from lucky matchups, weak opponents you happened to meet, rather than a strong board, it isn't worth protecting. Let it end, keep the interest and plan your own spike.",
       "figure": {
         "kind": "streak",
         "results": "LWWWW"
@@ -295,7 +295,7 @@
           "then": "You can take one more loss if your plan says to spend next round, because the health is there to pay for it."
         },
         {
-          "if": "With 30 gold and two pairs",
+          "if": "With well under {{maxInterestGold}} gold and two pairs",
           "then": "Roll at level 7 for the pairs instead, because leveling would leave nothing to roll with."
         },
         {
@@ -303,7 +303,7 @@
           "then": "You'd be stronger now with more health left; at low health, earlier is usually better than later."
         }
       ],
-      "exception": "Some players keep a loss streak into stage 4 on purpose, for the bonus gold and an early carousel pick. That plan needs health to spare and never fits low health.",
+      "exception": "Some players keep saving through a loss streak into stage 4, holding their gold while still fielding their strongest board, for the bonus gold and an early carousel pick. That plan needs health to spare and never fits low health.",
       "figure": {
         "kind": "health",
         "show": "loss",

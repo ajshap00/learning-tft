@@ -27,7 +27,7 @@
     {
       "heading": "The damage checklist",
       "lines": [
-        "Your carry needs a damage stat, either attack damage or ability power, plus attack speed or mana so it attacks or casts often.",
+        "Your carry needs a damage stat, either attack damage or ability power, plus attack speed, which sets how often it attacks, or mana, so it casts often.",
         "Critical strike makes some hits bigger, and damage amplification makes all of them bigger.",
         "Lowering enemy resistances makes every hit count for more, and anti-heal stops enemies healing that damage back.",
         "Last, your carry must be able to deal damage at all: it has range, or something protects it while it hits."
@@ -51,7 +51,7 @@
       "lines": [
         "To stay alive, your front line needs health and resistances.",
         "Healing on your damage dealer keeps it working for longer.",
-        "Ways to stop enemy damage count too: a stun, weakening effects or units that reach the enemy back line."
+        "Ways to stop enemy damage count too: a stun, effects that make enemies deal less damage, or units that reach the enemy back line."
       ],
       "figure": {
         "kind": "units",

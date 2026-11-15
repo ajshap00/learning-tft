@@ -79,8 +79,9 @@ describe("subjectLessons", () => {
       advanced: [scenario("game-decisions", "tempo"), scenario("game-decisions", "streaks"), scenario("game-decisions", "streaks")],
     };
     const out = subjectLessons(kit);
-    expect(out.items?.map((l) => l.title)).toEqual(["items", "who-gets"]);
-    expect(out.boards?.map((l) => l.title)).toEqual(["starter", "who-gets"]);
+    expect(out.items?.map((l) => l.title)).toEqual(["items"]);
+    // Two kinds link to "who-gets" (who-holds-it and carry-item), one to "starter".
+    expect(out.boards?.map((l) => l.title)).toEqual(["who-gets", "starter"]);
     expect(out["game-decisions"]?.map((l) => l.title)).toEqual(["streaks", "tempo"]);
     expect(out.gold).toBeUndefined();
   });

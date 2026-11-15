@@ -17,6 +17,9 @@ export type QuizSubject =
   | "gold"
   | "decisions"
   | "boards"
+  | "streaks"
+  | "roles"
+  | "shop-odds"
   | "augments"
   | "item-decisions"
   | "game-decisions";
@@ -30,15 +33,19 @@ export type QuizSubject =
 export type QuizSection = "fundamentals" | "advanced";
 
 export const QUIZ_SUBJECTS: ReadonlyArray<{ id: QuizSubject; section: QuizSection; name: string; blurb: string }> = [
-  { id: "items", section: "fundamentals", name: "Items", blurb: "What parts make, and who should hold an item." },
+  { id: "items", section: "fundamentals", name: "Items", blurb: "What item parts make." },
   { id: "traits", section: "fundamentals", name: "Traits", blurb: "Which unit switches a trait on." },
   { id: "positioning", section: "fundamentals", name: "Positioning", blurb: "Where each kind of unit stands." },
-  { id: "shop", section: "fundamentals", name: "Shop and upgrades", blurb: "Shop odds, copies for stars, selling." },
+  { id: "shop", section: "fundamentals", name: "Shop and upgrades", blurb: "Copies for stars, and selling." },
   { id: "levelling", section: "fundamentals", name: "Leveling", blurb: "Buy experience, reroll or hold." },
   { id: "gold", section: "fundamentals", name: "Gold", blurb: "Interest and streak gold." },
   // The id stays "decisions" (stored grades use it); the name keeps it apart from the Advanced "decisions" lesson track.
-  { id: "decisions", section: "fundamentals", name: "Health and spending", blurb: "Health, losses and when to spend." },
-  { id: "boards", section: "fundamentals", name: "Boards", blurb: "Carries and their items on real boards." },
+  // It once held spend-or-save too, which moved to "game-decisions" with its Advanced lesson; old answers stay here.
+  { id: "decisions", section: "fundamentals", name: "Health and losses", blurb: "How much health a lost fight costs." },
+  { id: "boards", section: "fundamentals", name: "Boards", blurb: "Who holds which item, and carries on real boards." },
+  { id: "streaks", section: "fundamentals", name: "Streaks", blurb: "Streak gold, step by step." },
+  { id: "roles", section: "fundamentals", name: "Unit roles", blurb: "Where each role stands, assassins included." },
+  { id: "shop-odds", section: "fundamentals", name: "Shop odds", blurb: "Which unit costs your shop shows at each level." },
   { id: "augments", section: "advanced", name: "Augments", blurb: "Which augment fits this moment of your game." },
   { id: "item-decisions", section: "advanced", name: "Item decisions", blurb: "Slam or wait, which item from your parts and who holds it." },
   { id: "game-decisions", section: "advanced", name: "Game decisions", blurb: "Health, gold and tempo: when to commit, roll or level." },
@@ -51,14 +58,13 @@ export function sectionOf(subject: QuizSubject): QuizSection {
 
 /**
  * The lesson track each subject is practiced under on the quizzes page (and
- * whose mixed quiz asks it). Read from the lessons its questions link to: one
- * link per generated kind (KIND_LESSON) and per authored scenario (its own
- * lesson). The track with the most links wins; a tie goes to the earlier
- * track in course order, where the idea is first taught.
- * tests/quizzes-tracks.test.ts re-derives it from the data, so a new kind or
- * scenario that tips a subject to another track fails there first. Display
- * and the mixed quizzes only: the section above still decides loading and
- * the difficulty mix, and stored ids are unchanged.
+ * whose mixed quiz asks it). Every generated kind of a subject reviews a
+ * lesson of this track (KIND_LESSON), and every authored scenario links to a
+ * lesson of this track or an earlier one, never a later one, so a level's
+ * quizzes ask only what that level and the ones before it teach.
+ * tests/quizzes-tracks.test.ts checks this against the data. Display and the
+ * mixed quizzes only: the section above still decides loading and the
+ * difficulty mix, and stored ids are unchanged.
  */
 export const SUBJECT_TRACK: Record<QuizSubject, TrackId> = {
   items: "quick-start",
@@ -69,6 +75,9 @@ export const SUBJECT_TRACK: Record<QuizSubject, TrackId> = {
   gold: "quick-start",
   decisions: "quick-start",
   boards: "next-steps",
+  streaks: "next-steps",
+  roles: "next-steps",
+  "shop-odds": "next-steps",
   augments: "next-steps",
   "item-decisions": "decisions",
   "game-decisions": "decisions",
@@ -90,6 +99,7 @@ export type GeneratedKind =
   | "who-holds-it"
   | "completes-trait"
   | "where-stands"
+  | "role-stands"
   | "who-moves"
   | "common-cost"
   | "copies-left"
@@ -97,6 +107,7 @@ export type GeneratedKind =
   | "level-or-roll"
   | "keep-interest"
   | "streak-gold"
+  | "streak-steps"
   | "spend-or-save"
   | "loss-damage"
   | "augment-fit"
@@ -121,20 +132,28 @@ export type ScenarioKind = (typeof SCENARIO_KINDS)[number];
 
 export type QuizKind = GeneratedKind | ScenarioKind;
 
-/** Which subject each kind of question counts toward. */
+/**
+ * Which subject each kind of question counts toward. A kind's subject must sit
+ * under the same lesson track as its KIND_LESSON (tests/quizzes-tracks.test.ts),
+ * so a level's quizzes ask only what that level's lessons teach. Moving a kind
+ * is safe for stored data: answers are stored by subject, so earlier answers
+ * stay with the subject they were given in and fade out of its rolling window.
+ */
 export const KIND_SUBJECT: Record<QuizKind, QuizSubject> = {
   "parts-make": "items",
-  "who-holds-it": "items",
+  "who-holds-it": "boards",
   "completes-trait": "traits",
   "where-stands": "positioning",
+  "role-stands": "roles",
   "who-moves": "positioning",
-  "common-cost": "shop",
+  "common-cost": "shop-odds",
   "copies-left": "shop",
   "sell-back": "shop",
   "level-or-roll": "levelling",
   "keep-interest": "gold",
   "streak-gold": "gold",
-  "spend-or-save": "decisions",
+  "streak-steps": "streaks",
+  "spend-or-save": "game-decisions",
   "loss-damage": "decisions",
   "augment-fit": "augments",
   "board-carry": "boards",
@@ -162,31 +181,22 @@ export const KIND_LESSON: Record<GeneratedKind, { track: TrackId; id: string }> 
   "parts-make": { track: "quick-start", id: "items" },
   "who-holds-it": { track: "next-steps", id: "who-gets-the-item" },
   "completes-trait": { track: "quick-start", id: "traits" },
-  "where-stands": { track: "next-steps", id: "unit-classes" },
+  "where-stands": { track: "quick-start", id: "positioning" },
+  "role-stands": { track: "next-steps", id: "unit-classes" },
   "who-moves": { track: "quick-start", id: "positioning" },
   "common-cost": { track: "next-steps", id: "shop-odds" },
   "copies-left": { track: "quick-start", id: "shop-and-upgrades" },
   "sell-back": { track: "quick-start", id: "shop-and-upgrades" },
   "level-or-roll": { track: "quick-start", id: "level-or-reroll" },
   "keep-interest": { track: "quick-start", id: "gold" },
-  "streak-gold": { track: "next-steps", id: "streaks" },
+  "streak-gold": { track: "quick-start", id: "gold" },
+  "streak-steps": { track: "next-steps", id: "streaks" },
   "spend-or-save": { track: "decisions", id: "spend-or-save" },
   "loss-damage": { track: "quick-start", id: "how-you-win" },
   "augment-fit": { track: "next-steps", id: "augments" },
   "board-carry": { track: "next-steps", id: "starter-boards" },
   "carry-item": { track: "next-steps", id: "who-gets-the-item" },
 };
-
-/**
- * The quiz subject that practices a lesson, read backward from KIND_LESSON and KIND_SUBJECT (the first kind
- * that names the lesson wins), or undefined for a lesson no generated kind points at. Shown after a lesson's
- * recap as a pointer to the quizzes page.
- */
-export function quizSubjectForLesson(lessonId: string): { id: QuizSubject; name: string } | undefined {
-  const kind = (Object.keys(KIND_LESSON) as GeneratedKind[]).find((k) => KIND_LESSON[k].id === lessonId);
-  const subject = kind ? QUIZ_SUBJECTS.find((s) => s.id === KIND_SUBJECT[kind]) : undefined;
-  return subject ? { id: subject.id, name: subject.name } : undefined;
-}
 
 /** A lesson as a question links to it. */
 export type QuizLesson = { title: string; href: string };

@@ -16,7 +16,7 @@ import { TryIt } from "@/components/lesson/TryIt";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { PRACTICE } from "@/content/lessons/practice";
-import { TRACK_IDS, getLesson, getLessons, getTrack, getNextLesson, isTrackId, lessonLink } from "@/lib/lessons";
+import { TRACK_IDS, getLesson, getLessons, getTrack, getNextLesson, isTrackId, lessonLink, type TrackId } from "@/lib/lessons";
 import { getLessonArt } from "@/lib/lessons/art";
 import { pictureRegionLabel } from "@/lib/lessons/focus-regions";
 import { resolveFigure } from "@/lib/lessons/figure-resolve";
@@ -24,7 +24,10 @@ import { getReplays } from "@/lib/lessons/replays";
 import { resolveScenarios } from "@/lib/lessons/scenario-scene";
 import type { LessonScenario } from "@/lib/lessons/scenarios";
 import type { LessonCheck as LessonCheckData } from "@/lib/lessons/types";
-import { quizSubjectForLesson } from "@/lib/quizzes/types";
+import { offeredSubjects } from "@/lib/quizzes/bank";
+import { lessonQuizPointer, practiceHref, subjectLessons } from "@/lib/quizzes/hub";
+import { getQuizKit } from "@/lib/quizzes/load";
+import { QUIZ_SUBJECTS } from "@/lib/quizzes/types";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { toDemoScreen, toSandboxKit } from "@/lib/sets/demo-screen";
 
@@ -158,11 +161,12 @@ async function LessonContent({ params }: LessonPageProps) {
     </div>
   );
 
-  /** "What you learned", shown under the finished check (lesson and replays alike), with the quiz that practices it when one does. */
-  const quizSubject = quizSubjectForLesson(lesson.id);
-  const recap = lesson.recap ? (
-    <LessonRecap items={lesson.recap} quiz={quizSubject ? { name: quizSubject.name, href: "/quizzes" } : undefined} />
-  ) : undefined;
+  /**
+   * "What you learned", shown under the finished check (lesson and replays alike), with a link that starts the
+   * quiz practicing it, only on the lesson where everything that quiz asks has been taught (lessonQuizPointer).
+   */
+  const quiz = quizPointer(trackId, lesson.id);
+  const recap = lesson.recap ? <LessonRecap items={lesson.recap} quiz={quiz} /> : undefined;
 
   /**
    * The quick check, with a recap of the lesson's cards (beside it on wide screens, a press-to-open list under
@@ -238,8 +242,8 @@ async function LessonContent({ params }: LessonPageProps) {
             <span className="font-bold">After this lesson</span> you can {lesson.goal}
           </p>
           {lesson.buildsOn && (
-            // A quiet line of small links (44px tall each); one sideways-scrolling row on phones rather than wrapping.
-            <p className="-mx-5 m-0 flex items-center gap-x-3 overflow-x-auto px-5 text-sm whitespace-nowrap text-ink-muted [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+            // A quiet line of small links (44px tall each), wrapping onto a second line when it runs out of room.
+            <p className="m-0 flex flex-wrap items-center gap-x-3 text-sm text-ink-muted">
               <span className="shrink-0">Builds on</span>
               {lesson.buildsOn.map((id) => {
                 const link = lessonLink(id);
@@ -270,4 +274,14 @@ async function LessonContent({ params }: LessonPageProps) {
       </article>
     </Container>
   );
+}
+
+/** The quiz pointer under a lesson's recap: its subject's name and the link that starts it, or undefined. */
+function quizPointer(trackId: TrackId, lessonId: string): { name: string; href: string } | undefined {
+  const kit = getQuizKit();
+  if (!kit) return undefined;
+  const order = TRACK_IDS.flatMap((track) => getLessons(track).map((l) => `/lessons/${track}/${l.id}`));
+  const subject = lessonQuizPointer(`/lessons/${trackId}/${lessonId}`, subjectLessons(kit), order, offeredSubjects(kit));
+  const name = QUIZ_SUBJECTS.find((s) => s.id === subject)?.name;
+  return subject && name ? { name, href: practiceHref(subject) } : undefined;
 }

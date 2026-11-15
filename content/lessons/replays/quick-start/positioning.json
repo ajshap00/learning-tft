@@ -214,7 +214,10 @@
           ],
           "changes": [
             { "if": "If their strength faced your other side", "then": "Leave your carry where it is, because it's already away from the attack." },
-            { "if": "If your carry hits back-row enemies well", "then": "Many players put it on the same side as the enemy's carry, so it reaches that carry sooner." }
+            {
+              "if": "If their strength were spread evenly",
+              "then": "Keep your carry in a back corner behind your tanks, with a tank beside it for the unit that jumps in."
+            }
           ]
         }
       ],
@@ -230,14 +233,14 @@
           "explanation": "The weak side is the side of a board with fewer or weaker units, and many players aim units that jump into the back row at it."
         },
         {
-          "question": "Your carry is good at hitting back-row enemies. Where do many players put it?",
+          "question": "Your next opponent's strongest units all stand on one side of their board. Where does your carry go?",
           "options": [
-            { "id": "a", "text": "On the same side as the enemy's carry" },
-            { "id": "b", "text": "Facing the enemy's toughest tanks" },
-            { "id": "c", "text": "In the front row" }
+            { "id": "a", "text": "In the back row, on the side away from their strongest units" },
+            { "id": "b", "text": "In the back row, on the same side as their strongest units" },
+            { "id": "c", "text": "In the front row, ahead of your tanks" }
           ],
           "correctOptionId": "a",
-          "explanation": "Putting it on the same side as the enemy carry means it reaches that carry sooner."
+          "explanation": "By default, put your carry in the back row on the side away from their strongest units, so it lasts longer behind your tanks. On their strong side it gets reached first, and in the front row it takes hits before your tanks do."
         },
         {
           "question": "Which can do its job from the back row: a melee unit or a ranged unit?",

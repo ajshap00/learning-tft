@@ -52,7 +52,7 @@ const AUGMENTS: {
 const START: Check = {
   itemOnUpgrade: false,
   upgrades: true,
-  strongAugment: false,
+  clearWins: false,
   scouted: false,
 };
 
@@ -85,7 +85,8 @@ export function OpeningCheck({ alt, example, parts }: { alt: string; example: Ex
   const recipeParts = parts.filter((p) => recipeIds.includes(p.id));
   const spare = parts.find((p) => !recipeIds.includes(p.id));
   const bench = [...(check.itemOnUpgrade ? [] : recipeParts), ...(spare ? [spare] : [])];
-  const pickedAugment: AugmentCard = check.strongAugment ? "combat" : "economy";
+  // Healthy and early, the economy card fits (lib/lessons/augment-choice `fitOf`), whatever the checklist says.
+  const pickedAugment: AugmentCard = "economy";
   const describe = board
     .map((p) => `${p.unit.name}${p.stars === 2 ? " at 2 stars" : ""}${p.holdsItem && item ? ` holding ${item.name}` : ""}`)
     .join(", ");

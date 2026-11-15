@@ -71,6 +71,11 @@ export const QUIZ_SELECTION = {
   resultsKept: 5,
   /** A saved, unfinished attempt older than this is dropped (set data may have changed). */
   attemptMaxAgeDays: 7,
+  /**
+   * Most of a run one kind may take, as a share of its questions (2 of 5), so a kind with many unseen
+   * questions never fills a run alone. Only while other kinds still have questions to give.
+   */
+  maxKindShare: 0.4,
   /** Draws per generated kind when an attempt is made (each draw a fresh question from the data). */
   samplesPerKind: 48,
   /** Draws a generated kind may take in all while it still has fewer unseen questions than the run needs. */
@@ -92,8 +97,10 @@ export const QUIZ_SELECTION = {
   kindDifficulty: {
     "parts-make": 1,
     "where-stands": 1,
+    "role-stands": 1,
     "copies-left": 1,
     "streak-gold": 1,
+    "streak-steps": 2,
     "common-cost": 1,
     "board-carry": 1,
     "who-holds-it": 2,

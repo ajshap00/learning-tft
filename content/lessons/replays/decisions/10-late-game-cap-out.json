@@ -99,7 +99,7 @@
             }
           ],
           "correctOptionId": "c",
-          "explanation": "The board stands or falls on its essential units, so upgrade them before the flex slots."
+          "explanation": "The board stands or falls on its core units, so upgrade them before the flex slots."
         },
         {
           "question": "Four players are left. The player just below you has as much health as you and beats you sometimes. Do you sell units for a risky roll?",
@@ -188,7 +188,7 @@
           "matters": [
             "The player below you could still pass you, so your place isn't secured yet.",
             "Level 8 costs {{levelGold}} gold from here and leaves {{goldAfterLevel}} for a few rerolls.",
-            "Your essential units are finished, so the gains left are an extra unit and upgrades for your flex slots."
+            "Your core units are finished, so the gains left are an extra unit and upgrades for your flex slots."
           ],
           "why": [
             "When the player below you could still pass you, keep the board that beats them and spend only on safe upgrades.",
@@ -320,7 +320,7 @@
           ],
           "bestOptionId": "level9",
           "matters": [
-            "Your carry and main tank, the essential units, are both 3-star with their items.",
+            "Your carry and main tank, your core units, are both 3-star with their items.",
             "With no copies of the flex-slot units on your bench, a roll at 8 has no pairs to finish.",
             "Level 9 costs {{levelGold}} gold from here, leaving {{goldAfterLevel}}.",
             "Your health is medium, and stage 5 losses take {{stageDamage}} plus the enemy units left."

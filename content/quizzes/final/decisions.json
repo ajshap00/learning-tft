@@ -270,7 +270,7 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "An early key unit at 2-star with an item it can use is a clear signal, and committing when the game hands you one is how a direction starts. Staying flexible suits openings with no signal; here it would only fill your bench with maybes."
+      "explanation": "An early core unit at 2-star with an item it can use is a clear signal, and committing when the game hands you one is how a team plan starts. Staying flexible suits openings with no signal; here it would only fill your bench with maybes."
     },
     {
       "id": "dc-held-parts-mixed-results",
@@ -328,7 +328,7 @@
         }
       ],
       "correctOptionId": "d",
-      "explanation": "Chasing a win streak pays when you have an item on a 2-star unit, some upgrades, an item or combat card and beatable opponents, and you have none of those. Few upgrades and an economy card fit saving instead: hold your gold while you still play your strongest board, without losing on purpose."
+      "explanation": "Chasing a win streak pays when you have an item on a 2-star unit, some upgrades, clear wins and beatable opponents. Your wins came against weak boards, and with no item, no upgrades and stronger opponents next, save instead. Hold your gold while you still play your strongest board, without losing on purpose."
     },
     {
       "id": "dc-saving-income",
@@ -736,7 +736,7 @@
         "your-opening"
       ],
       "kind": "decision",
-      "question": "It's 2-5, your opening has no clear direction yet and your health is high. You build an emblem, an item that gives its holder an extra trait, and two of your strongest units already share that trait. What fits best?",
+      "question": "It's 2-5, your opening has no clear team plan yet and your health is high. You build an emblem, an item that gives its holder an extra trait, and two of your strongest units already share that trait. What fits best?",
       "options": [
         {
           "id": "a",
@@ -756,7 +756,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Early on, an emblem can point you at a trait, and following a signal like that is often the easiest direction when you have none. Late, an emblem is worth using only if it switches a trait up a step, but that rule is for a mostly built board."
+      "explanation": "Early on, an emblem can point you at a trait, and following a signal like that is often the easiest plan when you have none. Late, an emblem is worth using only if it switches a trait up a step, but that rule is for a mostly built board."
     },
     {
       "id": "dc-medium-health-build-now",
@@ -1068,7 +1068,7 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "An opening with no direction and few upgrades suits saving, and an economy card early, with full health, has time to pay; you then pick the round in stage 3 or 4 to spend. It's early and you have few upgrades anyway, so a combat card adds power your board can't use well yet, and a trait card for one unit doesn't fit it."
+      "explanation": "An opening with no team plan and few upgrades suits saving, and an economy card early, with full health, has time to pay; your big spend then comes in stage 4. It's early and you have few upgrades anyway, so a combat card adds power your board can't use well yet, and a trait card for one unit doesn't fit it."
     },
     {
       "id": "dc-late-gold-to-the-tank",
@@ -1142,7 +1142,7 @@
         },
         {
           "id": "c",
-          "text": "Essential units come first, and the main tank is one"
+          "text": "Core units come first, and the main tank is one"
         },
         {
           "id": "d",
@@ -1150,7 +1150,7 @@
         }
       ],
       "correctOptionId": "c",
-      "explanation": "The board stands or falls on its essential units, the carry, the main tank and the units keeping its main traits on, so they get upgraded before flex slots. Leveling first suits a board whose carry and tank are already upgraded."
+      "explanation": "The board stands or falls on its core units, the carry, the main tank and the units keeping its main traits on, so they get upgraded before flex slots. Leveling first suits a board whose carry and tank are already upgraded."
     },
     {
       "id": "dc-jumpers-take-the-furthest",

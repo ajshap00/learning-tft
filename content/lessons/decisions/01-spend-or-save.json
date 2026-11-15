@@ -58,8 +58,8 @@
       "lines": [
         "Sort your health into a health band, high, medium or low, compared with how the game is going.",
         "High health means you can hold gold and let your health pay for a few losses.",
-        "Spend only to keep a long win streak going, or put the gold above {{maxInterestGold}} into experience to add a strong unit from your bench.",
-        "Gold above {{maxInterestGold}} earns no extra interest, so that spare is the gold to spend first."
+        "Spend to keep a long win streak going, or spend the gold above {{maxInterestGold}}: on experience for a strong unit on your bench, or on slow rolling for pairs.",
+        "Gold above {{maxInterestGold}} earns no extra interest, so spending only that spare keeps your interest at its most."
       ],
       "figure": {
         "kind": "gold",
@@ -141,7 +141,7 @@
     }
   ],
   "inGame": [
-    "These choices come up a few times a game, often around the start of stages 3, 4 and 5.",
+    "These choices come up a few times a game. In stages 2 and 3 you mostly save, most boards roll big in stage 4, and from stage 5 you spend freely.",
     "Say your health is medium, two pairs sit on your bench and no strong unit is ready for the board: roll, because each reroll can finish one of them.",
     "Late in the game, saved gold is worth little, so spend most of it on your board.",
     "After a game, look back at your health in stage 3 and ask whether you spent at the right time.",
@@ -193,7 +193,7 @@
       "explanation": "Every reroll is a chance to finish a pair, so rolling pays off most when you hold several. A strong unit ready for the board calls for a level instead, and spare gold says which gold to spend, not that rerolls will hit."
     },
     {
-      "question": "Your health is high. Which spend does the lesson still allow?",
+      "question": "Your health is high and you hold no more than {{maxInterestGold}} gold. Which spend still fits?",
       "options": [
         {
           "id": "a",
@@ -209,7 +209,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "With high health you can hold gold, spending only to keep a long win streak going, or putting the gold above {{maxInterestGold}}, which earns no extra interest, into experience."
+      "explanation": "With high health you can hold gold and spend to keep a long win streak going. Above {{maxInterestGold}}, spare gold can go on experience or a slow roll, but you have none here, and rolling down or leveling would cut your interest."
     }
   ]
 }

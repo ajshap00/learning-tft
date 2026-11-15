@@ -860,7 +860,7 @@ function saveMoment(ctx: PracticeContext): Moment | null {
       {
         instruction: `You're healthy, with ${gold} gold. Nothing on your bench pairs up. Save or spend? Make your move, then press End the round.`,
         why: `It's the middle of stage ${s}, and you're on ${healthy} health.`,
-        hint: `Use the plan for stages 2 and 3: save toward ${rules.maxInterestGold} gold. Spend only on level ups that keep you on pace, and on cheap copies. Pay for those copies from the gold above your last full ${rules.interestPerGold}. Then press End the round.`,
+        hint: `Use the plan for stages 2 and 3: save toward ${rules.maxInterestGold} gold. Spend on level ups that keep you on pace, and on cheap copies. Pay for those copies from the gold above your last full ${rules.interestPerGold}. With high health and no pairs, a roll has no reason yet. Then press End the round.`,
         praise: "",
         done: () => false,
       },
@@ -967,16 +967,16 @@ function levelMoment(ctx: PracticeContext): Moment | null {
     frame: { stage: round },
     setup: { gold, level, xp, shop, bench, board, rerollShops },
   });
-  // Gold above the top interest step: it pays for the level and then a roll or two. Copies bought are not counted.
+  // Gold above the top interest step: it pays for the level, and the rest is best kept for level 8 and the big roll (a roll or two stays within it). Copies bought are not counted.
   const aboveTop = gold - rules.maxInterestGold;
-  const otherwise = " Rolling at your level wins instead when your board stays there on purpose, or when you're losing a lot of health.";
+  const otherwise = " Rolling at your level wins instead on a board that stays there on purpose, a long win streak worth keeping, pairs for your final board, or low health.";
   const pairPlan: PracticePlan = {
     ...common(95, pairs.map((unit) => ({ unit })), [[null, pairs[0]], [null, null, null, pairs[1]]]),
     tasks: [
       {
         instruction: `Your board is full. A second copy each of ${both} waits on your bench. Level up or roll? Make your move, then press End the round.`,
         why: `It's ${round}, when most players reach level ${level + 1}, and your board levels up as usual. You have ${gold} gold.`,
-        hint: `Use lesson 7's test. On a board that levels up, level on pace even without a perfect unit to add: pairs alone don't mean roll. One Buy XP reaches level ${level + 1}. After that, a roll or two with the gold above ${rules.maxInterestGold} is fine, and the big roll waits for level 8 in stage ${stageOf(usualRound(8))}.`,
+        hint: `Use lesson 7's test. On a board that levels up, level on pace even without a perfect unit to add: pairs alone don't mean roll. One Buy XP reaches level ${level + 1}. After that, keep the gold above ${rules.maxInterestGold} for level 8 and the big roll in stage ${stageOf(usualRound(8))}; a roll or two fits only if the pairs are units your final board keeps.`,
         praise: "",
         done: () => false,
       },
@@ -995,7 +995,7 @@ function levelMoment(ctx: PracticeContext): Moment | null {
         if (spent > aboveTop)
           return {
             well: `You reached level ${now.level} on pace, and one more unit fights.${copies}`,
-            notQuite: `You spent ${spent} gold on experience and rolls, more than the ${aboveTop} above ${rules.maxInterestGold}. After the level, that gold pays for a roll or two; more eats into the savings for level 8 and the big roll in stage ${stageOf(usualRound(8))}.`,
+            notQuite: `You spent ${spent} gold on experience and rolls, more than the ${aboveTop} above ${rules.maxInterestGold}. After the level, that gold is best kept for level 8 and the big roll in stage ${stageOf(usualRound(8))}, with a roll or two at most for pairs your final board keeps; more eats into those savings.`,
           };
         return {
           well: `You reached level ${now.level} on pace, and one more unit fights, while you keep the savings for level 8.${copies} Pairs alone don't call for a roll on a board that levels up, and they often finish in the big roll at 8.${otherwise}`,

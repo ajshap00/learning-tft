@@ -80,10 +80,10 @@ describe("Plan: the play style in one short line", () => {
   it("reroll: stays at its reroll level, rolls for the 3-stars and levels up only when the board needs more spaces", () => {
     const steps = run(base({ style: { raw: "2-Cost Reroll", kind: "reroll", carryCost: 2 }, rollLevel: 6, carryId: "C" }));
     expect(textOf(steps, "Plan")).toBe("A reroll board: stay at level 6 and roll there for 3-stars.");
-    expect(textOf(steps, "Middle")).toMatch(/^Roll for 3-star Unit C, then level up to 7\./);
+    expect(textOf(steps, "Middle")).toMatch(/^Slow roll for 3-star Unit C, then level up to 7\./);
     expect(textOf(steps, "Late")).not.toMatch(/level 7|up to 7/);
     const fits = run(base({ style: { raw: "2-Cost Reroll", kind: "reroll", carryCost: 2 }, rollLevel: 7, carryId: "C" }));
-    expect(textOf(fits, "Middle")).toMatch(/^Roll for 3-star Unit C\./);
+    expect(textOf(fits, "Middle")).toMatch(/^Slow roll for 3-star Unit C\./);
     expect(fits.map((s) => s.text).join(" ")).not.toMatch(/level up/);
     expect(textOf(run(base({ style: { raw: "2-Cost Reroll", kind: "reroll", carryCost: 2 }, carryId: "C" })), "Plan")).toBe(
       "A reroll board: stay at a low level and roll there for 3-stars.",

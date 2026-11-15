@@ -163,6 +163,7 @@
           "scene": {
             "plan": "reroll",
             "carryCost": 2,
+            "carryStars": 1,
             "highlight": "carry"
           },
           "question": "How do you spend this round?",

@@ -199,20 +199,26 @@ export const BOARD_REQUIRES = {
  * item overlaps between different carries run 0 to 3 of 3, and at 2 of 3 a
  * carry's items already fit the other carry; unit overlaps between main
  * boards run 0 to 5. A fast board at this board's level or lower is a pivot
- * for now ("With two rivals on {carry}, pivot to {board} at level 8,
- * keeping {items}."); one that needs more levels, or any fast board from a
- * reroll board, is long-term and says its condition ("Long-term, if you're
+ * for now, taken if this board's roll misses and said at the higher of the
+ * two boards' levels ("With two rivals on {carry}, pivot to {board} at level
+ * 8 if the roll misses, keeping {items}."; docs/rules/spending.md rule 3b;
+ * a carry no roll looks for says "if it stays 1-star"); one that needs more
+ * levels, or any fast board from a reroll board, is long-term and says its condition ("Long-term, if you're
  * healthy with gold for level 9: pivot to {board}, ..."). Over the word
  * budget only the reason after the board shrinks (the shared items by name,
  * then how many, then none), never "pivot to" or the board (owner's lead,
  * 2026-11-14).
  *
  * Stop: unless the pivot is for now, a line says when to stop chasing the
- * carry (the skip line's rivals; a 3-star carry while fewer than
- * `keepContestingCopies` copies are in hand) and who takes its items: a unit
- * whose own recommended items use `holderSharedItems` of the carry's top
- * items (lib/boards/when.ts `holderFact`), or with none, level and play the
- * strongest board with the items.
+ * carry and who takes its items: a unit whose own recommended items use
+ * `holderSharedItems` of the carry's top items (lib/boards/when.ts
+ * `holderFact`). A 3-star carry stops at two rivals whatever the copies, or
+ * at one while fewer than `keepContestingCopies` copies are in hand ("With
+ * two rivals on {carry}, or one and under 6 copies, stop and level: {holder}
+ * uses {items}."); with no holder, level and play the strongest board with
+ * the items. A 2-star carry is rolled as usual at two rivals, with the holder
+ * as the backup if the roll misses ("With two rivals on {carry}, {holder} is
+ * your backup if the roll misses: ..."; docs/rules/spending.md rule 3b).
  */
 export const BOARD_DECIDE = {
   commitItems: 2,
@@ -230,11 +236,11 @@ export const BOARD_DECIDE = {
    */
   pivotFieldsCarryFromCost: 3,
   /**
-   * Contest (lib/boards/when.ts `contestFact`): the fewest rivals at which every player's copies of a unit's star
-   * target leave no more than this share of its pool spare. Patch 18.6: a 1-cost 3-star skips at two rivals (27 of
-   * 30, 3 spare), a 2-cost 3-star at two (27 of 25), a 3-cost 3-star at one (18 of 18), a 4-cost 2-star at two (9 of
-   * 10, 1 spare) and a 5-cost 2-star at two (9 of 9); with one rival a 5-cost 2-star still leaves 3 of 9 (owner:
-   * 5-cost carries tolerate a contester).
+   * Contest for a 2-star target (lib/boards/when.ts `contestFact`): the fewest rivals at which every player's copies
+   * leave no more than this share of its pool spare. Patch 18.6: a 4-cost 2-star skips at two rivals (9 of 10, 1
+   * spare) and a 5-cost 2-star at two (9 of 9); with one rival a 5-cost 2-star still leaves 3 of 9 (owner: 5-cost
+   * carries tolerate a contester). A 3-star target at any cost is not judged by this share: one rival already makes
+   * it much harder (docs/rules/spending.md rule 3b), so it skips at one.
    */
   contestSpare: 0.1,
   /**

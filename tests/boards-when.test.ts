@@ -139,8 +139,9 @@ describe("When to play it: the box from the board's facts", () => {
       "SKIP No Bow by 4-2: neither core item is ready for the roll.",
       // The plan's own fallback: no upgrade asked for, only the roll it would otherwise save for.
       "SKIP Low on health at 3-2: play a 4-cost carry instead of saving for the 4-2 roll.",
-      // A 4-cost 2-star takes 3 of 10 copies: with two rivals, three 2-stars leave one spare (config contestSpare).
-      "SKIP Two or more rivals contest Unit E: three 2-stars need 9 of 10 copies.",
+      // Unit C is a 3-star on the board: one rival already makes it much harder (docs/rules/spending.md rule 3b), so it
+      // bears contest worse than the carry, a 4-cost 2-star that bears two rivals (config contestSpare).
+      "SKIP Another player contests Unit C: two 3-stars need 18 of 25 copies.",
     ]);
     expect(checkWhen(c, whenLines(c, whenSignals(c)))).toEqual([]);
   });
@@ -150,10 +151,10 @@ describe("When to play it: the box from the board's facts", () => {
     const box = whenLines(c, whenSignals(c));
     expect(box.play[0].parts).toEqual(["You need to ", { term: "stabilize", text: "stabilize" }, " early: this board rolls at 3-2, at level 6."]);
     const contest = box.skip.find((l) => l.signal.kind === "contested")!;
-    expect(contest.parts).toEqual(["Two or more rivals ", { term: "contested", text: "contest" }, " Unit C: three 3-stars need 27 copies, and only 25 exist."]);
+    expect(contest.parts).toEqual(["Another player ", { term: "contested", text: "contests" }, " Unit C: two 3-stars need 18 of 25 copies."]);
     const pivot = ctx({ pivot: { board: "b", name: "Bloom", items: ["blade", "string"], of: 3, units: 1, match: "items", rerolls: false, level: 8, when: "now" } });
     const lines = whenLines(pivot, whenSignals(pivot));
-    expect(lines.decide[1].parts).toEqual(["With two rivals on Unit E, ", { term: "pivot", text: "pivot" }, " to Bloom at level 8, keeping Big Blade and Long Bow."]);
+    expect(lines.decide[1].parts).toEqual(["With two rivals on Unit E, ", { term: "pivot", text: "pivot" }, " to Bloom at level 8 if the roll misses, keeping two items."]);
   });
 
   it("a fast board without dependencies: its gold and shop odds, which early units stay, contest judged for a 2-star carry, low health before the roll", () => {
@@ -196,12 +197,13 @@ describe("When to play it: the box from the board's facts", () => {
     expect(checkWhen(c, whenLines(c, whenSignals(c)))).toEqual([]);
   });
 
-  it("a board that rolls in stage 3 is how you stabilize; a 2-cost 3-star bears one rival", () => {
+  it("a board that rolls in stage 3 is how you stabilize; a 2-cost 3-star bears no rival", () => {
     const c = ctx({ ...spread }, reroll2);
     expect(texts(c)).toEqual([
       "PLAY You need to stabilize early: this board rolls at 3-2, at level 6.",
       "PLAY You open with Unit A, Unit B or Unit X: Unit A stays to the end.",
-      "SKIP Two or more rivals contest Unit C: three 3-stars need 27 copies, and only 25 exist.",
+      // docs/rules/spending.md rule 3b: one rival on a 3-star makes it much harder at any cost.
+      "SKIP Another player contests Unit C: two 3-stars need 18 of 25 copies.",
     ]);
     expect(checkWhen(c, whenLines(c, whenSignals(c)))).toEqual([]);
   });
@@ -364,9 +366,10 @@ describe("item, emblem and contest facts", () => {
 
   it("works out how many rivals a unit's star target bears from the shared pool", () => {
     const at = (cost: number, stars: number) => contestFact(ctx({}, { board: [u("Q", cost, [], stars), E], carryId: "E" }), "Q");
-    // Coordinator, 2026-11-14: rivals are the fewest that leave at most BOARD_DECIDE.contestSpare of the pool spare.
-    expect(at(1, 3)).toEqual({ stars: 3, need: 9, pool: 30, rivals: 2 });
-    expect(at(2, 3)).toEqual({ stars: 3, need: 9, pool: 25, rivals: 2 });
+    // A 3-star bears no rival at any cost (docs/rules/spending.md rule 3b). A 2-star: rivals are the fewest that leave at
+    // most BOARD_DECIDE.contestSpare of the pool spare (coordinator, 2026-11-14).
+    expect(at(1, 3)).toEqual({ stars: 3, need: 9, pool: 30, rivals: 1 });
+    expect(at(2, 3)).toEqual({ stars: 3, need: 9, pool: 25, rivals: 1 });
     expect(at(3, 3)).toEqual({ stars: 3, need: 9, pool: 18, rivals: 1 });
     expect(at(4, 1)).toEqual({ stars: 2, need: 3, pool: 10, rivals: 2 });
     expect(at(5, 1)).toEqual({ stars: 2, need: 3, pool: 9, rivals: 2 });
@@ -403,7 +406,7 @@ describe("checkWhen", () => {
 
   it("matches the gold, streak, saving and stabilizing lines to the board's style, plan and shop odds", () => {
     const r = ctx({ ...spread }, reroll2);
-    const contest: WhenSignal = { kind: "contested", units: ["C"], stars: 3, need: 9, pool: 25, rivals: 2 };
+    const contest: WhenSignal = { kind: "contested", units: ["C"], stars: 3, need: 9, pool: 25, rivals: 1 };
     expect(check(r, [{ kind: "econ", level: 6, cost: 2, odds: 40 }], [contest])).toEqual([expect.stringMatching(/only a fast board/)]);
     expect(check(r, [{ kind: "save", level: 6, through: 2 }], [contest])).toEqual([expect.stringMatching(/first roll is in stage 3/)]);
     expect(check(c, [{ kind: "streak", level: 8, at: "4-2", plan: false }], box.skip)).toEqual([expect.stringMatching(/only a level 9 board or a plan that streaks/)]);
@@ -415,7 +418,7 @@ describe("checkWhen", () => {
   });
 
   it("catches contest numbers the pool does not give, units off both boards, a fallback the plan lacks, kinds in the wrong list and item lines after the rest", () => {
-    expect(check(c, box.play, [{ kind: "contested", units: ["E"], stars: 2, need: 3, pool: 10, rivals: 3 }])).toEqual([expect.stringMatching(/bears worst are E/), expect.stringMatching(/pool numbers for E say 3 of 10 for a 2-star, 2 rivals/)]);
+    expect(check(c, box.play, [{ kind: "contested", units: ["E"], stars: 2, need: 3, pool: 10, rivals: 3 }])).toEqual([expect.stringMatching(/bears worst are C/), expect.stringMatching(/pool numbers for E say 3 of 10 for a 2-star, 2 rivals/)]);
     expect(check(c, [{ kind: "path", units: ["A", "Q"] }], box.skip)).toEqual(expect.arrayContaining([expect.stringMatching(/names Q/)]));
     expect(check(c, [{ kind: "path", units: ["A", "E"] }], box.skip)).toEqual([expect.stringMatching(/not an early unit/)]);
     expect(check(c, box.play, [{ kind: "losing", by: "3-2", then: "other-board" }])).toEqual([expect.stringMatching(/no such fallback/)]);
@@ -426,10 +429,10 @@ describe("checkWhen", () => {
   // Owner's brief, 2026-11-14: the heading already says which board it is, and a 2-star carry by 3-2 is not a baseline.
   it("caps the carry's name at once a list", () => {
     const named = whenLines(c, whenSignals(c));
-    named.skip[0] = { ...named.skip[0], text: "No Bow by 4-2: Unit E's core items are not ready for the roll." };
+    named.skip[0] = { ...named.skip[0], text: "No Bow by 4-2: Unit E's core items are not ready for Unit E's roll." };
     expect(checkWhen(c, named)).toEqual(["skip: names Unit E 2 times, over once"]);
     // A possessive counts too.
-    named.skip[0] = { ...named.skip[0], text: "No Bow by 4-2: neither core item is ready for Unit E's roll." };
+    named.skip[0] = { ...named.skip[0], text: "No Bow by 4-2: neither core item is ready for Unit E or Unit E's roll." };
     expect(checkWhen(c, named)).toEqual(["skip: names Unit E 2 times, over once"]);
   });
 
@@ -503,10 +506,10 @@ describe("commit and pivot lines", () => {
     // One item beside the copies, then the roll.
     expect(decide(c)).toEqual(["A few copies, components for Big Blade and no rival collecting: commit to the level 7 roll at 4-1."]);
     expect(checkWhen(c, whenLines(c, whenSignals(c)))).toEqual([]);
-    // A 2-cost 3-star bears one rival, so the commit line does too.
+    // A 2-cost 3-star bears no rival either (docs/rules/spending.md rule 3b), so the commit line tolerates none.
     const two = ctx({ ...spread }, reroll2);
-    expect(decide(two)).toEqual(["A few copies and at most one rival collecting: commit to the level 6 roll at 3-2."]);
-    expect(withDecide(two, [{ kind: "commit", unit: "C", rivals: 1, items: [], level: 6 }])).toEqual([expect.stringMatching(/the rivals it tolerates are not the skip line's/)]);
+    expect(decide(two)).toEqual(["A few copies and no rival collecting: commit to the level 6 roll at 3-2."]);
+    expect(withDecide(two, [{ kind: "commit", unit: "C", rivals: 2, items: [], level: 6 }])).toEqual([expect.stringMatching(/the rivals it tolerates are not the skip line's/)]);
     for (const line of [...decide(c), ...decide(two)]) expect(line).not.toMatch(/\d-star/);
   });
 
@@ -599,12 +602,14 @@ describe("commit and pivot lines", () => {
 
   it("writes a pivot for now with the skip line's rivals as its trigger, and a long-term one with its condition", () => {
     const all = ctx({ pivot: fact({ items: ["blade", "string", "plate"] }) });
-    expect(signalText(all, pivotSignal(all)!)).toBe("With two rivals on Unit E, pivot to Bloom at level 8, which uses the same items.");
+    // A 2-star search rolls as usual and pivots if the roll misses (docs/rules/spending.md rule 3b).
+    expect(signalText(all, pivotSignal(all)!)).toBe("With two rivals on Unit E, pivot to Bloom at level 8 if the roll misses, keeping your items.");
     const two = ctx({ pivot: fact() });
-    expect(signalText(two, pivotSignal(two)!)).toBe("With two rivals on Unit E, pivot to Bloom at level 8, keeping Big Blade and Long Bow.");
+    expect(signalText(two, pivotSignal(two)!)).toBe("With two rivals on Unit E, pivot to Bloom at level 8 if the roll misses, keeping two items.");
     expect(checkWhen(two, whenLines(two, whenSignals(two)))).toEqual([]);
     const units = ctx({ pivot: fact({ items: [], units: 5, match: "units" }) });
-    expect(signalText(units, pivotSignal(units)!)).toBe("With two rivals on Unit E, pivot to Bloom at level 8, keeping 5 of these units.");
+    // "keeping 5 of these units" would run over the budget beside the condition, so the reason goes.
+    expect(signalText(units, pivotSignal(units)!)).toBe("With two rivals on Unit E, pivot to Bloom at level 8 if the roll misses.");
     const later = ctx({ pivot: fact({ level: 9, when: "later" }) });
     expect(signalText(later, pivotSignal(later)!)).toBe("Long-term, if you're healthy with gold for level 9: pivot to Bloom, keeping Big Blade and Long Bow.");
     expect(checkWhen(later, whenLines(later, whenSignals(later)))).toEqual([]);
@@ -616,11 +621,11 @@ describe("commit and pivot lines", () => {
 
   it("keeps 'pivot to' and the board when the line runs long, shortening the reason and then dropping it", () => {
     const pivot = (name: string) => ctx({ pivot: fact({ name }) });
-    const count = pivot("Bloom with Thorn and Root");
-    expect(signalText(count, pivotSignal(count)!)).toBe("With two rivals on Unit E, pivot to Bloom with Thorn and Root at level 8, keeping two items.");
+    const count = pivot("Bloom Root");
+    expect(signalText(count, pivotSignal(count)!)).toBe("With two rivals on Unit E, pivot to Bloom Root at level 8 if the roll misses, keeping two items.");
     expect(checkWhen(count, whenLines(count, whenSignals(count)))).toEqual([]);
-    const bare = pivot("Bloom with Unit F and Unit H Too");
-    expect(signalText(bare, pivotSignal(bare)!)).toBe("With two rivals on Unit E, pivot to Bloom with Unit F and Unit H Too at level 8.");
+    const bare = pivot("Bloom with Thorn and Root");
+    expect(signalText(bare, pivotSignal(bare)!)).toBe("With two rivals on Unit E, pivot to Bloom with Thorn and Root at level 8 if the roll misses.");
     expect(checkWhen(bare, whenLines(bare, whenSignals(bare)))).toEqual([]);
     // A line that drops "pivot to" is reported.
     const two = pivot("Bloom");
@@ -631,7 +636,7 @@ describe("commit and pivot lines", () => {
 
   it("catches a pivot line with no fact behind it, one that claims the same items on a partial overlap, or one with the wrong kind", () => {
     const line: WhenSignal = { kind: "pivot", unit: "E", board: "b", name: "Bloom", items: ["blade", "string"], of: 3, sharedUnits: 1, match: "items", reason: "named", rivals: 2, when: "now", level: 8 };
-    expect(withDecide(ctx(), [line])).toEqual([expect.stringMatching(/no saved board fits the pivot rule/)]);
+    expect(withDecide(ctx(), [line])).toEqual(expect.arrayContaining([expect.stringMatching(/no saved board fits the pivot rule/)]));
     const two = ctx({ pivot: fact() });
     expect(withDecide(two, [{ ...line, items: ["blade", "string"], of: 2, reason: "count" }])).toEqual([expect.stringMatching(/the pivot rule picks/), expect.stringMatching(/only when all 3 are shared/)]);
     expect(withDecide(two, [{ ...line, when: "later" }])).toEqual(expect.arrayContaining([expect.stringMatching(/is a "now" pivot at level 8/)]));
@@ -646,7 +651,8 @@ describe("commit and pivot lines", () => {
       const c = ctx({ holderPool: pool, itemUsers: () => [] });
       // Unit E is a 4-cost: the 3-cost is cheaper, the one-item unit uses too few; level 8 shows 4-costs in 30% of slots.
       expect(holderFact(c)).toEqual({ unit: "H4", items: ["blade", "string"], onBoard: false });
-      expect(signalText(c, stopSignal(c)!)).toBe("With two rivals on Unit E, stop rolling for it: Unit H4 uses Big Blade and Long Bow.");
+      // A 2-star search rolls as usual with a backup (docs/rules/spending.md rule 3b); over the budget the items go first.
+      expect(signalText(c, stopSignal(c)!)).toBe("With two rivals on Unit E, Unit H4 is your backup if the roll misses.");
       expect(checkWhen(c, whenLines(c, whenSignals(c)))).toEqual([]);
     });
 
@@ -654,20 +660,21 @@ describe("commit and pivot lines", () => {
       const r = ctx({ holderPool: [...pool, holder("D2", 3, ["blade", "string"])], itemUsers: () => [] }, reroll3);
       // Unit D is the carry; Unit E (4-cost, on the board) does not use the items; H4 is off the board at level 7 (10% of slots).
       expect(holderFact(r)).toEqual({ unit: "H4", items: ["blade", "string"], onBoard: false });
-      // Over the budget "stop and level" shortens to "level up", so the items stay named.
-      expect(signalText(r, stopSignal(r)!)).toBe("With a rival on Unit D and under 6 copies, level up: Unit H4 uses Big Blade and Long Bow.");
+      // Two rivals stop it whatever the copies (docs/rules/spending.md rule 3b); over the budget "stop and level" shortens
+      // to "level up", then the items go from named to counted to none.
+      expect(signalText(r, stopSignal(r)!)).toBe("With two rivals on Unit D, or one and under 6 copies, level up: Unit H4 takes its items.");
       const onBoard = ctx({ holderPool: [...pool, holder("E", 4, ["blade", "string"])], itemUsers: () => [] }, reroll3);
       expect(holderFact(onBoard)).toEqual({ unit: "E", items: ["blade", "string"], onBoard: true });
       // On the board, but a 4-cost at level 7 is only at the 10% floor: the line says to level up to field it.
-      expect(signalText(onBoard, stopSignal(onBoard)!)).toBe("With a rival on Unit D and under 6 copies, level up: Unit E uses Big Blade and Long Bow.");
+      expect(signalText(onBoard, stopSignal(onBoard)!)).toBe("With two rivals on Unit D, or one and under 6 copies, level up: Unit E takes its items.");
       const rerollCarry = ctx({ holderPool: pool, itemUsers: () => [], rerollCarries: ["H4"] }, reroll3);
       expect(holderFact(rerollCarry)).toEqual({ unit: "L3", items: ["blade", "string"], onBoard: false });
       for (const c of [r, onBoard, rerollCarry]) expect(checkWhen(c, whenLines(c, whenSignals(c)))).toEqual([]);
     });
 
-    it("with no holder, says to level and play the strongest board with the items", () => {
+    it("with no holder, says to level and play the strongest board", () => {
       const r = ctx({ holderPool: [], itemUsers: () => [] }, { ...reroll2 });
-      expect(signalText(r, stopSignal(r)!)).toBe("With two rivals on Unit C and under 6 copies, stop, level and play your strongest board with the items.");
+      expect(signalText(r, stopSignal(r)!)).toBe("With two rivals on Unit C, or one and under 6 copies, level up and play your strongest board.");
       expect(checkWhen(r, whenLines(r, whenSignals(r)))).toEqual([]);
     });
 

@@ -21,9 +21,11 @@
  *   for the pairs can keep the streak (spending rule 4). The reasons add the
  *   one roll-down the table can't see: the plan's window ending with the carry
  *   still 1-star (spending rule 3).
- * - A leveling board (most boards: level on pace, big roll at level 8),
+ * - A leveling board (most boards: level on pace, big roll at level 8, or 9
+ *   for a 5-cost carry),
  *   before that big roll:
- *   - Medium health: level when a strong unit is ready; otherwise gold above
+ *   - Medium health: level when a strong unit is ready (once the level is
+ *     due, or a round early with gold above the top step); otherwise gold above
  *     the top interest step goes toward the next level or stays saved for the
  *     big roll, and below it, hold. Pairs alone don't call for a roll: they
  *     often finish at the big roll.
@@ -123,18 +125,18 @@ const REASONS: Record<RuleId, string> = {
   "reroll-slow": `Your board stays at its level on purpose to find copies of its cheap units, and your health can hold, so slow roll: each round, roll only the gold above ${TOP}, and your interest stays at its most. If your plan's window is ending with the carry still 1-star (late stage 3 for a 2-cost carry), roll down instead.`,
   "reroll-build": `Your board stays at its level on purpose, but you hold ${TOP} gold or less, so hold and let your interest build back up. Once you're over ${TOP}, roll the gold above it each round. If your plan's window is ending with the carry still 1-star, roll down now instead.`,
   "reroll-streak-roll": `Your board stays at its level on purpose and a long win streak is worth keeping, so roll a little for your pairs: a few rerolls at the level where your units are common can finish one and keep the streak. Then stop and build back over ${TOP}.`,
-  "mid-level": "With medium health and a strong unit ready for the board, leveling is a sure gain, because that unit makes your board better at once. If this is the level your board does its big roll at, roll after it too.",
-  "mid-tempo": `Your board levels up, and its big roll at level 8 is still ahead, so the gold above ${TOP} goes toward your next level or stays saved for that roll. Rolling it away now for pairs delays both, and pairs often finish at the big roll.`,
-  "mid-save": `Your board levels up, and with nothing ready to add and ${TOP} gold or less, hold: save toward your next level and the big roll at level 8. Medium health can pay for a loss while you build. If your next level is due now, buy it on pace, even below ${TOP}.`,
+  "mid-level": `With medium health and a strong unit ready for the board, level once your next level is due, or a round early with gold above ${TOP}: that unit makes your board better at once. If the level isn't due and you hold ${TOP} gold or less, hold and let medium health pay for a loss. If this is the level your board does its big roll at, roll after it too.`,
+  "mid-tempo": `Your board levels up, and the big roll (level 8, or 9 for a 5-cost carry) is still ahead, so the gold above ${TOP} goes toward your next level or stays saved for that roll. Rolling it away now for pairs delays both, and pairs often finish at the big roll.`,
+  "mid-save": `Your board levels up, and with nothing ready to add and ${TOP} gold or less, hold: save toward your next level and the big roll (level 8, or 9 for a 5-cost carry). Medium health can pay for a loss while you build. If your next level is due now, buy it on pace, even below ${TOP}.`,
   "high-streak-roll":
     "Your health is high and a long win streak is worth keeping, so roll a little for your pairs: a roll or two that finish an upgrade can keep the streak alive. Stop there, and keep enough gold to stay on your leveling pace.",
-  "high-streak-spare": `You're on a long win streak with nothing to finish, so put the gold above ${TOP} toward your next level, or keep it for the big roll at level 8: a bigger board helps keep the streak, and your interest stays at its most.`,
+  "high-streak-spare": `You're on a long win streak with nothing to finish, so put the gold above ${TOP} toward your next level, or keep it for the big roll (level 8, or 9 for a 5-cost carry): a bigger board helps keep the streak, and your interest stays at its most.`,
   "high-streak-hold": `You're on a long win streak, but with no pairs, nothing to add and no gold above ${TOP}, a roll or a level would buy little. Your high health can pay if the streak ends.`,
   "high-streak-level": "Your health is high, but a long win streak is worth keeping, so level and add the strong unit from your bench.",
   "high-spare-xp": `Your health is high and you hold more than ${TOP} gold, so spend the extra on experience and put the strong unit from your bench on the board. Your interest stays at its most.`,
-  "high-spare-tempo": `Your board levels up, and its big roll at level 8 is still ahead, so the gold above ${TOP} goes toward your next level or stays saved for that roll. Keeping your leveling pace keeps your board as big as the boards you meet, and pairs can wait for the big roll.`,
+  "high-spare-tempo": `Your board levels up, and the big roll (level 8, or 9 for a 5-cost carry) is still ahead, so the gold above ${TOP} goes toward your next level or stays saved for that roll. Keeping your leveling pace keeps your board as big as the boards you meet, and pairs can wait for the big roll.`,
   "high-unit-level": `Your health is high and a strong unit is ready for the board, so level once your next level is due, even if it takes you below ${TOP}: the unit makes your board better at once. If that level isn't due yet, your health can wait while your gold builds.`,
-  "high-hold": `Your health is high, so let it pay for a loss while your gold keeps earning interest toward your next level and the big roll at level 8. If your next level is due now, buy it on pace, even below ${TOP}.`,
+  "high-hold": `Your health is high, so let it pay for a loss while your gold keeps earning interest toward your next level and the big roll (level 8, or 9 for a 5-cost carry). If your next level is due now, buy it on pace, even below ${TOP}.`,
 };
 
 /** The rule that decides a situation, in the order the lesson gives them. */

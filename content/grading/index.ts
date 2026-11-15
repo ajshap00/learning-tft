@@ -22,7 +22,7 @@ export const AREA_INFO: Record<AreaKey, AreaInfo> = {
   levelling: {
     name: "Leveling",
     measures:
-      "Whether your final level matches how long you lasted, for the kind of board you played: reroll boards stay lower on purpose, boards made mostly of 4-cost and 5-cost units aim for level 9. Riot's record shows only your final level, not when you leveled.",
+      "Whether your final level matches how long you lasted, for the kind of board you played: reroll boards stay lower on purpose, boards made mostly of 4-cost and 5-cost units aim for level 9 late in the game. Riot's record shows only your final level, not when you leveled.",
     lessonId: "level-or-reroll",
   },
   upgrades: {
@@ -95,8 +95,8 @@ export const REPORT_COMMENTS: Record<AreaKey, { strong: string; steady: string; 
  * advice from the lesson; numbers stay in the lesson itself.
  */
 export const REPORT_TIPS: Record<AreaKey, string> = {
-  gold: "It depends on your health and the stage. Early on, save toward full interest and spend only to level on pace or on copies of units you'll keep. Once your health runs low, or from stage 5, spend: gold you hold when you're knocked out buys nothing.",
-  levelling: "It depends on your board. A board that levels up keeps on pace for its big roll in stage 4, and one built on 5-cost units goes on to level 9. A reroll board stays at its level until its 3-stars are done, then levels again. The lesson gives a pace for each.",
+  gold: "It depends on your health, the stage and your board. In stages 2 and 3, save toward full interest. Spend then on levels that keep you on pace, units that make your board stronger now, and a roll or two with a purpose, like a win streak worth keeping. A reroll board instead rolls the gold above full interest at its level. Once your health runs low, or from stage 5, spend: gold you hold when you're knocked out buys nothing. Keep it only for a level you'll buy next round.",
+  levelling: "It depends on your board. A board built on a 4-cost carry keeps on pace for its big roll at level 8 in stage 4, then levels to 9 in stage 5, sooner when its units are 2-star and gold is spare. One built on a 5-cost carry reaches 8 on pace, then goes on to level 9 before its big roll. A reroll board stays at its level until its 3-stars are done, it settles for 2-stars or its plan's round to level comes. It levels sooner if health gets low. The lesson gives a pace for each.",
   upgrades: "Buy copies of units you'll keep. Three copies join into a 2-star, which is far stronger than three separate units.",
   items: "Combine components as soon as they make an item a unit on your team can use; hold one back only while you're healthy and winning. Give damage items to one strong unit until it holds three.",
   positioning: "After a lost fight, check which side gave way first. If your front line fell fast, strengthen it; if it held but the enemy never fell, add damage.",
@@ -111,11 +111,11 @@ export const LEVEL_ADVICE = {
   /** A board that levels up, short of its level. */
   onPace: "try keeping your levels on pace for your board's big roll",
   /** A board of 4-cost and 5-cost units, short of level 9 late in the game. */
-  toNine: "try pushing on to level 9 once your carry and main tank are upgraded: 5-cost units show up far more often there",
+  toNine: "try pushing on to level 9 in stage 5, sooner once your carry and main tank are upgraded; a board built on a 5-cost carry gets there before its big roll, since 5-cost units are rare below 9",
   /** A reroll board, short of the level it rolls at. */
   rerollLevel: "try reaching the level your reroll board rolls at on time",
   /** A reroll board, short of the levels that come after its rolling. */
-  afterReroll: "try leveling again once your reroll units are 3-star",
+  afterReroll: "try leveling again once your reroll units are 3-star or you settle for 2-stars, or on your plan's own rounds to level",
 } as const;
 
 /** Lesson for a near-empty final board: it teaches that your level is how many units you can field. */

@@ -29,7 +29,7 @@ const PLAN: { stage: string; title: string; why: string; steps: string[] }[] = [
     why: "Why: gold saved early earns interest in every round still to come, and items help in every fight.",
     steps: [
       "Combine components into finished items.",
-      `Save toward ${rules.maxInterestGold} gold. Spend on level ups that keep you on pace, and on cheap copies from the gold above your last full ${rules.interestPerGold}.`,
+      `Save toward ${rules.maxInterestGold} gold. Spend on level ups that keep you on pace, and on cheap copies from the gold above your last full ${rules.interestPerGold}. Health getting low? Spend to stop the losses.`,
       `Pick an augment at ${rules.augmentRounds.split(",")[0]}.`,
     ],
   },
@@ -39,7 +39,7 @@ const PLAN: { stage: string; title: string; why: string; steps: string[] }[] = [
     why: "Why: your level decides how many units fight and which unit costs the shop offers you.",
     steps: [
       `Reach level 6 around ${AT.level6Round}, and 7 around ${AT.level7Round}.`,
-      "Keep saving, except for level ups that keep you on pace. Health getting low? Spend to stop the losses.",
+      "Keep saving, except for level ups on pace, or a roll or two for a long win streak or pairs your final board keeps. Health getting low? Spend to stop the losses.",
       "Choose your carry, and sell early holders to free their items for it.",
     ],
   },
@@ -49,7 +49,7 @@ const PLAN: { stage: string; title: string; why: string; steps: string[] }[] = [
     why: "Why: each stage makes a lost fight cost more, so this is where saved gold becomes a stronger team.",
     steps: [
       `Reach level 8 around ${AT.level8Round}, then roll your savings. A 5-cost carry waits for level 9.`,
-      "Upgrade your carry and main tank to 2 stars first.",
+      "Roll until your carry and main tank are 2 stars and the board can win, then stop and save again.",
       "Look at other boards: who wants the same units?",
     ],
   },

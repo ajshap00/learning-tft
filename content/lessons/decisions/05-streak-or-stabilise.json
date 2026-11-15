@@ -95,8 +95,8 @@
   ],
   "inGame": [
     "Scout at the start of each stage, because that's when other players level and roll.",
-    "A win streak of {{streakStep1Length}} or more is worth a little gold to protect. A single win is not.",
-    "On a loss streak, decide in advance which round you'll spend, often the start of stage 4 or a round earlier.",
+    "A long win streak can be worth a roll or two when pairs of units you'll keep could finish and help keep it. A short one rarely is.",
+    "On a loss streak, decide in advance which round you'll spend, often the start of stage 4 at medium health.",
     "If your health drops faster than you planned, spend now rather than waiting for the planned round.",
     "Next game, before you spend to protect a streak, name the two players you're most likely to meet and compare boards."
   ],

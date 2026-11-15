@@ -55,8 +55,9 @@ export function LevelGuide({
         Find your level, then read across to how your game is going. When you&apos;re winning a lot, you can level a
         little earlier to keep the streak going. When you&apos;re losing a lot, keep the streak gold while your health
         allows, then spend a round earlier than everyone else in stage 4, or sooner if your health drops, because you
-        need to win most of those fights to catch up. On a reroll plan, stay at your chosen level until most of your
-        3-star units are done, and only then level up.
+        need to win most of those fights to catch up. On a reroll plan, stay at your chosen level until your 3-star
+        units are done or you settle for 2-stars, or until your plan&apos;s round to level comes (where its line
+        below names one), and level sooner if your health gets low.
       </p>
       {learn}
       <ul className="mt-4 grid max-w-prose list-none gap-2 p-0 text-base">
@@ -125,7 +126,8 @@ export function LevelGuide({
           <h3 className="mt-6 text-xl">Reroll plans</h3>
           <p className="mt-1 text-sm text-ink-muted">
             Staying at a low level to get cheap units to 3 stars. While you&apos;re healthy, roll only the gold above{" "}
-            {rules.maxInterestGold}; roll down when your health gets low.
+            {rules.maxInterestGold}; roll down when your health gets low, or when the plan&apos;s window is closing and
+            your carry is still 1-star.
           </p>
           <ul className="mt-3 grid list-none gap-2 p-0">
             {levelling.reroll.map((plan) => (

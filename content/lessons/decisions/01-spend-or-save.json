@@ -147,7 +147,7 @@
     "After a game, look back at your health in stage 3 and ask whether you spent at the right time.",
     "Next game, before you spend, name your health as high, medium or low, count your pairs and check your bench for a strong unit ready for the board."
   ],
-  "mistake": "Rolling away the gold above {{maxInterestGold}} at level 6 for pairs, on a board that levels, delays levels 7 and 8 and shrinks your big roll. That gold isn't spare: it keeps your levels on pace and pays for the roll at 8. Roll early only for a reason, such as low health or a reroll board.",
+  "mistake": "Rolling away the gold above {{maxInterestGold}} at level 6 for pairs, on a board that levels, delays levels 7 and 8 and shrinks your big roll. That gold isn't spare: it keeps your levels on pace and pays for the roll at 8. Roll early only for a reason, such as low health, a reroll board, a long win streak worth keeping, or pairs of units your final board keeps.",
   "recap": [
     "Every loss while you hold spends health, so the more health you have, the longer holding gold or components can pay.",
     "Rolling is never guaranteed and pays best with pairs; leveling is certain and stops you falling behind other players.",

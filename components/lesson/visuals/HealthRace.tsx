@@ -13,6 +13,7 @@ import {
   knockedOutThisRound,
   playRound,
   raceHeadline,
+  raceLevel,
   raceRound,
   startRace,
   type RacePlayer,
@@ -21,10 +22,6 @@ import {
 import { focusRegion } from "@/lib/lessons/focus-regions";
 import { Delta, TickNumber, flash } from "./Change";
 import { Scene, Stage, StageButton } from "./Stage";
-
-/** Each player's level at the start; everyone gains a level every two rounds (made up). */
-const START_LEVELS = [4, 4, 3, 4, 3, 3, 4, 3];
-const MAX_LEVEL = 9;
 
 /** The why under the headline: the damage rule for your loss, or what a place means. */
 function caption(state: RaceState): string {
@@ -192,7 +189,7 @@ export function HealthRace({ alt, pictures = [] }: { alt: string; pictures?: (st
             const hit = state.hits[p.name];
             const isOut = p.place !== null && p.place > 1 && p.health <= rules.eliminatedAtHealth;
             const winner = p.place === 1;
-            const level = Math.min(MAX_LEVEL, (START_LEVELS[i] ?? 3) + Math.floor(state.round / 2));
+            const level = raceLevel(i, state.round);
             const next = p.name === state.opponent;
             const share = Math.max(0, p.health) / rules.startingHealth;
             const before = hit ? Math.min(1, (p.health + hit) / rules.startingHealth) : share;

@@ -183,10 +183,11 @@
           "title": "Medium health in stage 3",
           "setup": [
             "It's 3-5 and your health is medium after several losses.",
+            "Your board stays at level 6 to roll for its 2-cost carry, and the carry is still 1-star, late in stage 3 for that plan.",
             "Your early losses cost little, but a stage 3 loss now costs {{stageDamage}} plus {{playerDamagePerUnit}} for each enemy unit left standing."
           ],
           "state": { "stage": "3-5", "health": 50, "gold": 22, "level": 6, "xp": 12, "results": "LLLLLLWL" },
-          "scene": { "plan": "reroll", "carryCost": 2 },
+          "scene": { "plan": "reroll", "carryCost": 2, "carryStars": 1 },
           "question": "How do you treat the coming fights?",
           "options": [
             {
@@ -217,7 +218,7 @@
             "Keeping your health now gives you room to reach the top {{topPlacementCutoff}} later."
           ],
           "changes": [
-            { "if": "With high health", "then": "You can afford a few more losses while your team grows, but don't wait long, because losses keep getting costlier." },
+            { "if": "With high health", "then": "Still strengthen it now: this plan's window ends with stage 3 whatever your health. High health only lets you stop sooner and rebuild your interest." },
             { "if": "With low health", "then": "Every fight matters now, because one or two heavy losses could knock you out." }
           ],
           "figure": { "kind": "health", "show": "loss", "stage": 3, "survivors": 4, "health": 50 }

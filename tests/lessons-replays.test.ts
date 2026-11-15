@@ -347,7 +347,7 @@ const CLAIMS: Record<string, (v: Seen, s: LessonScenario) => boolean> = {
   // how-you-win
   "how-you-win-r1-early-losses": (v) => v.pieces.length === 4 && v.pairs.length === 0 && !v.waiting,
   "how-you-win-r2-five-left": (v, s) => v.pieces.length === 9 && s.state.health - (10 + 4) > 0 && s.state.health - 2 * (10 + 4) <= 0,
-  "how-you-win-r3-dearer-losses": (v) => v.pieces.length === 6 && v.pairs.length === 0,
+  "how-you-win-r3-dearer-losses": (v) => v.pieces.length === 6 && v.pairs.length === 0 && v.carry?.cost === 2 && v.carry.stars === 1,
   // game-flow
   "game-flow-r1-early-pick": (v) => v.carry?.items === 2 && Math.max(...v.pieces.map((p) => p.items)) === 2,
   "game-flow-r2-augment-fit": (v) => onTraits(v).length >= 1,

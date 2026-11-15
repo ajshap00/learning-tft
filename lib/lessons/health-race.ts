@@ -1,6 +1,7 @@
 import rules from "@/data/rules.json";
 import { lossDamage } from "@/lib/game/player-damage";
 import { ordinal } from "@/lib/format";
+import { getLevelling, roundKey, type LevelRow } from "@/lib/levelling";
 
 /**
  * The made-up game behind the first lesson's player list: eight players lose
@@ -45,6 +46,27 @@ export const RACE_ROUNDS = ["2-1", "2-5", "3-2", "3-5", "4-2", "4-5", "5-2", "5-
 export function raceRound(round: number): { name: string; stage: number } {
   const name = RACE_ROUNDS[Math.min(Math.max(round, 1), RACE_ROUNDS.length) - 1];
   return { name, stage: Number(name.split("-")[0]) };
+}
+
+/** A leveling pace: one of the timing columns in data/levelling.json. */
+export type LevelPace = keyof Omit<LevelRow, "level">;
+
+/** Each player's leveling pace, in the order You, then OPPONENTS (made up, so the levels differ a little). */
+const PACES: LevelPace[] = ["mixed", "winning", "losing", "mixed", "winning", "losing", "mixed", "losing"];
+
+/**
+ * Player `index`'s level at race round `round`: the highest level whose usual
+ * round on that player's pace has come (data/levelling.json `normal` rows, the
+ * first round of a range). Before the first row's round, one level below it.
+ */
+export function raceLevel(index: number, round: number): number {
+  const rows = getLevelling().normal;
+  const pace = PACES[index] ?? "mixed";
+  let level = rows[0].level - 1;
+  if (round < 1) return level;
+  const now = roundKey(raceRound(round).name);
+  for (const row of rows) if (roundKey(row[pace]) <= now) level = row.level;
+  return level;
 }
 
 /**

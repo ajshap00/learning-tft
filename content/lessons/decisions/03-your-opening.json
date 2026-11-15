@@ -6,12 +6,12 @@
   "title": "Your opening: win or save?",
   "subtitle": "Finding a team plan, your first item, and whether to play for wins.",
   "icon": "dawn",
-  "goal": "read your opening and choose whether to play for wins or save and accept some losses.",
+  "goal": "read your opening and choose whether to play for wins or save gold while you play your strongest board.",
   "buildsOn": [
     "streaks"
   ],
   "visual": "opening-check",
-  "visualAlt": "A recommended board's opening drawn like the game. It shows a small board with its early units, components on the bench, three augment kinds as plain cards and four switches for the win-streak checklist. The answer, play for wins or save and accept some losses, shows with its reason and what each choice sets up.",
+  "visualAlt": "A recommended board's opening drawn like the game. It shows a small board with its early units, components on the bench, three augment kinds as plain cards and four switches for the win-streak checklist. The answer, play for wins or save gold while playing your strongest board, shows with its reason and what each choice sets up.",
   "pictureTask": "Tick and untick the four boxes, and watch how the answer and what it sets up change.",
   "sections": [
     {
@@ -78,8 +78,8 @@
       "heading": "Check before you commit",
       "lines": [
         "Say it's 2-3. You have an item on a 2-star unit and some upgrades, and you won both fights this stage with units to spare.",
-        "That's three boxes, so scout before you commit. If the next opponents look beatable, every box is ticked, so play for wins with a small spend, like a roll or two for a pair. Keep the rest of your gold saving toward your levels.",
-        "If they look stronger, save for now and scout again, because a win streak you can't keep pays little."
+        "That's three boxes, so scout before you commit. If the next opponents look beatable, every box is ticked, so play for wins with your strongest board. If the streak grows long and a pair of a unit you'll keep could finish, a roll or two can help keep it. Keep the rest of your gold saving toward your levels.",
+        "If they look stronger, keep saving while you play your strongest board, and scout again, because a win streak you can't keep pays little."
       ],
       "figure": {
         "kind": "checklist",

@@ -55,7 +55,7 @@
         "A common mistake is spending every coin each round, which leaves you on a few gold and earning no interest at all.",
         "Keep some back instead: holding {{maxInterestGold}} gold pays +{{maxInterest}} gold of interest every round on top of your income.",
         "For most boards, the big spending comes later: one big round of rerolls in stage 4, then spending freely from stage 5, as lessons 7 and 9 show. Plans built on cheap units roll earlier.",
-        "Until then, spend on two things: experience to level on pace, and cheap copies of units you'll keep, paid from the gold above your last full {{interestPerGold}}."
+        "Until then, spend mostly on experience to level on pace, and on copies of units you'll keep, paid from the gold above your last full {{interestPerGold}}. A roll needs a reason, like a long win streak worth keeping."
       ],
       "figure": {"kind": "gold", "show": "interest", "gold": 6}
     }

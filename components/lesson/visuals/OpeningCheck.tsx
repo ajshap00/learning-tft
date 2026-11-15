@@ -62,7 +62,7 @@ const START: Check = {
  * the item is one the guide gives its item holder), item parts on the bench,
  * the three augment kinds as plain cards. Four switches,
  * straight under the picture, set the win-streak checklist; the picture answers "Play for wins" or
- * "Save and accept some losses" with the reason (lib/lessons/opening-check.ts)
+ * "Save gold, play your strongest board" with the reason (lib/lessons/opening-check.ts)
  * and shows what each choice sets up. Study material, never live advice.
  */
 export function OpeningCheck({ alt, example, parts }: { alt: string; example: ExampleBoard | null; parts: ItemView[] }) {

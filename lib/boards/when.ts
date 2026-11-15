@@ -188,13 +188,15 @@ export type WhenSignal =
   /**
    * Commit: for a carry the plan takes to 3 stars, a few copies with fewer rivals than `rivals` (the carry's
    * `contestFact`) collecting them (`unit`); the emblem the board depends on; parts for the carry's most recommended
-   * items when it depends on an item part; then the roll (`level`, `at`) as far as fits.
+   * items when it depends on an item part; then the roll (`level`, `at`) as far as fits, said as a slow roll when the
+   * plan's roll is one (`slow`).
    */
-  | { kind: "commit"; unit?: string; rivals?: number; emblem?: string; items: string[]; level?: number; at?: string }
+  | { kind: "commit"; unit?: string; rivals?: number; emblem?: string; items: string[]; level?: number; at?: string; slow?: true }
   /**
    * Stop: when contest makes the carry no longer worth chasing (the skip line's rivals; for a 3-star carry, while you
-   * hold fewer than `keep` copies), stop rolling for it: give its items to `holder` (`holderFact`), naming the items
-   * it uses as far as fits (`reason`), or with no holder, level and play your strongest board around the items.
+   * hold fewer than `keep` copies), stop rolling for it and give its items to `holder` (`holderFact`); a 2-star carry
+   * (`reroll` false) is rolled as usual with `holder` as the backup if the roll misses (docs/rules/spending.md rule 3b).
+   * Either names the items it uses as far as fits (`reason`), or with no holder, play your strongest board around them.
    */
   | { kind: "stop"; unit: string; rivals: number; keep?: number; holder?: string; items: string[]; onBoard?: boolean; level?: true; short?: true; reroll: boolean; reason: PivotReason }
   /**
@@ -275,13 +277,14 @@ function planRounds(ctx: WhenContext): Set<string> {
 /** The round the plan reaches a level, or undefined. */
 const levelRound = (ctx: WhenContext, level: number) => planSteps(ctx).flatMap(({ step }) => (step.do === "level" && step.to === level && step.at ? [step.at] : []))[0];
 
-type Roll = { level: number; at?: string; stage: number; units: string[] };
+/** `slow`: a slow roll (only the gold above the interest cap), not a roll-down. */
+type Roll = { level: number; at?: string; stage: number; units: string[]; slow?: true };
 
 /** A roll step as the box needs it: its round (its own, or when the plan reaches its level) and the stage it falls in. */
-function toRoll(ctx: WhenContext, key: StageKey, step: { level: number; at?: string; for: { unit: string }[] }): Roll {
+function toRoll(ctx: WhenContext, key: StageKey, step: { level: number; at?: string; slow?: true; for: { unit: string }[] }): Roll {
   const at = step.at ?? levelRound(ctx, step.level);
   const stage = at && stageOf(at) >= STAGE_NUMBER[key] ? stageOf(at) : STAGE_NUMBER[key];
-  return { level: step.level, ...(at && stageOf(at) === stage ? { at } : {}), stage, units: [...new Set(step.for.map((t) => t.unit))] };
+  return { level: step.level, ...(at && stageOf(at) === stage ? { at } : {}), stage, units: [...new Set(step.for.map((t) => t.unit))], ...(step.slow ? { slow: true as const } : {}) };
 }
 
 /** The plan's first roll, or null. */
@@ -290,10 +293,16 @@ function firstRoll(ctx: WhenContext): Roll | null {
   return found && found.step.do === "roll" ? toRoll(ctx, found.key, found.step) : null;
 }
 
-/** A fast board's level (its style's, else 8) and the plan's roll there (else its first roll). */
+/** Whether a roll of the plan looks for the carry (a key carry is bought copy by copy instead). */
+const carryRolled = (ctx: WhenContext) => planSteps(ctx).some(({ step }) => step.do === "roll" && step.for.some((f) => f.unit === ctx.tipInput.carryId));
+
+/** A fast board's big roll: the plan's roll for its carry, else its roll at the style's level (else 8), else its first roll. */
 function fastRoll(ctx: WhenContext): Roll | null {
   const level = ctx.tipInput.style?.level ?? 8;
-  const found = planSteps(ctx).find(({ step }) => step.do === "roll" && step.level === level);
+  const steps = planSteps(ctx);
+  const found =
+    steps.find(({ step }) => step.do === "roll" && step.for.some((t) => t.unit === ctx.tipInput.carryId)) ??
+    steps.find(({ step }) => step.do === "roll" && step.level === level);
   return found && found.step.do === "roll" ? toRoll(ctx, found.key, found.step) : firstRoll(ctx);
 }
 
@@ -381,13 +390,15 @@ export const MAX_CONTEST_RIVALS = 2;
 /**
  * How much contest a unit bears, from the shared pool: a 3-star (a unit the
  * plan rolls to 3 stars or the board shows at 3) needs `copiesForThreeStar`
- * copies, any other key unit a 2-star's `copiesToUpgrade`. Rivals chasing the
- * same target each take as many; `rivals` is the fewest that leave you no
- * spare copies (rivals x need >= pool - need). A 3-cost 3-star (9 of 18)
- * cannot bear one rival; a 2-cost 3-star (9 of 25) bears one; a 4-cost 2-star
- * (3 of 10) bears two. Null when it would take more than `MAX_CONTEST_RIVALS`
- * rivals: that many players on one unit does not happen, so no line (skip,
- * stop, commit or pivot) is built on it.
+ * copies, any other key unit a 2-star's `copiesToUpgrade`. A 3-star target
+ * bears no rival at any cost: one rival makes it much harder, so you race
+ * only with clearly more copies (docs/rules/spending.md rule 3b). For a
+ * 2-star, rivals chasing it each take as many; `rivals` is the fewest that
+ * leave you no spare copies (rivals x need >= pool - need): a 4-cost 2-star
+ * (3 of 10) bears two, since one rival barely changes a 2-star search. Null
+ * when it would take more than `MAX_CONTEST_RIVALS` rivals: that many players
+ * on one unit does not happen, so no line (skip, stop, commit or pivot) is
+ * built on it.
  */
 export function contestFact(ctx: WhenContext, id: string): { stars: 2 | 3; need: number; pool: number; rivals: number } | null {
   const unit = ctx.tipInput.board.find((u) => u.id === id);
@@ -395,6 +406,8 @@ export function contestFact(ctx: WhenContext, id: string): { stars: 2 | 3; need:
   const need = stars === 3 ? ctx.tipInput.copiesForThreeStar : ctx.copiesToUpgrade;
   const pool = unit ? ctx.pool[unit.cost - 1] : undefined;
   if (!need || !pool || pool <= need) return null;
+  // One rival on a 3-star target already makes it much harder: race only with clearly more copies (docs/rules/spending.md rule 3b).
+  if (stars === 3) return { stars, need, pool, rivals: 1 };
   let rivals = 1;
   while (pool - (rivals + 1) * need > BOARD_DECIDE.contestSpare * pool) rivals++;
   if (rivals > MAX_CONTEST_RIVALS) return null;
@@ -451,7 +464,7 @@ export function commitSignal(ctx: WhenContext): WhenSignal | null {
   const without = [level ? { level } : null, {}].filter((r) => r !== null);
   const tries: WhenSignal[] = [];
   const add = (rolls: object[], from: number, to: number) => {
-    for (const r of rolls) for (let n = from; n >= to; n--) tries.push({ kind: "commit", ...unit, ...emblem, items: items.slice(0, n), ...r });
+    for (const r of rolls) for (let n = from; n >= to; n--) tries.push({ kind: "commit", ...unit, ...emblem, items: items.slice(0, n), ...r, ...(roll?.slow ? { slow: true as const } : {}) });
   };
   const least = "unit" in unit || emblemId ? 0 : 1;
   add(withRound, items.length, Math.min(1, items.length));
@@ -540,7 +553,9 @@ export function pivotFact(from: PivotBoard, boards: PivotBoard[]): PivotFact | n
   const best = scored[0];
   if (!best) return null;
   const when: PivotFact["when"] = !from.rerolls && !best.b.rerolls && (best.b.carryLevel ?? 99) <= (from.level ?? 0) ? "now" : "later";
-  return { board: best.b.id, name: best.b.name, items: best.items, of: from.items.length, units: best.units, match: best.match, rerolls: best.b.rerolls, level: best.b.carryLevel, when };
+  // A pivot for now happens when this board's own roll misses, so at the higher of the two levels (a 5-cost board misses at 9).
+  const level = when === "now" && best.b.carryLevel !== null ? Math.max(best.b.carryLevel, from.level ?? 0) : best.b.carryLevel;
+  return { board: best.b.id, name: best.b.name, items: best.items, of: from.items.length, units: best.units, match: best.match, rerolls: best.b.rerolls, level, when };
 }
 
 /**
@@ -602,10 +617,12 @@ export function holderFact(ctx: WhenContext): HolderFact | null {
 /**
  * The stop line, or null when the pivot line already says what to do now:
  * the skip line's rivals on the carry (and, for a 3-star carry, fewer than
- * `BOARD_DECIDE.keepContestingCopies` copies in hand), then stop rolling for
- * it and give its items to `holderFact`'s unit, naming the items it uses as
- * far as fits; with no holder, level and play your strongest board around
- * the items (owner's brief, 2026-11-14: sometimes that is the right advice).
+ * `BOARD_DECIDE.keepContestingCopies` copies in hand), then for a 3-star
+ * carry stop rolling for it and give its items to `holderFact`'s unit; for a
+ * 2-star carry roll as usual with that unit as the backup if the roll misses
+ * (docs/rules/spending.md rule 3b). Either names the items it uses as far as
+ * fits; with no holder, play your strongest board around the items (owner's
+ * brief, 2026-11-14: sometimes that is the right advice).
  */
 export function stopSignal(ctx: WhenContext): WhenSignal | null {
   if (ctx.pivot?.when === "now" && pivotSignal(ctx)) return null;
@@ -616,14 +633,14 @@ export function stopSignal(ctx: WhenContext): WhenSignal | null {
   const holder = holderFact(ctx);
   const base = { kind: "stop" as const, unit: t.carryId, rivals, ...(reroll ? { keep: BOARD_DECIDE.keepContestingCopies } : {}), reroll };
   const tries: WhenSignal[] = holder
-    ? (["named", "short", "count"] as const).map((r) => ({
+    ? (["named", "short", "count", "count-short", "none"] as const).map((r) => ({
         ...base,
         holder: holder.unit,
         items: holder.items.slice(0, 2),
         onBoard: holder.onBoard,
         ...(holder.level ? { level: true as const } : {}),
-        reason: r === "short" ? ("named" as const) : r,
-        ...(r === "short" ? { short: true as const } : {}),
+        reason: r === "short" ? ("named" as const) : r === "count-short" ? ("count" as const) : r,
+        ...(r === "short" || r === "count-short" || r === "none" ? { short: true as const } : {}),
       }))
     : [];
   tries.push({ ...base, items: [], reason: "none" });
@@ -667,8 +684,9 @@ function partDeadline(ctx: WhenContext): string | undefined {
 /**
  * The units whose contest the board bears worst: of the carry and every unit
  * the plan takes to 3 stars (coordinator, 2026-11-14), those with the fewest
- * rivals (`contestFact`), sharing one pool, star target and threshold; the
- * carry first, then in board order.
+ * rivals (`contestFact`) and, among those, the smallest pool (a 3-cost
+ * 3-star leaves no spare copy where a 2-cost one leaves some), sharing one
+ * pool, star target and threshold; the carry first, then in board order.
  */
 export function contestUnits(ctx: WhenContext): { units: string[]; fact: { stars: 2 | 3; need: number; pool: number; rivals: number } } | null {
   const t = ctx.tipInput;
@@ -678,7 +696,7 @@ export function contestUnits(ctx: WhenContext): { units: string[]; fact: { stars
     return f ? [{ id, f }] : [];
   });
   if (facts.length === 0) return null;
-  const worst = facts.reduce((a, b) => (b.f.rivals < a.f.rivals ? b : a));
+  const worst = facts.reduce((a, b) => (b.f.rivals < a.f.rivals || (b.f.rivals === a.f.rivals && b.f.pool < a.f.pool) ? b : a));
   const same = facts.filter((x) => x.f.rivals === worst.f.rivals && x.f.pool === worst.f.pool && x.f.stars === worst.f.stars && x.f.need === worst.f.need);
   return { units: same.map((x) => x.id), fact: worst.f };
 }
@@ -820,20 +838,32 @@ function markedText(ctx: WhenContext, c: WhenSignal): string {
     }
     case "commit": {
       const held = [...(c.emblem ? [article(itemName(c.emblem))] : []), ...(c.items.length > 0 ? [`components for ${listWords(c.items.map(itemName))}`] : [])];
-      const allowed = (c.rivals ?? 1) - 1;
-      const rivals = allowed === 0 ? "no rival collecting" : `at most ${count(allowed)} ${allowed === 1 ? "rival" : "rivals"} collecting`;
-      const lead = c.unit ? cap(listWords(["a few copies", ...held, rivals])) : `You hold ${listWords(held)}`;
-      const roll = c.level && c.at ? `the level ${c.level} roll at ${c.at}` : c.at ? `the ${c.at} roll` : c.level ? `the level ${c.level} roll` : "this board";
+      // Copies are asked only of a 3-star carry, which bears no rival (`contestFact`, rule 3b).
+      const lead = c.unit ? cap(listWords(["a few copies", ...held, "no rival collecting"])) : `You hold ${listWords(held)}`;
+      // A slow roll is said as one, so the line never reads as a roll-down (docs/rules/spending.md rule 3).
+      const roll = c.slow
+        ? c.level && c.at ? `slow rolling at level ${c.level} from ${c.at}` : c.at ? `slow rolling from ${c.at}` : c.level ? `slow rolling at level ${c.level}` : "this board"
+        : c.level && c.at ? `the level ${c.level} roll at ${c.at}` : c.at ? `the ${c.at} roll` : c.level ? `the level ${c.level} roll` : "this board";
       return `${lead}: commit to ${roll}.`;
     }
     case "stop": {
       // The skip line's threshold: as many rivals as leave no spare copy; a 3-star carry close to done is still worth it.
       const rivals = c.rivals === 1 ? "a rival" : `${count(c.rivals)} rivals`;
-      const trigger = `With ${rivals} on ${unitName(c.unit)}${c.keep ? ` and under ${c.keep} copies` : ""}`;
-      if (!c.holder) return `${trigger}, ${c.reroll ? "stop, level" : "stop rolling for it"} and play your strongest board with the items.`;
-      const floor = c.holder ? (shopShare(ctx, rollLevelOf(ctx) ?? 0, [...(ctx.holderPool ?? [])].find((u) => u.id === c.holder)?.cost ?? 0) ?? 0) <= BOARD_WHEN.econMinShare : false;
+      // A 3-star carry: two rivals means stop whatever the copies, one rival only while you hold too few (rule 3b).
+      const trigger = c.keep ? `With two rivals on ${unitName(c.unit)}, or one and under ${c.keep} copies` : `With ${rivals} on ${unitName(c.unit)}`;
+      // A carry no roll looks for (bought copy by copy while leveling) misses by staying 1-star.
+      const rolled = carryRolled(ctx);
+      if (!c.holder) return c.reroll ? `${trigger}, level up and play your strongest board.` : `${trigger}, ${rolled ? "roll as usual; if it misses" : "keep buying copies; if it stays 1-star"}, play your strongest board with the items.`;
+      // A 2-star search is rolled as usual, with the holder as the backup if it misses (docs/rules/spending.md rule 3b).
+      if (!c.reroll) {
+        const uses = c.reason === "named" ? listWords(c.items.map(itemName)) : `${count(c.items.length)} of the carry's items`;
+        const backup = `${trigger}, ${c.level ? `level up for ${unitName(c.holder)}` : `${unitName(c.holder)} is your backup`} ${rolled ? "if the roll misses" : "if it stays 1-star"}`;
+        return c.reason === "none" ? `${backup}.` : `${backup}: it uses ${uses}.`;
+      }
+      const floor = (shopShare(ctx, rollLevelOf(ctx) ?? 0, [...(ctx.holderPool ?? [])].find((u) => u.id === c.holder)?.cost ?? 0) ?? 0) <= BOARD_WHEN.econMinShare;
       // "level up" is the short form of "stop and level", so the items can still be named.
-      const stop = c.level || (c.reroll && (!c.onBoard || floor)) ? (c.short ? "level up" : "stop and level") : c.reroll ? "stop" : "stop rolling for it";
+      const stop = c.level || !c.onBoard || floor ? (c.short ? "level up" : "stop and level") : "stop";
+      if (c.reason === "none") return `${trigger}, ${stop}: ${unitName(c.holder)} takes its items.`;
       const uses = c.reason === "named" ? listWords(c.items.map(itemName)) : `${count(c.items.length)} of its items`;
       return `${trigger}, ${stop}: ${unitName(c.holder)} uses ${uses}.`;
     }
@@ -841,11 +871,12 @@ function markedText(ctx: WhenContext, c: WhenSignal): string {
       const to = `${term(WHEN_TERMS.pivot, "pivot")} to ${c.name}`;
       const lead =
         c.when === "now"
-          ? `With ${c.rivals === 1 ? "a rival" : `${count(c.rivals)} rivals`} on ${unitName(c.unit)}, ${to} at level ${c.level}`
+          ? `With ${c.rivals === 1 ? "a rival" : `${count(c.rivals)} rivals`} on ${unitName(c.unit)}, ${to} at level ${c.level} ${carryRolled(ctx) ? "if the roll misses" : "if it stays 1-star"}`
           : `Long-term, if you're healthy with gold for level ${c.level}: ${to}`;
       if (c.reason === "none") return `${lead}.`;
       if (c.match === "units") return `${lead}, keeping ${c.sharedUnits} of these units.`;
-      if (c.reason === "count" && c.items.length === c.of) return `${lead}, which uses the same items.`;
+      // A pivot for now carries its condition ("if the roll misses"), so all its items are said in fewer words.
+      if (c.reason === "count" && c.items.length === c.of) return c.when === "now" ? `${lead}, keeping your items.` : `${lead}, which uses the same items.`;
       if (c.reason === "count") return `${lead}, keeping ${count(c.items.length)} items.`;
       return `${lead}, keeping ${listWords(c.items.map(itemName))}.`;
     }
@@ -1230,7 +1261,7 @@ export function checkWhen(ctx: WhenContext, box: WhenBox): string[] {
           if (c.board !== p.board || c.name !== p.name || c.items.join() !== p.items.join() || c.of !== p.of || c.sharedUnits !== p.units || c.match !== p.match) problems.push(`${at}: the pivot rule picks ${p.name}`);
           if (c.match === "items" ? c.items.length < BOARD_DECIDE.pivotSharedItems : c.sharedUnits < BOARD_DECIDE.pivotSharedUnits) problems.push(`${at}: the overlap is under the pivot threshold`);
           if (!text.includes(`pivot to ${c.name}`)) problems.push(`${at} does not say "pivot to ${c.name}"`);
-          if (/same items/.test(text) && (p.match !== "items" || p.items.length !== p.of)) problems.push(`${at}: "the same items" only when all ${p.of} are shared`);
+          if (/same items|keeping your items/.test(text) && (p.match !== "items" || p.items.length !== p.of)) problems.push(`${at}: "the same items" only when all ${p.of} are shared`);
           if (c.reason === "named") for (const id of c.items) if (!text.includes(ctx.item(id)?.name ?? id)) problems.push(`${at} does not write ${ctx.item(id)?.name ?? id}`);
           if (c.rivals !== contestFact(ctx, t.carryId)?.rivals) problems.push(`${at}: the trigger is not the skip line's rivals`);
           const rerolls = targetStars(ctx, t.carryId) >= 3;

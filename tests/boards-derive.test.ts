@@ -4,6 +4,7 @@ import { loadBoardNotes } from "@/lib/boards";
 import type { ItemView, TraitView } from "@/lib/sets/catalog";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
+import levelling from "@/data/levelling.json";
 import rules from "@/data/rules.json";
 import { BUDGET, GLOSSARY_TERMS, checkCardLines, checkTips, wordCount, type PlayStep } from "@/lib/boards/tips";
 import glossary from "@/content/glossary.json";
@@ -172,7 +173,8 @@ describe("the saved boards for the current set", () => {
   const file = path.join(process.cwd(), "data", "sets", String(currentSetNumber()), "meta-boards.json");
   const saved = existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as MetaBoardsFile) : null;
   const { notes, problems } = saved ? loadBoardNotes(currentSetNumber(), lookup, saved) : { notes: null, problems: [] };
-  const views = saved ? toBoardViews(saved, lookup, getCatalog(lookup), rules, notes) : [];
+  // As the page builds them (lib/boards/index): the level guide gives each reroll level's round to roll at.
+  const views = saved ? toBoardViews(saved, lookup, getCatalog(lookup), rules, notes, levelling.normal, levelling.reroll) : [];
 
   it("has a board-notes file without problems, so its stage plans are used", () => {
     expect(problems).toEqual([]);
@@ -359,8 +361,8 @@ describe("the saved boards' cards stay short", () => {
       expect(fact).toMatchObject({ stars: 2, need: rules.copiesToUpgrade });
       expect(fact.rivals).toBeGreaterThan(1);
       expect(box(alune)).toContain(`SKIP Two or more rivals contest Alune: three 2-stars would use all ${fact.pool} copies.`);
-      // The pivot fires on the same threshold, not on any rival.
-      expect(box(alune)).toContainEqual(expect.stringMatching(/^DECIDE With two rivals on Alune, pivot to Invoker Ahri at level 8, /));
+      // The pivot fires on the same threshold, not on any rival, and only if the roll misses (docs/rules/spending.md rule 3b).
+      expect(box(alune)).toContainEqual(expect.stringMatching(/^DECIDE With two rivals on Alune, pivot to Invoker Ahri at level 9 if the roll misses/));
     }
     const yi = boards.find((x) => x.id === "da-18-masteryi-ad");
     expect(yi, "the Master Yi board is saved").toBeDefined();
@@ -369,6 +371,12 @@ describe("the saved boards' cards stay short", () => {
       expect(2 * rules.copiesForThreeStar).toBe(rules.poolCopiesCost3);
       // Every unit the plan takes to 3 stars is judged: Kog'Maw and Vi are 3-cost 3-stars too.
       expect(box(yi)).toContain(`SKIP Another player contests Master Yi, Kog'Maw or Vi: two 3-stars would use all ${rules.poolCopiesCost3} copies.`);
+    }
+    // A 2-cost 3-star: one rival already makes it much harder (docs/rules/spending.md rule 3b), so the commit line tolerates none.
+    const teemo = boards.find((x) => x.id === "da-18-teemo");
+    if (teemo) {
+      expect(contestFact(whenContextOf(teemo)!, teemo.tipInput.carryId)).toMatchObject({ stars: 3, rivals: 1 });
+      expect(box(teemo)).toContainEqual(expect.stringMatching(/^DECIDE A few copies and no rival collecting: commit to slow rolling at level 6 from /));
     }
   });
 
@@ -457,14 +465,14 @@ describe("the saved boards' cards stay short", () => {
       // No commit or pivot line: Brambleback is a 2-star carry with no emblem or item part it depends on, and no
       // other board fits the pivot rule. The stop line names the unit whose own recommended items (unit-items.json)
       // use two of Brambleback's.
-      "DECIDE With two rivals on Brambleback, stop rolling for it: Nidalee uses Guinsoo's Rageblade and Edge of Night.",
+      "DECIDE With two rivals on Brambleback, Nidalee is your backup if it stays 1-star: it uses two of the carry's items.",
     ]);
     expect(lines(b.steps)).toEqual([
       "Plan: A fast 9 board: roll at 8, then level.",
-      "Stages 1-2: Play Pebbles, Yorick, Scuttlecrab and Murkwolf early. | Murkwolf holds items until you find Brambleback. | Level to 4 at 2-1, 5 at 2-5.",
-      "Stage 3: Level to 6 at 3-1, 7 at 3-5. | Aim for 5 Riftbeast: shops then offer more Riftbeast units, like Krug.",
-      "Stage 4: Level to 8 at 4-2 and roll for 3-star Krug, then 2-star Sentinel. | Buy every Brambleback: at 2 stars it carries while you level. | Swap out Yorick and Scuttlecrab.",
-      "Stage 5 and later: Elder Dragon takes 2 spaces, so level to 9 at 5-2. | Then roll for Elder Dragon, Taric and Gnar. | Play Rakan if you miss Taric, Sett if you miss Gnar.",
+      "Stages 1-2: Play Pebbles, Yorick, Scuttlecrab and Murkwolf early. | Murkwolf holds items until you find Brambleback. | Level to 4 around 2-1, 5 around 2-5.",
+      "Stage 3: Level to 6 around 3-1, 7 around 3-5. | Aim for 5 Riftbeast: shops then offer more Riftbeast units, like Krug.",
+      "Stage 4: Level to 8 around 4-2 and roll for 3-star Krug, then 2-star Sentinel. | Buy every Brambleback: at 2 stars it carries while you level. | Swap out Yorick and Scuttlecrab.",
+      "Stage 5 and later: Elder Dragon takes 2 spaces, so level to 9 around 5-2. | Then roll for Elder Dragon, Taric and Gnar. | Play Rakan if you miss Taric, Sett if you miss Gnar.",
     ]);
     expect(b.facts).toEqual(["Carousel, best first: Guinsoo's Rageblade, Edge of Night, Giant's Belt, Sparring Gloves.", "Augments, best first: item, then combat, then economy."]);
   });
@@ -481,16 +489,16 @@ describe("the saved boards' cards stay short", () => {
       "DECIDE A few copies and no rival collecting: commit to the level 7 roll at 4-1.",
       // Close to the 3-star, keep going; otherwise hand the items to Nidalee, already on the board.
       // Nidalee is on the board but a 4-cost at level 7 sits at the 10% floor: level up to field it.
-      "DECIDE With a rival on Master Yi and under 6 copies, level up: Nidalee uses Guinsoo's Rageblade and Edge of Night.",
+      "DECIDE With two rivals on Master Yi, or one and under 6 copies, level up: Nidalee uses two of its items.",
       // Not another reroll board (Mama Beak): a fast 9 board that uses two of the same items, with its condition.
       // Brambleback's plan finds it at level 8 (4-2), though that board goes on to level 9.
       "DECIDE Long-term, if you're healthy with gold for level 8: pivot to Riftbeast Brambleback, keeping Guinsoo's Rageblade and Edge of Night.",
     ]);
     expect(lines(b.steps)).toEqual([
       "Plan: A reroll board: stay at a low level and roll there for 3-star key units.",
-      "Stages 1-2: Play Karma, Yorick, Gromp and Master Yi early. | Level to 4 at 2-1, 5 at 2-5.",
-      "Stage 3: Level to 6 at 3-2. | If Master Yi is still losing at 3-2, play a 4-cost carry instead. | If you're winning, save gold for stage 4.",
-      "Stage 4: Level to 7 at 4-1 and roll for 2-star Master Yi. | Then slow roll at level 7 for 3-star Master Yi, Kog'Maw and Vi. | Add Krug, Nidalee and Sett; swap out Karma and Gromp.",
+      "Stages 1-2: Play Karma, Yorick, Gromp and Master Yi early. | Level to 4 around 2-1, 5 around 2-5.",
+      "Stage 3: Level to 6 around 3-2. | If Master Yi is still losing at 3-2, play a 4-cost carry instead. | If you're winning, save gold for stage 4.",
+      "Stage 4: Level to 7 around 4-1 and roll for 2-star Master Yi. | Then slow roll at level 7 for 3-star Master Yi, Kog'Maw and Vi. | Add Krug, Nidalee and Sett; swap out Karma and Gromp.",
       "Stage 5 and later: With the 3-stars done, level to 8 and bring Gromp back for 4 Adaptor.",
     ]);
     expect(b.facts).toEqual(["Carousel, best first: Guinsoo's Rageblade, Edge of Night, Chain Vest, Recurve Bow.", "Augments, best first: item, then reroll, then economy, then combat."]);

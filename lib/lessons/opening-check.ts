@@ -2,7 +2,7 @@
  * The "Start strong" picture's logic: a recommended board's opening (its
  * guide's early units, lib/boards/examples) and four made-up switches,
  * one per condition on the win-streak checklist. The answer is "Play for
- * wins" or "Save and accept some losses", with the reason and what each
+ * wins" or "Save gold, play your strongest board", with the reason and what each
  * choice sets up. Study material for after a game, never live advice.
  */
 
@@ -34,7 +34,7 @@ export const CHECK_WORDS: Record<keyof OpeningCheck, string> = {
 
 export const PLAN_WORDS: Record<OpeningPlan, string> = {
   "play-for-wins": "Play for wins",
-  save: "Save and accept some losses",
+  save: "Save gold, play your strongest board",
 };
 
 /** What each plan sets up, and what it costs. */
@@ -44,7 +44,7 @@ export const PLAN_SETS_UP: Record<OpeningPlan, { gives: string; costs: string }>
     costs: "A little gold on upgrades that keep you ahead, while the rest still goes toward your levels.",
   },
   save: {
-    gives: "Streak gold, interest and earlier carousel picks for better components.",
+    gives: "Streak gold, interest and earlier carousel picks.",
     costs: "Health. Plan to spend around 4-1, or earlier if your health drops, because once you fall far behind there's no reliable way back.",
   },
 };
@@ -65,15 +65,15 @@ export function openingVerdict(c: OpeningCheck): OpeningVerdict {
       met,
       reason:
         met === 4
-          ? "Every box is ticked: your board is strong now and the next fights look winnable, so play for wins: a roll or two for a pair when it keeps you ahead, and keep saving toward your levels."
-          : "Most boxes are ticked, including the scouting, so your board can win the next fights. Spend a little where it keeps you winning.",
+          ? "Every box is ticked: your board is strong now and the next fights look winnable, so play for wins with your strongest board. If the streak grows long, a roll or two for a pair you'll keep can help hold it; keep saving toward your levels."
+          : "Most boxes are ticked, including the scouting, so your board can win the next fights. Play your strongest board and keep saving toward your levels.",
     };
   }
   if (met >= 3) {
     return {
       plan: "save",
       met,
-      reason: "Your board looks good, but you haven't checked the next opponents. Scout first, because a win streak you can't keep pays little.",
+      reason: "Your board looks good, but you haven't checked the next opponents. Play your strongest board and keep saving, and scout before you spend on a streak, because a win streak you can't keep pays little.",
     };
   }
   if (met === 2) {
@@ -81,13 +81,13 @@ export function openingVerdict(c: OpeningCheck): OpeningVerdict {
       plan: "save",
       met,
       reason:
-        "You're halfway, which tends to give mixed results, and mixed results pay least. Save for now, and play for wins once more boxes are ticked, scouting included.",
+        "You're halfway, which tends to give mixed results, and mixed results pay least. Save gold for now while you play your strongest board, and play for wins once more boxes are ticked, scouting included.",
     };
   }
   return {
     plan: "save",
     met,
-    reason: "Few boxes are ticked, so your board isn't ready to win yet. Take the streak gold and earlier carousel picks, and plan to be strong by stage 4.",
+    reason: "Few boxes are ticked, so your board isn't ready to win yet. Play your strongest board anyway, save gold, take any streak gold and earlier carousel picks, and plan to be strong by stage 4.",
   };
 }
 

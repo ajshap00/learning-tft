@@ -958,7 +958,7 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Contested isn't a feeling: the pool holds {{poolCopiesCost2}} copies of each 2-cost unit, so one rival with 2 leaves enough for their 3-star. One rival does make that 3-star harder: keep racing only while you hold clearly more copies, and otherwise stop rolling for it and keep the 2-star. Either way, selling a winning board throws away its strength and items."
+      "explanation": "Contested isn't a feeling: the pool holds {{poolCopiesCost2}} copies of each 2-cost unit, so one player with 2 leaves enough for their 3-star. If that player plays a different carry, they aren't collecting it: count their 2 as gone and keep going. If they are collecting it, keep racing only while you hold clearly more copies, and otherwise stop rolling for it and keep the 2-star. Either way, selling a winning board throws away its strength and items."
     },
     {
       "id": "dc-reroll-when-nothing-fits",

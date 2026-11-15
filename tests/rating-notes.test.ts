@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import rules from "@/data/rules.json";
 import { getLevelling } from "@/lib/levelling";
 import { gradeGame } from "@/lib/rating/grade";
 import { idleUnits, lobbyLine, teamNotes } from "@/lib/rating/notes";
@@ -47,6 +48,15 @@ describe("team notes", () => {
     const stayAt = getLevelling().reroll.find((r) => r.cost === 2)!.stayAt;
     expect(teamNotes(input(me))).toEqual([
       `Your carry Camille was a 2-star 2-cost unit. Low-cost carries usually need 3 stars to keep up late: the leveling guide's plan for 2-cost carries is to stay at level ${stayAt} and slow roll until they reach 3 stars, rolling down if your health gets low.`,
+    ]);
+  });
+
+  it("tells a 3-cost carry to roll for its 2-star before the slow roll", () => {
+    const carry = unit(3, 1, offensive(3), { name: "Camille" });
+    const me = player({ units: [carry, tank, ...units(6, 3, 2)] });
+    const stayAt = getLevelling().reroll.find((r) => r.cost === 3)!.stayAt;
+    expect(teamNotes(input(me))).toEqual([
+      `Your carry Camille was a 1-star 3-cost unit. Low-cost carries usually need 3 stars to keep up late: the leveling guide's plan for 3-cost carries is to stay at level ${stayAt}, roll for their 2-star first (even below ${rules.maxInterestGold} gold), and slow roll until they reach 3 stars, rolling down if your health gets low.`,
     ]);
   });
 

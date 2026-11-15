@@ -8,6 +8,9 @@ export type LevelRow = { level: number; winning: string; mixed: string; losing: 
 export type RerollRow = { cost: number; stayAt: number; when: string; rollAt?: string };
 export type Levelling = { source: string; pageNote: string; normal: LevelRow[]; reroll: RerollRow[] };
 
+/** A reroll carry from this cost is found at 2 stars before the slow roll; a cheaper one is slow rolled from the start (data/levelling.json `reroll` rows; docs/rules/spending.md rule 3). */
+export const FIND_TWO_STAR_FROM_COST = 3;
+
 /** "3-2" or "2-5 or 3-1". */
 const ROUNDS = /^(\d)-(\d)( or (\d)-(\d))?$/;
 

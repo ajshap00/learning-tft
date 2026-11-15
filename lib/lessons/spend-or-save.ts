@@ -19,8 +19,10 @@
  *   interest step each round at its level; with less, hold and build back up,
  *   except on a long win streak with pairs at high health, where a roll or two
  *   for the pairs can keep the streak (spending rule 4). The reasons add the
- *   one roll-down the table can't see: the plan's window ending with the carry
- *   still 1-star (spending rule 3).
+ *   two roll-downs the table can't see, both while the carry is still 1-star:
+ *   the plan's window ending, and a 3-cost board that has just reached its
+ *   level (spending rule 3). The quiz rules both out by saying the carry is
+ *   already 2-star.
  * - A leveling board (most boards: level on pace, big roll at level 8, or 9
  *   for a 5-cost carry),
  *   before that big roll:
@@ -29,7 +31,9 @@
  *     the top interest step goes toward the next level or stays saved for the
  *     big roll, and below it, hold. Pairs alone don't call for a roll: they
  *     often finish at the big roll.
- *   - High health: on a long win streak, level when a unit is ready, spend a
+ *   - High health: on a long win streak, level when a unit is ready (once the
+ *     level is due on the winning timings, or a round early with gold above
+ *     the top step), spend a
  *     roll or two when pairs could finish upgrades that keep the streak, put
  *     gold above the top step toward the next level, or hold. Off a streak,
  *     level with gold above the top step or a strong unit ready (once the
@@ -122,8 +126,8 @@ const REASONS: Record<RuleId, string> = {
     "Your health is low, so sitting still isn't an option. Roll now: with no pairs, a few rerolls can still find a strong unit or start a pair, and saved gold is no use once you're knocked out.",
   "low-reroll":
     "Your health is low and your board stays at its level on purpose, so roll down there now: its upgraded copies are what make it strong, and saved gold is no use once you're knocked out.",
-  "reroll-slow": `Your board stays at its level on purpose to find copies of its cheap units, and your health can hold, so slow roll: each round, roll only the gold above ${TOP}, and your interest stays at its most. If your plan's window is ending with the carry still 1-star (late stage 3 for a 2-cost carry), roll down instead.`,
-  "reroll-build": `Your board stays at its level on purpose, but you hold ${TOP} gold or less, so hold and let your interest build back up. Once you're over ${TOP}, roll the gold above it each round. If your plan's window is ending with the carry still 1-star, roll down now instead.`,
+  "reroll-slow": `Your board stays at its level on purpose to find copies of its cheap units, and your health can hold, so slow roll: each round, roll only the gold above ${TOP}, and your interest stays at its most. If your carry is still 1-star and your plan's window is ending (late stage 3 for a 2-cost carry), or a 3-cost board has just reached its level, roll down for the 2-star instead.`,
+  "reroll-build": `Your board stays at its level on purpose, but you hold ${TOP} gold or less, so hold and let your interest build back up. Once you're over ${TOP}, roll the gold above it each round. If your carry is still 1-star and your plan's window is ending, or a 3-cost board has just reached its level, roll down for the 2-star now instead.`,
   "reroll-streak-roll": `Your board stays at its level on purpose and a long win streak is worth keeping, so roll a little for your pairs: a few rerolls at the level where your units are common can finish one and keep the streak. Then stop and build back over ${TOP}.`,
   "mid-level": `With medium health and a strong unit ready for the board, level once your next level is due, or a round early with gold above ${TOP}: that unit makes your board better at once. If the level isn't due and you hold ${TOP} gold or less, hold and let medium health pay for a loss. If this is the level your board does its big roll at, roll after it too.`,
   "mid-tempo": `Your board levels up, and the big roll (level 8, or 9 for a 5-cost carry) is still ahead, so the gold above ${TOP} goes toward your next level or stays saved for that roll. Rolling it away now for pairs delays both, and pairs often finish at the big roll.`,
@@ -132,7 +136,7 @@ const REASONS: Record<RuleId, string> = {
     "Your health is high and a long win streak is worth keeping, so roll a little for your pairs: a roll or two that finish an upgrade can keep the streak alive. Stop there, and keep enough gold to stay on your leveling pace.",
   "high-streak-spare": `You're on a long win streak with nothing to finish, so put the gold above ${TOP} toward your next level, or keep it for the big roll (level 8, or 9 for a 5-cost carry): a bigger board helps keep the streak, and your interest stays at its most.`,
   "high-streak-hold": `You're on a long win streak, but with no pairs, nothing to add and no gold above ${TOP}, a roll or a level would buy little. Your high health can pay if the streak ends.`,
-  "high-streak-level": "Your health is high, but a long win streak is worth keeping, so level and add the strong unit from your bench.",
+  "high-streak-level": `Your health is high and a long win streak is worth keeping, so level and add the strong unit from your bench once your next level is due on the winning timings, or a round early with gold above ${TOP}.`,
   "high-spare-xp": `Your health is high and you hold more than ${TOP} gold, so spend the extra on experience and put the strong unit from your bench on the board. Your interest stays at its most.`,
   "high-spare-tempo": `Your board levels up, and the big roll (level 8, or 9 for a 5-cost carry) is still ahead, so the gold above ${TOP} goes toward your next level or stays saved for that roll. Keeping your leveling pace keeps your board as big as the boards you meet, and pairs can wait for the big roll.`,
   "high-unit-level": `Your health is high and a strong unit is ready for the board, so level once your next level is due, even if it takes you below ${TOP}: the unit makes your board better at once. If that level isn't due yet, your health can wait while your gold builds.`,

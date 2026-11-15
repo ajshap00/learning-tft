@@ -23,6 +23,7 @@
  */
 
 import { BOARD_WHEN } from "@/config/boards";
+import { FIND_TWO_STAR_FROM_COST } from "@/lib/levelling";
 import { PATTERNS, STAGE_KEYS, parseRound, roundInStage, roundOrder, type NoteStep, type Pattern, type StageKey, type Timing } from "./notes";
 
 export type StyleKind = "fast-level" | "reroll" | "slow-roll" | "other";
@@ -516,8 +517,6 @@ export function fillTimings(stages: Record<StageKey, NoteStep[]>, timings: Timin
   return out;
 }
 
-/** A reroll carry from this cost is found at 2 stars before the slow roll; a cheaper one is slow rolled from the start (data/levelling.json `reroll` rows). */
-const FIND_TWO_STAR_FROM_COST = 3;
 /** The reroll carry cost whose plan has a window to find it (late in its rolling stage, docs/rules/spending.md rule 3); a 1-cost plan names none. */
 const WINDOW_CARRY_COST = 2;
 

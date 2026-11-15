@@ -662,11 +662,11 @@ describe("commit and pivot lines", () => {
       expect(holderFact(r)).toEqual({ unit: "H4", items: ["blade", "string"], onBoard: false });
       // Two rivals stop it whatever the copies (docs/rules/spending.md rule 3b); over the budget "stop and level" shortens
       // to "level up", then the items go from named to counted to none.
-      expect(signalText(r, stopSignal(r)!)).toBe("With two rivals on Unit D, or one and under 6 copies, level up: Unit H4 takes its items.");
+      expect(signalText(r, stopSignal(r)!)).toBe("With two rivals on Unit D, or one close in copies, level up: Unit H4 uses two of its items.");
       const onBoard = ctx({ holderPool: [...pool, holder("E", 4, ["blade", "string"])], itemUsers: () => [] }, reroll3);
       expect(holderFact(onBoard)).toEqual({ unit: "E", items: ["blade", "string"], onBoard: true });
       // On the board, but a 4-cost at level 7 is only at the 10% floor: the line says to level up to field it.
-      expect(signalText(onBoard, stopSignal(onBoard)!)).toBe("With two rivals on Unit D, or one and under 6 copies, level up: Unit E takes its items.");
+      expect(signalText(onBoard, stopSignal(onBoard)!)).toBe("With two rivals on Unit D, or one close in copies, level up: Unit E uses two of its items.");
       const rerollCarry = ctx({ holderPool: pool, itemUsers: () => [], rerollCarries: ["H4"] }, reroll3);
       expect(holderFact(rerollCarry)).toEqual({ unit: "L3", items: ["blade", "string"], onBoard: false });
       for (const c of [r, onBoard, rerollCarry]) expect(checkWhen(c, whenLines(c, whenSignals(c)))).toEqual([]);
@@ -674,7 +674,7 @@ describe("commit and pivot lines", () => {
 
     it("with no holder, says to level and play the strongest board", () => {
       const r = ctx({ holderPool: [], itemUsers: () => [] }, { ...reroll2 });
-      expect(signalText(r, stopSignal(r)!)).toBe("With two rivals on Unit C, or one and under 6 copies, level up and play your strongest board.");
+      expect(signalText(r, stopSignal(r)!)).toBe("With two rivals on Unit C, or one close in copies, level up and play your strongest board.");
       expect(checkWhen(r, whenLines(r, whenSignals(r)))).toEqual([]);
     });
 
@@ -683,7 +683,7 @@ describe("commit and pivot lines", () => {
       const line = stopSignal(c) as Extract<WhenSignal, { kind: "stop" }>;
       expect(withDecide(c, [{ ...line, holder: "L3" }])).toEqual(expect.arrayContaining([expect.stringMatching(/the holder is H4/)]));
       expect(withDecide(c, [{ ...line, rivals: 3 }])).toEqual(expect.arrayContaining([expect.stringMatching(/not the skip line's rivals/)]));
-      expect(withDecide(c, [{ ...line, keep: 6 }])).toEqual(expect.arrayContaining([expect.stringMatching(/only a 3-star carry's/)]));
+      expect(withDecide(c, [{ ...line, reroll: !line.reroll }])).toEqual(expect.arrayContaining([expect.stringMatching(/the copy test is only a 3-star carry.s/)]));
     });
   });
 

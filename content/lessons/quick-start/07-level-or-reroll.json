@@ -41,7 +41,7 @@
       "heading": "Level or roll?",
       "lines": [
         "Most boards level up at a steady pace and save their big roll for level 8. If you fall behind the lobby's levels, your board is smaller than the boards you meet.",
-        "So level on pace even when no perfect unit waits for the new slot, and level sooner when a strong unit is already on your bench.",
+        "So level on pace even when no perfect unit waits for the new slot. When a strong unit is already on your bench, level a round sooner with the gold above {{maxInterestGold}}.",
         "Pairs alone don't mean roll on a board like this. A roll or two can be fine when it could finish an upgrade for a unit you'll keep, but keep enough gold to stay on pace.",
         "Boards built on cheap units are different: they stay at their rolling level and roll there instead."
       ],

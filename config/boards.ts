@@ -213,9 +213,9 @@ export const BOARD_REQUIRES = {
  * carry and who takes its items: a unit whose own recommended items use
  * `holderSharedItems` of the carry's top items (lib/boards/when.ts
  * `holderFact`). A 3-star carry stops at two rivals whatever the copies, or
- * at one while fewer than `keepContestingCopies` copies are in hand ("With
- * two rivals on {carry}, or one and under 6 copies, stop and level: {holder}
- * uses {items}."); with no holder, level and play the strongest board with
+ * at one unless you hold clearly more copies (docs/rules/spending.md rule 3b:
+ * "With two rivals on {carry}, or one close in copies, stop and
+ * level: {holder} uses {items}."); with no holder, level and play the strongest board with
  * the items. A 2-star carry is rolled as usual at two rivals, with the holder
  * as the backup if the roll misses ("With two rivals on {carry}, {holder} is
  * your backup if the roll misses: ..."; docs/rules/spending.md rule 3b).
@@ -243,11 +243,6 @@ export const BOARD_DECIDE = {
    * it much harder (docs/rules/spending.md rule 3b), so it skips at one.
    */
   contestSpare: 0.1,
-  /**
-   * A 3-star carry with a rival on it is still worth finishing from this many copies: two 2-stars in hand
-   * (2 x copiesToUpgrade), three copies from done. A judgment, not a game rule; the owner may move it.
-   */
-  keepContestingCopies: 6,
   pivotTopItems: 3,
   pivotSharedItems: 2,
   pivotSharedUnits: 5,

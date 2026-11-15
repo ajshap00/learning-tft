@@ -33,7 +33,7 @@
       "heading": "What you need decides",
       "lines": [
         "A 2-star takes {{copiesToUpgrade}} copies and a 3-star takes {{copiesForThreeStar}}, so the same contest hurts very differently.",
-        "Say you chase a 3-star of a 3-cost unit while another player rolls for it. Two 3-stars would need all {{poolCopiesCost3}} copies, so only one of you can get there, and the race drains you both. It's still worth it if you hold clearly more copies and roll first.",
+        "Say you chase a 3-star of a 3-cost unit while another player collects it too. Two 3-stars would need all {{poolCopiesCost3}} copies, so only one of you can get there, and the race drains you both. It's still worth it only if you hold clearly more copies than they do.",
         "Needing only a 2-star of a 4-cost unit is far easier, even with a rival. A few of the copies left are enough."
       ],
       "figure": {
@@ -44,8 +44,8 @@
     {
       "heading": "When contesting is fine",
       "lines": [
-        "Contesting is fine when plenty of copies are left for what you need. It's also fine when you already hold more copies than your rival, or when you only need 2-stars.",
-        "It's a problem when two or more other players roll for the same cheap 3-star, or when your rival is ahead and rolling first.",
+        "A player who holds a copy or two of your carry but plays a different carry isn't collecting it. Count their copies as gone from the shop, and keep going if enough are left. One rival on a 2-star you need barely changes the search, too.",
+        "For a 3-star, one player collecting the same unit is already a problem: race only if you hold clearly more copies than they do. Two or more collecting it: change plans.",
         "When it's a problem, keep your items and change the carry, choosing one with the same job, as the scouting lesson shows."
       ],
       "figure": {
@@ -85,7 +85,7 @@
           "How many copies do I hold?",
           "How many can I see on other boards?",
           "How many do I still need?",
-          "Is a rival rolling for them first?"
+          "Is another player collecting them?"
         ]
       }
     }
@@ -146,7 +146,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "A 2-star takes only {{copiesToUpgrade}} copies, and enough are left for you both, so this contest costs little. Changing carries fits a race for a cheap 3-star, or a rival who's ahead and rolling first. Rushing a roll-down spends gold this contest doesn't call for."
+      "explanation": "A 2-star takes only {{copiesToUpgrade}} copies, and enough are left for you both, so this contest costs little. Changing carries fits a race for a cheap 3-star where you don't hold clearly more copies than your rival. Rushing a roll-down spends gold this contest doesn't call for."
     },
     {
       "question": "Scouting shows your next opponent's damage all comes from one side of their board. Where does your carry go?",
@@ -171,10 +171,10 @@
   "scenarios": [
     {
       "id": "fair-contest",
-      "title": "A rival on your 2-cost carry",
+      "title": "Another player holds your 2-cost carry",
       "setup": [
         "It's 3-3, and your board rolls for a 2-cost carry at level 6. Your carry is already 2-star.",
-        "Scouting shows one other player collecting the same carry, with 5 copies on their board and bench. You hold 4, and they aren't spending much on rerolls for it.",
+        "Scouting shows another player with 2 copies of your carry on their bench, but their board plays a different carry. You hold 4.",
         "Your health is high and your gold sits just above the {{maxInterestGold}} mark."
       ],
       "state": {
@@ -185,7 +185,7 @@
         "xp": 12,
         "copies": {
           "mine": 4,
-          "seen": 5
+          "seen": 2
         }
       },
       "scene": {
@@ -194,17 +194,17 @@
         "carryStars": 2,
         "highlight": "carry"
       },
-      "question": "What do you do about the rival?",
+      "question": "What do you do about that player?",
       "options": [
         {
           "id": "switch",
           "text": "Change to a different carry now",
-          "risk": "You give up a 2-star carry with items that already wins fights, and rebuilding costs gold and health."
+          "risk": "You give up a 2-star carry with items that already wins fights, and rebuilding costs gold and health, for a player who isn't collecting your carry."
         },
         {
           "id": "keep",
           "text": "Keep slow rolling for the 3-star, scouting each round",
-          "risk": "If the rival rolls down first, they may take enough copies to leave you short of the 3-star."
+          "risk": "If that player switches to your carry, they start taking the copies you need, so you'd have to count again."
         },
         {
           "id": "roll-down",
@@ -214,27 +214,27 @@
       ],
       "bestOptionId": "keep",
       "matters": [
-        "The pool holds {{pool}} copies of each 2-cost unit. You and your rival already hold 9, so at most {{poolLeft}} are left.",
+        "The pool holds {{pool}} copies of each 2-cost unit. You and that player already hold 6, so at most {{poolLeft}} are left.",
         "You need {{toThreeStar}} more for the 3-star, which is fewer than half of what's left.",
         "Your health is high, so you can afford a slower search that keeps full interest."
       ],
       "why": [
-        "This contest is fine. Plenty of copies are left for what you need, and your carry already wins fights at 2-star.",
-        "Slow rolling only the gold above {{maxInterestGold}} keeps your interest while still finding copies. Scouting each round tells you if the rival starts taking them faster.",
+        "That player isn't collecting your carry: they hold two copies but play a different carry. Count their copies as gone from the shop. Plenty are left for what you need, and your carry already wins fights at 2-star.",
+        "Slow rolling only the gold above {{maxInterestGold}} keeps your interest while still finding copies. Scouting each round tells you if that player switches and starts taking them.",
         "If the count drops until you'd need nearly every copy left, settle for the 2-star and level to add stronger units instead."
       ],
       "changes": [
         {
-          "if": "If two rivals held 5 copies each",
+          "if": "If that player collected your carry, with 5 copies",
+          "then": "Race only while you hold clearly more copies than they do, and your 4 to their 5 isn't that. So stop rolling for the 3-star: keep the 2-star and level on pace."
+        },
+        {
+          "if": "If two players collected it, with 5 copies each",
           "then": "Two other players would be racing you for the same cheap 3-star. So stop chasing it, and build around the 2-star or a carry with the same job."
         },
         {
           "if": "With low health",
-          "then": "Roll now: the rival matters less than stopping the losses, and a few upgrades may be enough."
-        },
-        {
-          "if": "If it were stage 2",
-          "then": "Changing would be cheap. With a rival already ahead, you could choose another board before committing."
+          "then": "Roll now: stopping the losses matters more than the 3-star, and a few upgrades may be enough."
         }
       ],
       "figure": {
@@ -300,8 +300,8 @@
       ],
       "changes": [
         {
-          "if": "If only one rival held 3 copies and wasn't rolling",
-          "then": "You'd be ahead in the race for the copies left, so level to 7 and roll there for the 3-star, scouting as you go."
+          "if": "If one player held 2 but played another carry",
+          "then": "They wouldn't be collecting it, so count their copies as gone. Plenty would be left: level to 7, roll there for the 2-star, then slow roll for the 3-star, scouting as you go."
         },
         {
           "if": "If it were early stage 3",

@@ -193,12 +193,12 @@ export type WhenSignal =
    */
   | { kind: "commit"; unit?: string; rivals?: number; emblem?: string; items: string[]; level?: number; at?: string; slow?: true }
   /**
-   * Stop: when contest makes the carry no longer worth chasing (the skip line's rivals; for a 3-star carry, while you
-   * hold fewer than `keep` copies), stop rolling for it and give its items to `holder` (`holderFact`); a 2-star carry
+   * Stop: when contest makes the carry no longer worth chasing (the skip line's rivals; for a 3-star carry, one rival
+   * unless you hold clearly more copies, docs/rules/spending.md rule 3b), stop rolling for it and give its items to `holder` (`holderFact`); a 2-star carry
    * (`reroll` false) is rolled as usual with `holder` as the backup if the roll misses (docs/rules/spending.md rule 3b).
    * Either names the items it uses as far as fits (`reason`), or with no holder, play your strongest board around them.
    */
-  | { kind: "stop"; unit: string; rivals: number; keep?: number; holder?: string; items: string[]; onBoard?: boolean; level?: true; short?: true; reroll: boolean; reason: PivotReason }
+  | { kind: "stop"; unit: string; rivals: number; holder?: string; items: string[]; onBoard?: boolean; level?: true; short?: true; reroll: boolean; reason: PivotReason }
   /**
    * Pivot: another saved board (`pivotFact`) that shares the carry's items or most of its units. "now": with the skip
    * line's rivals on the carry, play it at its level; "later": long-term, if healthy with gold for its level.
@@ -616,8 +616,8 @@ export function holderFact(ctx: WhenContext): HolderFact | null {
 
 /**
  * The stop line, or null when the pivot line already says what to do now:
- * the skip line's rivals on the carry (and, for a 3-star carry, fewer than
- * `BOARD_DECIDE.keepContestingCopies` copies in hand), then for a 3-star
+ * the skip line's rivals on the carry (and, for a 3-star carry, one rival
+ * unless you hold clearly more copies than they do), then for a 3-star
  * carry stop rolling for it and give its items to `holderFact`'s unit; for a
  * 2-star carry roll as usual with that unit as the backup if the roll misses
  * (docs/rules/spending.md rule 3b). Either names the items it uses as far as
@@ -631,7 +631,7 @@ export function stopSignal(ctx: WhenContext): WhenSignal | null {
   if (!rivals) return null;
   const reroll = targetStars(ctx, t.carryId) >= 3;
   const holder = holderFact(ctx);
-  const base = { kind: "stop" as const, unit: t.carryId, rivals, ...(reroll ? { keep: BOARD_DECIDE.keepContestingCopies } : {}), reroll };
+  const base = { kind: "stop" as const, unit: t.carryId, rivals, reroll };
   const tries: WhenSignal[] = holder
     ? (["named", "short", "count", "count-short", "none"] as const).map((r) => ({
         ...base,
@@ -827,7 +827,9 @@ function markedText(ctx: WhenContext, c: WhenSignal): string {
       const players = c.rivals + 1;
       const total = players * c.need;
       const why = total === c.pool ? `would use all ${c.pool} copies` : total < c.pool ? `need ${total} of ${c.pool} copies` : `need ${total} copies, and only ${c.pool} exist`;
-      return `${who} ${listWords(c.units.map(unitName), "or")}: ${count(players)} ${c.stars}-stars ${why}.`;
+      // A 2-star carry is skipped at choosing, while the stop line rolls on with a backup once committed (rule 3b): said when it fits.
+      const line = (when: string) => `${who} ${listWords(c.units.map(unitName), "or")}${when}: ${count(players)} ${c.stars}-stars ${why}.`;
+      return c.stars === 2 && wordCount(line(" before you commit")) <= WHEN_LIMITS.words ? line(" before you commit") : line("");
     }
     case "low-health": {
       const stage = stageOf(c.by) - 1;
@@ -849,8 +851,8 @@ function markedText(ctx: WhenContext, c: WhenSignal): string {
     case "stop": {
       // The skip line's threshold: as many rivals as leave no spare copy; a 3-star carry close to done is still worth it.
       const rivals = c.rivals === 1 ? "a rival" : `${count(c.rivals)} rivals`;
-      // A 3-star carry: two rivals means stop whatever the copies, one rival only while you hold too few (rule 3b).
-      const trigger = c.keep ? `With two rivals on ${unitName(c.unit)}, or one and under ${c.keep} copies` : `With ${rivals} on ${unitName(c.unit)}`;
+      // A 3-star carry: two rivals means stop whatever the copies, one rival unless you hold clearly more copies (rule 3b).
+      const trigger = c.reroll ? `With two rivals on ${unitName(c.unit)}, or one close in copies` : `With ${rivals} on ${unitName(c.unit)}`;
       // A carry no roll looks for (bought copy by copy while leveling) misses by staying 1-star.
       const rolled = carryRolled(ctx);
       if (!c.holder) return c.reroll ? `${trigger}, level up and play your strongest board.` : `${trigger}, ${rolled ? "roll as usual; if it misses" : "keep buying copies; if it stays 1-star"}, play your strongest board with the items.`;
@@ -1276,7 +1278,7 @@ export function checkWhen(ctx: WhenContext, box: WhenBox): string[] {
           if (c.unit !== t.carryId) problems.push(`${at}: the stop line is for the carry`);
           if (c.rivals !== contestFact(ctx, t.carryId)?.rivals) problems.push(`${at}: the trigger is not the skip line's rivals`);
           const rerolls = targetStars(ctx, t.carryId) >= 3;
-          if (c.reroll !== rerolls || (rerolls ? c.keep !== BOARD_DECIDE.keepContestingCopies : c.keep !== undefined)) problems.push(`${at}: copies to keep contesting are only a 3-star carry's (${BOARD_DECIDE.keepContestingCopies})`);
+          if (c.reroll !== rerolls) problems.push(`${at}: the copy test is only a 3-star carry's (rule 3b)`);
           if (ctx.pivot?.when === "now" && pivotSignal(ctx)) problems.push(`${at}: the pivot line already says what to do now`);
           if ((c.holder ?? null) !== (holder?.unit ?? null)) problems.push(`${at}: the holder is ${holder?.unit ?? "none"}`);
           else if (holder) {

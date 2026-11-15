@@ -360,7 +360,7 @@ describe("the saved boards' cards stay short", () => {
       // A 2-star needs only 3 copies: one other player on Alune is no reason to skip.
       expect(fact).toMatchObject({ stars: 2, need: rules.copiesToUpgrade });
       expect(fact.rivals).toBeGreaterThan(1);
-      expect(box(alune)).toContain(`SKIP Two or more rivals contest Alune: three 2-stars would use all ${fact.pool} copies.`);
+      expect(box(alune)).toContain(`SKIP Two or more rivals contest Alune before you commit: three 2-stars would use all ${fact.pool} copies.`);
       // The pivot fires on the same threshold, not on any rival, and only if the roll misses (docs/rules/spending.md rule 3b).
       expect(box(alune)).toContainEqual(expect.stringMatching(/^DECIDE With two rivals on Alune, pivot to Invoker Ahri at level 9 if the roll misses/));
     }
@@ -489,7 +489,7 @@ describe("the saved boards' cards stay short", () => {
       "DECIDE A few copies and no rival collecting: commit to the level 7 roll at 4-1.",
       // Close to the 3-star, keep going; otherwise hand the items to Nidalee, already on the board.
       // Nidalee is on the board but a 4-cost at level 7 sits at the 10% floor: level up to field it.
-      "DECIDE With two rivals on Master Yi, or one and under 6 copies, level up: Nidalee uses two of its items.",
+      "DECIDE With two rivals on Master Yi, or one close in copies, stop and level: Nidalee uses two of its items.",
       // Not another reroll board (Mama Beak): a fast 9 board that uses two of the same items, with its condition.
       // Brambleback's plan finds it at level 8 (4-2), though that board goes on to level 9.
       "DECIDE Long-term, if you're healthy with gold for level 8: pivot to Riftbeast Brambleback, keeping Guinsoo's Rageblade and Edge of Night.",

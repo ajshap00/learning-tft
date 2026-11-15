@@ -101,7 +101,7 @@ export const makePartsMake: Maker = (kit, rng) => {
     key: `parts-make:${answer.id}`,
     kind: "parts-make",
     subject: KIND_SUBJECT["parts-make"],
-    prompt: same ? `Two copies of ${a.name}: what do they make?` : `${a.name} and ${b.name}: what do they make?`,
+    prompt: same ? `Your two item parts are both ${a.name}. What can you make?` : `Your two item parts are ${a.name} and ${b.name}. What can you make?`,
     context: "You picked up two item parts.",
     picture: { type: "parts", parts: [a, b] },
     options,

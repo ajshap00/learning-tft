@@ -123,7 +123,7 @@ export interface Lesson {
   id: string;
   track: TrackId;
   order: number;
-  /** Engaging and concrete, 2 to 6 words: "Save gold to earn interest". */
+  /** Engaging and concrete, 2 to 6 words: "Make your gold grow". */
   title: string;
   /** One line under the title that says exactly what the lesson covers. */
   subtitle: string;

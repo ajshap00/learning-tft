@@ -3,7 +3,7 @@
   "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "decisions",
   "order": 8,
-  "title": "When others want your units",
+  "title": "When rivals want your units",
   "subtitle": "Counting copies, when contesting is fine and positioning against your opponents.",
   "icon": "contested",
   "goal": "count how contested your board really is, decide whether to keep going or adapt, and place your units against the boards you'll meet.",

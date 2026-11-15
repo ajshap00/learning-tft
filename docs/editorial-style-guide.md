@@ -31,7 +31,7 @@ Sentence case everywhere: capital on the first word and on proper nouns only. Th
 
 | Item | Rule | Example |
 |---|---|---|
-| Page titles, section headings, lesson titles, card headings | Sentence case, no full stop | "Save gold to earn interest", "When to level up" |
+| Page titles, section headings, lesson titles, card headings | Sentence case, no full stop | "Make your gold grow", "When to level up" |
 | Buttons, nav, tabs, badges, chips | Sentence case | "Cheat sheet", "Sign out on every device", "Top 4", "Stronger with one" |
 | Browser tab title | "<Page> · Learning TFT" | "Recommended boards · Learning TFT" |
 | Game words in a sentence | Lower case | gold, interest, carousel, augment, trait, reroll, item part, stage 4 |
@@ -75,7 +75,7 @@ One term per thing. Glossary `term` and `alsoCalled` entries in `content/glossar
 | level 1 to level 10 | level 11 | The highest level is `maxLevel` (10). |
 | experience | XP | 83 to 17 in content. "XP" only on the game's own labels inside game pictures ("Buy XP"), in tight table headings ("XP needed") and as the glossary term. |
 | level up (verb and noun), leveling | level-up, levelling | Open in both uses: "right after a level up". No reader copy uses "level-up" today. |
-| reroll (noun and verb), roll (verb) | re-roll, refresh the shop | "Reroll" is the word lesson 3 teaches; "roll" is the accepted verb for rerolling, in set phrases too ("roll at level 7", "slow roll", "Roll now or keep saving?"). "Refresh the shop" may follow once as a gloss for beginners; about 16 uses in quiz and grading text read as a synonym and should become "reroll". |
+| reroll (noun and verb), roll (verb) | re-roll, refresh the shop | "Reroll" is the word lesson 3 teaches; "roll" is the accepted verb for rerolling, in set phrases too ("roll at level 7", "slow roll"). "Refresh the shop" may follow once as a gloss for beginners; about 16 uses in quiz and grading text read as a synonym and should become "reroll". |
 | roll down (verb), a roll-down (noun) | rolldown | Matches the 23 existing "roll-down" nouns. |
 | health | HP, life, hit points | |
 | knocked out | eliminated, dead | 46 to 0 in prose. Placeholders such as `{{eliminatedAtHealth}}` stay. |
@@ -94,7 +94,7 @@ One term per thing. Glossary `term` and `alsoCalled` entries in `content/glossar
 
 Rank words: never "rank", "ranked", "ranking", "MMR", "ELO", "climb" or "ladder" for the coaching grade, the player or their progress (tests and loaders reject them in grade text, replays and boards tips). The only exception is Riot's own ranked standing, shown as Riot names it: "Ranked now · from Riot", "Gold II · 45 LP", "ranked games". No leaderboards. Boards are no exception (2026-11-14): they are grouped Strong, Playable or Niche and ordered "strongest first", never "ranked", "our ranking" or "tier list".
 
-Taught words: pivot, tempo, slam and similar appear in lessons only once a lesson has taught them. Undefined shorthand is out of lesson and replay text altogether (econ, rolldown, cap, flex), and so is "unit waiting": say "a strong unit on the bench ready for the board" (`docs/lesson-content.md`; the replay test rejects "econ" and "rolldown"). One exception: "flex slot" is a taught term (Advanced lesson 10, "Build the board that wins late"), so it may appear in that lesson once it is taught and in its replays; bare "flex" stays out.
+Taught words: pivot, tempo, slam and similar appear in lessons only once a lesson has taught them. Undefined shorthand is out of lesson and replay text altogether (econ, rolldown, cap, flex), and so is "unit waiting": say "a strong unit on the bench ready for the board" (`docs/lesson-content.md`; the replay test rejects "econ" and "rolldown"). One exception: "flex slot" is a taught term (Advanced lesson 10, "Win the late game"), so it may appear in that lesson once it is taught and in its replays; bare "flex" stays out.
 
 ## 5. Numbers, punctuation and spelling
 

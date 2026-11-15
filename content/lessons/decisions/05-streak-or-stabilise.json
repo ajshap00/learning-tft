@@ -3,7 +3,7 @@
   "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "decisions",
   "order": 5,
-  "title": "Keep the streak or stabilize?",
+  "title": "Ride the streak or stabilize?",
   "subtitle": "Judging your board against the other players, and when a streak stops paying.",
   "icon": "streak-shield",
   "goal": "tell when your board is strong enough to keep a win streak, and when to cash in a loss streak and stabilize.",

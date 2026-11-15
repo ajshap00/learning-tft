@@ -18,7 +18,7 @@ Shape (`lib/lessons/types.ts`, checked by the loader with `LESSON_LIMITS`):
 - Level timings (2026-11-12): `{{level4Round}}` to `{{level9Round}}` give the "mixed results" cell of `data/levelling.json` (the cheat sheet table), so a lesson's "level 7 around ..." always matches the table. Never type a level timing by hand.
 
 Wording (voice rules, 2026-11-12, replacing the old "under 15 words, one idea each" rule):
-- Title: engaging and concrete, says what the learner gets or does ("Save gold to earn interest", "Bigger team or stronger units?"). No bare topic nouns, no hype, no exclamation marks, no puns that hide the topic: a beginner scanning the board must still see which lesson covers gold, items or traits.
+- Title: engaging and concrete, says what the learner gets or does ("Make your gold grow", "Level up or reroll?"). No bare topic nouns, no hype, no exclamation marks, no puns that hide the topic: a beginner scanning the board must still see which lesson covers gold, items or traits.
 - Voice: a friendly coach talking to one new player. Say "you". Contractions are fine.
 - Connected sentences that carry the reason: what to do, why, what happens if you don't, and what to do instead. Use "because", "so", "which means", "otherwise", "instead". A reason must itself be a fact the lesson already teaches, a rule from `data/rules.json`, or a plain consequence of those; if unsure, leave the reason out.
 - Where it helps, one concrete moment ("Say you own two copies and a third shows up in the shop..."), with every number through a `{{placeholder}}` or phrased without a number.
@@ -84,7 +84,7 @@ The three tracks, their levels and words live in `content/lessons/tracks.json`: 
 
 The drafts below are the first version (one screen, one visual, 3 or 4 short lines, one check); the headings carry each lesson's current title and id. The live text is in `content/lessons/quick-start/`.
 
-### Lesson 1: Be the last one standing (`how-you-win`)
+### Lesson 1: Win the survival game (`how-you-win`)
 - Eight players. Everyone starts with 100 health.
 - Your team fights another player's team automatically each round.
 - Lose a fight and you lose health. At 0 you are out.
@@ -93,7 +93,7 @@ The drafts below are the first version (one screen, one visual, 3 or 4 short lin
 Visual: 8 player portraits with health bars.
 Check: "You finish 3rd. Good result or bad result?" Answer: good, top 4.
 
-### Lesson 2: Know what each round brings (`game-flow`)
+### Lesson 2: Know your rounds (`game-flow`)
 - A game is split into stages (1, 2, 3...) and each stage into rounds (2-1, 2-2...).
 - Most rounds are fights against other players.
 - Some rounds are against monsters. They drop items and gold.
@@ -102,7 +102,7 @@ Check: "You finish 3rd. Good result or bad result?" Answer: good, top 4.
 Visual: a stage timeline with icons for player fight, monster round, carousel.
 Check: "Who picks first on the carousel?" Answer: players with the lowest health.
 
-### Lesson 3: Save gold to earn interest (`gold`)
+### Lesson 3: Make your gold grow (`gold`)
 - You earn gold every round.
 - Interest: +1 gold for every 10 gold you are holding, up to +5 at 50 gold.
 - Win streaks and loss streaks pay bonus gold.
@@ -111,7 +111,7 @@ Check: "Who picks first on the carousel?" Answer: players with the lowest health
 Visual: gold pile with interest markers at 10, 20, 30, 40, 50.
 Check: "You have 34 gold at the end of the round. How much interest?" Answer: 3.
 
-### Lesson 4: Buy copies to upgrade your units (`shop-and-upgrades`)
+### Lesson 4: Upgrade your units (`shop-and-upgrades`)
 - The shop offers 5 units each round. Units cost 1 to 5 gold.
 - Three copies of the same unit combine into a 2-star version. It is much stronger.
 - Three 2-star copies combine into a 3-star.
@@ -120,7 +120,7 @@ Check: "You have 34 gold at the end of the round. How much interest?" Answer: 3.
 Visual: three identical units merging.
 Check: "How many copies of a unit make a 3-star?" Answer: 9.
 
-### Lesson 5: Turn on traits your units share (`traits`)
+### Lesson 5: Build trait bonuses (`traits`)
 - Every unit has traits (shown under its name).
 - Put enough units with the same trait on the board and the trait turns on, giving a bonus.
 - More units of that trait make the bonus stronger (bronze, silver, gold).
@@ -129,7 +129,7 @@ Check: "How many copies of a unit make a 3-star?" Answer: 9.
 Visual: trait tracker lighting up as units are added.
 Check: "A trait needs 2 units to activate. You have 1 on the board and 1 on the bench. Is it active?" Answer: no, bench units do not count.
 
-### Lesson 6: Combine parts into finished items (`items`)
+### Lesson 6: Build powerful items (`items`)
 - Item components drop from monster rounds and the carousel.
 - Two components combine into a completed item.
 - A unit can hold 3 items.
@@ -138,7 +138,7 @@ Check: "A trait needs 2 units to activate. You have 1 on the board and 1 on the 
 Visual: two components combining, then placed on a unit.
 Check: "Better: 3 items on your best unit, or 1 item each on 3 units?" Answer: usually 3 on the best unit.
 
-### Lesson 7: Bigger team or stronger units? (`level-or-reroll`)
+### Lesson 7: Level up or reroll? (`level-or-reroll`)
 - Your level sets how many units you can field. Level 6 means 6 units.
 - Higher levels also make expensive units appear more often in the shop.
 - Buying experience makes your board bigger. Rerolling helps you find copies to upgrade.
@@ -147,7 +147,7 @@ Check: "Better: 3 items on your best unit, or 1 item each on 3 units?" Answer: u
 Visual: level bar with board slots unlocking.
 Check: "You are level 5. How many units can you put on the board?" Answer: 5.
 
-### Lesson 8: Place tanks in front, damage behind (`positioning`)
+### Lesson 8: Position for success (`positioning`)
 - Tanks go in the front rows. Damage dealers go in the back.
 - Units mostly attack the nearest enemy.
 - Keep your carry away from the corner the enemy is attacking.
@@ -156,7 +156,7 @@ Check: "You are level 5. How many units can you put on the board?" Answer: 5.
 Visual: board with front row and back row highlighted.
 Check: "Where does a fragile ranged damage dealer go?" Answer: back row.
 
-### Lesson 9: Follow a simple first-game plan (`first-game-plan`)
+### Lesson 9: Your first-game gameplan (`first-game-plan`)
 Added after the first draft: the earlier lessons joined into one plan for a first game, with the `game-plan` picture.
 
 ### Finish screen
@@ -171,16 +171,16 @@ Files in `content/lessons/next-steps/`, numbered by `order`. Same shape as quick
 
 | # | Lesson (id) | Idea | Visual | Try it |
 |---|---|---|---|---|
-| 1 | Learn two boards well (`starter-boards`) | Play one or two boards for several games; piloting; how to pick one; notes after a game; when to add another | starter-boards | none |
-| 2 | Grow your board through the game (`board-transitions`) | Early, mid, late; swap one or two units at a time; upgraded cheap units early; move items when the new carry is ready | board-stages | none |
-| 3 | Use streaks, win or lose (`streaks`) | Both streaks pay growing bonus gold; mixed results pay none; win streak keeps health; loss streak gets an earlier carousel pick but spends health; stabilise by stage 3 or 4 | streak-track | none |
-| 4 | Build items now or hold parts? (`tempo-and-slamming`) | Tempo vs greedy; slamming; when to slam and when to wait | slam-or-wait | slam two parts into an item on a board unit |
-| 5 | Know each unit's role (`unit-classes`) | A role's two halves (Attack, Magic or Hybrid; a job); mana; how tanks, fighters, marksmen, casters, assassins and specialists gain mana and their extra effect; where each stands; building a team from roles (items get one line, lesson 6 covers them) | role-chart (the set's units by role, rules from the game files) | none |
-| 6 | Give items to the right unit (`who-gets-the-item`) | Carry and main tank first; stack up to the item limit; match items; item holders; selling returns items | item-handout | give a defensive part to the front unit, an offensive part to the back unit |
-| 7 | Fix your front or back line (`frontline-or-backline`) | Watch how you lose; strengthen the side that gave way; balance | fight-review | none |
-| 8 | Pick your level by shop odds (`shop-odds`) | Each level changes the odds; refresh where the cost you need is common | shop-odds (real table) | none |
-| 9 | Pick augments that fit your game (`augments`) | Economy, combat and item, trait; choose by health and board; only economy is risky | augment-choice | none |
-| 10 | See what others build, then adapt (`scouting-and-pivoting`) | How, when and what to scout; contested units; good reasons to pivot; how to pivot safely; when not to | look-around | none |
+| 1 | Master two go-to boards (`starter-boards`) | Play one or two boards for several games; piloting; how to pick one; notes after a game; when to add another | starter-boards | none |
+| 2 | Grow your board step by step (`board-transitions`) | Early, mid, late; swap one or two units at a time; upgraded cheap units early; move items when the new carry is ready | board-stages | none |
+| 3 | Win streaks and loss streaks (`streaks`) | Both streaks pay growing bonus gold; mixed results pay none; win streak keeps health; loss streak gets an earlier carousel pick but spends health; stabilise by stage 3 or 4 | streak-track | none |
+| 4 | Build items now or later? (`tempo-and-slamming`) | Tempo vs greedy; slamming; when to slam and when to wait | slam-or-wait | slam two parts into an item on a board unit |
+| 5 | Know your unit roles (`unit-classes`) | A role's two halves (Attack, Magic or Hybrid; a job); mana; how tanks, fighters, marksmen, casters, assassins and specialists gain mana and their extra effect; where each stands; building a team from roles (items get one line, lesson 6 covers them) | role-chart (the set's units by role, rules from the game files) | none |
+| 6 | Who gets the item? (`who-gets-the-item`) | Carry and main tank first; stack up to the item limit; match items; item holders; selling returns items | item-handout | give a defensive part to the front unit, an offensive part to the back unit |
+| 7 | Front line or back line? (`frontline-or-backline`) | Watch how you lose; strengthen the side that gave way; balance | fight-review | none |
+| 8 | Level for the units you need (`shop-odds`) | Each level changes the odds; refresh where the cost you need is common | shop-odds (real table) | none |
+| 9 | Augments: economy or combat? (`augments`) | Economy, combat and item, trait; choose by health and board; only economy is risky | augment-choice | none |
+| 10 | Scout others, then adapt (`scouting-and-pivoting`) | How, when and what to scout; contested units; good reasons to pivot; how to pivot safely; when not to | look-around | none |
 
 Every lesson has its own visual (tested). The item, fight and augment pictures are made-up examples: units and items picked by data, round results and health are example numbers, augments are shown as kinds only.
 
@@ -188,7 +188,7 @@ Softened: the role wording says "many unit cards" (the set data gives a role to 
 
 ## Part 1c: Advanced, "Make the right call" (`decisions`, first three lessons, added 2026-11-12)
 
-Files in `content/lessons/decisions/`, for after a handful of games, same shape and voice rules as Intermediate. The track has 10 lessons; these are the first three, and Part 1d covers lessons 4 to 10: "Spend or save? Let health decide" (`spend-or-save`), "What makes a team strong" (`team-strength`) and "Start strong: your first two stages" (`your-opening`). Ideas come from the owner's notes on a hand-written guide, rewritten in our own words; no unit, trait, item or augment names, and the health bands are described in words only (their "about" numbers live in `config/quiz.ts` as a teaching simplification). Left out on purpose: patch-specific level timings by round, exact decision rounds, and the guide's item and augment rankings.
+Files in `content/lessons/decisions/`, for after a handful of games, same shape and voice rules as Intermediate. The track has 10 lessons; these are the first three, and Part 1d covers lessons 4 to 10: "Let health decide your spending" (`spend-or-save`), "Spot what your team lacks" (`team-strength`) and "Your opening: win or save?" (`your-opening`). Ideas come from the owner's notes on a hand-written guide, rewritten in our own words; no unit, trait, item or augment names, and the health bands are described in words only (their "about" numbers live in `config/quiz.ts` as a teaching simplification). Left out on purpose: patch-specific level timings by round, exact decision rounds, and the guide's item and augment rankings.
 
 ## Part 2: Stage tips for practice games (static)
 
@@ -250,13 +250,13 @@ The Advanced track keeps its first three lessons and adds seven built around rea
 
 | # | Lesson (id) | Idea | Situations (the decision in each) |
 |---|---|---|---|
-| 4 | Roll now or keep saving? (`roll-down-or-save`) | Saved gold buys a board; a roll-down needs the right level and pairs; reroll and fast 8 plans spend at different moments; tempo is cheap early and dear late; when interest stops mattering | 4-1, 4-cost carry at level 7, medium health: level to 8 then roll. 3-3, 2-cost carry at level 6, high health: slow roll the gold above 50. 4-5, low health, 1-star carry at level 8: roll down now |
-| 5 | Keep the streak or stabilize? (`streak-or-stabilise`) | Strength is relative to the lobby; what a win streak is worth; power spikes; a loss streak's deadline; pick a lane | 3-3 win streak of 4, weaker opponents, pairs: roll some to keep it. 4-1 after six losses, low health, plenty of gold: level and roll to stabilise |
-| 6 | Switch boards without losing strength (`transitions-and-holders`) | Transitions; item holders and when to move items; commit or stay flexible; upgrades that last; collect then swap | 2-5 opening with magic items and no signal: stay flexible. 4-1 carry arrives on the bench: level, sell the holder, move its items |
-| 7 | Pick items for your board (`item-calls`) | Flexible and specific items; judge by the actual holder; choose by how you lose; items that set plans (early) or not (late); parts you keep | 2-5 three parts and a 3-cost unit with a pair: build for it, keep the most useful part. 4-2 front line falls first: build the tank's item |
-| 8 | When others want your units (`contested-boards`) | Count copies against pool sizes; 2-star vs 3-star needs; when contesting is fine; position for the matchup; change plans for the lobby | 3-3 one rival on a 2-cost carry, plenty left: keep slow rolling. 4-1 two rivals hold 8 of a 3-cost carry: take the 2-star, level and add stronger units |
-| 9 | Pick augments for this exact game (`augments-in-context`) | Value depends on board and moment; power now or scaling; strong but not for you; when an augment changes the plan; everything works together | 2-1 strong opening: economy card (healthy, early and ahead). 4-2 low health, mostly built board: combat card (economy and off-board trait are weak here) |
-| 10 | Build the board that wins late (`late-game-cap-out`) | What a final board needs; essential units and flex slots; roll or level late; capping out; play the matchup; safe or bold | 5-2 level 9, 1-star carry and tank: roll at 9. 5-5 a board that jumps your carry: move it beside the tank. 6-2 three left, third nearly out: take the bold roll for first |
+| 4 | When to spend your savings (`roll-down-or-save`) | Saved gold buys a board; a roll-down needs the right level and pairs; reroll and fast 8 plans spend at different moments; tempo is cheap early and dear late; when interest stops mattering | 4-1, 4-cost carry at level 7, medium health: level to 8 then roll. 3-3, 2-cost carry at level 6, high health: slow roll the gold above 50. 4-5, low health, 1-star carry at level 8: roll down now |
+| 5 | Ride the streak or stabilize? (`streak-or-stabilise`) | Strength is relative to the lobby; what a win streak is worth; power spikes; a loss streak's deadline; pick a lane | 3-3 win streak of 4, weaker opponents, pairs: roll some to keep it. 4-1 after six losses, low health, plenty of gold: level and roll to stabilise |
+| 6 | Switch to your final board (`transitions-and-holders`) | Transitions; item holders and when to move items; commit or stay flexible; upgrades that last; collect then swap | 2-5 opening with magic items and no signal: stay flexible. 4-1 carry arrives on the bench: level, sell the holder, move its items |
+| 7 | Choose items your board needs (`item-calls`) | Flexible and specific items; judge by the actual holder; choose by how you lose; items that set plans (early) or not (late); parts you keep | 2-5 three parts and a 3-cost unit with a pair: build for it, keep the most useful part. 4-2 front line falls first: build the tank's item |
+| 8 | When rivals want your units (`contested-boards`) | Count copies against pool sizes; 2-star vs 3-star needs; when contesting is fine; position for the matchup; change plans for the lobby | 3-3 one rival on a 2-cost carry, plenty left: keep slow rolling. 4-1 two rivals hold 8 of a 3-cost carry: take the 2-star, level and add stronger units |
+| 9 | Augments that fit this game (`augments-in-context`) | Value depends on board and moment; power now or scaling; strong but not for you; when an augment changes the plan; everything works together | 2-1 strong opening: economy card (healthy, early and ahead). 4-2 low health, mostly built board: combat card (economy and off-board trait are weak here) |
+| 10 | Win the late game (`late-game-cap-out`) | What a final board needs; essential units and flex slots; roll or level late; capping out; play the matchup; safe or bold | 5-2 level 9, 1-star carry and tank: roll at 9. 5-5 a board that jumps your carry: move it beside the tank. 6-2 three left, third nearly out: take the bold roll for first |
 
 **The situation part** (`scenarios` on a lesson whose `visual` is `"situations"`; `lib/lessons/scenarios.ts`, checked by the loader). Each lesson has 2 or 3. A situation has:
 - `id`, `title` (up to 8 words), `setup` (2 to 4 sentences);

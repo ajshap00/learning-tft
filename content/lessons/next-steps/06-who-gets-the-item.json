@@ -3,7 +3,7 @@
   "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "next-steps",
   "order": 6,
-  "title": "Give items to the right unit",
+  "title": "Who gets the item?",
   "subtitle": "Which units get items first, and how to move items later.",
   "icon": "handout",
   "goal": "decide which unit holds each item, and when to move it.",

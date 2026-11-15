@@ -53,10 +53,10 @@ Each subject scores 0 to 100. All numbers live in `config/rating.ts`. Each subje
 
 Each subject's lesson is set by id in `AREA_INFO` (`content/grading`). A lesson may sit in any track: ids are unique across tracks, and `lessonLink` (`lib/lessons`) builds the URL with the right track. `tests/grading-lessons.test.ts` checks every link. Changing a link changes stored summaries, so it bumps `RATING_CONFIG_VERSION`.
 
-### 1. Gold (weight 5) — lesson: Save gold to earn interest (`gold`)
+### 1. Gold (weight 5) — lesson: Make your gold grow (`gold`)
 Unchanged rules; weight 15 → 5 in version 4.1 (it barely relates to placement, see "Validation"). Gold left when the game ended, the only gold number Riot's record has (not when it was spent): 0–9 = 100, 10–19 = 80, 20–29 = 60, 30–49 = 35, 50+ = 10. The winner is never penalised (100). No gold number in the record (version 4.2) → "not enough data", left out of the overall like any other missing subject; before 4.2 it was read as 0 gold and scored 100. The line turns leftover gold into shop refreshes (`rerollCost`, 2 gold) and experience buys (`xpCost`, 4 gold) from `data/rules.json`.
 
-### 2. Leveling (weight 10) — lesson: Bigger team or stronger units? (`level-or-reroll`)
+### 2. Leveling (weight 10) — lesson: Level up or reroll? (`level-or-reroll`)
 Unchanged rules; weight 15 → 10 in version 4.1. It compares the final level with the stage reached; the record has no timing, so the wording says "a level that matches how long you lasted", never "on time" or "on pace".
 
 Expected level by stage reached and board style. Stage 1 has no expectation ("not enough data"). Later stages use the last column.
@@ -73,12 +73,12 @@ Score by levels below expected: at or above = 100, one below = 65, two below = 3
 
 Where the numbers come from: the standard row is version 3's. High-cost boards add level 9 from stage 6: the levelling guide reaches 9 at 5-2 to 5-5, and like the other rows this allows about one stage of slack. Reroll rows follow the guide's stay-at levels (1-cost reaches 5 around 3-1 and stays there until the 1-cost units are 3-star, 2-cost rolls at 6, 3-cost reaches 7 around 4-1 and slow rolls there); the guide gives no later timings for 1-cost boards and only "7 near 4-5, 8 near 5-2" for 2-cost, so the later reroll columns (one level a stage after the 3-stars, one stage of slack) are our choice, checked against the stored games.
 
-### 3. Upgrades (weight 35) — lesson: Buy copies to upgrade your units (`shop-and-upgrades`)
+### 3. Upgrades (weight 35) — lesson: Upgrade your units (`shop-and-upgrades`)
 Unchanged rules; weight 20 → 35 in version 4.1 (the subject that separates best).
 
 Upgrade value = Σ over the final board of the unit's cost × 1 for a 2-star, × 3 for a 3-star (a 3-star is three 2-stars joined). A 2-star 4-cost counts 4, a 2-star 1-cost 1, a 3-star 1-cost 3, a 3-star 3-cost 9. `clamp(value / medianValueOfTop4 × 75)`. If the top-4 median is 0, any upgrade scores 100 and none scores 75. Not enough data for a sparse board. The line names the most valuable upgrade on the board.
 
-### 4. Items (weight 25) — lesson: Combine parts into finished items (`items`)
+### 4. Items (weight 25) — lesson: Build powerful items (`items`)
 Version 4.1. Start at 100, then take off (`ITEMS` in `config/rating.ts`):
 - **Item slots used**: finished items on the board (emblems, radiant items, artifacts and random items count) against the median of the lobby's usable top-4 boards: (1 − yours ÷ top-4 median) × 60, up to 30. Nothing when the top 4 held none. 6 off for every 10% below the top 4.
 - **Full main carry** (from stage 4): 10 for each finished item the main carry is short of 3 (no unit holding a finished item: 30).
@@ -94,13 +94,13 @@ The record shows the items held at the end, not when they were built, so the wor
 
 Players knocked out early had less time to build items, so item slots used partly reflects how long a player lasted (within the same stage reached it barely separates places); it is still the plainest item habit the record shows: finished items help in every fight, parts on the bench do not.
 
-### 5. Result for your team (key `positioning`, weight 20) — lesson: Place tanks in front, damage behind (`positioning`)
+### 5. Result for your team (key `positioning`, weight 20) — lesson: Position for success (`positioning`)
 Unchanged rules (weight 20); named Positioning before version 4.2. Riot's record has no board positions, so this does not measure positioning: it compares where the player finished with where the final team's board value put them. The wording says only that ("finished 2 places higher than its strength suggested"), never that fights, unit placement or saved health won places.
 - Unit value = cost × star multiplier (1-star 1, 2-star 3, 3-star 9). Board value = sum over fielded units.
 - Expected place = where the player's board value ranks among the lobby's usable final boards (1 = strongest; ties share the average place).
 - `score = 75 + (expected place − actual place) × 12.5`, clamped. A win scores 100.
 
-### 6. Contested units (key `scouting`, weight 5) — lesson: See what others build, then adapt (`scouting-and-pivoting`, Intermediate track)
+### 6. Contested units (key `scouting`, weight 5) — lesson: Scout others, then adapt (`scouting-and-pivoting`, Intermediate track)
 Weight 10 → 5 in version 4.1; named Scouting before version 4.2. It measures overlap between final boards, not whether the player scouted: the record has no scouting or shop history.
 - Core = the player's 3 most valuable distinct units. Another player contests the core when their final board holds at least 2 of them. Sparse boards (fewer units than level − 2) are left out, as in every lobby comparison (version 4.2).
 - Score by contesting players: 0 = 100, 1 = 75, 2 = 45, 3+ = 20.

@@ -8,7 +8,7 @@ import { TraitBadge } from "@/components/game/TraitBadge";
 
 /**
  * Presentational pieces of a recommended board, shared by the Boards page
- * card and the "Learn two boards well" lesson picture. No state, so they
+ * card and the "Master two go-to boards" lesson picture. No state, so they
  * work in server and client components alike.
  */
 

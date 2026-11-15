@@ -34,7 +34,7 @@ export type LessonArt = {
   parts: ItemView[];
   /** Shop odds per level from the game files (level 1 first, costs 1 to 5), or null. */
   shopOdds: number[][] | null;
-  /** Saved recommended final boards for the "Learn two boards well" picture (the most popular), or empty. */
+  /** Saved recommended final boards for the "Master two go-to boards" picture (the most popular), or empty. */
   recommendedBoards: BoardView[];
   /** Fallback when no recommended boards are saved: example boards that are easy to build, picked by data. */
   starterBoards: StarterBoard[];

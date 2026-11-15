@@ -3,7 +3,7 @@
   "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "decisions",
   "order": 1,
-  "title": "Spend or save? Let health decide",
+  "title": "Let health decide your spending",
   "subtitle": "Trading gold, health and item parts, and letting your health pick the move.",
   "icon": "scales",
   "goal": "read your health as high, medium or low and choose whether to hold, level, roll, or level and roll.",

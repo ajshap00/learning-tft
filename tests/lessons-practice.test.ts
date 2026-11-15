@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import rules from "@/data/rules.json";
 import { freePlaySetup, guarded, practicePlan, showsPartRow, startPart, type PracticePlan } from "@/content/lessons/practice";
 import { allPieces, buy, buyXp, combine, createSandbox, giveItem, move, reroll, sell, seededRng, shopOddsFor, type Place, type SandboxState } from "@/lib/game/sandbox";
+import { lossDamage, stageBaseDamage } from "@/lib/game/player-damage";
 import { getLessons } from "@/lib/lessons";
 import { getLessonArt } from "@/lib/lessons/art";
 import { pickExamples } from "@/lib/lessons/example-needs";
@@ -106,6 +107,55 @@ describe("practice plans for the quick-start lessons", () => {
     expect(progress(practicePlan("how-you-win", ctx)!, null, "players", null)).toBe(1);
     expect(progress(practicePlan("game-flow", ctx)!, null, "shop", null)).toBe(0);
     expect(progress(practicePlan("game-flow", ctx)!, null, "stage", null)).toBe(1);
+  });
+
+  it("lesson 1: after the player list, press the player in danger", () => {
+    const plan = practicePlan("how-you-win", ctx)!;
+    expect(plan.tasks).toHaveLength(2);
+    const [list, danger] = plan.tasks;
+    // The why line fits the picture: everyone started full, and it is a later round now.
+    expect(list.why).toContain(`started with ${rules.startingHealth} health`);
+    expect(list.why).toContain(screen.stage);
+    const [lowest, second] = [...screen.players].sort((a, b) => a.health - b.health);
+    expect(lowest.health, "one player clearly has the least health").toBeLessThan(second.health);
+    expect(lowest.you).toBe(false);
+    expect(danger.target).toBeUndefined();
+    expect(danger.done(null, "players", null, null)).toBe(false);
+    expect(danger.done(null, "players", null, { part: "players", player: lowest.name })).toBe(true);
+    expect(danger.done(null, "players", null, { part: "players", player: second.name })).toBe(false);
+    expect(danger.notQuite!(null, "players", null, { part: "players", player: second.name })).toBe(`That player has ${second.health} health. Look for a smaller number.`);
+    expect(danger.notQuite!(null, "players", null, { part: "players", player: "You" })).toMatch(/^That's you, on \d+ health\./);
+    expect(danger.notQuite!(null, "players", null, null)).toBeNull();
+    expect(danger.notQuite!(null, "shop", null, { part: "shop" })).toBe("That's not the player list. Click a player in the list.");
+    // One or two big losses (a full enemy team at your level left standing) would knock them out, as the praise says.
+    const stage = Number(screen.stage.split("-")[0]);
+    const losses = Math.ceil(lowest.health / lossDamage(stage, screen.level));
+    expect(losses).toBeGreaterThanOrEqual(1);
+    expect(losses).toBeLessThanOrEqual(2);
+    expect(danger.praise).toContain(`${losses === 1 ? "one big loss" : "two big losses"} would knock this player out`);
+    expect(danger.praise).toContain(`${lowest.health} health`);
+    expect(danger.praise).toContain(`costs ${stageBaseDamage(stage)} health, plus ${rules.playerDamagePerUnit}`);
+  });
+
+  it("lesson 2: after the stage tracker, press the next round's icon and read its kind", () => {
+    const plan = practicePlan("game-flow", ctx)!;
+    expect(plan.tasks).toHaveLength(2);
+    const [tracker, read] = plan.tasks;
+    const next = screen.rounds.find((r) => r.when === "next")!;
+    const now = screen.rounds.find((r) => r.when === "now")!;
+    expect(read.target).toBeUndefined();
+    expect(read.done(null, "stage", null, null)).toBe(false);
+    expect(read.done(null, "stage", null, { part: "stage", round: next.name })).toBe(true);
+    expect(read.done(null, "stage", null, { part: "stage", round: now.name })).toBe(false);
+    expect(read.notQuite!(null, "stage", null, { part: "stage", round: now.name })).toMatch(/the gold one, the round you're in now/);
+    expect(read.notQuite!(null, "board", null, { part: "board" })).toBe("That's not the stage tracker. Click an icon in the stage tracker.");
+    // A press on the stage tracker away from the icons (its label, its clock) names no round, so it says nothing.
+    expect(read.notQuite!(null, "stage", null, { part: "stage" })).toBeNull();
+    expect(read.praise).toContain(`round ${next.name} comes next`);
+    const kind = { fight: /fight against another player/, augment: /augment/, carousel: /carousel/, monster: /monster/, encounter: /encounter/ }[next.kind];
+    expect(read.praise).toMatch(kind);
+    // The first task's praise names no round kind, so it does not give the answer away.
+    expect(tracker.praise).not.toMatch(/swords|monster|carousel|augment|fight/i);
   });
 
   it("shop and upgrades: buying the third copy, then fielding the 2-star", () => {
@@ -251,7 +301,7 @@ describe("practice plans for the quick-start lessons", () => {
     expect(dear).toBeGreaterThanOrEqual(0);
     const s1 = buy(s0, kit, dear);
     expect(progress(plan, s1, "gold", s0)).toBe(1);
-    expect(task.notQuite!(s1, "gold", s0)).toMatch(new RegExp(`under ${line}.*Sell ${s0.shop[dear]!.name} back`));
+    expect(task.notQuite!(s1, "gold", s0)).toMatch(new RegExp(`under ${line}.*Sell ${s0.shop[dear]!.name} to get its gold back`));
     // Selling it back, then buying the cheap card, finishes it.
     const s2 = sell(s1, kit, placeOf(s1, s0.shop[dear]!.id));
     expect(task.notQuite!(s2, "gold", s0)).toBeNull();

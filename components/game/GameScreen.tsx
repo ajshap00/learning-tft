@@ -96,7 +96,8 @@ type Notice = { tone: "info" | "ok" | "no"; text: string };
  * `variant="reference"` (the cheat sheet) lays it out for phones below `sm`: the part buttons and the explanation
  * become one full-width deck that sticks to the top of the window on the still picture (so a part picked on the
  * picture is explained in view), the explanation keeps a fixed three lines with a chevron to open the rest, and the picture
- * runs edge to edge. Lessons leave it out and look as before.
+ * runs edge to edge. Lessons leave it out and look as before. Both set the shop's names to fit a phone's narrow
+ * cards (ShopCard `fit`), which leaves wider cards as they are.
  *
  * A moment for teaching (lib/sets/demo-screen: a recommended board partway through a game): it never shows or reads a live game. Give
  * the component a `key` per lesson so it starts fresh on each.
@@ -872,7 +873,7 @@ export function GameScreen({
                               short={gold < unit.cost}
                               upgrade={completesUpgrade(game, kit, unit.id)}
                               deal={game.counts.rerolls > 0 ? i : undefined}
-                              fit={reference}
+                              fit
                               label={`Buy ${unit.name}, ${unit.cost}-cost, costs ${unit.cost} gold${
                                 gold < unit.cost ? " (not enough gold)" : ""
                               }${completesUpgrade(game, kit, unit.id) ? ", buying it makes a 2-star" : ""}. ${unit.traits.map((t) => t.name).join(", ")}`}
@@ -881,7 +882,7 @@ export function GameScreen({
                             <EmptyShopSlot key={`${i}-empty`} />
                           ),
                         )
-                      : screen.shop.map((unit) => <ShopCard key={unit.id} unit={unit} traitIcons={screen.traitIcons} fit={reference} />)}
+                      : screen.shop.map((unit) => <ShopCard key={unit.id} unit={unit} traitIcons={screen.traitIcons} fit />)}
                   </div>
                   {/* Holding a unit turns the shop into the sell zone, as dragging one onto the shop does in the game. */}
                   {heldPiece && kit && (

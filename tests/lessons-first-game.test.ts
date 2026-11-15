@@ -89,7 +89,7 @@ describe("lesson 9: one game in six moments", () => {
     s = buy(s, kit, joinerSlot);
     s = move(s, placeOf(s, joiner.id), free(s, 0));
     expect(p.tasks[1].done(s, null, s0)).toBe(true);
-    expect(p.tasks[1].praise).toContain(`costs ${stageBaseDamage(2)} health plus ${rules.playerDamagePerUnit}`);
+    expect(p.tasks[1].praise).toContain(`costs ${stageBaseDamage(2)} health, plus ${rules.playerDamagePerUnit}`);
     expect(framePractice(screen, s0.level, p.frame).stage.startsWith("2-")).toBe(true);
   });
 
@@ -163,7 +163,7 @@ describe("lesson 9: one game in six moments", () => {
     const good = reply(p, s, s0);
     expect(good.notQuite).toBeNull();
     expect(good.well).toMatch(/slow rolling/);
-    expect(reply(p, buyXp(s0, kit), s0).notQuite).toMatch(/leveling on pace is fine, but .* no unit worth adding/);
+    expect(reply(p, buyXp(s0, kit), s0).notQuite).toMatch(/Leveling on pace is fine, but .* no unit worth adding/);
     let deep = s0;
     for (let i = 0; i < 5; i++) deep = reroll(deep, kit, seededRng(i + 1));
     expect(reply(p, deep, s0).notQuite).toContain(`under ${rules.maxInterestGold} gold`);
@@ -175,7 +175,7 @@ describe("lesson 9: one game in six moments", () => {
     const unit = s0.bench.find(Boolean)!.unit;
     const up = buyXp(s0, kit);
     expect(up.level).toBe(s0.level + 1);
-    expect(reply(p, up, s0).notQuite).toMatch(/move .* onto the board/);
+    expect(reply(p, up, s0).notQuite).toMatch(/Move .* onto the board/);
     const fielded = move(up, placeOf(up, unit.id), free(up, 1));
     expect(reply(p, fielded, s0).notQuite).toBeNull();
     expect(reply(p, reroll(s0, kit, seededRng(1)), s0).notQuite).toMatch(/long shot/);
@@ -204,7 +204,7 @@ describe("lesson 9: one game in six moments", () => {
     const apart0 = move(s0, placeOf(s0, carry.id), free(s0, 3, far));
     const apart = move(apart0, placeOf(apart0, tank.id), { at: "board", row: 1, col: 3 });
     expect(guarded(apart, carry.id)).toBe(false);
-    expect(reply(p, apart, s0).notQuite).toMatch(/nothing guards/);
+    expect(reply(p, apart, s0).notQuite).toMatch(/Nothing guards/);
   });
 
   it("moment 6: at low health in stage 5, spend to make the carry and the main tank 2-star", () => {

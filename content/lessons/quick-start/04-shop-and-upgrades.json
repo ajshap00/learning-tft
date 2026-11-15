@@ -53,7 +53,8 @@
       "heading": "A full bench",
       "lines": [
         "Your bench holds {{benchSize}} units. When it's full, you can still buy a copy that finishes an upgrade, because the copies join straight away.",
-        "So a full bench never blocks an upgrade. But you can't buy anything else until you sell a unit to make room."
+        "So a full bench never blocks an upgrade. But you can't buy anything else until you sell a unit to make room.",
+        "To make room, keep the units one copy away from an upgrade, and cheap ones, which are quickest to finish. Sell the single copies you're not collecting."
       ],
       "figure": {"kind": "shop", "show": "upgrade"}
     },
@@ -96,6 +97,7 @@
   ],
   "inGame": [
     "Buy your early pairs with only the gold above your last full {{interestPerGold}}, so your savings keep earning interest. Lesson 7 shows when the big spending comes.",
+    "Sometimes a single copy is worth its bench slot. Keep a pricier unit your team will play once you level up, or one that would switch on a trait. Later in the game, sell cheap pairs your team no longer plays.",
     "Try it next game: in stages 1 and 2, buy pairs of cheap units, and count how many 2-stars you finish."
   ],
   "mistake": "Holding one or two copies of lots of different units fills your bench, but an upgrade needs {{copiesToUpgrade}} copies of the same unit. Pick a few units to upgrade instead, and sell the rest.",

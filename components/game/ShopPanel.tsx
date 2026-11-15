@@ -328,8 +328,9 @@ export function ShopCard({
   /** Position in a freshly dealt row (0 to 4): the card slides in, a little after the one before. */
   deal?: number;
   /**
-   * The cheat sheet's phone layout: in a narrow card a one-word name never breaks mid-word; one too long for the
-   * card's width is set smaller and a little tighter to fit (lessons leave it out and look as before).
+   * For a phone (the game screen picture in lessons and the cheat sheet): in a card narrower than 6.5rem a one-word
+   * name never breaks mid-word; one too long for the card's width is set smaller and a little tighter to fit. Wider
+   * cards (and pictures that leave it out) look as before.
    */
   fit?: boolean;
 }) {

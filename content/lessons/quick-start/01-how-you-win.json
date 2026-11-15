@@ -36,10 +36,10 @@
       "heading": "Your health",
       "focus": "you",
       "lines": [
-        "You start the game with {{startingHealth}} health, and every fight you lose takes some away.",
-        "A loss costs a base amount, which grows every stage. On top of that, you lose {{playerDamagePerUnit}} more health for each enemy unit still standing when the fight ends.",
-        "So a stage 5 loss with 3 enemy units left costs {{damageStage5}}, plus {{playerDamagePerUnit}} for each unit, which is {{lossStage5With3Units}} health.",
-        "Once your health reaches {{eliminatedAtHealth}}, you're out. From stage {{knockoutStage}}, the base damage alone is {{knockoutDamage}}, so a single loss there ends your game."
+        "You start the game with {{startingHealth}} health, and every fight you lose takes some away. Once your health reaches {{eliminatedAtHealth}}, you're out.",
+        "A loss costs a base amount, which grows every stage. From stage {{knockoutStage}}, the base damage alone is {{knockoutDamage}}, so a single loss there ends your game.",
+        "Say you lose at stage 5 with 3 enemy units left. That costs {{damageStage5}}, plus {{playerDamagePerUnit}} for each unit, which is {{lossStage5With3Units}} health.",
+        "So every loss costs the stage's base amount, plus {{playerDamagePerUnit}} more health for each enemy unit still standing when the fight ends."
       ],
       "figure": {"kind": "health", "show": "loss", "stage": 5, "survivors": 3}
     },
@@ -48,7 +48,6 @@
       "focus": "list",
       "lines": [
         "Your place depends on when you're knocked out. The first player out finishes last, and the last one left finishes 1st.",
-        "Sometimes two players are knocked out in the same round. Then whoever's health ended closer to {{eliminatedAtHealth}} places higher. If that's a tie, whoever had more health the round before places higher.",
         "1st place is the goal to aim for, but you don't have to win to have played well.",
         "Finishing in the top {{topPlacementCutoff}} counts as a good game."
       ],

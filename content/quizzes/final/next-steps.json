@@ -1019,7 +1019,7 @@
       ],
       "kind": "decision",
       "group": "half-built-low-health",
-      "question": "It's 4-2 and your health is 30. Your board is mostly built, with a 2-star carry holding three items. You're offered a combat augment, an economy augment and one that hands you a new set of units to build around. Which usually fits?",
+      "question": "It's 4-2 and your health is 30. Your level 8 board is mostly built, with a 2-star carry holding three items. You're offered a combat augment, an economy augment and one that hands you a new set of units to build around. Which usually fits?",
       "options": [
         {
           "id": "a",
@@ -1035,7 +1035,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "With low health you need fights won soon, and your board is mostly built, so a combat augment helps right away. Augments that hand you a team plan help most when you have no plan, and switching now would mean a half-built board while late losses cost a lot."
+      "explanation": "Your level 8 board is mostly built and your health is low, so you need fights won soon, and a combat augment helps right away. Augments that hand you a team plan help most when you have no plan, and switching now would mean a half-built board while late losses cost a lot."
     },
     {
       "id": "ns-economy-early-vs-late",
@@ -1044,7 +1044,7 @@
         "tempo-and-slamming"
       ],
       "kind": "why",
-      "question": "Why does an economy augment usually fit better at 2-1 with full health than at 4-2 with low health?",
+      "question": "Why does an economy augment usually fit better at 2-1 with full health than at 4-2 on a low-health level 8 board?",
       "options": [
         {
           "id": "a",
@@ -1064,7 +1064,7 @@
         }
       ],
       "correctOptionId": "d",
-      "explanation": "An economy augment pays off later, so it suits spare health, and early losses are cheap while late ones aren't. At 4-2 with low health you need fights won soon, and an economy augment only helps if you survive long enough to use it."
+      "explanation": "An economy augment pays off later, so it suits spare health early, when losses are cheap. By 4-2 your team plan decides, and a level 8 board needs fights won now; economy fits there only for a level 9 plan."
     },
     {
       "id": "ns-experience-vs-cheap-plan",

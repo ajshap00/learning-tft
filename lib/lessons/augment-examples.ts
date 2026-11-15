@@ -62,6 +62,10 @@ export function examplesCatalogue(lookup: SetLookup, details: SetDetails | null,
         ...(board.guide?.lateUpgrades ?? []).map((u) => u.unit),
       ]);
     },
+    boardStyle: (id) => {
+      const style = boards?.boards.find((b) => b.id === id)?.guide?.style;
+      return style ? { kind: style.kind, ...(style.level !== undefined ? { level: style.level } : {}) } : null;
+    },
   };
 }
 

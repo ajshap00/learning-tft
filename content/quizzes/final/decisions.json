@@ -968,7 +968,7 @@
         "late-game-cap-out"
       ],
       "kind": "scenario",
-      "question": "It's 4-2, your third augment round. Your health is low at 31 and your board is mostly built around a 4-cost carry. You're offered an economy card, a trait card for a trait none of your units have and a card that hands you a new unit to build a different board around, and you can still reroll the cards. What fits best?",
+      "question": "It's 4-2, your third augment round. Your health is low at 31, and your level 8 board is mostly built around a 4-cost carry that holds its items. You're offered an economy card, a trait card for a trait none of your units have and a card that hands you a new unit to build a different board around, and you can still reroll the cards. What fits best?",
       "options": [
         {
           "id": "a",
@@ -988,7 +988,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "At low health late in the game you need power now, and none of these gives it: economy pays later, and the other two ask for a new board when switching rarely pays. When no card fits, use the reroll before you settle for a poor one."
+      "explanation": "By 4-2 your team plan decides, and a level 8 board needs power now, which none of these gives: economy pays later, and the other two ask for a new board when switching rarely pays. When no card fits, use the reroll before you settle for a poor one."
     },
     {
       "id": "dc-augment-fills-the-gap",
@@ -998,7 +998,7 @@
         "item-calls"
       ],
       "kind": "scenario",
-      "question": "It's 4-2, your third augment round, and your health is medium. Your 2-star carry holds its full set of items, but in recent losses your front line fell before the carry did much. You're offered an economy card, a combat card that adds carry damage and a card that gives your front line health and resistances. Which do you take?",
+      "question": "It's 4-2, your third augment round, your health is medium and you're playing a level 8 board. Your 2-star carry holds its full set of items, but in recent losses your front line fell before the carry did much. You're offered an economy card, a combat card that adds carry damage and a card that gives your front line health and resistances. Which do you take?",
       "options": [
         {
           "id": "a",
@@ -1014,7 +1014,7 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Judge each new piece by what the board is missing: the front line falls first, so the tank checklist is the gap, and a carry that loses its protection can't use more damage. Economy pays later, and stage 4 at medium health wants power now."
+      "explanation": "Judge each new piece by what the board is missing: the front line falls first, so the tank checklist is the gap, and a carry that loses its protection can't use more damage. Economy pays later, and by 4-2 a level 8 board takes combat."
     },
     {
       "id": "dc-strongest-card-new-board",

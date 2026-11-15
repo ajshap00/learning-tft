@@ -63,7 +63,7 @@
               "then": "Take the trait augment, because it boosts a trait your board already plays."
             },
             {
-              "if": "If it were 4-2 with low health",
+              "if": "If it were 3-2 with low health",
               "then": "Take the combat augment, because you need fights won soon and economy only pays if you survive to use it."
             }
           ],
@@ -290,14 +290,14 @@
     },
     {
       "id": "r3",
-      "label": "New situation: healthy, ahead, leveling soon",
+      "label": "New situation: healthy, aiming for level 9",
       "situations": [
         {
           "id": "augments-experience",
           "title": "Economy kinds at 4-2",
           "setup": [
             "It's 4-2, the third augment round, and you've won most of your fights, so your health is high.",
-            "Your board levels to 8 for a 4-cost carry that hasn't arrived yet, so an early unit holds its items, and your bench has no pairs.",
+            "Your board aims for level 9 and the 5-cost units it's built around, which haven't arrived yet, so early units hold their items, and your bench has no pairs.",
             "You're offered two economy augments, one that gives experience and one that gives free rerolls, and a combat augment."
           ],
           "state": {
@@ -310,7 +310,7 @@
           },
           "scene": {
             "plan": "fast-level",
-            "carryCost": 4,
+            "carryCost": 5,
             "highlight": "carry"
           },
           "question": "Which augment do you take?",
@@ -333,8 +333,8 @@
           ],
           "bestOptionId": "xp",
           "matters": [
-            "Your health is high and you're ahead, which is when an economy augment can pay off.",
-            "Your board needs level 8, where 4-cost units are far more common than at level 7, and you need {{levelGold}} gold's worth of experience to get there.",
+            "Your plan is level 9, and by the last augment round your team plan decides: a level 9 plan takes economy.",
+            "Level 9 is where 5-cost units show up far more often, and level 8 alone takes {{levelGold}} gold's worth of experience.",
             "Your bench has no pairs, so rerolls have nothing nearly finished to look for."
           ],
           "why": [
@@ -349,7 +349,7 @@
             },
             {
               "if": "With low health",
-              "then": "Take the combat augment, because you need fights won soon and economy only pays if you survive to use it."
+              "then": "Level 9 would be out of reach, so play for level 8 and take the combat augment, which wins fights now."
             },
             {
               "if": "If your board stayed at level 6 to roll",

@@ -586,23 +586,23 @@
       "options": [
         {
           "id": "a",
-          "text": "Attack damage items, starting in the front row beside your tanks"
+          "text": "Attack damage items, starting in front as your main tank"
         },
         {
           "id": "b",
-          "text": "Ability power items, starting in the front row beside your tanks"
+          "text": "Ability power items, starting in front as your main tank"
         },
         {
           "id": "c",
-          "text": "Ability power items, starting in a back corner"
+          "text": "Ability power items, with a spot chosen from its ability"
         },
         {
           "id": "d",
-          "text": "Attack damage items, starting in a back corner"
+          "text": "Attack damage items, with a spot chosen from its ability"
         }
       ],
       "correctOptionId": "d",
-      "explanation": "The first half, Attack, means attack damage makes it stronger. The second half, Assassin, means it usually starts in a back corner, ready to reach the enemy's back line."
+      "explanation": "The first half, Attack, means attack damage makes it stronger. The second half, Assassin, doesn't fix one spot: some assassins leap to the farthest or lowest-health enemy nearby and others rush through a group, so read its ability to choose where it starts. It isn't a tank, so it shouldn't take the first hits."
     },
     {
       "id": "ns-mana-without-attacking",

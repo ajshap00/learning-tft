@@ -39,15 +39,17 @@ export function roleChart(units: readonly UnitView[], saved: Record<string, Role
 
 /**
  * Where a job normally stands on your half of the board (row 0 is the front,
- * 3 the back; 7 spaces a row). Casters stand in the back row and assassins
- * in a back corner (owner, 2026-11-12). Specialists vary.
+ * 3 the back; 7 spaces a row). Casters stand in the back row (owner,
+ * 2026-11-12). Assassins and specialists vary by unit, so they have no fixed
+ * spaces: an assassin's spot depends on where its ability leaps or rushes
+ * (owner, 2026-11-15).
  */
 export const JOB_PLACE: Record<RoleJob, { spaces: [number, number][]; words: string }> = {
   tank: { spaces: row(0), words: "in the front row, where enemies reach it first" },
   fighter: { spaces: [...row(0), ...row(1)], words: "in the front rows, beside or just behind the tanks" },
   marksman: { spaces: row(3), words: "in the back row, hitting from a distance" },
   caster: { spaces: row(3), words: "in the back row, safe while its mana fills" },
-  assassin: { spaces: [[3, 0], [3, 6]], words: "in a back corner, ready to reach the enemy's back line" },
+  assassin: { spaces: [], words: "wherever suits its ability, so read where it leaps or rushes" },
   specialist: { spaces: [], words: "wherever its ability works best, so read its card" },
 };
 

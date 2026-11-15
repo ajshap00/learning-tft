@@ -64,7 +64,7 @@
             },
             {
               "if": "If it were an Assassin",
-              "then": "It would start in a back corner, ready to reach the enemy's back line."
+              "then": "Read its ability first. Where it leaps or rushes decides its spot, so assassins don't all start in the same place."
             },
             {
               "if": "If it were a Specialist",
@@ -129,7 +129,7 @@
             },
             {
               "id": "c",
-              "text": "In a back corner, ready to reach the enemy"
+              "text": "Anywhere with a free space, since Magic units can stand anywhere"
             }
           ],
           "correctOptionId": "a",
@@ -245,23 +245,23 @@
           "explanation": "Attack units grow stronger with attack damage, and Magic units with ability power. So an attack damage item does the most on an Attack unit."
         },
         {
-          "question": "Where does an assassin usually start a fight?",
+          "question": "What tells you where an assassin should start a fight?",
           "options": [
             {
               "id": "a",
-              "text": "In a back corner"
+              "text": "Its ability, which shows where it leaps or rushes"
             },
             {
               "id": "b",
-              "text": "In the middle of the front row"
+              "text": "Its cost, since pricier units stand further back"
             },
             {
               "id": "c",
-              "text": "Right beside your main tank"
+              "text": "Its damage type, with Attack in front and Magic behind"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Assassins usually start in a back corner, ready to reach the enemy's back line. They take less damage from enemies they aren't hitting."
+          "explanation": "Assassins don't share one spot. Some leap to the farthest or lowest-health enemy nearby, and others rush through a group, so read the ability to choose where it starts. Cost and damage type don't decide where a unit stands."
         },
         {
           "question": "A unit's card says Hybrid. What makes it stronger?",
@@ -290,7 +290,7 @@
           "items": [
             "Assassin: gains mana from each attack",
             "Assassin: takes less damage from units it isn't hitting",
-            "Assassin: starts in a back corner",
+            "Assassin: its ability decides where it starts",
             "Specialist: its ability says how it gains mana"
           ]
         }

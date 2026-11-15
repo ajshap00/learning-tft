@@ -47,7 +47,7 @@ describe("subjects by lesson track", () => {
     for (const kind of ["where-stands", "streak-gold"] as const) expect(KIND_LESSON[kind].track, kind).toBe("quick-start");
   });
 
-  it("asks assassins and the middle streak steps in Intermediate, under the lessons that teach them", () => {
+  it("asks unit roles and the middle streak steps in Intermediate, under the lessons that teach them", () => {
     expect(KIND_LESSON["role-stands"]).toEqual({ track: "next-steps", id: "unit-classes" });
     expect(KIND_LESSON["streak-steps"]).toEqual({ track: "next-steps", id: "streaks" });
     const steps = kit.rules.streakSteps;
@@ -55,12 +55,12 @@ describe("subjects by lesson track", () => {
     const roles = Array.from({ length: 60 }, (_, i) => makeRun(kit, "roles", i + 1)).flat();
     const streaks = Array.from({ length: 60 }, (_, i) => makeRun(kit, "streaks", i + 1)).flat();
     for (const q of [...roles, ...streaks]) expect(q.lesson?.href, q.key).toMatch(/^\/lessons\/next-steps\/(unit-classes|streaks)$/);
-    // Assassins, a back corner: the answer is the back row and the explanation names the corner.
-    const assassins = roles.filter((q) => q.picture?.type === "rows" && q.picture.unit.role?.job === "assassin");
-    expect(assassins.length).toBeGreaterThan(0);
-    for (const q of assassins) {
-      expect(q.correctOptionId).toBe("back");
-      expect(q.explanation).toMatch(/corner/);
+    // Assassins have no single place (it depends on the unit's ability; owner, 2026-11-15), so the
+    // one-right-row question never asks them, and nothing teaches a corner.
+    expect(roles.length).toBeGreaterThan(0);
+    for (const q of roles) {
+      if (q.picture?.type === "rows") expect(q.picture.unit.role?.job, q.key).not.toBe("assassin");
+      expect(`${q.explanation} ${Object.values(q.optionNotes ?? {}).join(" ")} ${q.takeaway ?? ""}`, q.key).not.toMatch(/corner/i);
     }
     // Every step is asked, each answer from rules.json: streak gold for n in a row is the last step reached.
     for (const g of middle) expect(streaks.some((q) => q.correctOptionId === g), g).toBe(true);

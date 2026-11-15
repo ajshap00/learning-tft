@@ -103,7 +103,8 @@ describe("roleChart", () => {
     expect([...rows("marksman")].every((r) => r >= 2)).toBe(true);
     // Casters stand in the back row, not the row in front of it (owner, 2026-11-12).
     expect([...rows("caster")]).toEqual([3]);
-    expect(JOB_PLACE.assassin.spaces).toEqual([[3, 0], [3, 6]]);
+    // Assassins have no fixed spot: it depends on the unit's ability (owner, 2026-11-15).
+    expect(JOB_PLACE.assassin.spaces).toEqual([]);
     expect(JOB_PLACE.specialist.spaces).toEqual([]);
   });
 });

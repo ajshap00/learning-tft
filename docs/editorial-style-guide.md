@@ -18,6 +18,11 @@ Read with it:
 | Reference cards (boards tips, Play it when / Skip it when, cheat sheet) | Short imperative lines. | Stay within the word budget in code: `BUDGET` in `lib/boards/tips.ts`, `WHEN_LIMITS` in `lib/boards/when.ts`. A glossary word may appear as shorthand only when it is linked to the glossary. |
 | Errors, empty and loading states | Calm, no blame. | See section 7. |
 
+How to explain a mechanic in a lesson (owner, 2026-11-15). Walk through it in the order it happens in a game, one short step at a time, and end on a worked example with real numbers:
+- Not this: "Most rounds pay you 5 gold to spend, though the first few rounds pay a little less. On top of that you earn interest on the gold you're holding, plus bonus gold for a streak."
+- This: "At the start of each round, you earn gold. 5 is the base. You can earn bonus gold a few ways. Interest: every 10 gold you hold, up to 50, earns you 1 extra gold per round. So if you end a round on 10 gold, you start the next one earning +6 instead of +5. Another way is streak gold, which grows with the length of your win or loss streak."
+- The numbers in lesson files still come through placeholders.
+
 On every surface:
 - Keep conditional advice conditional. Do not turn "usually", "often" or "at low health" into "always" or "never". Keep the four grades of advice apart: impossible (the game will not let you), unlikely, costly (works but spends health, gold or tempo), reasonable.
 - No hype or filler ("let's dive in", "pro tip", "simply", "just"), no emoji, no exclamation marks. The one exception is the teacher's "try this next!" on the school sheets.

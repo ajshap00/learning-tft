@@ -213,13 +213,14 @@ describe("next-steps lessons", () => {
     }
   });
 
-  it("writes each section as a short paragraph of 2 to 4 sentences, and the mistake in 2 to 3", () => {
+  it("writes each section as a short paragraph of 2 to 7 short sentences (at most 120 words), and the mistake in 2 to 3", () => {
     const sentences = (text: string) => text.split(/(?<=[.?!])\s+/).filter(Boolean).length;
     for (const lesson of [...getLessons("quick-start"), ...lessons, ...getLessons("decisions")]) {
       for (const section of lesson.sections) {
         const n = sentences(section.lines.join(" "));
         expect(n, `${lesson.id}: ${section.heading}`).toBeGreaterThanOrEqual(2);
-        expect(n, `${lesson.id}: ${section.heading}`).toBeLessThanOrEqual(4);
+        expect(n, `${lesson.id}: ${section.heading}`).toBeLessThanOrEqual(7);
+        expect(section.lines.join(" ").split(/\s+/).length, `${lesson.id}: ${section.heading} (words)`).toBeLessThanOrEqual(120);
       }
       if (lesson.mistake) {
         expect(sentences(lesson.mistake), lesson.id).toBeGreaterThanOrEqual(2);

@@ -12,20 +12,20 @@
           "title": "A trait card at 3-2",
           "setup": [
             "It's 3-2, your second augment round. Your fights have been close, with wins and losses taking turns, so you're not ahead of the other players.",
-            "Your health is still high, and three of your units share a trait that's switched on. They're part of the final board you plan to finish.",
-            "You're offered an economy card, a trait card for that trait and a trait card for a trait none of your units have."
+            "Your health is still high, and your board has a few traits switched on that your final board keeps.",
+            "You're offered an economy card, a trait card for one of those traits and a trait card for a trait none of your units have."
           ],
           "state": {
             "stage": "3-2",
             "health": 80,
             "gold": 24,
-            "level": 5,
-            "xp": 4,
+            "level": 6,
+            "xp": 2,
             "results": "LWLWLW"
           },
           "scene": {
             "plan": "reroll",
-            "carryCost": 1,
+            "carryCost": 2,
             "traits": true
           },
           "question": "Which card do you take?",
@@ -49,7 +49,7 @@
           "bestOptionId": "fits",
           "matters": [
             "Your fights are close and you're not ahead. That calls for power now rather than a card that pays later, even with high health.",
-            "Three of your units share the trait on the first trait card, and they're part of your final board, so it strengthens units you'll keep.",
+            "The first trait card boosts a trait your final board keeps, so it strengthens units you'll keep.",
             "The other trait card would only work after you start again with different units."
           ],
           "why": [
@@ -68,7 +68,7 @@
             },
             {
               "if": "If it were the first augment round with full health",
-              "then": "The economy card would be closer, because there'd be more rounds to collect what it pays. The trait card would still boost three units you field."
+              "then": "The economy card would be closer, because there'd be more rounds to collect what it pays. The trait card would still boost units you field."
             },
             {
               "if": "If you planned to sell those units later",
@@ -162,9 +162,9 @@
           "id": "card-that-fits-the-carry",
           "title": "Two combat cards and a caster carry",
           "setup": [
-            "It's 4-2, your third augment round, and you're playing a level 8 board. It's built around a 4-cost carry that casts spells, still 1-star with two items.",
+            "It's 4-2, your third augment round, and you're playing a level 8 board. It's built around a 4-cost carry that casts spells, still 1-star with two items and a free slot.",
             "Your fights have been close, with wins and losses taking turns.",
-            "Your health is medium. You're offered an economy card, a combat card that boosts attack speed and a combat card that boosts ability power."
+            "Your health is medium. You're offered an economy card, a card that gives you attack damage components and a card that gives you ability power components."
           ],
           "state": {
             "stage": "4-2",
@@ -188,30 +188,30 @@
             },
             {
               "id": "speed",
-              "text": "The combat card that boosts attack speed",
-              "risk": "Your carry waits to cast, so faster attacks help it far less than they would help an attacker."
+              "text": "The card with attack damage components",
+              "risk": "Attack damage items suit a carry that attacks. Yours waits to cast, so they'd help it far less."
             },
             {
               "id": "power",
-              "text": "The combat card that boosts ability power",
-              "risk": "It does little for units that deal attack damage, so it's only as good as your caster carry."
+              "text": "The card with ability power components",
+              "risk": "Ability power does little for units that deal attack damage, so it's only as good as your caster carry."
             }
           ],
           "bestOptionId": "power",
           "matters": [
-            "Your carry casts spells, so ability power makes each of its casts hit harder.",
-            "It's 4-2 and you're playing a level 8 board, so your team plan points to a combat card.",
+            "Your carry casts spells, so ability power items make each of its casts hit harder.",
+            "It's 4-2 and you're playing a level 8 board, so your team plan wants power now. Your carry has a free slot, so an item card gives it that power.",
             "Your health is medium, and stage 4 losses cost {{stageDamage}} plus the enemy units left."
           ],
           "why": [
-            "Judge each new piece by what your board already does: a boost to the stat your carry uses beats a general one.",
-            "An attack speed card helps a carry built on attacks far more than a carry that waits to cast.",
-            "By 4-2, your team plan decides, and a level 8 board takes combat. So the combat card that fits beats the economy card."
+            "Judge each new piece by what your board already does: components for the stat your carry uses beat components for a stat it ignores.",
+            "Attack damage components help a carry built on attacks far more than a carry that waits to cast.",
+            "By 4-2, your team plan decides, and a level 8 board wants power now, not gold. So the card that fits your carry beats the economy card."
           ],
           "changes": [
             {
               "if": "If your carry attacked instead of casting",
-              "then": "The attack speed card would fit, and the ability power card would help it less."
+              "then": "The attack damage components would fit, and the ability power ones would help it less."
             },
             {
               "if": "If a card filled a missing checklist box",
@@ -224,12 +224,12 @@
           ],
           "figure": {
             "kind": "checklist",
-            "title": "Judge a combat card",
+            "title": "Judge a card for your carry",
             "items": [
               "Does your carry win by casting spells or by attacking?",
               "Ability power makes each cast hit harder",
-              "Attack speed helps a carry built on attacks",
-              "At 4-2, a level 8 board takes combat"
+              "Attack damage helps a carry built on attacks",
+              "At 4-2, a level 8 board wants power now"
             ]
           }
         }

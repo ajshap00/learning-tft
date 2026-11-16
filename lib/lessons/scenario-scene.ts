@@ -252,11 +252,13 @@ export function resolveScene(spec: SceneSpec, state: ScenarioState): SceneView |
 /**
  * The bench's waiting unit in words, as the board's stage walk adds it: at
  * the level the walk names ("once you reach level 8"), in place of a unit
- * the walk swaps out then, or else at the next level up.
+ * the walk swaps out then, or else at the next level up. A unit already on
+ * the bench can take the next level's slot, so a walk that adds it later
+ * still reads as the next level.
  */
 function waitingWords(b: ExampleBoard, waiting: ExamplePiece, pieces: ExamplePiece[], level: number): string {
   const arrival = b.walk?.arrivals.find((a) => a.id === waiting.unit.id);
-  if (arrival && arrival.level > level) return `${waiting.unit.name}, a strong unit ready for the board once you reach level ${arrival.level}`;
+  if (arrival && arrival.level > level) return `${waiting.unit.name}, a strong unit ready for the board once you reach level ${Math.min(arrival.level, level + 1)}`;
   const out = arrival ? (b.walk?.leaves ?? []).filter((l) => l.stage === arrival.stage).flatMap((l) => pieces.filter((p) => p.unit.id === l.id)) : [];
   if (out.length > 0) return `${waiting.unit.name}, a strong unit your board swaps in later for ${list(out.map((p) => p.unit.name))}`;
   return `${waiting.unit.name}, a strong unit ready for the board once you level up`;

@@ -59,8 +59,8 @@
       "heading": "Medium health: level on time",
       "lines": [
         "Medium health can cover a loss or two, but not a long run of them.",
-        "On a board that levels, buy the level when a strong unit is ready for the board, once it's due or a round early with gold above {{maxInterestGold}}.",
-        "Otherwise save toward your next level and the big roll, where pairs often finish.",
+        "On a board that levels, buy each level when it's due, even if that dips you below {{maxInterestGold}}. Buy it a round early, with gold above {{maxInterestGold}}, when a strong unit is ready for the board.",
+        "In between, save toward your next level and the big roll, where pairs often finish.",
         "If an augment round is next and your board is steady, waiting a round to see the cards can beat leveling now."
       ],
       "figure": {

@@ -1263,9 +1263,9 @@
         }
       ],
       "correctOptionId": "c",
-      "explanation": "For a 2-star 4-cost carry, one rival with a couple of copies barely changes your search: most copies are still in the shared pool. Pivoting fits two or more rivals, or a reroll board that needs a 3-star, and racing them with an early roll spends gold your level 8 roll needs. Keep your plan, roll at your usual time and scout again before your big roll.",
+      "explanation": "For a 2-star 4-cost carry, one rival with a couple of copies barely changes your search: most copies are still in the shared pool. With two or more rivals, line up a backup and pivot if the roll misses; a reroll board that needs a 3-star pivots sooner. Racing them with an early roll spends gold your level 8 roll needs. Keep your plan, roll at your usual time and scout again before your big roll.",
       "optionNotes": {
-        "a": "One rival barely changes a 2-star search; pivot when two or more players collect your carry.",
+        "a": "One rival barely changes a 2-star search; with two or more, line up a backup and pivot if the roll misses.",
         "b": "Racing for copies fits a 3-star race; your board needs its gold for the roll at level 8."
       }
     },

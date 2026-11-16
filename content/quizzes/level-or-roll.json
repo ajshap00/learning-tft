@@ -32,7 +32,7 @@
       "question": "Do you spend now or save toward level 8?",
       "answer": "save",
       "notes": {
-        "level": "Leveling now spends most of your gold right before the 4-2 augment, and leaves little to roll with once you reach 8.",
+        "level": "Buying experience now drains gold you want for interest and the roll at 8, and level 8 isn't due until around {{level8Round}}.",
         "roll": "Nothing in your shop improves your board, so rolling at 7 only drains the gold you want for level 8."
       },
       "explanation": "You're healthy and on pace: level 8 usually comes around {{level8Round}}, and nothing you could buy adds much this round. Hold and reach {{maxInterestGold}} gold, so you level to 8 on time with gold left to roll there. The 4-2 augment may also change what you want to buy."

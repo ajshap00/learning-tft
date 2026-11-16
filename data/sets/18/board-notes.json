@@ -91,7 +91,7 @@
     "2026-11-16 (owner rule: no plan that follows one guide's structure): the hand-entered plans for da-brambleback18, da-18-masteryi-ad and da-18-ahri-2 were removed. Their cards now use the plan built from the usual timings (derivedNotes), which gives the same level rounds and roll levels. Their augment priorities (kept facts) stay as notes with no stages (lib/boards/notes.ts allows that since 2026-11-16): da-brambleback18 item, combat, economy; da-18-masteryi-ad item, reroll, economy, combat; da-18-ahri-2 economy or item, combat.",
     "Steps removed with the rewrite because only the guide gave them: the ordered roll priority, 'buy every copy' and backup tips, 'no luxury upgrades', the stage 3 fallback and save steps, the win-streak opening, the 5-unit trait goals for shops, the 'level at 2-1 only if winning' step and da-18-ahri's named best augment.",
     "da-18-ahri kept a short note, rebuilt from spending.md rule 2: derivedNotes rolls at 8 for the carry alone and adds the other 4-cost units as they come, which leaves the lesson scenes that draw this board without its carry at level 7. The note rolls at 8 for the 2-star carry, main tank and second carry (rule 2: roll until the carry and main tank are upgraded), with the other levels from the usual timings.",
-    "da-karma18 kept a note, rebuilt from rule 3: derivedNotes would slow roll at level 5 from 3-1 and then level to 6 at 3-2, because this board 3-stars both 1-cost and 2-cost units. The note puts the main tank in during stage 3, rolls for the 1-cost 3-stars at level 5 (rule 3, 1-cost row), moves to level 6 for the 2-cost 3-stars once those are done, then levels again on rule 3's exit rule; Kayle and Azir fill the last two slots.",
+    "da-karma18 kept a note, rebuilt from rule 3: derivedNotes would slow roll at level 5 from 3-1 and then level to 6 at 3-2, because this board 3-stars both 1-cost and 2-cost units. The note puts the main tank in during stage 3 and slow rolls at level 5 for the 1-cost 3-stars it fields (Karma, Yorick; rule 3, 1-cost row); once those are done it moves to level 6, adds Leona and slow rolls there for her and the 2-cost 3-stars (rule 3, two reroll levels), since level 5 has no slot for her, then levels again on rule 3's exit rule; Kayle and Azir fill the last two slots.",
     "No notes for the other boards (da-crimsonraptor18, da-18-aphelios, da-18-alune and the rest): they use derivedNotes.",
     "'Play it when / Skip it when' (owner, 2026-11-13): the box is built for every board from its facts (lib/boards/when whenBox); no hand-entered lines."
   ],
@@ -209,10 +209,6 @@
                 "stars": 3
               },
               {
-                "unit": "DA_18_Leona",
-                "stars": 3
-              },
-              {
                 "unit": "DA_18_Yorick",
                 "stars": 3
               }
@@ -227,10 +223,20 @@
             "afterThreeStars": true
           },
           {
+            "do": "play",
+            "units": [
+              "DA_18_Leona"
+            ]
+          },
+          {
             "do": "roll",
             "level": 6,
             "slow": true,
             "for": [
+              {
+                "unit": "DA_18_Leona",
+                "stars": 3
+              },
               {
                 "unit": "DA_18_Sejuani",
                 "stars": 3

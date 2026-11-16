@@ -482,6 +482,28 @@ function sceneRecipe(ctx: Context, scene: FigureScene): FigureView | null {
   return recipeView(`${PICTURE} · what the waiting components make`, made, [p0, p1], holder, null, altExtra);
 }
 
+/**
+ * In a worked situation whose picture lists its traits, the emblem figure shows a craftable emblem that lifts one
+ * of the board's traits a step (one more unit reaches its next breakpoint). Null when none does.
+ */
+function sceneEmblem(ctx: Context, scene: FigureScene, partsOf: (i: ItemView) => [ItemView, ItemView] | null): ItemView | null {
+  if (!scene.spec.traits) return null;
+  const view = resolveScene(scene.spec, scene.state);
+  if (!view) return null;
+  // Count each trait over the distinct units on the board, as the game does.
+  const names = new Set(view.pieces.map((p) => p.face.name));
+  const counts = new Map<string, number>();
+  for (const u of ctx.catalog.units) if (names.has(u.name)) for (const t of u.traits) counts.set(t.id, (counts.get(t.id) ?? 0) + 1);
+  return (
+    ctx.catalog.recipes.find((r) => {
+      if (!r.imageUrl || r.category !== "emblem" || !r.trait || !partsOf(r)) return false;
+      const count = counts.get(r.trait.id);
+      const trait = ctx.catalog.traits.find((t) => t.id === r.trait!.id);
+      return count !== undefined && Boolean(trait?.breakpoints.includes(count + 1));
+    }) ?? null
+  );
+}
+
 function resolveRecipe(ctx: Context, which: "carry" | "tank" | "opening" | "emblem" | "special", scene?: FigureScene): FigureView | null {
   const part = (id: string) => ctx.catalog.components.find((c) => c.id === id && c.imageUrl);
   const partsOf = (i: ItemView): [ItemView, ItemView] | null => {
@@ -494,7 +516,7 @@ function resolveRecipe(ctx: Context, which: "carry" | "tank" | "opening" | "embl
     if (own) return own;
   }
   if (which === "emblem" || which === "special") {
-    const made = ctx.catalog.recipes.find((r) => r.imageUrl && (which === "emblem" ? r.category === "emblem" && r.trait : r.category === "tactician") && partsOf(r));
+    const made = (which === "emblem" && scene ? sceneEmblem(ctx, scene, partsOf) : null) ?? ctx.catalog.recipes.find((r) => r.imageUrl && (which === "emblem" ? r.category === "emblem" && r.trait : r.category === "tactician") && partsOf(r));
     if (!made) return null;
     const makes = which === "emblem" ? `Adds the ${made.trait!.name} trait` : "One more unit on the board";
     return recipeView(PICTURE, made, partsOf(made)!, null, makes, which === "emblem" ? `, an emblem that gives its holder the ${made.trait!.name} trait` : ", which lets one more unit fight on your board");

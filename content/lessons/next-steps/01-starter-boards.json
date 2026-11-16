@@ -8,7 +8,7 @@
   "icon": "two-boards",
   "goal": "pick one or two boards and learn to play them well.",
   "visual": "starter-boards",
-  "visualAlt": "Recommended finished boards for this set. They show every unit in its place, the units that hold items listed beside the board, the traits it switches on, the level it needs and its plan.",
+  "visualAlt": "Recommended finished boards for this set. They show every unit in its place, the units that hold items listed under the board, the traits it switches on, the level it needs and its plan.",
   "pictureTask": "Press each board, then check its carry, its tanks and the level it needs.",
   "sections": [
     {

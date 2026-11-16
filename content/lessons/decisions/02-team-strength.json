@@ -66,7 +66,7 @@
     {
       "heading": "Mix stats, don't stack",
       "lines": [
-        "As Who gets the item? showed, armor, magic resist and health multiply each other, so a tank's next item adds most where it has least.",
+        "Armor and magic resist each multiply your tank's health against one kind of damage, so a tank's next item adds most where it has least.",
         "Damage works the same way: a damage stat with attack speed beats a pile of one.",
         "Late in the game, the rule bends. When scouting shows the boards left deal mostly one kind of damage, stack the resistance against that kind."
       ],
@@ -82,7 +82,7 @@
         "Each unit should either add to a trait that helps your carry or tick a box on one of the checklists.",
         "Where your carry stands changes what it needs. A ranged carry hits from the back and usually keeps going, unless enemies dive or jump to it.",
         "A melee carry walks into the fight, so protection or healing is what keeps it hitting.",
-        "A costlier unit isn't automatically better, so ask what it adds before you put it in."
+        "Price alone doesn't earn a unit its slot, so ask what it adds before you put it in."
       ],
       "figure": {
         "kind": "board",

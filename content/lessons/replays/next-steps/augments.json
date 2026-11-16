@@ -157,15 +157,15 @@
     },
     {
       "id": "r2",
-      "label": "New situation: four units share a trait",
+      "label": "New situation: a trait card",
       "situations": [
         {
           "id": "augments-trait-pick",
           "title": "A trait card at 3-2",
           "setup": [
-            "It's 3-2, the second augment round. You lost most of stage 2, but your health is still high.",
-            "Your board stays at level 6 and rolls for a 2-cost carry. Four of your units share one trait, and your final board keeps that trait switched on.",
-            "You're offered an economy augment, a trait augment for that trait, and one that hands you a new set of units to build around."
+            "It's 3-2, the second augment round. You lost most of stage 2, so you're behind the lobby even though your health is fine.",
+            "Your board stays at level 6 and rolls for a 2-cost carry. A few of its traits are switched on, and your final board keeps them.",
+            "You're offered an economy augment, a trait augment for one of those traits, and one that hands you a new set of units to build around."
           ],
           "state": {
             "stage": "3-2",
@@ -184,7 +184,7 @@
           "options": [
             {
               "id": "trait",
-              "text": "The trait augment for the trait four units share",
+              "text": "The trait augment for a trait you play",
               "risk": "It ties you a little more to this trait, so a later change of plan would waste some of it."
             },
             {
@@ -200,8 +200,8 @@
           ],
           "bestOptionId": "trait",
           "matters": [
-            "Four of your units share the trait, and your final board keeps it switched on, so a boost to it keeps paying all game.",
-            "Your health is high, but you've lost most fights so far, so you're not ahead.",
+            "Your final board keeps that trait switched on, so a boost to it keeps paying all game.",
+            "Your health is fine, but you've lost most fights so far, so you're not ahead.",
             "You already have a plan: a carry holding two items and a trait that's switched on."
           ],
           "why": [
@@ -223,13 +223,14 @@
               "then": "The augment that hands you new units would fit, because it gives you a team plan to build around."
             },
             {
-              "if": "If those four units were only for now",
+              "if": "If those units were only for now",
               "then": "Say you plan to sell them for a level 8 board. The trait augment stops helping once you do, so economy that gets you there sooner usually adds more."
             }
           ],
           "figure": {
-            "kind": "trait",
-            "show": "ladder"
+            "kind": "stages",
+            "stage": "3-2",
+            "focus": "augment"
           }
         }
       ],

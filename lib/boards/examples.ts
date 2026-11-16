@@ -2,9 +2,9 @@ import { toItemView, toUnitView, unitInBuild, type Catalog, type ItemView, type 
 import type { SetLookup } from "@/lib/sets/lookup";
 import { traitRows } from "@/lib/sets/trait-rows";
 import { boardTank, emblemTraits, unitEffects, type BoardView, type LevelGuideRows, type MetaBoardsFile } from "./derive";
-import { boardAt, levelAtEndOf, waitingItem, walkStageOf, WALK_STAGES, type ExampleBoard, type ExamplePiece, type ExampleStep, type ExampleStepId, type WalkPlan } from "./example-steps";
+import { boardAt, holdLoneFront, levelAtEndOf, waitingItem, walkStageOf, WALK_STAGES, type ExampleBoard, type ExamplePiece, type ExampleStep, type ExampleStepId, type WalkPlan } from "./example-steps";
 import type { NoteStep, StageKey } from "./notes";
-import { generateLayout, layoutUnit } from "./positioning";
+import { generateLayout, hexesTouch, layoutUnit, neighborsOf, positionWish } from "./positioning";
 import { STAGE_LABELS, clauseFacts, type TipFact } from "./tips";
 
 export * from "./example-steps";
@@ -219,6 +219,9 @@ export function toExampleBoards({ file, views, lookup, catalog, itemsPerUnit, le
         { carryId: holder?.unit.id ?? null },
       );
       const taken = new Set<string>(finalPieces.map((p) => `${p.row}-${p.col}`));
+      // A lone front (one unit alone in the final front row): early-only units keep off the anchor's neighbors too.
+      const finalFront = finalPieces.filter((p) => p.row === 0);
+      if (finalFront.length === 1) for (const n of neighborsOf(finalFront[0])) taken.add(`${n.row}-${n.col}`);
       // Kept units first, so an early-only unit never takes a space a kept unit stands on.
       const earlyPieces: ExamplePiece[] = guideEarly.map((e) => {
         const kept = finalPieces.find((p) => p.unit.id === e.unit.id);
@@ -232,6 +235,21 @@ export function toExampleBoards({ file, views, lookup, catalog, itemsPerUnit, le
         taken.add(`${at.row}-${at.col}`);
         Object.assign(piece, at);
       }
+      // A kept unit whose trait or item rewards adjacent allies, left alone on the early board (its final neighbors have
+      // not arrived): an early-only unit moves next to it, on a space no final unit needs.
+      for (const p of earlyPieces) {
+        const together = positionWish(layoutUnit(p.unit, p.items, catalog.traits)) === "together";
+        if (!together || earlyPieces.some((q) => q !== p && hexesTouch(p, q))) continue;
+        const mover = earlyPieces.find((q) => q !== p && !finalPieces.some((f) => f.unit.id === q.unit.id));
+        const spot = mover ? neighborsOf(p).sort((a, b) => Number(a.row === 0) - Number(b.row === 0) || a.row - b.row).find((h) => !taken.has(`${h.row}-${h.col}`)) : undefined;
+        if (!mover || !spot) continue;
+        taken.delete(`${mover.row}-${mover.col}`);
+        taken.add(`${spot.row}-${spot.col}`);
+        Object.assign(mover, spot);
+      }
+      // A lone front stays held on the early board too: the nearest tank steps onto the anchor's spot until the anchor arrives.
+      const heldEarly = holdLoneFront(earlyPieces, finalPieces);
+      earlyPieces.splice(0, earlyPieces.length, ...heldEarly);
       if (earlyPieces.length < 2) problems.push("the guide gives no early board");
 
       const walk = walkPlan(view);

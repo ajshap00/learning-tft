@@ -1,4 +1,5 @@
 import type { ItemView, UnitView } from "@/lib/sets/catalog";
+import { isTankRole } from "@/lib/sets/roles";
 import type { DemoTrait } from "@/lib/sets/trait-rows";
 
 /**
@@ -177,7 +178,7 @@ function walkStars(walk: WalkPlan, id: string, stage: number): number | null {
  */
 export function boardAt(board: WalkBoard, stage: number, level: number, { settled = false }: { settled?: boolean } = {}): ExamplePiece[] {
   const walk = board.walk;
-  if (!walk) return level >= board.final.level ? board.final.pieces : earlyOrder(board).slice(0, Math.max(0, level));
+  if (!walk) return level >= board.final.level ? board.final.pieces : holdLoneFront(earlyOrder(board).slice(0, Math.max(0, level)), board.final.pieces);
   const finalById = new Map(board.final.pieces.map((p) => [p.unit.id, p]));
   const earlyById = new Map(board.early.pieces.map((p) => [p.unit.id, p]));
   const earlyRank = new Map(earlyOrder(board).map((p, i) => [p.unit.id, i]));
@@ -220,7 +221,7 @@ export function boardAt(board: WalkBoard, stage: number, level: number, { settle
     return capped.every((p, i) => p === board.final.pieces[i]) ? board.final.pieces : capped;
   }
   const carryHere = chosen.some((p) => p.unit.id === board.carryId);
-  return chosen.map((p) => {
+  return holdLoneFront(chosen.map((p) => {
     // Stages 1-2 are the guide's early board: its units 1-star, its holders holding their items.
     const opening = stage === 0 ? earlyById.get(p.unit.id) : undefined;
     if (opening) return opening;
@@ -234,7 +235,24 @@ export function boardAt(board: WalkBoard, stage: number, level: number, { settle
     const goal = walkStars(walk, p.unit.id, settled ? stage + 1 : stage);
     const stars = Math.min(p.stars, goal ?? MID_MAX_STARS);
     return { ...p, stars, items };
-  });
+  }), board.final.pieces);
+}
+
+/**
+ * A lone front held on a step before its anchor arrives (lib/boards/positioning, "lone" front): when the
+ * final board has one unit alone in the front row and this step has nobody in front, the final board's
+ * tank standing nearest that spot steps up onto it, so the front is never empty while the rest wait a row back.
+ * Other steps come back as they are.
+ */
+export function holdLoneFront(pieces: ExamplePiece[], final: readonly ExamplePiece[]): ExamplePiece[] {
+  const finalFront = final.filter((p) => p.row === 0);
+  if (finalFront.length !== 1 || pieces.some((p) => p.row === 0)) return pieces;
+  const spot = finalFront[0];
+  // Only a unit of the final board steps up: its own space comes back from the final board in later steps, so nothing collides when the anchor arrives.
+  const tanks = pieces.filter((p) => isTankRole(p.unit) && final.some((f) => f.unit.id === p.unit.id));
+  if (tanks.length === 0) return pieces;
+  const step = tanks.reduce((a, b) => (Math.abs(b.row - spot.row) + Math.abs(b.col - spot.col) < Math.abs(a.row - spot.row) + Math.abs(a.col - spot.col) ? b : a));
+  return pieces.map((p) => (p === step ? { ...p, row: spot.row, col: spot.col } : p));
 }
 
 /**

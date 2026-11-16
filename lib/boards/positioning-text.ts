@@ -1,7 +1,7 @@
 import { BOARD_COLS, BOARD_ROWS } from "@/lib/game/sandbox";
 import { baseName } from "@/lib/sets/catalog";
 import type { BoardPiece } from "./derive";
-import { BUILD_STEPS, diveOf, itemKind, type BuildStepId, type Hex, type Layout, type ReasonCode, type Side } from "./positioning";
+import { BUILD_STEPS, diveOf, itemKind, type BuildStepId, type Formation, type Hex, type Layout, type ReasonCode, type Side } from "./positioning";
 
 /**
  * The guided positioning board's words: the three build steps' titles and
@@ -68,7 +68,16 @@ const listNames = (names: string[]) => (names.length <= 1 ? names.join("") : `${
  * layout actually picked for each step (lib/boards/positioning). Default positions only: nothing here
  * adapts to an opponent (owner, 2026-11-16).
  */
-export function stepLines(units: readonly LineUnit[], facts: (index: number) => UnitFacts): GuidedStep[] {
+/** Why a lone anchor suits its spot, as a sentence, from the formation's reason. */
+const LONE_WHY: Record<Formation["why"], string> = {
+  "tank-carry": "It is a tank that also holds damage items, so it deals its damage while it takes the hits.",
+  "rewards-hits": "Its ability pays off when the enemy focuses it.",
+  board: "It holds the tank items, so it can take that pressure.",
+  "melee-flank": "It holds the tank items, so it can take that pressure.",
+  default: "It holds the tank items, so it can take that pressure.",
+};
+
+export function stepLines(units: readonly LineUnit[], facts: (index: number) => UnitFacts, formation?: Pick<Formation, "front" | "why">): GuidedStep[] {
   const name = (u: LineUnit) => facts(u.piece).name;
   const front = units.filter((u) => u.step === "front");
   const carry = units.find((u) => u.role === "carry");
@@ -79,8 +88,16 @@ export function stepLines(units: readonly LineUnit[], facts: (index: number) => 
   const seconds = units.filter((u) => u.reason === "SECOND_CARRY" && u !== beside);
   const dive = carry && (carry.reason === "ASSASSIN_BY_ABILITY" || carry.reason === "DIVER_BY_ABILITY") ? diveOf(facts(carry.piece).ability) : null;
 
-  const frontLine =
-    front.length === 0
+  const anchor = front.find((u) => u.reason === "FRONT_ANCHOR" || u.reason === "FRONT_CARRY");
+  const wings = front.filter((u) => u.reason === "SECOND_LINE");
+  const splitMain = formation?.front === "split" && tank && front.includes(tank) ? tank : null;
+  const frontLine = anchor
+    ? `${name(anchor)} stands alone in the middle of the front row, so the enemy's first attacks and spells all land on it. ${LONE_WHY[formation?.why ?? "default"]}${
+        wings.length > 0 ? ` ${listNames(wings.map(name))} ${wings.length === 1 ? "waits" : "wait"} one row back, off to its sides, and ${wings.length === 1 ? "joins" : "join"} the fight fresh.` : ""
+      }`
+    : splitMain && front.length > 1
+      ? `${name(splitMain)} stands in front of your carry's side, and ${listNames(front.filter((u) => u !== splitMain).map(name))} ${front.length === 2 ? "holds" : "hold"} the far side, so your carry's flank is not where the crowd forms.`
+      : front.length === 0
       ? "No unit here is built to tank, so the fighters just behind take the first hits."
       : front.length === 1
         ? `${name(front[0])} is the only unit built to take hits, so it holds the front alone and the fighters stay close behind it.`
@@ -95,16 +112,23 @@ export function stepLines(units: readonly LineUnit[], facts: (index: number) => 
       tankFacts && tankFacts.damageItems + tankFacts.defensiveItems > 0
         ? `${tankFacts.name} holds this board's items as its main tank, so it stays in front while the rest of the team deals the damage.`
         : "No unit on this board holds damage items, so there is no carry to hide.";
-  } else if (dive === "rush") carryLine = `${carryName}'s ability charges into a group, so it starts in the second row, close to the fight.`;
+  } else if (carry.reason === "FRONT_CARRY") carryLine = `${carryName} is the carry and the front line at once, so the units behind it are there to keep it fighting.`;
+  else if (dive === "rush") carryLine = `${carryName}'s ability charges into a group, so it starts in the second row, close to the fight.`;
   else if (dive === "leap") carryLine = `${carryName}'s ability leaps onto a far or weak enemy, so it starts on the edge of your board, ready to jump.`;
   else if (carry.reason === "SECOND_MELEE_CARRY") {
     const byTank = tank && carry.neighbor === tank.unitId ? name(tank) : null;
-    carryLine = `${carryName} fights up close, so it starts in the second row, right behind ${byTank ?? "your front line"}.`;
+    carryLine =
+      formation?.front === "lone" && !byTank
+        ? `${carryName} fights up close, so it starts in the second row on your carry's side, one step from the fight.`
+        : `${carryName} fights up close, so it starts in the second row, right behind ${byTank ?? "your front line"}.`;
   } else {
     const h = carry.hexes[0];
     const spot = h.col === 0 || h.col === BOARD_COLS - 1 ? (h.row === BOARD_ROWS - 1 ? "a back corner" : "the edge of your back rows") : "the back row, a step in from the edge";
+    const corner = h.col === 0 || h.col === BOARD_COLS - 1;
     const with_ = !beside
-      ? ", behind your front line and as far from the enemy as it can get"
+      ? corner
+        ? ", behind your front line and as far from the enemy as it can get"
+        : ", behind your front line, where its reach covers more of the board"
       : beside.reason === "SECOND_CARRY"
         ? `, with ${name(beside)} beside it as a second damage dealer behind the same front line`
         : `, with ${name(beside)} beside it so its help reaches the carry`;
@@ -160,6 +184,6 @@ export function guidedLayout(board: { pieces: readonly Pick<BoardPiece, "unit" |
   return {
     side: layout.side,
     units: placed.map(({ piece, hexes, step, role }) => ({ piece, hexes, step, role })),
-    steps: stepLines(placed, facts),
+    steps: stepLines(placed, facts, layout.formation),
   };
 }

@@ -15,6 +15,7 @@ import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
 import { teachingBoards, toDemoScreen } from "@/lib/sets/demo-screen";
 import { traitRows } from "@/lib/sets/trait-rows";
+import { isTankRole } from "@/lib/sets/roles";
 import { practicePlan } from "@/content/lessons/practice";
 import { getLessons } from "@/lib/lessons";
 import { toSandboxKit } from "@/lib/sets/demo-screen";
@@ -60,6 +61,15 @@ const isSubset = (part: string[], whole: string[]) => {
     return true;
   });
 };
+
+/**
+ * A lone front held before its anchor arrives (lib/boards/example-steps `holdLoneFront`): a final-board tank may stand on
+ * the final board's lone front spot while the unit that stands there on the final board is not on the step.
+ */
+function standsIn(b: ExampleBoard, pieces: readonly ExamplePiece[], p: ExamplePiece): boolean {
+  const front = b.final.pieces.filter((f) => f.row === 0);
+  return front.length === 1 && p.row === front[0].row && p.col === front[0].col && !pieces.some((q) => q.unit.id === front[0].unit.id) && isTankRole(p.unit) && b.final.pieces.some((f) => f.unit.id === p.unit.id);
+}
 
 /** Each unit on a step at most once, each space once, and no more units than the step's level allows. */
 function expectLegal(pieces: ExamplePiece[], level: number, label: string) {
@@ -145,7 +155,9 @@ describe("the saved boards as example boards", () => {
         expect(ids(p.items), `${b.id} early ${p.unit.name} items`).toEqual(entry.holdsItems ? (entry.items ?? []).filter((id) => lookup.item(id)) : []);
         expect(p.stars).toBe(1);
         const kept = finalPiece(b, p.unit.id);
-        if (kept) expect([p.row, p.col], `${b.id} early ${p.unit.name} keeps its final space`).toEqual([kept.row, kept.col]);
+        if (kept) {
+          if (!standsIn(b, b.early.pieces, p)) expect([p.row, p.col], `${b.id} early ${p.unit.name} keeps its final space`).toEqual([kept.row, kept.col]);
+        }
         // An early-only unit stays off every final space, so the walk can keep it while final units arrive.
         else expect(b.final.pieces.some((f) => f.row === p.row && f.col === p.col), `${b.id} early ${p.unit.name} off the final spaces`).toBe(false);
       }
@@ -164,7 +176,7 @@ describe("the saved boards as example boards", () => {
           const early = b.early.pieces.find((e) => e.unit.id === p.unit.id);
           expect(saved ?? early, `${label} ${p.unit.name} comes from the board`).toBeDefined();
           const from = saved ?? early!;
-          expect([p.row, p.col], `${label} ${p.unit.name} space`).toEqual([from.row, from.col]);
+          if (!standsIn(b, step.pieces, p)) expect([p.row, p.col], `${label} ${p.unit.name} space`).toEqual([from.row, from.col]);
           expect(p.stars).toBeLessThanOrEqual(saved?.stars ?? 1);
           const held = ids(p.items);
           const allowed = [...ids(saved?.items ?? []), ...ids(early?.items ?? [])];
@@ -214,7 +226,7 @@ describe("the saved boards as example boards", () => {
         for (const p of pieces) {
           const from = finalPiece(b, p.unit.id) ?? b.early.pieces.find((e) => e.unit.id === p.unit.id);
           expect(from, `${b.id} level ${level}: ${p.unit.name} comes from the board`).toBeDefined();
-          expect([p.row, p.col]).toEqual([from!.row, from!.col]);
+          if (!standsIn(b, pieces, p)) expect([p.row, p.col]).toEqual([from!.row, from!.col]);
         }
         if (level >= finishedLevel(b)) expect(pieces).toBe(b.final.pieces);
       }

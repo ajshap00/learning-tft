@@ -9,6 +9,7 @@ import { getCatalog } from "@/lib/sets/catalog";
 import type { SetLookup } from "@/lib/sets/lookup";
 import { notesCatalogue, toBoardViews, type BoardView, type MetaBoardsFile } from "./derive";
 import { toExampleBoards, type ExampleBoard } from "./examples";
+import { validateIntents, type FormationIntentsFile } from "./intents";
 import { validateBoardNotes, type BoardNotesFile } from "./notes";
 
 export type { BoardView, MetaBoardsFile } from "./derive";
@@ -40,6 +41,20 @@ export function loadBoardNotes(setNumber: number, lookup: SetLookup, boards: Met
 }
 
 /**
+ * data/sets/<set>/formation-intents.json (entered by hand, words only),
+ * checked against the saved boards. A file with any problem is not used (every
+ * board's formation is then read from its units) and the problems are logged;
+ * the tests fail on them.
+ */
+export function loadFormationIntents(setNumber: number, boards: MetaBoardsFile): { intents: FormationIntentsFile | null; problems: string[] } {
+  const file = setFile(setNumber, "formation-intents.json");
+  if (!existsSync(file)) return { intents: null, problems: [] };
+  const intents = JSON.parse(readFileSync(file, "utf8")) as FormationIntentsFile;
+  const problems = validateIntents(intents, new Set(boards.boards.map((b) => b.id)));
+  return { intents: problems.length === 0 ? intents : null, problems };
+}
+
+/**
  * The Recommended boards page's data: data/sets/<set>/meta-boards.json
  * (saved by hand with `npm run fetch-meta-boards`) and board-notes.json
  * (entered by hand) turned into views from the set catalogue. Read on the
@@ -52,12 +67,14 @@ export function getRecommendedBoards(setNumber = currentSetNumber()): Recommende
   const data = JSON.parse(readFileSync(file, "utf8")) as MetaBoardsFile;
   const { notes, problems } = loadBoardNotes(setNumber, lookup, data);
   if (problems.length > 0) console.error(`board-notes.json for set ${setNumber} has problems and is not used:\n${problems.join("\n")}`);
+  const formation = loadFormationIntents(setNumber, data);
+  if (formation.problems.length > 0) console.error(`formation-intents.json for set ${setNumber} has problems and is not used:\n${formation.problems.join("\n")}`);
   return {
     setNumber,
     checkedOn: data.checkedOn,
     patch: data.patch,
     sources: data.sources,
-    boards: toBoardViews(data, lookup, getCatalog(lookup), rules, notes, levelling.normal, levelling.reroll),
+    boards: toBoardViews(data, lookup, getCatalog(lookup), rules, notes, levelling.normal, levelling.reroll, formation.intents),
   };
 }
 

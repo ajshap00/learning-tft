@@ -6,6 +6,7 @@ import { isTankRole, parseRole } from "@/lib/sets/roles";
 import { itemDamageLean } from "@/lib/game/item-fit";
 import { traitRows, type DemoTrait } from "@/lib/sets/trait-rows";
 import { type BoardNote, type BoardNotesFile, type NotesCatalogue, type StageKey } from "./notes";
+import { intentFor, type FormationIntentsFile } from "./intents";
 import { generateLayout, layoutUnit, type Layout } from "./positioning";
 import { itemsCarryId } from "./present";
 import { augmentPriority, carouselPriority, type AugmentCategory } from "./priority";
@@ -300,7 +301,7 @@ const SHOP_WORDS = /\bshops?\b/i;
 /**
  * The page's view of every saved board whose units all resolve in the
  * catalogue. `notes`: the hand-entered stage plans (already validated), or
- * null.
+ * null. `intents`: the boards' formation intents (lib/boards/intents, already validated), or null.
  */
 export function toBoardViews(
   file: MetaBoardsFile,
@@ -310,6 +311,7 @@ export function toBoardViews(
   notes: BoardNotesFile | null = null,
   levelGuide: LevelGuideRows | undefined = undefined,
   rerollGuide: { cost?: number; stayAt: number; rollAt?: string }[] = [],
+  intents: FormationIntentsFile | null = null,
 ): BoardView[] {
   const guideRounds = levelGuideRounds(levelGuide);
   // The levelling guide's reroll round per level it stays at ("level 5, roll around 3-1"), for plans built without notes.
@@ -498,7 +500,7 @@ export function toBoardViews(
 
       const layout = generateLayout(
         views.map((v) => layoutUnit(v.view, v.items, catalog.traits, { slots: unitEffects(v.view, catalog.traits).slots, stars: v.entry.stars ?? 1 })),
-        { carryId: board.carry },
+        { carryId: board.carry, intent: intentFor(intents, board.id) },
       );
       const pieces: BoardPiece[] = layout.placements.map((p) => {
         const v = views[p.index];

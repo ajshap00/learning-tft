@@ -17,7 +17,12 @@ import { abilityForBuild, buildFromItems, type BuildKind } from "@/lib/sets/buil
  *    the position words in its traits and items. From that, each unit gets
  *    a part to play: front line, fighter, leaper, rusher or back line, and
  *    the carry and any secondary carries are picked.
- * 2. Build a small, fixed set of candidate formations: the front line as one
+ * 2. Read the board's formation intent (`formationOf`): one wall, one tank
+ *    alone in the middle of the front with the rest a row back ("lone"), or
+ *    one tank on the carry's flank and the rest on the far side ("split"); the
+ *    carry's spot; the back line. A board's data may name any part of it
+ *    (data/sets/<set>/formation-intents.json, words only).
+ *    Then build a small, fixed set of candidate formations: the front line as one
  *    wall leaning to the carry side or centred, fighters in the front row or
  *    just behind it, the carry in the corner or a hex or two in, a choice of
  *    who stands beside the carry (a secondary carry, a sturdy back-line unit,
@@ -43,6 +48,9 @@ export type ReasonCode =
   | "FRONT_TANK"
   | "FRONT_SOAK"
   | "FRONT_FIGHTER"
+  | "FRONT_ANCHOR"
+  | "FRONT_CARRY"
+  | "SECOND_LINE"
   | "SECOND_FIGHTER"
   | "SECOND_MELEE_CARRY"
   | "CARRY_BACK_SIDE"
@@ -123,13 +131,41 @@ export type Layout = {
   side: Side;
   /** Unit ids in the order a guided build adds them, step by step. */
   steps: { id: BuildStepId; unitIds: string[] }[];
+  /** The formation this layout was built to (docs/rules/positioning.md, "Formation intents"). */
+  formation: Formation;
 };
+
+/**
+ * The shape of the front line:
+ * - "wall": the front line stands side by side in the front row;
+ * - "lone": one unit (the anchor) stands alone in the middle of the front row, nobody touching it, and the rest
+ *   of the front line waits one row back, off to its sides;
+ * - "split": one tank stands in front of the carry's flank and the rest of the front line holds the far side.
+ */
+export type FrontShape = "wall" | "lone" | "split";
+/** Where a ranged carry starts: the back corner, or a step in from it. */
+export type CarrySpot = "corner" | "inner";
+/** How the back line is shared out: the carry with a partner beside it, or everyone spread with gaps. Null: the score decides. */
+export type BacklineShape = "corner-pair" | "spread";
+/**
+ * Why the front line has its shape, as a code the step lines word:
+ * "tank-carry" (the carry is a tank and leads from the front), "rewards-hits" (the item tank's ability pays off
+ * when it is hit: a taunt, damage blocked stored as power, a shield that bursts when broken, mana when hurt),
+ * "board" (the board's own formation intent, data/sets/<set>/formation-intents.json), "melee-flank" (a range-1
+ * carry works one flank), "default" (a wall).
+ */
+export type FormationWhy = "tank-carry" | "rewards-hits" | "board" | "melee-flank" | "default";
+/** A board's formation intent: words, never hexes. The engine turns it into hexes by its own rules. */
+export type FormationIntent = { front: FrontShape; carrySpot: CarrySpot; backline: BacklineShape | null };
+export type Formation = FormationIntent & { why: FormationWhy; anchorId: string | null };
 
 export type LayoutOptions = {
   /** The carry side; left by default. A lesson or quiz that needs the other side asks for it. */
   side?: Side;
   /** The carry the board's lineup names: it is the carry when it holds damage items. */
   carryId?: string | null;
+  /** The board's formation intent, where its data gives one (data/sets/<set>/formation-intents.json); every part left out is read from the units. */
+  intent?: Partial<FormationIntent> | null;
 };
 
 // ---------------------------------------------------------------------------
@@ -256,6 +292,16 @@ const togetherTexts = (u: LayoutUnit) => [...u.items.map((i) => i.text ?? ""), .
 /** Item text that only works close to enemies or while being hit: it pays off in the front row. */
 const NEAR_ENEMY = /\b(enemies within \d+ hex(es)?|adjacent enemies|enemy within \d+ hex(es)?|when struck|taking damage)\b/i;
 
+/**
+ * Ability text that pays off when the unit is hit, so it wants the enemy's attention to itself: a taunt (now or on
+ * death), damage blocked stored as power, a shield that bursts when it breaks, mana gained when it falls low.
+ */
+const REWARDS_HITS = /\btaunts?\b|\bstores? damage blocked\b|\bwhen the shield breaks\b|\bupon falling below\b[^.]*\bgain\b[^.]*\bmana\b/i;
+/** The ability pays off when the unit is hit (`REWARDS_HITS`). */
+export const rewardsHits = (ability: string | null) => Boolean(ability && REWARDS_HITS.test(ability));
+/** A spell aimed at the spot where the most enemies stand: its caster starts a step in from the corner, with more of the board in reach. */
+const AIMS_AT_CROWD = /\b(location|spot|area)\b[^.]*\bmost\b[^.]*\benemies\b/i;
+
 /** Damage items held: an item with damage stats counts one, one with damage and defensive stats a half. */
 const damageItems = (u: LayoutUnit) => u.items.reduce((n, i) => n + (i.kind === "offensive" ? 1 : i.kind === "mixed" ? 0.5 : 0), 0);
 const defensiveItems = (u: LayoutUnit) => u.items.reduce((n, i) => n + (i.kind === "defensive" ? 1 : i.kind === "mixed" ? 0.5 : 0), 0);
@@ -372,6 +418,9 @@ const STEP_OF: Record<ReasonCode, BuildStepId> = {
   FRONT_TANK: "front",
   FRONT_SOAK: "front",
   FRONT_FIGHTER: "front",
+  FRONT_ANCHOR: "front",
+  FRONT_CARRY: "front",
+  SECOND_LINE: "front",
   SECOND_MELEE_CARRY: "carry",
   CARRY_BACK_SIDE: "carry",
   SECOND_CARRY: "carry",
@@ -407,7 +456,11 @@ type Reading = {
   coverOptions: number[];
   /** How many of `coverOptions` have a reason of their own to stand there (the rest only serve the carry's adjacency bonus). */
   worthyCover: number;
-  carryKind: "ranged" | "melee" | Dive | null;
+  carryKind: "ranged" | "melee" | "tank" | Dive | null;
+  /** The formation this board is built to. */
+  formation: Formation;
+  /** The unit standing alone in front for a "lone" front (the tank carry or the item tank), or null. */
+  anchor: number | null;
 };
 
 function read(units: readonly LayoutUnit[], options: LayoutOptions): Reading {
@@ -427,9 +480,11 @@ function read(units: readonly LayoutUnit[], options: LayoutOptions): Reading {
   let carrySpots: [number, number][] = [];
   if (carry !== null) {
     const p = parts[carry];
-    carryKind = p === "leap" || p === "rush" ? p : p === "back" ? "ranged" : "melee";
+    carryKind = units[carry].job === "tank" ? "tank" : p === "leap" || p === "rush" ? p : p === "back" ? "ranged" : "melee";
     carrySpots =
-      carryKind === "ranged"
+      carryKind === "tank"
+        ? []
+        : carryKind === "ranged"
         ? [[3, 0], [3, 1], [3, 2], [2, 0]]
         : carryKind === "leap"
           ? [[1, 0], [2, 0]]
@@ -455,19 +510,69 @@ function read(units: readonly LayoutUnit[], options: LayoutOptions): Reading {
       : [];
   const coverOptions = [...worthy, ...others];
   const worthyCover = worthy.length;
-  return { units, side, carry, parts, secondary, wish, reach, line, frontFighters, carrySpots, coverOptions, worthyCover, carryKind };
+  const { formation, anchor } = formationOf(units, { carry, carryKind, parts, line, secondary }, options.intent ?? null);
+  if (carryKind === "ranged") carrySpots = formation.carrySpot === "inner" ? [[3, 1], [3, 2]] : [[3, 0], [2, 0]];
+  // A tank carry leads from the front only on a lone front; on any other front it stands as a melee carry does.
+  if (carryKind === "tank" && formation.front !== "lone") {
+    carryKind = "melee";
+    carrySpots = [[1, 0], [1, 1], [1, 2]];
+  }
+  return { units, side, carry, parts, secondary, wish, reach, line, frontFighters, carrySpots, coverOptions, worthyCover, carryKind, formation, anchor };
+}
+
+/**
+ * The board's formation intent: each part the board's data gives (`intent`), the rest read from the units
+ * (docs/rules/positioning.md, "Formation intents"):
+ * - front: a carry that is a tank leads alone from the front ("lone"); so does the board's only item tank when its
+ *   ability pays off when hit (`rewardsHits`) and no other front-line unit holds defensive items; a range-1 carry
+ *   works one flank ("split"); otherwise one wall;
+ * - carry spot: a step in for a caster whose spell lands where the most enemies stand, else the corner;
+ * - back line: left to the score.
+ * A shape the board cannot form (a lone front with no front-line unit, a split with fewer than three) falls back to a wall.
+ */
+export function formationOf(
+  units: readonly LayoutUnit[],
+  r: Pick<Reading, "carry" | "carryKind" | "parts" | "line" | "secondary">,
+  intent: Partial<FormationIntent> | null,
+): { formation: Formation; anchor: number | null } {
+  const { carry, carryKind, line } = r;
+  const main = line[0] ?? null;
+  const othersBare = line.slice(1).every((i) => defensiveItems(units[i]) === 0);
+  const soleItemTank = main !== null && defensiveItems(units[main]) >= 2 && othersBare;
+  let front: FrontShape;
+  let why: FormationWhy;
+  if (intent?.front) [front, why] = [intent.front, "board"];
+  else if (carryKind === "tank") [front, why] = ["lone", "tank-carry"];
+  else if (soleItemTank && rewardsHits(units[main!].ability)) [front, why] = ["lone", "rewards-hits"];
+  else if (carryKind === "melee" && carry !== null && rangeOf(units[carry]) <= 1) [front, why] = ["split", "melee-flank"];
+  else [front, why] = ["wall", "default"];
+  let anchor: number | null = null;
+  if (front === "lone") {
+    anchor = carryKind === "tank" ? carry : main;
+    if (anchor === null) [front, why] = ["wall", "default"];
+  }
+  // A split needs a tank for the carry's flank and at least two for the far side.
+  if (front === "split" && line.length < 3) [front, why] = ["wall", "default"];
+  const carrySpot: CarrySpot = intent?.carrySpot ?? (carryKind === "ranged" && carry !== null && AIMS_AT_CROWD.test(units[carry].ability ?? "") ? "inner" : "corner");
+  const backline = intent?.backline ?? null;
+  return { formation: { front, carrySpot, backline, why, anchorId: anchor === null ? null : units[anchor].unitId }, anchor };
 }
 
 /** Every candidate's choices, in a fixed order: earlier wins a tie. */
 function choices(r: Reading): Choice[] {
   const out: Choice[] = [];
-  const fighterOptions = r.frontFighters.length > 0 ? [false, true] : [false];
+  const wall = r.formation.front === "wall";
+  // Only a wall may take fighters into the front row, or choose where it starts; the other shapes are fixed by the intent.
+  const fighterOptions = wall && r.frontFighters.length > 0 ? [false, true] : [false];
+  const anchors = wall ? (["lean", "middle"] as const) : (["lean"] as const);
   const spots = r.carrySpots.length > 0 ? r.carrySpots.map((_, i) => i) : [0];
   // Nobody beside the carry comes after the units worth having there and before the last resorts.
-  const covers = [...r.coverOptions.slice(0, r.worthyCover).map((_, i) => i), -1, ...r.coverOptions.slice(r.worthyCover).map((_, i) => i + r.worthyCover)];
-  const fars = r.carryKind === "ranged" ? [true, false] : [false];
+  const allCovers = [...r.coverOptions.slice(0, r.worthyCover).map((_, i) => i), -1, ...r.coverOptions.slice(r.worthyCover).map((_, i) => i + r.worthyCover)];
+  const backline = r.formation.backline;
+  const covers = backline === "spread" ? [-1] : backline === "corner-pair" && r.coverOptions.length > 0 ? allCovers.filter((c) => c >= 0) : allCovers;
+  const fars = r.carryKind === "ranged" ? (backline === "spread" ? [true] : [true, false]) : [false];
   for (const fightersFront of fighterOptions)
-    for (const anchor of ["lean", "middle"] as const)
+    for (const anchor of anchors)
       for (const spot of spots) for (const cover of covers) for (const far of fars) out.push({ fightersFront, anchor, spot, cover, far });
   return out;
 }
@@ -478,7 +583,11 @@ const FRONT_ORDER = {
   lean: [1, 2, 3, 0, 4, 5, 6],
   // The main tank in the middle, then spreading toward the carry side first.
   middle: [3, 2, 4, 1, 5, 0, 6],
+  // A split front: the main tank one hex in from the carry side's edge, in front of the carry's flank; the rest from the far edge inward.
+  split: [1, 6, 5, 4, 3, 2, 0],
 };
+/** A lone front's anchor stands in the middle of the front row (as a distance from the carry side's edge). */
+const LONE_SPOT = 3;
 
 type Built = { placements: Placement[]; order: number[]; mainTank: number | null };
 
@@ -488,7 +597,10 @@ function build(r: Reading, c: Choice): Built | null {
   const out: (Placement | null)[] = units.map(() => null);
   const order: number[] = [];
   const at = (i: number | null): Hex | null => (i === null || !out[i] ? null : { row: out[i]!.row, col: out[i]!.col });
-  const free = (h: Hex) => onBoard(h) && !taken.has(key(h));
+  const lone = r.formation.front === "lone" && r.anchor !== null;
+  const anchorHex: Hex | null = lone ? { row: LAYOUT_ROWS.front, col: colFrom(LONE_SPOT, side) } : null;
+  // A lone front: nobody else stands in the front row or on a hex touching the anchor (that is what standing alone means).
+  const free = (h: Hex) => onBoard(h) && !taken.has(key(h)) && !(anchorHex && (h.row === LAYOUT_ROWS.front || hexesTouch(h, anchorHex)));
   const put = (i: number, h: Hex, reason: ReasonCode, extra: Partial<Placement> = {}) => {
     taken.set(key(h), i);
     out[i] = { index: i, unitId: units[i].unitId, hexes: [h], row: h.row, col: h.col, reason, neighbor: null, step: STEP_OF[reason], ...extra };
@@ -520,21 +632,31 @@ function build(r: Reading, c: Choice): Built | null {
   const backNeighbors = (h: Hex) => neighborsOf(h).filter((n) => n.row >= LAYOUT_ROWS.third && taken.has(key(n))).length;
   const reasonOf = (i: number): ReasonCode => (units[i].job === "assassin" ? "ASSASSIN_BY_ABILITY" : "DIVER_BY_ABILITY");
 
-  // 1. The front line: tanks and units built to take hits, sturdiest first, as one wall; with `fightersFront`, melee fighters join it.
-  const wall = [...r.line, ...(c.fightersFront ? r.frontFighters : [])];
-  const slots = FRONT_ORDER[c.anchor].map((d) => ({ row: LAYOUT_ROWS.front, col: colFrom(d, side) }));
-  for (const i of wall) {
-    const h = slots.find(free);
-    const reason: ReasonCode = r.parts[i] === "fighter" ? "FRONT_FIGHTER" : units[i].job === "tank" ? "FRONT_TANK" : "FRONT_SOAK";
-    if (h) put(i, h, reason);
-    else place(i, [LAYOUT_ROWS.second], (x) => [touchesFront(x), fromMiddle(x.col)], reason);
+  // 1. The front line.
+  let mainTank: number | null;
+  if (lone && anchorHex) {
+    // A lone front: the anchor alone in the middle of the front row. The rest of the front line is placed after the carry.
+    const a = r.anchor!;
+    put(a, anchorHex, a === carry ? "FRONT_CARRY" : "FRONT_ANCHOR");
+    mainTank = a === carry ? (r.line[0] ?? null) : a;
+  } else {
+    // A wall (tanks and units built to take hits, sturdiest first; with `fightersFront`, melee fighters join it), or a split front.
+    const wall = [...r.line, ...(c.fightersFront ? r.frontFighters : [])];
+    const order = r.formation.front === "split" ? FRONT_ORDER.split : FRONT_ORDER[c.anchor];
+    const slots = order.map((d) => ({ row: LAYOUT_ROWS.front, col: colFrom(d, side) }));
+    for (const i of wall) {
+      const h = slots.find(free);
+      const reason: ReasonCode = r.parts[i] === "fighter" ? "FRONT_FIGHTER" : units[i].job === "tank" ? "FRONT_TANK" : "FRONT_SOAK";
+      if (h) put(i, h, reason);
+      else place(i, [LAYOUT_ROWS.second], (x) => [touchesFront(x), fromMiddle(x.col)], reason);
+    }
+    mainTank = r.line[0] ?? (c.fightersFront ? (r.frontFighters[0] ?? null) : null);
   }
-  const mainTank = r.line[0] ?? (c.fightersFront ? (r.frontFighters[0] ?? null) : null);
   const tankAt = at(mainTank);
   const tankId = mainTank === null ? null : units[mainTank].unitId;
 
-  // 2. The carry, on the spot this candidate gives it.
-  if (carry !== null) {
+  // 2. The carry, on the spot this candidate gives it (a tank carry already stands in front as the anchor).
+  if (carry !== null && !out[carry]) {
     const [row, d] = r.carrySpots[c.spot];
     const h = { row, col: colFrom(d, side) };
     if (!free(h)) return null;
@@ -544,6 +666,14 @@ function build(r: Reading, c: Choice): Built | null {
   }
   const carryAt = at(carry);
   const carryId = carry === null ? null : units[carry].unitId;
+
+  // 2b. A lone front's second line: the rest of the front line one row back, off the anchor's sides (never touching it),
+  // nearest the anchor first, then the carry side; a third row only when the second is full.
+  if (lone) {
+    for (const i of r.line.filter((i) => !out[i] && i !== carry)) {
+      place(i, [LAYOUT_ROWS.second, LAYOUT_ROWS.third], (h) => [hexDistance(h, anchorHex!)], "SECOND_LINE");
+    }
+  }
 
   // 3. The ranged carry's neighbor, if this candidate gives it one.
   if (carryAt && c.cover >= 0) {
@@ -562,7 +692,8 @@ function build(r: Reading, c: Choice): Built | null {
   // 4. Secondary carries: melee ones touching the front line on the carry side; ranged ones in the back, near the carry without clumping.
   for (const i of left((i) => r.secondary[i] && r.wish[i] !== "alone")) {
     if (r.parts[i] === "back")
-      place(i, [LAYOUT_ROWS.back, LAYOUT_ROWS.third], (h) => [Math.max(0, backNeighbors(h) - 1), carryAt && r.carryKind === "ranged" ? hexDistance(h, carryAt) : fromSide(h.col, side)], "SECOND_CARRY");
+      // A spread back line (the board's intent) keeps a gap beside every back-line unit; otherwise near the carry without clumping.
+      place(i, [LAYOUT_ROWS.back, LAYOUT_ROWS.third], (h) => [r.formation.backline === "spread" ? backNeighbors(h) : 0, Math.max(0, backNeighbors(h) - 1), carryAt && r.carryKind === "ranged" ? hexDistance(h, carryAt) : fromSide(h.col, side)], "SECOND_CARRY");
     else if (r.parts[i] === "leap" || r.parts[i] === "rush") continue;
     else place(i, [LAYOUT_ROWS.second, LAYOUT_ROWS.front], (h) => [touchesFront(h), fromSide(h.col, side)], "SECOND_CARRY");
   }
@@ -730,6 +861,7 @@ function toLayout(r: Reading, built: Built): Layout {
     tankId: mainTank === null ? null : r.units[mainTank].unitId,
     side: r.side,
     steps: BUILD_STEPS.map((id) => ({ id, unitIds: placed.filter((p) => p.step === id).map((p) => p.unitId) })),
+    formation: r.formation,
   };
 }
 
@@ -776,14 +908,17 @@ export function checkLayout(units: readonly LayoutUnit[], layout: Layout, level?
   const carry = layout.placements.find((p) => p.unitId === layout.carryId);
   if (layout.carryId && !carry) say("the carry is not placed");
   if (carry) {
-    if (carry.row === LAYOUT_ROWS.front) say(`the carry ${carry.unitId} is in the front row`);
+    // A carry that is a tank leads from the front (a lone front's anchor); any other carry stays out of the front row.
+    if (carry.row === LAYOUT_ROWS.front && carry.reason !== "FRONT_CARRY") say(`the carry ${carry.unitId} is in the front row`);
+    if (carry.reason === "FRONT_CARRY" && units[carry.index]?.job !== "tank") say(`the carry ${carry.unitId} leads from the front but is not a tank`);
     const s = sideOf(carry.col);
     if (s !== null && s !== layout.side) say(`the carry ${carry.unitId} is on the far half, not the carry side (${layout.side})`);
     if (carry.reason === "SECOND_MELEE_CARRY" && carry.row !== LAYOUT_ROWS.second) say(`the melee carry ${carry.unitId} is not in the second row`);
   }
   // A tank that is the carry itself stands as the carry does; any other tank holds the front.
   const tanks = layout.placements.filter((p) => units[p.index]?.job === "tank" && p.unitId !== layout.carryId);
-  if (tanks.length > 0 && !tanks.some((p) => p.row === LAYOUT_ROWS.front)) say("the board has a tank but none stands in front");
+  // A tank carry leading a lone front holds it for them.
+  if (tanks.length > 0 && !tanks.some((p) => p.row === LAYOUT_ROWS.front) && !(carry?.reason === "FRONT_CARRY" && carry.row === LAYOUT_ROWS.front)) say("the board has a tank but none stands in front");
   // A ranged carry stands with nothing melee between it and the back edge: no melee unit in a row behind it, within one column.
   if (carry && carry.reason === "CARRY_BACK_SIDE") {
     for (const p of layout.placements) {
@@ -796,6 +931,18 @@ export function checkLayout(units: readonly LayoutUnit[], layout: Layout, level?
     const u = units[p.index];
     if (!u || positionWish(u) !== "together" || layout.placements.length < 2) continue;
     if (!layout.placements.some((q) => q !== p && hexesTouch(p.hexes[0], q.hexes[0]))) say(`${p.unitId} rewards adjacent allies but touches none`);
+  }
+  // A lone front: the anchor is the only unit in the front row, and nobody touches it.
+  if (layout.formation?.front === "lone") {
+    const anchor = layout.placements.find((p) => p.unitId === layout.formation.anchorId);
+    if (!anchor || anchor.row !== LAYOUT_ROWS.front) say("a lone front has no anchor in the front row");
+    else {
+      for (const p of layout.placements) {
+        if (p === anchor) continue;
+        if (p.row === LAYOUT_ROWS.front) say(`${p.unitId} shares the front row with the lone anchor ${anchor.unitId}`);
+        if (hexesTouch(p, anchor)) say(`${p.unitId} touches the lone anchor ${anchor.unitId}`);
+      }
+    }
   }
   // Without a carry, the front line still leans to the layout's side: never on the far half.
   const main = layout.placements.find((p) => p.unitId === layout.tankId);
@@ -825,7 +972,7 @@ export function reviewLayout(units: readonly LayoutUnit[], layout: Layout): Revi
   const taken = new Map(P.map((p) => [key(p), p.index]));
   const front = P.filter((p) => p.row === LAYOUT_ROWS.front);
   const capable = P.filter((p) => p !== carry && (roles[p.index] === "line" || (roles[p.index] === "fighter" && !units[p.index].ranged && !isSecondary(units[p.index]))));
-  if (front.length <= 2 && capable.length > front.length) flags.push({ code: "THIN_FRONT", unitId: null, note: `${front.length} in the front row while ${capable.length} units could hold it` });
+  if (layout.formation?.front !== "lone" && front.length <= 2 && capable.length > front.length) flags.push({ code: "THIN_FRONT", unitId: null, note: `${front.length} in the front row while ${capable.length} units could hold it` });
   for (const p of P) {
     const u = units[p.index];
     const role = roles[p.index];

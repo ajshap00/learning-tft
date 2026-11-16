@@ -28,7 +28,7 @@ import { CompCard } from "./CompCard";
 import { StrengthChip } from "./StrengthChip";
 
 /** One version of a board with variations: the main board first ("Main"), then each variation, with its label (its name less the carry: "Blossom") and what it changes from Main in one line ("Swaps Sett for Rakan. Switches on Blossom.") and in a few words ("Rakan for Sett"). */
-export type BrowserTab = { id: string; label: string; change?: string; short?: string };
+export type BrowserTab = { id: string; label: string };
 
 const PAGE = "/boards";
 
@@ -153,7 +153,6 @@ export function BoardsBrowser({
   const panelOpen = open ?? leaving?.open ?? null;
   const shownCard = open ? addressCard : (leaving?.card ?? null);
   const openTabs = panelOpen ? (tabs[panelOpen] ?? null) : null;
-  const shownTab = openTabs?.find((t) => t.id === shownCard) ?? null;
   const shownRecord = shownCard ? (tiles.find((r) => r.cardId === shownCard) ?? null) : null;
   const openRecord = panelOpen ? (tiles.find((r) => r.cardId === panelOpen) ?? shownRecord) : null;
 
@@ -432,7 +431,7 @@ export function BoardsBrowser({
             </div>
             <div className="flex flex-col gap-4 px-4 pt-3 pb-10 sm:px-6">
               {openTabs && (
-                // The switch, then what each version changes under it.
+                // The version switch.
                 <div className="flex flex-col gap-2">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                     <p id="versions-label" className="m-0 text-sm font-bold text-ink-muted">
@@ -463,22 +462,6 @@ export function BoardsBrowser({
                       })}
                     </div>
                   </div>
-                  {/* What each version changes (audit B-15): the one on show in full; on Main, each other version in a few words. */}
-                  {shownTab?.change ? (
-                    <p className="m-0 max-w-prose text-base text-ink-muted">
-                      <strong className="font-bold text-ink">{shownTab.change}</strong> Same carry and play style as Main.
-                    </p>
-                  ) : (
-                    <p className="m-0 max-w-prose text-base text-ink-muted">
-                      Every version keeps the same carry and play style.{" "}
-                      {openTabs.slice(1).map((t, i, rest) => (
-                        <span key={t.id}>
-                          <strong className="font-bold text-ink">{t.label}</strong>: {t.short}
-                          {i < rest.length - 1 ? "; " : "."}
-                        </span>
-                      ))}
-                    </p>
-                  )}
                 </div>
               )}
               {/* Switching version fades the new board in (instant under reduced motion). */}

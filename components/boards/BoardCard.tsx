@@ -3,6 +3,7 @@ import type { TextPart } from "@/lib/boards/tips";
 import { traitsForDetails } from "@/lib/boards/present";
 import { AugmentChips } from "./AugmentChips";
 import { ItemHolders, TraitChip } from "./BoardParts";
+import { PriorityRows } from "./PriorityRows";
 import { GuidedBoard } from "./GuidedBoard";
 import { DifficultyChip } from "./DifficultyChip";
 import { StrengthChip } from "./StrengthChip";
@@ -123,9 +124,9 @@ function BlockLabel({ step }: { step: Step }) {
  * (audit B-16: the step-by-step plan is what a beginner needs most): the Plan
  * line and the board's stage blocks in order, each at most three short lines
  * (one column on narrow cards, two balanced columns, then one row on wide
- * ones), then the carousel and augment lines. Then the comp: the board
+ * ones), then the carousel and augment priority rows (./PriorityRows). Then the comp: the board
  * ("Positioning": the guided board, components/boards/GuidedBoard, with name
- * tags, build steps, each unit's reason and the divers layout), the units' items, the traits and
+ * tags and build steps), the units' items, the traits and
  * "When to play it" (play and skip; TOP_LAYOUT), and "Good
  * augments" across the width. Glossary words link to the cheat sheet.
  * Everything is laid out by the card's own width (container queries), so it
@@ -174,16 +175,7 @@ export function BoardCard({ board }: { board: BoardDetail }) {
             ))}
           </ol>
 
-          {board.facts.length > 0 && (
-            <ul className="m-0 mt-4 list-none space-y-1 p-0 text-sm text-ink-muted">
-              {board.facts.map((line, i) => (
-                <li key={line} className="flex gap-2">
-                  <span aria-hidden="true" className="mt-[0.6em] size-1 shrink-0 rounded-full bg-ink-muted" />
-                  <span className="max-w-prose">{board.factParts[i] ? <Parts parts={board.factParts[i]} anchors={anchors} /> : line}</span>
-                </li>
-              ))}
-            </ul>
-          )}
+          <PriorityRows board={board} idBase={headingId} />
         </section>
       )}
 
@@ -200,7 +192,7 @@ export function BoardCard({ board }: { board: BoardDetail }) {
           <h3 id={`${headingId}-positioning`} className={`mb-2 ${LABEL}`}>
             Positioning
           </h3>
-          {/* The centrepiece, guided (steps, reasons, the divers layout): capped and centred on wide tablets so it stays whole on screen. */}
+          {/* The centrepiece, guided (name tags and build steps): capped and centred on wide tablets so it stays whole on screen. */}
           <div className="@2xl:mx-auto @2xl:max-w-[46rem] @5xl:max-w-none">
             <GuidedBoard pieces={board.pieces} guide={board.guide} />
           </div>

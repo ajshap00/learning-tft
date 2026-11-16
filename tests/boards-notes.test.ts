@@ -3,7 +3,6 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { notesCatalogue, type MetaBoardsFile } from "@/lib/boards/derive";
 import {
-  augmentPriorityLine,
   roundInStage,
   validateBoardNotes,
   type BoardNote,
@@ -341,14 +340,6 @@ describe("board-notes.json", () => {
     const notes = JSON.parse(readFileSync(path.join(dir, "board-notes.json"), "utf8")) as BoardNotesFile;
     const boards = JSON.parse(readFileSync(path.join(dir, "meta-boards.json"), "utf8")) as MetaBoardsFile;
     expect(validateBoardNotes(notes, notesCatalogue(getSetLookup(currentSetNumber())!, boards))).toEqual([]);
-  });
-});
-
-describe("card lines from notes", () => {
-  it("ranks augment kinds, with equal kinds joined by or", () => {
-    expect(augmentPriorityLine([["ITEMS", "EMBLEM"], ["ECON"], ["COMBAT"]])).toBe("Augments, best first: item or emblem, then economy, then combat.");
-    expect(augmentPriorityLine([["COMBAT"]])).toBe("Augments that suit it: combat.");
-    expect(augmentPriorityLine([])).toBeNull();
   });
 });
 

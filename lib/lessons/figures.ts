@@ -50,6 +50,15 @@ export const FIGURE_CHOICES = {
   augments: { show: ["kinds", "economy"] },
 } as const;
 
+/**
+ * The cards a worked moment's offer can name, for an augments figure with
+ * show "kinds" and an `offer` (the moment's own offer): a card kind, or for economy cards what it pays in (the same
+ * words as lib/lessons/augment-choice AUGMENT_KINDS and PAYS; a test keeps
+ * them equal). The picture draws one real card per entry, in this order.
+ */
+export const OFFER_CARDS = ["combat", "item", "trait", "direction", "gold", "xp", "rerolls", "units"] as const;
+export type OfferCard = (typeof OFFER_CARDS)[number];
+
 type Of<K extends keyof typeof FIGURE_CHOICES, P extends string> = P extends keyof (typeof FIGURE_CHOICES)[K]
   ? (typeof FIGURE_CHOICES)[K][P] extends readonly (infer T)[]
     ? T
@@ -87,7 +96,7 @@ export type FigureSpec =
   | { kind: "odds"; levels: number[]; cost?: number }
   | { kind: "streak"; results: string }
   | { kind: "health"; show: HealthShow; stage?: number; survivors?: number; health?: number }
-  | { kind: "augments"; show: AugmentsShow; round?: string }
+  | { kind: "augments"; show: AugmentsShow; round?: string; offer?: OfferCard[] }
   | { kind: "checklist"; title: string; items: string[]; ticked?: number[] };
 
 /** Limits for a checklist's own words (it is lesson text, so the loader also fills its placeholders). */
@@ -119,7 +128,7 @@ const PARAMS: Record<FigureKind, { required: string[]; optional: string[] }> = {
   odds: { required: ["levels"], optional: ["cost"] },
   streak: { required: ["results"], optional: [] },
   health: { required: ["show"], optional: ["stage", "survivors", "health"] },
-  augments: { required: ["show"], optional: ["round"] },
+  augments: { required: ["show"], optional: ["round", "offer"] },
   checklist: { required: ["title", "items"], optional: ["ticked"] },
 };
 
@@ -241,10 +250,17 @@ export function validateFigure(raw: unknown, at: string, fail: (problem: string)
     }
     case "augments": {
       // A worked moment at an augment round shows only cards that can appear at that round.
+      // With an offer, the kinds picture draws the moment's own offer: one card per entry, all at that round.
       const show = choice("show", C.augments.show);
+      if (raw.offer !== undefined && (show !== "kinds" || raw.round === undefined)) fail(`"${at}.offer" goes only with show "kinds" and a round`);
       if (raw.round === undefined) return { kind, show };
       const round = choice("round", rules.augmentRounds.match(/\d+-\d+/g) ?? []);
-      return { kind, show, round };
+      if (raw.offer === undefined) return { kind, show, round };
+      const offer = raw.offer;
+      if (!Array.isArray(offer) || offer.length < 2 || offer.length > 3 || new Set(offer).size !== offer.length || offer.some((o) => !OFFER_CARDS.includes(o as OfferCard))) {
+        fail(`"${at}.offer" must list 2 or 3 different cards from ${OFFER_CARDS.join(", ")}`);
+      }
+      return { kind, show, round, offer: offer as OfferCard[] };
     }
     case "checklist": {
       const L = CHECKLIST_LIMITS;

@@ -1,6 +1,6 @@
 {
   "id": "transitions-and-holders",
-  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Scenes from da-18-ahri (holder items, recipes), level 8 cost 28 from 28/56 XP, copies for a 2-star, monster round 3-7, bench 9, keys vs spending rule 2." },
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "decisions",
   "order": 6,
   "title": "Switch to your final board",
@@ -232,7 +232,7 @@
         },
         {
           "if": "If your items suited only one carry",
-          "then": "Lean toward the plans whose carry can use them, since a finished item can't be split back into components."
+          "then": "Lean toward the plans whose carry can use them, since a finished item normally can't be split back into components (a few augments can)."
         }
       ],
       "figure": {

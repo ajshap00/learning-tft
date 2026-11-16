@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { NoteStep, StageKey } from "@/lib/boards/notes";
 import type { TipInput, TipUnit } from "@/lib/boards/tips";
-import { carryDamage, checkWhen, contestFact, openerDamage, planOf, whenBox, type WhenContext, type WhenItem } from "@/lib/boards/when";
+import { carryComponents, carryDamage, checkWhen, contestFact, openerOf, planOf, whenBox, type WhenContext, type WhenItem } from "@/lib/boards/when";
 
 const u = (id: string, cost: number, stars = 1): TipUnit => ({ id, name: `Unit ${id}`, cost, stars, traitIds: [] });
 const A = u("A", 1);
@@ -74,12 +74,12 @@ const texts = (c: WhenContext) => {
 };
 
 describe("whenBox", () => {
-  it("writes the owner's fast 9 lines: plan, opener; health and gold, items that don't fit", () => {
+  it("writes the owner's fast 9 lines: plan, opener; health and gold, items that don't fit by component", () => {
     const nine = ctx({}, { style: { kind: "fast-level", level: 9 }, carryId: "G", notes: undefined });
     const nineHeld = { ...nine, heldItems: [{ item: "staff", holder: "G" }, { item: "wand", holder: "G" }] };
     expect(texts(nineHeld)).toEqual({
       play: ["You can safely reach level 9 with gold left to spend.", "You have a strong AP opener that turns into this board easily."],
-      skip: ["Your health or gold is too low to push for level 9.", "Your items don't fit (you have attack damage items, not AP)."],
+      skip: ["Your health or gold is too low to push for level 9.", "Your items don't fit: this board needs Rods and Tears for its carry."],
     });
     expect(checkWhen(nineHeld, whenBox(nineHeld))).toEqual([]);
   });
@@ -88,18 +88,49 @@ describe("whenBox", () => {
     const box = whenBox(ctx());
     expect(box.play[1].lead).toEqual(["You have a strong ", { term: "AP", text: "AP" }, " ", { term: "opener", text: "opener" }]);
     expect(box.play[1].rest).toEqual([" that turns into this board easily."]);
-    // AP was linked in the play list, so the skip list's AP stays plain.
-    expect(box.skip[1].rest).toEqual([" (you have ", { term: "AD", text: "attack damage" }, " items, not AP)."]);
+    expect(box.skip.map((l) => l.kind)).toEqual(["health", "misfit"]);
   });
 
-  it("says fast 8 with the carry, and names component examples when no opener fits", () => {
+  it("says fast 8 with the carry; a two-rival contest line only fills an otherwise short skip list", () => {
     const c = ctx({}, { early: [{ ...u("H", 1), holdsItems: true }] });
     expect(texts(c)).toEqual({
-      play: ["You can reach level 8 with enough gold to roll for Unit E.", "Your early items are AP items (Rod, Tear)."],
-      // Nothing else fills the skip list, so the 4-cost 2-star's two-rival line does.
-      skip: ["Your health or gold is too low to reach level 8 and roll.", "Two other players are already going for Unit E."],
+      play: ["You can reach level 8 with enough gold to roll for Unit E.", "You have a strong AP opener that turns into this board easily."],
+      // The misfit line fills the second slot; the 4-cost 2-star's two-rival line would only fill an empty one.
+      skip: ["Your health or gold is too low to reach level 8 and roll.", "Your items don't fit: this board needs Rods and Tears for its carry."],
     });
     expect(checkWhen(c, whenBox(c))).toEqual([]);
+    const bare = ctx({ heldItems: [] }, { early: [] });
+    expect(texts(bare).skip).toEqual(["Your health or gold is too low to reach level 8 and roll.", "Two other players are already going for Unit E."]);
+  });
+
+  it("names the opener by trait: most early units share it and it stays on, else the board's defining trait, else the damage type", () => {
+    const trait = (id: string, name: string, breakpoints = [2, 4]) => ({ id, name, breakpoints, members: 6 });
+    const tagged = (unit: TipUnit, traitIds: string[]) => ({ ...unit, traitIds });
+    const board = [tagged(A, ["wolf", "seer"]), tagged(C, ["wolf"]), tagged(E, ["wolf", "seer"]), tagged(G, ["seer"])];
+    const early = [tagged(A, ["wolf", "seer"]), tagged(u("H", 1), ["wolf", "mage"]), tagged(u("I", 1), ["mage"])];
+    const traits = [trait("wolf", "Wolfpack"), trait("seer", "Seer"), trait("mage", "Mage")];
+    const c = ctx({ definingTraitId: "seer" }, { board, early, traits });
+    // Wolfpack: two early units, and on in the final board; Mage has two early units too but is off in the final board.
+    expect(openerOf(c)).toEqual({ kind: "trait", traitId: "wolf", name: "Wolfpack", from: "early" });
+    const box = whenBox(c);
+    expect(box.play[1].text).toBe("You have a Wolfpack opener that turns into this board easily.");
+    expect(box.play[1].lead).toEqual(["You have a ", { term: "trait:wolf", text: "Wolfpack" }, " ", { term: "opener", text: "opener" }]);
+    expect(checkWhen(c, box)).toEqual([]);
+    // No trait two early units share: the defining trait, when it is on.
+    const lone = ctx({ definingTraitId: "seer" }, { board, early: [tagged(A, ["seer"])], traits });
+    expect(openerOf(lone)).toEqual({ kind: "trait", traitId: "seer", name: "Seer", from: "name" });
+    expect(whenBox(lone).play[1].text).toBe("You have a Seer opener that turns into this board easily.");
+    // Neither: the carry's damage type.
+    expect(openerOf(ctx({ definingTraitId: null }, { board, early: [], traits }))).toEqual({ kind: "damage", damage: "magic" });
+    // A defining trait that is off in the final board is skipped.
+    expect(openerOf(ctx({ definingTraitId: "mage" }, { board, early: [], traits }))).toEqual({ kind: "damage", damage: "magic" });
+  });
+
+  it("names the carry's two most needed damage components, in short plural names", () => {
+    expect(carryComponents(ctx())).toEqual(["Rod", "Tear"]);
+    const gloves = ctx({ heldItems: [{ item: "string", holder: "E" }, { item: "string", holder: "E" }, { item: "staff", holder: "E" }] });
+    expect(carryComponents(gloves)).toEqual(["Bow", "Gloves", "Rod"]);
+    expect(whenBox(gloves).skip.find((l) => l.kind === "misfit")?.text).toBe("Your items don't fit: this board needs Bows and Gloves for its carry.");
   });
 
   it("gives a reroll board its level, its health line and a contest line (one rival hurts a 3-star)", () => {
@@ -115,6 +146,7 @@ describe("whenBox", () => {
   it("names a required emblem as a third play line", () => {
     const c = ctx({ emblemRequired: ["badge"] });
     expect(texts(c).play).toEqual(["You can reach level 8 with enough gold to roll for Unit E.", "You have a Wide Emblem.", "You have a strong AP opener that turns into this board easily."]);
+    expect(checkWhen(c, whenBox(c))).toEqual([]);
   });
 
   it("says no item type when role and components disagree or are close", () => {
@@ -122,7 +154,7 @@ describe("whenBox", () => {
     expect(carryDamage(ctx({ heldItems: [{ item: "blade", holder: "E" }, { item: "string", holder: "E" }] }))).toBeNull();
     expect(carryDamage(ctx({ heldItems: [{ item: "mixed", holder: "E" }, { item: "string", holder: "E" }] }))).toBeNull();
     const none = ctx({ heldItems: [{ item: "mixed", holder: "E" }] }, { early: [] });
-    expect(whenBox(none).skip.map((l) => l.kind)).toEqual(["health", "contest"]);
+    expect(whenBox(none).play.map((l) => l.kind)).toEqual(["plan"]);
   });
 
   it("gives a tank carry holding defensive components tank items", () => {
@@ -131,14 +163,10 @@ describe("whenBox", () => {
     const plate = done("plate", "Plate", ["vest", "belt"]);
     const c = ctx({ item: (id) => ({ ...items, vest, belt, plate })[id] ?? null, heldItems: [{ item: "plate", holder: "T" }, { item: "plate", holder: "T" }] }, { board: [A, { ...u("T", 4) }, G], carryId: "T", early: [] });
     expect(carryDamage(c)).toBe("tank");
-    expect(texts(c).play[1]).toBe("Your early items are tank items (Vest, Belt).");
+    // A tank carry has no damage opener; its misfit line names its defensive components.
+    expect(whenBox(c).play.some((l) => l.kind === "opener")).toBe(false);
+    expect(texts(c).skip).toContain("Your items don't fit: this board needs Vests and Belts for its carry.");
     expect(checkWhen(c, whenBox(c))).toEqual([]);
-  });
-
-  it("reads the opener from the early item holder, else most early units", () => {
-    expect(openerDamage(ctx())).toBe("magic");
-    expect(openerDamage(ctx({}, { early: [A, u("H", 1), { ...D, stars: 1 }] }))).toBe("attack");
-    expect(openerDamage(ctx({}, { early: [A, u("H", 1)] }))).toBeNull();
   });
 
   it("judges contest by the star target", () => {
@@ -162,12 +190,12 @@ describe("checkWhen", () => {
     expect(checkWhen(c, withLine("Your gold is low. Skip it."))).toEqual(expect.arrayContaining([expect.stringMatching(/more than one sentence/)]));
   });
 
-  it("rejects a third section, long lines and an item line with the wrong damage type", () => {
+  it("rejects a third section, long lines, the wrong opener and a misfit line without the carry's components", () => {
     expect(checkWhen(c, { ...box, decide: [] } as never)).toContain("box sections are decide,play,skip, not play and skip");
     expect(checkWhen(c, withLine("This line has far too many words in it to scan quickly during a short look at it."))).toEqual([expect.stringMatching(/over 15 words/)]);
     const opener = { ...box, play: [box.play[0], { kind: "opener" as const, text: "You have a strong attack damage opener that turns into this board easily.", lead: ["You have a strong attack damage opener that turns into this board easily."], rest: [] }] };
-    expect(checkWhen(c, opener)).toEqual(expect.arrayContaining([expect.stringMatching(/opener is not the carry's damage type/)]));
-    const wrong = { ...box, play: [box.play[0], { kind: "items" as const, text: "Your early items are attack damage items.", lead: ["Your early items are attack damage items."], rest: [] }] };
-    expect(checkWhen(c, wrong)).toEqual(expect.arrayContaining([expect.stringMatching(/not the carry's damage type/)]));
+    expect(checkWhen(c, opener)).toEqual(expect.arrayContaining([expect.stringMatching(/not the board's opener/)]));
+    const wrong = { ...box, skip: [box.skip[0], { kind: "misfit" as const, text: "Your items don't fit: this board needs Swords and Bows for its carry.", lead: ["Your items don't fit"], rest: [": this board needs Swords and Bows for its carry."] }] };
+    expect(checkWhen(c, wrong)).toEqual(expect.arrayContaining([expect.stringMatching(/not the carry's components/)]));
   });
 });

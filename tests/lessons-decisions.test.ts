@@ -4,13 +4,10 @@ import { TRACK_IDS, TRACK_SHAPE, getLessons, getTrack, type Lesson } from "@/lib
 import { CHECK_ORDER, openingBoard, openingVerdict, type OpeningCheck } from "@/lib/lessons/opening-check";
 import { MOVES, allSituations, decide, isClearCut, situationKey, whatWouldChange, type Situation } from "@/lib/lessons/spend-or-save";
 import {
-  CHECKLIST,
-  EXAMPLE_BOARD_TICKS,
   TOUGH_KINDS,
   TOUGH_STAT,
   WEAK_SPOT_GAP,
   allBuilds,
-  baseline,
   buildVerdict,
   damageTakenMultiplier,
   effectiveHealth,
@@ -326,14 +323,6 @@ describe("team strength: stack or mix", () => {
     expect(armor.vsAttack).toBeGreaterThan(armor.vsMagic);
     expect(mr.vsMagic).toBeGreaterThan(mr.vsAttack);
     expect(mr.magicResist - base.magicResist).toBe(numbers.adds.magicResist.stat);
-  });
-
-  it("the checklist's baseline needs every box that is not optional", () => {
-    const needed = CHECKLIST.filter((c) => !c.optional).map((c) => c.id);
-    expect(baseline(new Set(needed)).met).toBe(true);
-    expect(baseline(new Set(EXAMPLE_BOARD_TICKS)).met).toBe(false);
-    expect(baseline(new Set(needed.slice(1))).missing.map((m) => m.id)).toEqual([needed[0]]);
-    expect(CHECKLIST.some((c) => c.kind === "yes-no") && CHECKLIST.some((c) => c.kind === "scale")).toBe(true);
   });
 });
 

@@ -35,7 +35,7 @@ import type { RoleJob } from "@/lib/sets/roles";
 export type Side = "left" | "right";
 export type Hex = { row: number; col: number };
 
-/** Why a unit stands where it does. The guided board UI words each code. */
+/** Why a unit stands where it does. The guided build sorts units into its three steps by code (`STEP_OF`) and words the carry step from it. */
 export type ReasonCode =
   | "FRONT_TANK"
   | "FRONT_SOAK"
@@ -76,7 +76,7 @@ export type LayoutUnit = {
   health: number | null;
   /** Its star level on this board (1 when unknown). */
   stars: number;
-  /** Team spaces it takes (2 for a unit whose trait says "takes up 2 team slots"); it stands on that many hexes. */
+  /** Team spaces it takes (2 for a unit whose trait says "takes up 2 team slots"); it still stands on one hex. */
   slots: number;
   items: LayoutItem[];
   /** Text of the traits it carries (summary and steps), read for position words. */
@@ -87,7 +87,7 @@ export type Placement = {
   /** Index of the unit in the input list. */
   index: number;
   unitId: string;
-  /** The hexes it stands on: one, or two side by side for a two-space unit. */
+  /** The hex it stands on (one for every unit, a two-space unit too), as a list. */
   hexes: Hex[];
   /** Its first hex (where a picture draws it). */
   row: number;
@@ -112,12 +112,6 @@ export type Layout = {
   tankId: string | null;
   /** The side the carry stands on (and the front line leans toward). */
   side: Side;
-  /**
-   * "If their jumpers go for the unit furthest back": the same board with a
-   * sturdy unit in the back corner and the carry one hex in, or null when
-   * that changes nothing (no ranged carry with a sturdy unit beside it).
-   */
-  divers: Placement[] | null;
   /** Unit ids in the order a guided build adds them, step by step. */
   steps: { id: BuildStepId; unitIds: string[] }[];
 };
@@ -261,7 +255,7 @@ function planOf(u: LayoutUnit): Plan {
   return { reason: "SECOND_FIGHTER", rows: SECOND_ROWS(), wish };
 }
 
-/** Sturdy enough to stand beside the carry, or in the corner as jumpers' bait: a tank, a fighter, or a unit holding defensive items. */
+/** Sturdy enough to stand beside the carry: a tank, a fighter, or a unit holding defensive items. */
 const isSturdy = (u: LayoutUnit) => u.job === "tank" || u.job === "fighter" || defensiveItems(u) >= 1;
 
 const sturdiness = (u: LayoutUnit) => [defensiveItems(u), u.health ?? 0, u.cost];
@@ -293,9 +287,7 @@ const STEP_OF: Record<ReasonCode, BuildStepId> = {
 export function generateLayout(units: readonly LayoutUnit[], options: LayoutOptions = {}): Layout {
   const side: Side = options.side ?? "left";
   const carry = carryIndex(units, options.carryId ?? null);
-  const placements = place(units, side, carry, false);
-  const alt = place(units, side, carry, true);
-  const same = alt.every((p, i) => key(p.hexes[0]) === key(placements[i].hexes[0]) && p.reason === placements[i].reason);
+  const placements = place(units, side, carry);
   // The main tank: the first unit the front line places (the sturdiest tank).
   const tank = buildOrder(placements).find((p) => p.step === "front") ?? null;
   return {
@@ -303,7 +295,6 @@ export function generateLayout(units: readonly LayoutUnit[], options: LayoutOpti
     carryId: carry === null ? null : units[carry].unitId,
     tankId: tank ? tank.unitId : null,
     side,
-    divers: same ? null : alt,
     steps: BUILD_STEPS.map((id) => ({ id, unitIds: buildOrder(placements).filter((p) => p.step === id).map((p) => p.unitId) })),
   };
 }
@@ -318,23 +309,14 @@ export function buildOrder(placements: readonly Placement[]): Placement[] {
 
 const placingOrder = new WeakMap<Placement[], number[]>();
 
-function place(units: readonly LayoutUnit[], side: Side, carry: number | null, divers: boolean): Placement[] {
+function place(units: readonly LayoutUnit[], side: Side, carry: number | null): Placement[] {
   const taken = new Set<string>();
   const out: (Placement | null)[] = units.map(() => null);
   const order: number[] = [];
   const plans = units.map(planOf);
 
-  /** The free run of `slots` side-by-side hexes starting at `h`, toward the middle; null when it does not fit. */
-  const run = (h: Hex, slots: number): Hex[] | null => {
-    if (taken.has(key(h)) || !onBoard(h)) return null;
-    if (slots <= 1) return [h];
-    const step = sideOf(h.col) === "right" ? -1 : 1;
-    for (const dir of [step, -step]) {
-      const hexes = Array.from({ length: slots }, (_, k) => ({ row: h.row, col: h.col + dir * k }));
-      if (hexes.every((x) => onBoard(x) && !taken.has(key(x)))) return hexes;
-    }
-    return null;
-  };
+  /** The hex `h` as a unit's spot when it is free; null when taken. Every unit stands on one hex (a two-space unit too). */
+  const run = (h: Hex): Hex[] | null => (taken.has(key(h)) || !onBoard(h) ? null : [h]);
   /**
    * Put unit `i` on the best free spot by `score` (lowest first); returns its first hex. Rows are tried in
    * the order given (then the others, never the front row for the carry); with `together`, the given rows
@@ -345,7 +327,7 @@ function place(units: readonly LayoutUnit[], side: Side, carry: number | null, d
     const groups = together ? [rows, ...rest.map((r) => [r])] : [...rows, ...rest].map((r) => [r]);
     for (const group of groups) {
       const spots = group.flatMap((row) => Array.from({ length: BOARD_COLS }, (_, col) => ({ row, col })))
-        .map((h) => ({ h, hexes: run(h, units[i].slots) }))
+        .map((h) => ({ h, hexes: run(h) }))
         .filter((s): s is { h: Hex; hexes: Hex[] } => s.hexes !== null)
         .sort((a, b) => compare(score(a.h), score(b.h)) || group.indexOf(a.h.row) - group.indexOf(b.h.row) || a.h.col - b.h.col);
       if (spots.length === 0) continue;
@@ -380,7 +362,7 @@ function place(units: readonly LayoutUnit[], side: Side, carry: number | null, d
   const ranged = carry !== null && !meleeCarry(units[carry], plans[carry]);
   let sturdyCover = false;
   if (ranged) {
-    const free = (i: number) => !isCarry(i) && plans[i].wish !== "alone" && units[i].slots === 1;
+    const free = (i: number) => !isCarry(i) && plans[i].wish !== "alone";
     const back = (i: number) => plans[i].reason === "BACK_RANGED" || plans[i].reason === "SUPPORT_NEAR_CARRY";
     const sturdiest = (list: number[]) => list.reduce<number | null>((best, i) => (best === null || sturdier(units[i], units[best]) ? i : best), null);
     const groups = [
@@ -420,11 +402,9 @@ function place(units: readonly LayoutUnit[], side: Side, carry: number | null, d
     } else if (!ranged) {
       put(carry, [LAYOUT_ROWS.second, LAYOUT_ROWS.third], (h) => [touching(h, tankAt), fromSide(h.col, side)], "SECOND_MELEE_CARRY", { neighbor: tankId });
     } else {
-      // Only a sturdy cover takes the corner in the divers variant.
-      const corner = divers && sturdyCover ? 1 : 0;
-      const carryAt = put(carry, BACK_ROWS(), (h) => [Math.abs(fromSide(h.col, side) - corner)], "CARRY_BACK_SIDE");
+      const carryAt = put(carry, BACK_ROWS(), (h) => [fromSide(h.col, side)], "CARRY_BACK_SIDE");
       if (protector !== null && carryAt) {
-        put(protector, [carryAt.row], (h) => [touching(h, carryAt), corner ? fromSide(h.col, side) : -fromSide(h.col, side)], "PROTECT_CARRY", { neighbor: u.unitId, sturdy: sturdyCover });
+        put(protector, [carryAt.row], (h) => [touching(h, carryAt), -fromSide(h.col, side)], "PROTECT_CARRY", { neighbor: u.unitId, sturdy: sturdyCover });
       }
     }
   }
@@ -440,8 +420,8 @@ function place(units: readonly LayoutUnit[], side: Side, carry: number | null, d
   }
   // A unit whose trait or item rewards adjacent allies stands touching the carry when a space in its own rows does.
   for (const i of indexes.filter((i) => !out[i] && plans[i].wish === "together" && carryAt)) {
-    const spot = plans[i].rows.some((row) => neighborsOf(carryAt!).some((n) => n.row === row && run(n, units[i].slots) !== null));
-    if (spot) put(i, plans[i].rows.filter((row) => neighborsOf(carryAt!).some((n) => n.row === row && run(n, units[i].slots) !== null)), nearScore, "POSITION_EFFECT", { neighbor: carryId }, true);
+    const spot = plans[i].rows.some((row) => neighborsOf(carryAt!).some((n) => n.row === row && run(n) !== null));
+    if (spot) put(i, plans[i].rows.filter((row) => neighborsOf(carryAt!).some((n) => n.row === row && run(n) !== null)), nearScore, "POSITION_EFFECT", { neighbor: carryId }, true);
   }
 
   // 4. Fighters: the second row, touching the front line, from the middle toward the carry side.
@@ -486,8 +466,8 @@ function compare(a: number[], b: number[]): number {
 
 /**
  * Problems with a layout, judged only by our rules (never by any saved
- * coordinates): every unit placed once on the board; no hex used twice; a
- * two-space unit on two touching hexes; the team spaces fit `level`; the
+ * coordinates): every unit placed once on the board, on one hex (a two-space
+ * unit too); no hex used twice; the team spaces (a two-space unit counts 2) fit `level`; the
  * carry never in the front row (a melee carry in the second row on the carry
  * side); a tank in front when the board has one besides the carry; a carry side, never a
  * centred carry. Empty when the layout is sound.
@@ -500,8 +480,7 @@ export function checkLayout(units: readonly LayoutUnit[], layout: Layout, level?
   for (const p of layout.placements) {
     const u = units[p.index];
     if (!u || u.unitId !== p.unitId) say(`placement ${p.index} does not match its unit`);
-    if (p.hexes.length !== (u?.slots ?? 1)) say(`${p.unitId} stands on ${p.hexes.length} hexes, takes ${u?.slots ?? 1} spaces`);
-    if (p.hexes.length === 2 && !hexesTouch(p.hexes[0], p.hexes[1])) say(`${p.unitId}'s two hexes do not touch`);
+    if (p.hexes.length !== 1) say(`${p.unitId} stands on ${p.hexes.length} hexes, not one`);
     if (p.row !== p.hexes[0]?.row || p.col !== p.hexes[0]?.col) say(`${p.unitId}'s first hex is not its spot`);
     for (const h of p.hexes) {
       if (!onBoard(h)) say(`${p.unitId} is off the board at ${key(h)}`);

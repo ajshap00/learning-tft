@@ -6,12 +6,9 @@ import { ItemIcon } from "@/components/game/ItemIcon";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
 import { boardLabel, PICTURE_WHAT } from "@/lib/lessons/example-boards";
 import {
-  CHECKLIST,
-  EXAMPLE_BOARD_TICKS,
   TOUGH_KINDS,
   TOUGH_WORDS,
   barScale,
-  baseline,
   buildVerdict,
   toughness,
   weakSpot,
@@ -22,16 +19,15 @@ import {
 import type { ItemView, UnitView } from "@/lib/sets/catalog";
 import { listWords } from "@/lib/quizzes/makers";
 import { Delta, TickNumber, useChange } from "./Change";
-import { Scene, SceneLabel, Stage, StageButton } from "./Stage";
-import { pickLook, Toggle } from "./Switches";
-import { focusRegion } from "@/lib/lessons/focus-regions";
+import { Scene, Stage, StageButton } from "./Stage";
+import { pickLook } from "./Switches";
 
 const START: Slots = ["health", "health", "health"];
 
 type Tank = { unit: UnitView; items: ItemView[]; stars: number; mixed: boolean };
 
 /**
- * Two parts. (a) Stack or mix: fill a recommended board's tank's three item
+ * Stack or mix: fill a recommended board's tank's three item
  * slots with health, armor or magic resist finished items (picked by recipe
  * and saved stats, `toughItems`) and compare how much attack and magic damage
  * it can take, worked out with the game's damage-reduction rule from the
@@ -39,8 +35,6 @@ type Tank = { unit: UnitView; items: ItemView[]; stars: number; mixed: boolean }
  * bonus (lib/lessons/team-strength.ts). Its saved build is shown under the
  * slots: called a mix only when it covers health, armor and magic resist,
  * else marked as not the example. Without those numbers it shows the alt text.
- * (b) The damage and tank checklists as tick boxes for a made-up board, with
- * "baseline met" once every box that is not optional is ticked.
  */
 export function TeamStrength({
   alt,
@@ -53,71 +47,12 @@ export function TeamStrength({
   tank: Tank | null;
   madeUp?: boolean;
 }) {
-  const [ticks, setTicks] = useState<Set<string>>(() => new Set(EXAMPLE_BOARD_TICKS));
-  const base = baseline(ticks);
-  const flip = (id: string) =>
-    setTicks((now) => {
-      const next = new Set(now);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-
-  return (
-    <div className="grid gap-4">
-      {setup && tank ? (
-        <StackOrMix alt={alt} setup={setup} tank={tank} madeUp={madeUp} />
-      ) : (
-        <Stage alt={alt}>
-          <p className="text-base text-ink-muted">{alt}</p>
-        </Stage>
-      )}
-      <Stage
-        region="checklists"
-        alt="The damage and tank checklists as tick boxes for a made-up board."
-        verdict={base.met ? "good" : null}
-        caption={
-          <span className="font-bold">
-            {base.met
-              ? "Baseline met: every box that matters is ticked. Now push the scales higher."
-              : `${base.ticked} of ${base.needed} boxes ticked. Still missing: ${base.missing.map((m) => m.label.toLowerCase()).join(", ")}.`}
-          </span>
-        }
-      >
-        <div>
-          <p className="m-0 text-sm font-bold text-ink">The checklists, for a made-up board</p>
-          <p className="mt-1 mb-0 text-xs text-ink-muted">Tick what the board has. Boxes marked optional can be skipped on some boards.</p>
-          {(["damage", "tank"] as const).map((group) => (
-            <div
-              key={group}
-              {...(group === "damage" ? focusRegion("damage-checklist") : focusRegion("tank-checklist"))}
-              role="group"
-              aria-label={group === "damage" ? "Damage checklist" : "Tank checklist"}
-              className="mt-3 rounded-control"
-            >
-              <SceneLabel>{group === "damage" ? "Damage" : "Staying alive"}</SceneLabel>
-              <div className="mt-1.5 grid gap-2 min-[440px]:grid-cols-2">
-                {CHECKLIST.filter((c) => c.group === group).map((c) => (
-                  <Toggle key={c.id} on={ticks.has(c.id)} onFlip={() => flip(c.id)}>
-                    <span className="flex min-w-0 flex-col gap-0.5 text-sm">
-                      <span>{c.label}</span>
-                      <span className="text-xs font-normal text-ink-muted">
-                        <span className="font-bold">
-                          {c.kind === "yes-no" ? "yes or no" : "scale"}
-                          {c.optional ? " · optional" : ""}
-                        </span>
-                        {" · "}
-                        {c.hint}
-                      </span>
-                    </span>
-                  </Toggle>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </Stage>
-    </div>
+  return setup && tank ? (
+    <StackOrMix alt={alt} setup={setup} tank={tank} madeUp={madeUp} />
+  ) : (
+    <Stage alt={alt}>
+      <p className="text-base text-ink-muted">{alt}</p>
+    </Stage>
   );
 }
 
@@ -199,10 +134,10 @@ function StackOrMix({ alt, setup, tank, madeUp }: { alt: string; setup: ToughSet
             · {tank.unit.name}, {setup.base.stars}-star
           </span>
         </p>
-        <div className="mt-2 flex flex-wrap items-center gap-3">
-          <div className="flex flex-col items-center">
+        <div className="mt-2 flex items-center gap-4 min-[440px]:gap-6">
+          <div className="flex shrink-0 flex-col items-center gap-2">
             <UnitPortrait unit={tank.unit} sizes="128px" edge className="size-16 rounded-sm" />
-            <ul aria-label="The tank's item slots" className="-mt-2 flex list-none gap-1 p-0">
+            <ul aria-label="The tank's item slots" className="m-0 flex list-none gap-1.5 p-0">
               {slots.map((kind, i) => (
                 <li key={i}>
                   <button
@@ -210,21 +145,23 @@ function StackOrMix({ alt, setup, tank, madeUp }: { alt: string; setup: ToughSet
                     disabled={kind === null}
                     onClick={() => remove(i)}
                     aria-label={kind ? `Slot ${i + 1}: ${items[kind].name}, ${TOUGH_WORDS[kind].toLowerCase()}. Press to empty it.` : `Slot ${i + 1}: empty`}
-                    className="flex size-11 cursor-pointer items-center justify-center rounded-[4px] bg-game-deep ring-1 ring-game-slate transition-shadow duration-150 enabled:hover:ring-2 enabled:hover:ring-accent disabled:cursor-default"
+                    className={`flex size-11 cursor-pointer items-center justify-center rounded-control border transition-[background-color,box-shadow,border-color] duration-150 motion-reduce:transition-none enabled:hover:ring-2 enabled:hover:ring-accent disabled:cursor-default ${
+                      kind ? "border-game-slate bg-game-deep" : "border-dashed border-game-slate bg-sunken"
+                    }`}
                   >
-                    {kind && <KindPicture key={`${kind}-${i}`} kind={kind} items={items} size={38} pop />}
+                    {kind && <KindPicture key={`${kind}-${i}`} kind={kind} items={items} size={32} pop />}
                   </button>
                 </li>
               ))}
             </ul>
           </div>
-          <dl className="m-0 grid grid-cols-3 gap-x-3 text-xs text-ink-muted tabular">
+          <dl className="m-0 grid grid-cols-[auto_auto] items-baseline gap-x-4 gap-y-1 text-sm whitespace-nowrap text-ink-muted tabular">
             <dt>Health</dt>
+            <dd className="m-0 text-right font-display text-lg text-ink">{t.health}</dd>
             <dt>Armor</dt>
+            <dd className="m-0 text-right font-display text-lg text-ink">{t.armor}</dd>
             <dt>Magic resist</dt>
-            <dd className="m-0 font-display text-lg text-ink">{t.health}</dd>
-            <dd className="m-0 font-display text-lg text-ink">{t.armor}</dd>
-            <dd className="m-0 font-display text-lg text-ink">{t.magicResist}</dd>
+            <dd className="m-0 text-right font-display text-lg text-ink">{t.magicResist}</dd>
           </dl>
         </div>
 

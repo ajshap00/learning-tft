@@ -75,7 +75,7 @@
           ],
           "correctOptionId": "a",
           "optionNotes": {
-            "b": "Being a tank doesn't make enemies target it; a tank takes the first hits because it stands nearest, so a tank in the back gets little attention.",
+            "b": "Tanks are more likely to be targeted, but nothing forces enemies onto them: units mostly attack the nearest enemy, so a tank in the back gets little attention.",
             "c": "Tanks don't wall off the board; enemies stop at them because they're the nearest units when the fight begins."
           },
           "explanation": "Because units mostly attack the nearest enemy, tanks standing in front take the first hits while your damage dealers work behind them."

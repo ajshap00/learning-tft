@@ -181,16 +181,13 @@ export const BUDGET = {
   bulletHardWords: 18,
   /** Plan and every block together. */
   cardWords: 110,
-  /** Carousel / augment lines under the steps. */
-  factLines: 2,
-  factWords: 14,
 } as const;
 
 /**
  * Glossary terms the cards mark (terms in content/glossary.json; a test checks they exist). `fastLevel` is a
  * prefix: a fast board marks "fast 8" or "fast 9" by its level, and the page links the entry that goes by that name.
  */
-export const GLOSSARY_TERMS = { fastLevel: "fast", rerollBoard: "reroll board", slowRoll: "slow roll", rollDown: "roll down", streak: "streak", carousel: "carousel" } as const;
+export const GLOSSARY_TERMS = { fastLevel: "fast", rerollBoard: "reroll board", slowRoll: "slow roll", rollDown: "roll down", streak: "streak", carousel: "carousel", augment: "augment" } as const;
 
 /** Bullet importance: when a block or card is over budget, the highest rank goes first (core is never dropped). */
 const RANK = { core: 0, aim: 1, fallback: 2, extra: 3 } as const;
@@ -1217,59 +1214,6 @@ export function factKey(f: TipFact): string {
   if (f.kind === "goal") return `goal:${f.traitId}:${f.count}`;
   if (f.kind === "fallback" || f.kind === "skip") return `${f.kind}:${f.stage}`;
   return JSON.stringify(f);
-}
-
-/** The source's augment kinds in the words the augments lesson uses. */
-const AUGMENT_WORDS: Record<string, string> = { ECON: "economy", COMBAT: "combat", ITEMS: "item", EMBLEM: "emblem" };
-
-export function augmentWords(kinds: string[]): string[] {
-  return [...new Set(kinds.flatMap((k) => (AUGMENT_WORDS[k] ? [AUGMENT_WORDS[k]] : [])))];
-}
-
-/** A fact line: plain text, and the same words with glossary terms marked when it has any. */
-export type FactLine = { text: string; parts?: TextPart[] };
-
-/**
- * The fact lines under the steps, at most `BUDGET.factLines` of at most
- * `BUDGET.factWords` words: the carousel picks (as many as fit, best
- * first), the augment kinds, then pieces the picture leaves out when there
- * is room. Each is left out when its facts are missing.
- */
-export function factLines({
-  carousel,
-  augmentKinds,
-  leftOut = 0,
-  augmentLine = null,
-}: {
-  carousel: string[];
-  augmentKinds: string[];
-  leftOut?: number;
-  /** The notes' ranked augment line, which replaces the unranked kinds. */
-  augmentLine?: string | null;
-}): FactLine[] {
-  const raw: string[] = [];
-  if (carousel.length > 0) {
-    const lead = `${term(GLOSSARY_TERMS.carousel, "Carousel")}, best first:`;
-    let items = carousel.length;
-    const line = (n: number) => `${lead} ${carousel.slice(0, n).join(", ")}.`;
-    while (items > 1 && wordCount(line(items)) > BUDGET.factWords) items--;
-    raw.push(line(items));
-  }
-  const words = augmentWords(augmentKinds);
-  if (augmentLine) raw.push(augmentLine);
-  else if (words.length > 0) raw.push(`Augments that suit it: ${listWords(words)}.`);
-  if (leftOut > 0) raw.push(`The picture leaves out ${leftOut === 1 ? "1 piece" : `${leftOut} pieces`} you don't buy from the shop.`);
-  const seen = new Set<string>();
-  return raw.slice(0, BUDGET.factLines).map((line) => splitTerms(line, seen));
-}
-
-/** Budget problems in a card's fact lines (`BUDGET`), and no source talk. The "When to play it" box is checked by ./when `checkWhen`. */
-export function checkCardLines(facts: string[]): string[] {
-  const problems: string[] = [];
-  if (facts.length > BUDGET.factLines) problems.push(`${facts.length} fact lines, over ${BUDGET.factLines}`);
-  for (const line of facts) if (wordCount(line) > BUDGET.factWords) problems.push(`fact line "${line}" has ${wordCount(line)} words, over ${BUDGET.factWords}`);
-  for (const line of facts) if (/hand-written|hand-entered|may lag|tier list|tactics\.tools|metatft|tft academy/i.test(line)) problems.push(`"${line}" talks about where the data came from`);
-  return problems;
 }
 
 /**

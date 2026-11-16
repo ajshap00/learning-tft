@@ -197,18 +197,18 @@
       "round": "3-2",
       "health": 62,
       "gold": 34,
-      "level": 6,
+      "level": 5,
       "streak": 0,
       "from": "da-karma18",
-      "board": ["DA_Karma18", "DA_18_Yorick", "DA_18_Yunara", "DA_18_Leona", "DA_18_Sejuani", "DA_18_Kayle"],
-      "bench": ["DA_18_LeBlanc", "DA_18_LeBlanc", "DA_18_Azir", "DA_18_Azir", "DA_Fiddlesticks18", "DA_Fiddlesticks18"],
+      "board": ["DA_Karma18", "DA_18_Yorick", "DA_18_LeBlanc", "DA_18_Yunara", "DA_18_Sejuani"],
+      "bench": ["DA_18_Leona", "DA_18_Leona", "DA_18_Kayle", "DA_18_Kayle", "DA_18_Azir", "DA_18_Azir"],
       "quiz": {
         "offer": ["DA_TradeSectorPlus", "DA_CelestialBlessingII", "DA_SpreadingRootsPlus"],
         "best": "DA_TradeSectorPlus",
-        "situation": "It's 3-2, your health is fine, and you're staying at level 6 to reroll. Three pairs wait on your bench, each one copy away from a 2-star.",
+        "situation": "It's 3-2, your health is fine, and you're staying at level 5 to reroll. Three pairs wait on your bench, each one copy away from a 2-star.",
         "objective": "rerolls",
         "notes": {
-          "DA_TradeSectorPlus": "Your plan is to roll at level 6, and three pairs are each one copy from 2-star. A free reroll every round is another shop to find those copies, and it adds 8 gold now. Each 2-star is a big jump in strength.",
+          "DA_TradeSectorPlus": "Your plan is to roll at level 5, and three pairs are each one copy from 2-star. A free reroll every round is another shop to find those copies, and it adds 8 gold now. Each 2-star is a big jump in strength.",
           "DA_CelestialBlessingII": "Healing helps every fight, and it's a fair pick if your fights are close. But your board's next big step is finishing those pairs, and that comes from shops, which free rerolls give you.",
           "DA_SpreadingRootsPlus": "Two emblems and 2 gold add flexibility, and an emblem can add a trait step. But the emblems are random, and your three pairs are a sure path to more strength."
         },
@@ -226,7 +226,7 @@
         ],
         "plan": [
           { "id": "DA_SpreadingRootsPlus", "why": "Two random emblems could add a trait step. They're random, though, and your pairs are a sure upgrade." },
-          { "id": "DA_18_LunarTraitAugment", "why": "Its Leona and Kayle are second copies of units you play, but none of your units are Lunar, so its boost does nothing yet." }
+          { "id": "DA_18_FaeTraitAugment", "why": "None of your units are Fae, so its boost does nothing yet, and its Xayah and Rakan would take slots from the units you're rolling for." }
         ]
       }
     },

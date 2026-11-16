@@ -27,7 +27,8 @@ import { isTankRole } from "@/lib/sets/roles";
  * Where units stand comes from our own positioning rules (lib/boards/positioning,
  * owner 2026-11-16). Every layout is judged only against those rules, never
  * against any saved coordinates: every unit placed, no hex used twice,
- * two-space units on two hexes, team spaces within the level, the carry never
+ * every unit on one hex (a two-space unit too, counting 2 team spaces toward
+ * the level), team spaces within the level, the carry never
  * in front (a melee carry in the second row on the carry side), a tank in
  * front when the board has one, a carry side (never centred), the same board
  * giving the same layout. The checks run over every saved board and every
@@ -109,7 +110,6 @@ describe("the generator's rules", () => {
     expect(at(layout, "blade")).toMatchObject({ row: 1, reason: "SECOND_MELEE_CARRY", neighbor: "tank" });
     expect(sideOf(at(layout, "blade").col)).toBe("left");
     expect(hexesTouch(at(layout, "blade"), at(layout, "tank"))).toBe(true);
-    expect(layout.divers).toBeNull();
   });
 
   it("lays out a board with no carry (no unit holds a damage item)", () => {
@@ -119,17 +119,11 @@ describe("the generator's rules", () => {
     expect(checkLayout(units, layout)).toEqual([]);
   });
 
-  it("makes the divers variant: the sturdy unit takes the corner and the carry moves one hex in", () => {
-    const units = [archer, sturdy, tank];
-    const layout = generateLayout(units);
-    expect(layout.divers).not.toBeNull();
-    const carry = layout.divers!.find((p) => p.unitId === "archer")!;
-    const cover = layout.divers!.find((p) => p.unitId === "sturdy")!;
-    expect([carry.row, carry.col]).toEqual([3, 1]);
-    expect([cover.row, cover.col]).toEqual([3, 0]);
-    expect(checkLayout(units, { ...layout, placements: layout.divers! })).toEqual([]);
-    // Nothing to swap: no variant.
-    expect(generateLayout([archer, tank]).divers).toBeNull();
+  it("makes one layout only: no alternate layout for jumpers", () => {
+    const layout = generateLayout([archer, sturdy, tank]);
+    expect(Object.keys(layout).sort()).toEqual(["carryId", "placements", "side", "steps", "tankId"]);
+    expect([at(layout, "archer").row, at(layout, "archer").col]).toEqual([3, 0]);
+    expect(at(layout, "sturdy")).toMatchObject({ reason: "PROTECT_CARRY", row: 3, col: 1 });
   });
 
   it("picks the carry's cover from sturdy units: defensive items in the back, then a fighter, then a spare tank, never the main tank", () => {
@@ -137,14 +131,12 @@ describe("the generator's rules", () => {
     const spare = generateLayout([archer, tank, tank2, unit({ unitId: "tank3", job: "tank" }), mage]);
     expect(at(spare, "tank2")).toMatchObject({ reason: "PROTECT_CARRY", sturdy: true });
     expect(at(spare, "tank")).toMatchObject({ reason: "FRONT_TANK", row: 0 });
-    expect(spare.divers).not.toBeNull();
     // A front line of two keeps both tanks.
     expect(at(generateLayout([archer, tank, tank2, mage]), "tank2").row).toBe(0);
-    // Only the main tank: a back-line unit stands beside the carry, not sturdy, and there is no divers variant.
+    // Only the main tank: a back-line unit stands beside the carry, not sturdy.
     const lone = generateLayout([archer, tank, mage]);
     expect(at(lone, "tank").row).toBe(0);
     expect(at(lone, "mage")).toMatchObject({ reason: "PROTECT_CARRY", sturdy: false });
-    expect(lone.divers).toBeNull();
   });
 
   it("places an assassin carry by its ability, in the second row on the carry side", () => {
@@ -159,11 +151,11 @@ describe("the generator's rules", () => {
     }
   });
 
-  it("puts a two-space unit on two touching hexes", () => {
+  it("stands a two-space unit on one hex, counting it as 2 team spaces toward the level", () => {
     const big = unit({ unitId: "big", job: "fighter", slots: 2, ranged: true });
     const units = [tank, big, archer];
     const layout = generateLayout(units);
-    expect(at(layout, "big").hexes).toHaveLength(2);
+    expect(at(layout, "big").hexes).toHaveLength(1);
     expect(checkLayout(units, layout, 4)).toEqual([]);
     expect(checkLayout(units, layout, 3)).toEqual(["4 team spaces at level 3"]);
   });
@@ -232,13 +224,6 @@ describe("every saved board, laid out by our rules", () => {
       expect(checkLayout(units, v.layout, v.level), v.id).toEqual([]);
       expect(v.level).toBeLessThanOrEqual(rules.maxLevel);
       expect(generateLayout(units, { carryId: v.carry.unit.id }), `${v.id} is deterministic`).toEqual(v.layout);
-      if (v.layout.divers) {
-        // The divers variant keeps the rules, and its corner bait is sturdy: a tank, a fighter or a unit holding defensive items.
-        expect(checkLayout(units, { ...v.layout, placements: v.layout.divers }, v.level), `${v.id} divers`).toEqual([]);
-        const bait = v.layout.divers.find((p) => p.reason === "PROTECT_CARRY")!;
-        const u = units[bait.index];
-        expect(u.job === "tank" || u.job === "fighter" || u.items.some((i) => i.kind === "defensive") || u.items.filter((i) => i.kind === "mixed").length >= 2, `${v.id} ${bait.unitId}`).toBe(true);
-      }
       for (const p of v.layout.placements) {
         const job = units[p.index].job;
         const full = (rows: number[]) => rows.every((r) => v.layout.placements.filter((q) => q.row === r).length >= 7);

@@ -4,7 +4,7 @@
   "_sources": {
     "units, traits, roles, recipes": "set-details.json (game files)",
     "recommended items and holders": "unit-items.json (each unit's usual items; 'many units list it' counts these lists)",
-    "boards": "meta-boards.json: units and early item holders of the saved boards (positions are never entered: lib/boards/positioning places every board, `carrySide` naming the carry's side where a moment is about it) (da-18-ahri, da-18-zyra, da-18-azir, da-18-aphelios, da-18-aphelios-3, da-karma18, da-18-teemo, da-18-veigar, da-18-cassiopeia, da-18-ezreal, da-18-ashe, da-18-ashe-2, da-crimsonraptor18, da-18-kayle, da-18-caitlyn, da-18-tristana, da-18-warwick, da-18-masteryi-ad, da-18-malphite, da-18-akali-ad, da-draven18, da-brambleback18, da-18-alune), with moments made up around them",
+    "boards": "meta-boards.json: units and early item holders of the saved boards (positions are never entered: lib/boards/positioning places every board, `carrySide` naming the carry's side where a moment is about it) (da-18-ahri, da-18-zyra, da-18-azir, da-18-aphelios, da-18-aphelios-3, da-karma18, da-18-teemo, da-18-veigar, da-18-cassiopeia, da-18-ezreal, da-18-ashe, da-18-ashe-2, da-18-sivir, da-crimsonraptor18, da-18-kayle, da-18-caitlyn, da-18-tristana, da-18-warwick, da-18-masteryi-ad, da-18-malphite, da-18-akali-ad, da-draven18, da-brambleback18, da-18-alune), with moments made up around them",
     "numbers": "data/rules.json (interest, streak gold, pool sizes, loss damage 7 + 1 per unit in stage 4, experience per level: 56 to level 8, 68 to level 10) and set-details.json shopOdds (level 6: 2-cost 40%, 3-cost 25%; level 7: 2-cost 30%, 3-cost 40%, 4-cost 10%; level 8: 3-cost 32%, 4-cost 30%)",
     "decision rules": "lessons decisions/roll-down-or-save, streak-or-stabilise, transitions-and-holders, item-calls, contested-boards, augments-in-context, late-game-cap-out, and next-steps/tempo-and-slamming, who-gets-the-item"
   },
@@ -337,7 +337,7 @@
         { "id": "vow", "itemId": "DA_ProtectorsVow", "note": "Its mana at the start of combat helps a caster cast once early, but most of {{item:DA_ProtectorsVow}} is armor, magic resist and a shield when its holder gets low: a tank item that adds no damage to a carry." }
       ],
       "answer": "spear",
-      "explanation": "With no clear plan yet, build a flexible item: one many carries use, so it stays useful whatever board you end up with. A finished item can't be split back into components, which is why early items should suit both damage types. {{item:DA_SpearOfShojin}} ({{parts:DA_SpearOfShojin}}) gives attack damage and ability power, and its mana on every attack helps any caster cast sooner, so it fits {{unit:DA_Karma18}} and {{unit:DA_18_Yunara}} alike.",
+      "explanation": "With no clear plan yet, build a flexible item: one many carries use, so it stays useful whatever board you end up with. A finished item normally can't be split back into components (a few augments can), which is why early items should suit both damage types. {{item:DA_SpearOfShojin}} ({{parts:DA_SpearOfShojin}}) gives attack damage and ability power, and its mana on every attack helps any caster cast sooner, so it fits {{unit:DA_Karma18}} and {{unit:DA_18_Yunara}} alike.",
       "takeaway": "No plan yet? Build the item the most carries can use.",
       "lesson": { "track": "decisions", "id": "item-calls" }
     },
@@ -829,21 +829,21 @@
       "difficulty": 1,
       "facts": { "round": "5-1", "level": 8, "health": 50, "gold": 20 },
       "board": [
-        { "unitId": "DA_Taric18", "stars": 1 },
-        { "unitId": "DA_18_Rakan", "stars": 2 },
-        { "unitId": "DA_Vi18", "stars": 2 },
-        { "unitId": "DA_18_Maokai", "stars": 1 },
-        { "unitId": "DA_Amumu18", "stars": 2, "itemIds": ["DA_WarmogsArmor", "DA_BrambleVest", "DA_DragonsClaw"] },
-        { "unitId": "DA_18_Ashe", "stars": 1, "itemIds": ["DA_SpearOfShojin", "DA_LastWhisper", "DA_RedBuff"] },
-        { "unitId": "DA_18_Sivir", "stars": 2, "itemIds": ["DA_InfinityEdge", "DA_StrikersFlail", "DA_SpearOfShojin"] },
-        { "unitId": "DA_18_Ivern", "stars": 1 }
+        { "unitId": "DA_18_Rakan", "stars": 1 },
+        { "unitId": "DA_18_Shen", "stars": 1 },
+        { "unitId": "DA_KogMaw18_AD", "stars": 1 },
+        { "unitId": "DA_Sentinel18", "stars": 1 },
+        { "unitId": "DA_18_Lillia", "stars": 1, "itemIds": ["DA_ProtectorsVow", "DA_ProtectorsVow"] },
+        { "unitId": "DA_Amumu18", "stars": 1, "itemIds": ["DA_WarmogsArmor", "DA_SpiritVisage", "DA_GargoyleStoneplate"] },
+        { "unitId": "DA_Nidalee18_AP", "stars": 1, "itemIds": ["DA_SteraksGage", "DA_Bloodthirster", "DA_EdgeOfNight"] },
+        { "unitId": "DA_18_Sivir", "stars": 1, "itemIds": ["DA_InfinityEdge", "DA_Deathblade", "DA_BlueBuff"] }
       ],
-      "prompt": "Your next opponent's damage came down the left side of your board last time, and {{unit:DA_18_Ashe}} fell first. What do you change?",
-      "context": "Round 5-1. {{unit:DA_18_Ashe}}, your main carry, stands in the back-left corner, with your sturdiest tank {{unit:DA_Amumu18}} in front of it.",
+      "prompt": "Your next opponent's damage came down the left side of your board last time, and {{unit:DA_18_Sivir}} fell first. What do you change?",
+      "context": "Round 5-1. {{unit:DA_18_Sivir}}, your main carry, stands in the back-left corner, with your sturdiest tank {{unit:DA_Amumu18}} in front of it.",
       "options": [
-        { "id": "move", "text": "Move {{unit:DA_18_Ashe}} to the back-right corner and keep {{unit:DA_Amumu18}} in the left side's path", "note": "The carry gets time to fight away from the damage, and the tank still takes it." },
+        { "id": "move", "text": "Move {{unit:DA_18_Sivir}} to the back-right corner and keep {{unit:DA_Amumu18}} in the left side's path", "note": "The carry gets time to fight away from the damage, and the tank still takes it." },
         { "id": "same", "text": "Leave the board as it is", "note": "You know where their damage comes from; leaving the carry in its path invites the same result." },
-        { "id": "front", "text": "Put {{unit:DA_18_Ashe}} in the front row to hit back sooner", "note": "A back-line carry in front takes the first hits and falls even sooner." }
+        { "id": "front", "text": "Put {{unit:DA_18_Sivir}} in the front row to hit back sooner", "note": "A back-line carry in front takes the first hits and falls even sooner." }
       ],
       "answer": "move",
       "explanation": "Scouting tells you how the boards you'll meet attack. If a likely opponent's damage comes from one side, keep your carry away from that side and put your main tank in its path, so the carry gets time to fight.",

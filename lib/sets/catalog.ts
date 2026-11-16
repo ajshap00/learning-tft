@@ -225,6 +225,20 @@ export function baseName(name: string): string {
 }
 
 /**
+ * A component's short name, the way the site's boards label it under its icon ("Rod", "Tear", "Gloves"):
+ * the first word of an "X of Y" name, else its last word, without abbreviation dots. General for any set.
+ */
+export function componentShortName(name: string): string {
+  const words = baseName(name).split(/\s+/).filter(Boolean);
+  const of = words.findIndex((w, i) => i > 0 && w.toLowerCase() === "of");
+  const word = (of > 0 ? words[0] : words[words.length - 1]) ?? name;
+  return word.replace(/[^\p{L}\p{N}'-]/gu, "") || name;
+}
+
+/** A short component name in the plural ("Tears", "Rods"); a name already ending in s stays ("Gloves"). */
+export const pluralShortName = (short: string) => (/s$/i.test(short) ? short : `${short}s`);
+
+/**
  * One shared object per set and ID for each view below. A page's server
  * payload sends an object it meets again as a reference instead of a fresh
  * copy, so a unit's recommended items, an item's best holders and every

@@ -5,8 +5,11 @@ import { createHash } from "node:crypto";
 import { boardsPage, getMetaDatabase } from "./database";
 import type { BoardPiece, BoardView } from "./derive";
 import { getRecommendedBoards } from "./index";
+import { traitAnchor } from "@/lib/search/match";
 import { guidedLayout, type GuidedLayout } from "./positioning-text";
-import type { TextPart } from "./tips";
+import type { AugmentCategory } from "./priority";
+import { GLOSSARY_TERMS, type TextPart } from "./tips";
+import { TRAIT_TERM_PREFIX } from "./when";
 
 /**
  * One board's details as the Boards page's panel gets them, loaded when the
@@ -28,23 +31,27 @@ export type BoardDetail = {
   tier: BoardView["strength"];
   difficulty: BoardView["difficulty"];
   pieces: BoardPiece[];
-  /** The guided positioning board: each unit's hexes, build step and reason line, the divers variant and the three steps (./positioning-text). */
+  /** The guided positioning board: each unit's hexes and build step, and the three steps' lines (./positioning-text). */
   guide: GuidedLayout;
   carry: BoardView["carry"];
   traits: BoardView["traits"];
   steps: { label: BoardView["steps"][number]["label"]; text: string; sentences: Line[] }[];
   /** "Play it when" and "Skip it when": each line's bold condition (`lead`) and its tail (`rest`). */
   when: { play: WhenLine[]; skip: WhenLine[] };
-  facts: string[];
-  factParts: TextPart[][];
+  /** "Carousel priority": the top three components, best first, each with its short name. */
+  carousel: BoardView["carouselPriority"];
+  /** "Augment priority": Items, Combat and Economy, each once, best first. */
+  augmentOrder: AugmentCategory[];
   augments: BoardView["augments"];
-  /** Cheat-sheet anchors of the glossary words this board's lines mark, by lower-case term. */
+  /** Cheat-sheet anchors of the glossary words (and trait names) this board's lines mark, and of the priority rows' labels, by lower-case term. */
   anchors: Record<string, string>;
 };
 
 /** Glossary anchors by every name a word goes by (its term and the names it is also called), lower case. */
 let anchorIndex: Map<string, string> | null = null;
 function anchorFor(term: string): string | null {
+  // A trait name links to its own entry in the cheat sheet's Traits section.
+  if (term.startsWith(TRAIT_TERM_PREFIX)) return traitAnchor(term.slice(TRAIT_TERM_PREFIX.length));
   if (!anchorIndex) {
     anchorIndex = new Map();
     for (const group of getGlossary().groups) {
@@ -64,11 +71,12 @@ export function toBoardDetail(board: BoardView): BoardDetail {
   const whenLine = (l: BoardView["when"]["play"][number]): WhenLine => ({ text: l.text, lead: l.lead, rest: l.rest });
   const when = { play: board.when.play.map(whenLine), skip: board.when.skip.map(whenLine) };
   const anchors: Record<string, string> = {};
-  const parts = [...steps.flatMap((s) => s.sentences), ].flatMap((l) => l.parts ?? []).concat([...when.play, ...when.skip].flatMap((l) => [...l.lead, ...l.rest])).concat(board.factParts.flat());
-  for (const part of parts) {
-    if (typeof part === "string") continue;
-    const anchor = anchorFor(part.term);
-    if (anchor) anchors[part.term.toLowerCase()] = anchor;
+  const parts = steps.flatMap((s) => s.sentences).flatMap((l) => l.parts ?? []).concat([...when.play, ...when.skip].flatMap((l) => [...l.lead, ...l.rest]));
+  const terms = parts.flatMap((part) => (typeof part === "string" ? [] : [part.term]));
+  // The priority rows' labels link "Carousel" and "Augment" too.
+  for (const term of [...terms, GLOSSARY_TERMS.carousel, GLOSSARY_TERMS.augment]) {
+    const anchor = anchorFor(term);
+    if (anchor) anchors[term.toLowerCase()] = anchor;
   }
   return {
     id: board.id,
@@ -81,8 +89,8 @@ export function toBoardDetail(board: BoardView): BoardDetail {
     traits: board.traits,
     steps,
     when,
-    facts: board.facts,
-    factParts: board.factParts,
+    carousel: board.carouselPriority,
+    augmentOrder: board.augmentPriority,
     augments: board.augments,
     anchors,
   };

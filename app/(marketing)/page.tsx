@@ -5,21 +5,20 @@ import { Suspense, type ReactNode } from "react";
 import { BoardPick } from "@/components/home/BoardPick";
 import { ClosingCard, type ClosingTrack } from "@/components/home/ClosingCard";
 import { HeroQuiz } from "@/components/home/HeroQuiz";
-import { CoachingPeek, LessonPeek, LookupPeek, PlanPeek, PracticePeek } from "@/components/home/Peeks";
+import { LessonPeek, LookupPeek, PracticePeek } from "@/components/home/Peeks";
 import { PracticeRound } from "@/components/home/PracticeRound";
 import { Reveal } from "@/components/home/Reveal";
+import { LESSON_HREF, PlanStep, SPLIT, SplitCells, type SplitProps, StepButton, StepHead, TesterStepThree, TONES } from "@/components/home/Steps";
 import { ArrowRightIcon, BookIcon, CheckIcon, QuestionIcon, StarIcon } from "@/components/lesson/icons";
 import { HeroBackdrop } from "@/components/stage/HeroBackdrop";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
-import { getRiotTester } from "@/lib/access/riot-gate";
 import { getLandingPreview, type LandingPreview } from "@/lib/landing";
 import { PRACTICE } from "@/content/lessons/practice";
-import { TRACK_IDS, getLesson, getLessons, getTrack, type Lesson } from "@/lib/lessons";
+import { TRACK_IDS, getLesson, getLessons, getTrack } from "@/lib/lessons";
 import { LESSONS_HREF } from "@/lib/lessons/types";
 import { getShowcaseArt } from "@/lib/sets/showcase";
 
-const LESSON_HREF = (id: string) => `/lessons/${TRACK_IDS[0]}/${id}`;
 /** The Fundamentals lesson with the stage-by-stage plan for a first game and the after-game checklist. */
 const PLAN_LESSON_ID = "first-game-plan";
 
@@ -74,54 +73,6 @@ function Hero({ preview, images, videoSrc }: { preview: LandingPreview; images: 
   );
 }
 
-/** One accent per step, in the design system's order (green and pink stay for "done" and the action). */
-const TONES = [
-  { text: "text-accent", bar: "bg-accent" },
-  { text: "text-sky", bar: "bg-sky" },
-  { text: "text-retry", bar: "bg-retry" },
-  { text: "text-correct", bar: "bg-correct" },
-];
-
-/** A step's number and coloured bar, then its title. */
-function StepHead({ index, title }: { index: number; title: string }) {
-  const tone = TONES[index];
-  return (
-    <>
-      <p aria-hidden="true" className="flex items-center gap-4">
-        <span className={`font-display text-5xl leading-none sm:text-6xl ${tone.text}`}>{index + 1}</span>
-        <span className={`h-1.5 w-14 rounded-full ${tone.bar}`} />
-      </p>
-      <h3 className="mt-4 text-3xl leading-tight sm:text-4xl">
-        <span className="sr-only">Step {index + 1}: </span>
-        {title}
-      </h3>
-    </>
-  );
-}
-
-function StepButton({ href, children }: { href: string; children: ReactNode }) {
-  return (
-    <Button href={href} variant="secondary" size="lg" className="group mt-6 w-full sm:w-auto">
-      {children}
-      <ArrowRightIcon size={20} className="transition-transform group-hover:translate-x-1" />
-    </Button>
-  );
-}
-
-const SPLIT = "grid items-center gap-8 lg:grid-cols-2 lg:gap-16";
-
-type SplitProps = { text: ReactNode; picture: ReactNode; flip?: boolean };
-
-/** A step's text and picture as two grid cells; `flip` puts the picture first on wide screens. */
-function SplitCells({ text, picture, flip = false }: SplitProps) {
-  return (
-    <>
-      <div className={flip ? "lg:order-2" : undefined}>{text}</div>
-      <div className="min-w-0">{picture}</div>
-    </>
-  );
-}
-
 /** A step as text beside its picture. */
 function SplitStep(props: SplitProps) {
   return (
@@ -129,57 +80,6 @@ function SplitStep(props: SplitProps) {
       <SplitCells {...props} />
     </Reveal>
   );
-}
-
-/** Step 3 for everyone: the first-game plan lesson and its after-game checklist. */
-function PlanStep({ lesson }: { lesson: Lesson | undefined }) {
-  return (
-    <SplitCells
-      flip
-      text={
-        <>
-          <StepHead index={2} title="Plan your first game" />
-          <p className="mt-3 max-w-prose text-lg text-ink-muted">
-            Take a plan into your first real game. {lesson ? `Lesson ${lesson.order}` : "A lesson"} walks through it stage by stage, then gives you a
-            short checklist for after each game, so every game teaches you something.
-          </p>
-          {lesson && <StepButton href={LESSON_HREF(lesson.id)}>Open the game plan</StepButton>}
-          <p className="mt-5 max-w-prose text-sm text-ink-muted">Coaching grades from your games: invited testers for now.</p>
-        </>
-      }
-      picture={lesson ? <PlanPeek lesson={lesson} /> : null}
-    />
-  );
-}
-
-/** Step 3 for invited testers (RIOT_TESTERS): review finished games with a coaching grade. */
-function CoachingStep() {
-  return (
-    <SplitCells
-      flip
-      text={
-        <>
-          <StepHead index={2} title="Play and improve" />
-          <p className="mt-3 max-w-prose text-lg text-ink-muted">
-            Play a real game. Nothing here reads or watches it while you play. Afterwards, link your Riot ID to review your finished games and get a
-            private coaching grade with one thing to try next time.
-          </p>
-          <StepButton href="/link">Link your Riot ID</StepButton>
-        </>
-      }
-      picture={<CoachingPeek />}
-    />
-  );
-}
-
-/**
- * Reads the session, so it streams in on its own behind Suspense: everyone
- * first gets the plan step from the prerendered page, and only a signed-in
- * invited tester's swaps to the coaching step. The check runs on the server.
- */
-async function TesterStepThree({ lesson }: { lesson: Lesson | undefined }) {
-  const tester = (await getRiotTester()) !== null;
-  return tester ? <CoachingStep /> : <PlanStep lesson={lesson} />;
 }
 
 /** The three levels, each with its lesson count, linking to its page. */

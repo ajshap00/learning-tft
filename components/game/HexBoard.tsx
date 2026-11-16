@@ -37,8 +37,6 @@ export type HexPiece = {
   card?: ReactNode;
   /** A stable id (the practice round's unit id): the unit's picture carries it as `data-piece`, so a move can slide it from where it was. */
   id?: number | string;
-  /** The other spaces it stands on (a unit that takes two team spaces): drawn joined to its own space. */
-  also?: { row: number; col: number }[];
   /** Not on the board yet (a guided build's later step): faded out, with the empty space showing; on a `fade` board it fades in and out. */
   hidden?: boolean;
 };
@@ -126,8 +124,6 @@ export function HexBoard({
   for (let row = 0; row < ROWS; row++) {
     for (let col = 0; col < COLS; col++) {
       const piece = pieces.find((p) => p.row === row && p.col === col);
-      // The second space of a unit that takes two: its picture again, dimmed, joined to the first by a band (drawn below).
-      const spanned = piece ? undefined : pieces.find((p) => p.also?.some((h) => h.row === row && h.col === col));
       const style = {
         left: `${(col + (row % 2 === 1 ? 0.5 : 0)) * W}%`,
         top: `${row * ROW_STEP}%`,
@@ -139,14 +135,7 @@ export function HexBoard({
       const unitHex = <Hex piece={piece} inviting={inviting || aimed} aimed={aimed} lit={lit} row={row} glowing={glowing} interactive={Boolean(onHex)} />;
       const inner = (
         <>
-          {spanned ? (
-            <>
-              <Hex piece={undefined} inviting={false} lit={lit} row={row} />
-              <span aria-hidden="true" className={fade ? fadeLook(spanned) : "absolute inset-0"}>
-                <SecondSpace piece={spanned} />
-              </span>
-            </>
-          ) : piece && fade ? (
+          {piece && fade ? (
             <>
               <Hex piece={undefined} inviting={false} lit={lit} row={row} />
               <span aria-hidden="true" className={fadeLook(piece)}>
@@ -206,42 +195,7 @@ export function HexBoard({
       style={{ aspectRatio: `${COLS + 0.5} / ${TALL * ROWS_TALL}`, containerType: "inline-size" }}
     >
       {cells}
-      {pieces.flatMap((p) => (p.also ?? []).map((h) => <SpaceLink key={`link-${p.row}-${p.col}-${h.row}-${h.col}`} piece={p} to={h} fade={fade} />))}
     </div>
-  );
-}
-
-/** Where a space's centre sits on the board, in percent of its width and height. */
-const centreOf = (h: { row: number; col: number }) => ({ x: (h.col + (h.row % 2 === 1 ? 0.5 : 0) + 0.5) * W, y: h.row * ROW_STEP + H / 2 });
-
-/**
- * The second space of a unit that takes two team spaces: the unit's cost ring and picture again, dimmed, so the
- * space reads as taken by the same unit (SpaceLink joins the two).
- */
-function SecondSpace({ piece }: { piece: HexPiece }) {
-  return (
-    <span className="absolute inset-0">
-      <span style={{ clipPath: HEX }} className={`absolute inset-[2%] opacity-70 ${COST_FILL[piece.unit.cost] ?? "bg-cost-1"}`} />
-      <span style={{ clipPath: HEX }} className="absolute inset-[6.5%] bg-game-deep" />
-      <span style={{ clipPath: HEX }} className="absolute inset-[8.5%] opacity-45">
-        <UnitPortrait unit={piece.unit} card={false} sizes="(min-width: 1024px) 80px, 40px" className="absolute inset-0" />
-      </span>
-    </span>
-  );
-}
-
-/** A band in the unit's cost colour across the edge between a two-space unit's spaces, so the pair reads as one unit. */
-function SpaceLink({ piece, to, fade }: { piece: HexPiece; to: { row: number; col: number }; fade: boolean }) {
-  const a = centreOf(piece);
-  const b = centreOf(to);
-  return (
-    <span
-      aria-hidden="true"
-      style={{ left: `${(a.x + b.x) / 2}%`, top: `${(a.y + b.y) / 2}%`, width: `${W * 0.42}%`, height: `${H * 0.16}%` }}
-      className={`pointer-events-none absolute z-[5] -translate-1/2 rounded-full ring-2 ring-game-deep ${COST_FILL[piece.unit.cost] ?? "bg-cost-1"} ${
-        fade ? `transition-opacity duration-300 ${piece.hidden ? "opacity-0" : ""}` : ""
-      }`}
-    />
   );
 }
 

@@ -18,9 +18,6 @@ export const PICTURE_REGIONS: Readonly<Record<string, Readonly<Record<string, st
   },
   "team-strength": {
     tank: "the tank's items, stats and bars",
-    checklists: "the two checklists",
-    "damage-checklist": "the damage checklist",
-    "tank-checklist": "the staying-alive checklist",
   },
   "spend-or-save": {
     moment: "your gold, health and bench",

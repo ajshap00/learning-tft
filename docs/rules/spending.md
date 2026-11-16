@@ -22,7 +22,7 @@ In order of weight:
 - In stages 2 and 3, save toward 50 gold to earn the most interest.
 - Spend in those stages only on:
   - leveling on pace (rule 2);
-  - units that make the board stronger now: copies of units you'll keep, or a unit to hold items, bought with gold above your last full 10;
+  - units that make the board stronger now: copies of units you'll keep (a first copy on the bench counts when your final board keeps that unit), or a unit to hold items, bought with gold above your last full 10;
   - the purposeful rolls listed under "Early rolls need a purpose" below.
 - Stage 1: buy units freely. Gold is low, interest barely starts, and early pairs and item holders win the first fights.
 - Gold above 50 is not spare. It earns no extra interest, but it buys level tempo and pays for the later roll-down. "No more interest" alone is never a reason to roll it.
@@ -57,6 +57,7 @@ In order of weight:
 
 - **Reroll board (3-star target):** one other player collecting your carry makes the 3-star much harder. Race only if you hold clearly more copies than they do; otherwise pivot early. A player who holds a copy or two but plays a different carry isn't collecting it: count their copies as gone from the shop, and keep going if enough are left. Two or more players collecting it: don't chase the 3-star; take the 2-star if it comes on the way (a 3-cost board's roll at its level), then level and pivot to a standard board rather than rolling deeper.
 - **Standard board (2-star 4-cost or 5-cost carry):** one rival barely changes a 2-star search; roll at your normal time. Two or more rivals: plan a carry with the same job as a backup and pivot if the roll misses.
+- **When the roll has missed** (standard board): you've spent what you planned for the big roll and the carry is still 1-star. If few copies are left in the pool (others hold most of them), pivot instead of rolling deeper; otherwise level and keep looking with the gold above your floor.
 - **Pivot** means: stop rolling for that unit; keep any 2-star you have and level on pace, or move to a carry with the same job that your items fit.
 
 ## 4. Win streak: a roll or two

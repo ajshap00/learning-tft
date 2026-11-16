@@ -123,7 +123,7 @@
       ],
       "correctOptionId": "a",
       "optionNotes": {
-        "b": "A third health item adds no resistance, so your tank still takes full attack damage and full magic damage.",
+        "b": "A third health item adds no resistance, so only your tank's own base armor and magic resist cut each hit.",
         "c": "Your tank's job is to last, so a damage item there does little while your carry could use it."
       },
       "explanation": "A tank wants a mix of health, armor and magic resist. That's because armor only cuts attack damage, and magic resist only cuts magic damage."

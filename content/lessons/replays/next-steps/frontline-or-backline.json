@@ -13,7 +13,7 @@
           "setup": [
             "It's 4-3, and you've lost your last three fights. Your board leveled to 8 for its 4-cost carry, which holds two items.",
             "Each time, your front line fell in seconds, the enemy reached your carry and it barely cast.",
-            "A strong 5-cost unit whose card says Magic Tank sits on your bench. It's the tank your board's plan uses instead of your 1-cost front-row tank."
+            "A strong 5-cost unit whose card says Magic Tank sits on your bench. Leveling up would give it a space of its own, but your board's plan uses it in place of your 1-cost front-row tank."
           ],
           "state": {
             "stage": "4-3",
@@ -325,9 +325,9 @@
       "situations": [
         {
           "id": "sides-balance",
-          "title": "Six units in front, one behind",
+          "title": "Six tanks and fighters, one damage dealer",
           "setup": [
-            "It's 4-1. Your board levels high for a 5-cost carry. For now, six tanks and fighters stand in front, with one damage dealer behind them.",
+            "It's 4-1. Your board levels high for a 5-cost carry. For now, it has six tanks and fighters and only one damage dealer.",
             "Your recent fights keep going the same way. Your front line lasts the whole fight, but the enemy team never falls, so you lose anyway.",
             "Your carry sits on your bench, ready for the board once you level up. Your health is still high."
           ],
@@ -365,7 +365,7 @@
           "bestOptionId": "carry",
           "matters": [
             "Your front holds every time, so the side coming up short is your damage.",
-            "Only one damage dealer stands behind six front units, so your board has time but little to use it with.",
+            "Only one damage dealer backs up six tanks and fighters, so your board has time but little to use it with.",
             "Level 8 costs {{levelGold}} gold. That's the {{spareGold}} you hold above {{maxInterestGold}}, so you still earn the most interest."
           ],
           "why": [

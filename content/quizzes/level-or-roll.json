@@ -76,7 +76,7 @@
       "gold": 34,
       "level": 7,
       "pairs": 3,
-      "context": "You've lost your last four fights and you're low on health. You're level 7, right on pace, with three pairs on your bench and 34 gold.",
+      "context": "It's 3-5, you've lost your last four fights and you're low on health. You're level 7, right on pace, with three pairs on your bench and 34 gold.",
       "question": "Do you roll for upgrades or save your gold?",
       "answer": "roll",
       "notes": {
@@ -121,10 +121,10 @@
       "id": "healthy-nothing-2-5",
       "stage": "2-5",
       "health": 85,
-      "gold": 41,
+      "gold": 34,
       "level": 5,
       "pairs": 0,
-      "context": "It's 2-5 and you're healthy, level 5 with 41 gold. Your shop has nothing that pairs with your units.",
+      "context": "It's 2-5 and you're healthy, level 5 with 34 gold. Your shop has nothing that pairs with your units.",
       "question": "Do you spend on your board or save your gold?",
       "answer": "save",
       "notes": {
@@ -145,7 +145,7 @@
       "answer": "save",
       "notes": {
         "level": "Level 6 usually comes around {{level6Round}}, so buying it a round early only spends gold you're building toward {{maxInterestGold}}.",
-        "roll": "With one pair, rolling has little to finish, and your health can easily pay for a loss."
+        "roll": "Rolling at 5 spends the gold you're building toward {{maxInterestGold}}, and your health can easily pay for a loss."
       },
       "explanation": "You're healthy and on pace, with no streak to protect, and level 6 can wait for its usual round. Keep building toward {{maxInterestGold}} gold rather than spending it."
     },
@@ -153,15 +153,15 @@
       "id": "healthy-close-to-interest-2-6",
       "stage": "2-6",
       "health": 75,
-      "gold": 48,
+      "gold": 44,
       "level": 5,
       "pairs": 1,
-      "context": "It's 2-6 and you're healthy, level 5 with 48 gold, just short of {{maxInterestGold}}.",
+      "context": "It's 2-6 and you're healthy, level 5 with 44 gold, a few gold short of {{maxInterestGold}}.",
       "question": "Do you spend some gold on your board or hold?",
       "answer": "save",
       "notes": {
         "level": "Level 5 is already on pace for 2-6, and leveling drops you far below full interest.",
-        "roll": "Rolling keeps you short of {{maxInterestGold}} gold, and with one pair there's little to find."
+        "roll": "Rolling keeps you short of {{maxInterestGold}} gold, and at your health there's no need to chase upgrades yet."
       },
       "explanation": "You're healthy and on pace. Holding gets you to {{maxInterestGold}} gold, where interest pays the full +{{maxInterest}} every round."
     },
@@ -209,10 +209,10 @@
       "question": "Do you roll for upgrades or buy experience?",
       "answer": "roll",
       "notes": {
-        "level": "Level 8 takes {{xpToLevel8}} experience, a big spend at 26 gold, for one slot that finishes none of your pairs.",
+        "level": "Level 8 takes {{xpToLevel8}} experience, more than your 26 gold buys, and one slot finishes none of your pairs.",
         "save": "At this health, holding gold only risks being knocked out with it unspent."
       },
-      "explanation": "Level 8 takes {{xpToLevel8}} experience, a big spend at 26 gold for one more slot, and your health is low. With three pairs, every reroll has a real chance of finishing one, which makes your board stronger right away."
+      "explanation": "Level 8 takes {{xpToLevel8}} experience, more than your 26 gold buys, and your health is low. With three pairs, every reroll has a real chance of finishing one, which makes your board stronger right away."
     },
     {
       "id": "pairs-low-health-5-2",
@@ -225,10 +225,10 @@
       "question": "Do you roll for upgrades or buy experience toward level 9?",
       "answer": "roll",
       "notes": {
-        "level": "Level 9 takes {{xpToLevel9}} experience, a big spend for one slot, and it upgrades nothing.",
+        "level": "Level 9 takes {{xpToLevel9}} experience, more than your 38 gold buys, and it upgrades nothing.",
         "save": "Gold you still hold when you're knocked out is wasted, and at this health you're close to that."
       },
-      "explanation": "Level 9 takes {{xpToLevel9}} experience, a big spend for one slot, and you're very low on health. Rerolling for those third copies is the quickest way to a stronger board, and gold you still hold when you're knocked out is wasted."
+      "explanation": "Level 9 takes {{xpToLevel9}} experience, more than your 38 gold buys, and you're very low on health. Rerolling for those third copies is the quickest way to a stronger board, and gold you still hold when you're knocked out is wasted."
     },
     {
       "id": "healthy-quiet-3-3",

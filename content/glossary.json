@@ -24,7 +24,7 @@
         "player round",
         "monster round"
       ],
-      "meaning": "A PvP round is a fight against another player's board, and losing it costs you health. A PvE round is against monsters, which drop gold and items.",
+      "meaning": "A PvP round is a fight against another player's board, and losing it costs you health. A PvE round is against monsters, which drop gold and components.",
       "group": "The basics",
       "lessonId": "game-flow",
       "see": [

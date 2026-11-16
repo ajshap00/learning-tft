@@ -1,6 +1,6 @@
 {
   "id": "starter-boards",
-  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Go-to board lines, rendered recommended-board units and items, and every check key checked against set 18 meta boards and spending.md." },
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "next-steps",
   "order": 1,
   "title": "Master two go-to boards",
@@ -154,7 +154,7 @@
       ],
       "correctOptionId": "a",
       "optionNotes": {
-        "b": "Three games is too few to judge a board, and both losses point to one clear fix: your carry falling early.",
+        "b": "Three games is only the start of judging a board, and both losses point to one clear fix to try first: your carry falling early.",
         "c": "Changing several things at once hides which change helped, so next game you still won't know the fix."
       },
       "explanation": "Each game on the same board makes its choices faster, and one fix at a time shows you what helped. Switching starts you from zero again. Changing several things at once hides which one worked."

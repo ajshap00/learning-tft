@@ -20,7 +20,7 @@ const LABEL: Record<RoundKind, string> = {
 const DESCRIBE: Record<RoundKind, string> = {
   fight: "Your team fights another player's team, and the fight plays out by itself. Lose and you lose health.",
   monster: "Monsters fight your team. Beat them to collect gold and components, the pieces items are made from.",
-  carousel: `Everyone grabs one unit holding an item from a shared circle. The players with the least health pick first, ${rules.carouselPickGroup} at a time.`,
+  carousel: `Everyone takes one pick from a shared circle in the middle of the map. The players with the least health pick first, ${rules.carouselPickGroup} at a time.`,
   augment: "Pick one of three augments, a strong bonus for the rest of the game. Then the round's fight starts.",
   encounter: "Most games open with an encounter, a random event that sets up something special for that game. There is no carousel in stage 1.",
 };

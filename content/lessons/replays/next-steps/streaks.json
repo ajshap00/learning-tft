@@ -167,7 +167,7 @@
           "title": "Win one, lose one at 4-1",
           "setup": [
             "It's 4-1, and your fights have gone win, lose, win, lose for a while. So you've earned no streak gold.",
-            "Your board stays at level 6 and rolls for a 2-cost carry, now 3-star and holding two items.",
+            "Your board stays at level 6 and rolls for a 3-star 2-cost carry. The carry is 2-star so far and holds two items.",
             "Two other units have pairs on the bench, your health has slipped to medium, and you hold a little over {{maxInterestGold}} gold."
           ],
           "state": {
@@ -181,6 +181,7 @@
           "scene": {
             "plan": "reroll",
             "carryCost": 2,
+            "carryStars": 2,
             "pairs": 2,
             "highlight": "carry"
           },
@@ -207,7 +208,7 @@
             "Your last fight broke the pattern again, so your streak is only {{streakLength}} long and pays nothing.",
             "Mixed results are the worst spot: you lose health in the fights you lose and get no bonus for it.",
             "Two pairs on the bench mean a roll or two with the gold above {{maxInterestGold}} can upgrade units that already fight, and stage 4 losses only get bigger.",
-            "Your carry's 3-star is done, so this board levels again on its plan's later rounds. Until then, the spare gold goes into the units already fighting."
+            "Your carry is still 2-star, so this board stays at level 6 for now and rolls only the gold above {{maxInterestGold}}. It levels again once its 3-stars are done."
           ],
           "why": [
             "The way out of the worst spot is to get strong enough to win most fights. Finished pairs are the quickest way there.",
@@ -217,7 +218,7 @@
           "changes": [
             {
               "if": "With high health and no pairs",
-              "then": "Keep your gold and keep playing your strongest board, because a roll with nothing to finish rarely changes a fight."
+              "then": "Roll only the gold above {{maxInterestGold}}, for your carry's copies, because a bigger roll with no pairs to finish rarely changes a fight."
             },
             {
               "if": "If you'd lost the last four",

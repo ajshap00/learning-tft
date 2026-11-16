@@ -36,7 +36,7 @@ export function SwordsIcon(props: GlyphProps) {
   );
 }
 
-/** A wheel with spokes: the carousel, where everyone picks a unit in turn. */
+/** A wheel with spokes: the carousel, where everyone takes a pick in turn. */
 export function CarouselIcon(props: GlyphProps) {
   return (
     <Glyph {...props}>

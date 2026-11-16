@@ -164,9 +164,6 @@ function RecommendedItems({ items, title = "Recommended items" }: { items: ItemV
           </li>
         ))}
       </ul>
-      <p aria-hidden="true" className="m-0 mt-1.5 text-xs text-ink-muted">
-        <Dotted parts={shown.map((item) => item.name)} />
-      </p>
     </section>
   );
 }

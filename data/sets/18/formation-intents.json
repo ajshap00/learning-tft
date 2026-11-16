@@ -7,7 +7,7 @@
   },
   "patch": "18.6",
   "checkedOn": "2026-11-16",
-  "_note": "Per-board formation intents, only where the general rules in lib/boards/positioning.ts (formationOf) would build a different shape than the board wants. Each entry says the shape in words (front: wall | lone | split; carrySpot: corner | inner for a ranged carry, held-back | back-corner to hold a melee carry back; backline: corner-pair | spread) and why, from the units' own abilities and items. The engine turns the words into hexes by its own rules (docs/rules/positioning.md, \"Formation intents\"). No coordinate, row or column is ever stored here.",
+  "_note": "Per-board formation intents, only where the general rules in lib/boards/positioning.ts (formationOf) would build a different shape than the board wants. Each entry says the shape in words (front: wall | lone | split; carrySpot: corner | inner for a ranged carry, held-back | back-corner to hold a melee carry back; backline: corner-pair | spread) and why, from the units' own abilities and items. The engine turns the words into hexes by its own rules (docs/rules/positioning.md, \"Formation intents\"). No coordinate, row or column is ever stored here. One exception, the owner's own hand: `ownerMoves` (owner, 2026-11-16) moves a unit one hex in a direction on the picture (left, right, up-left, up-right, down-left, down-right), from its own spot or from the unit named in `of`, after the engine places the board; it is never filled from a source, and the result must keep every hard rule (lib/boards/positioning.ts, applyOwnerMoves).",
   "intents": {
     "da-karma18": {
       "front": "lone",
@@ -56,7 +56,14 @@
     },
     "da-brambleback18": {
       "carrySpot": "back-corner",
-      "reason": "Brambleback leaps at a new target each time its target dies, so its work starts once the fight is under way, not in the opening seconds. Starting in the back corner on the carry side keeps it out of reach of the enemy's first attacks and spells while Krug holds the middle alone; its leaps then carry it into the fight."
+      "reason": "Brambleback leaps at a new target each time its target dies, so its work starts once the fight is under way, not in the opening seconds. Starting in the back corner on the carry side keeps it out of reach of the enemy's first attacks and spells while Krug holds the middle alone; its leaps then carry it into the fight.",
+      "ownerMoves": {
+        "reason": "Placed by the owner's own hand (owner, 2026-11-16): Murkwolf one hex down on the picture (the hex straight below holds Elder Dragon, so it takes the one below and to the right), and the Sentinel in the hex right of Gnar.",
+        "moves": [
+          { "unit": "DA_Murkwolf18", "to": "down-right" },
+          { "unit": "DA_Sentinel18", "of": "DA_18_GnarSmall", "to": "right" }
+        ]
+      }
     },
     "da-18-morgana": {
       "carrySpot": "held-back",

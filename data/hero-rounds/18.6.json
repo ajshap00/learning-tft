@@ -1,0 +1,58 @@
+{
+  "_note": "Homepage \"Build your items\" rounds for one patch (components/home/HeroItems). Ids only: names, pictures and recipes come from data/sets/<set>. No board spaces: the card stands tanks in front and carries behind. Every way to pair the components and hand the items out must match exactly one build (lib/hero-rounds/validate.ts, tests/hero-rounds.test.ts). Item lines are our own words, checked against set-details.json item text. `todo` marks a point waiting for the owner's decision.",
+  "setNumber": 18,
+  "patch": "18.6",
+  "checkedOn": "2026-11-16",
+  "rounds": [
+    {
+      "id": "aphelios-evenshroud",
+      "title": "Build your items",
+      "units": [
+        {
+          "unit": "DA_18_Hecarim",
+          "job": "tank",
+          "holds": [{ "item": "DA_Evenshroud", "clue": "Evenshroud: lowers enemy armor" }, { "item": "DA_WarmogsArmor" }]
+        },
+        { "unit": "DA_18_Aphelios", "job": "carry", "holds": [{ "item": "DA_GuinsoosRageblade" }] }
+      ],
+      "components": ["DA_Component_NegatronCloak", "DA_Component_ChainVest", "DA_Component_SparringGloves", "DA_Component_RecurveBow"],
+      "itemLines": {
+        "DA_KrakensFury": "attack damage that grows with every attack",
+        "DA_SteadfastHeart": "health and armor; takes less damage",
+        "DA_LastWhisper": "lowers enemy armor",
+        "DA_GargoyleStoneplate": "more armor and magic resist for each enemy hitting it",
+        "DA_Quicksilver": "ignores stuns for 18 seconds; attack speed grows",
+        "DA_TitansResolve": "damage grows as it attacks or gets hit"
+      },
+      "builds": [
+        {
+          "tier": "great",
+          "place": { "DA_18_Aphelios": "DA_KrakensFury", "DA_18_Hecarim": "DA_SteadfastHeart" },
+          "reason": "Full value from every item. Your tank already has Evenshroud for armor reduction."
+        },
+        {
+          "tier": "good",
+          "place": { "DA_18_Aphelios": "DA_LastWhisper", "DA_18_Hecarim": "DA_GargoyleStoneplate" },
+          "reason": "Solid items for both units, but Last Whisper's armor reduction overlaps with Evenshroud's, so part of it is wasted. Kraken's Fury would add more damage.",
+          "todo": "Both items Sunder 30% (set-details.json), and Last Whisper's text says its own effect does not stack; our data does not say whether Last Whisper's Sunder stacks with Evenshroud's. The reason assumes it does not (the usual game rule). Owner to confirm."
+        },
+        {
+          "tier": "weak",
+          "items": ["DA_Quicksilver", "DA_TitansResolve"],
+          "reason": "These are mostly for melee units. They give Aphelios and your tank less than the other builds.",
+          "todo": "Our data does not make Quicksilver a melee item: it gives attack speed, crit chance and crowd-control immunity, which back-row carries also use (it is on a fighter in one saved Aphelios board). Titan's Resolve fits fighters and tanks. Owner may want the reason reworded, e.g. \"These items do less for Aphelios and your tank than the other builds.\""
+        },
+        {
+          "tier": "oops",
+          "place": { "DA_18_Aphelios": "DA_SteadfastHeart", "DA_18_Hecarim": "DA_KrakensFury" },
+          "reason": "Swap them: Kraken's Fury is a damage item for Aphelios, and Steadfast Heart keeps your tank standing."
+        },
+        {
+          "tier": "oops",
+          "place": { "DA_18_Aphelios": "DA_GargoyleStoneplate", "DA_18_Hecarim": "DA_LastWhisper" },
+          "reason": "Swap them: Last Whisper is a damage item for Aphelios, and Gargoyle Stoneplate is armor for the tank in front."
+        }
+      ]
+    }
+  ]
+}

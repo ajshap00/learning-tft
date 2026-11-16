@@ -6,7 +6,7 @@ import { HexBoard, type HexPiece } from "@/components/game/HexBoard";
 import { Collapse } from "@/components/ui/Collapse";
 import type { BoardPiece } from "@/lib/boards/derive";
 import type { GuidedLayout } from "@/lib/boards/positioning-text";
-import { BUILD_STEPS, type Hex } from "@/lib/boards/positioning";
+import { BUILD_STEPS } from "@/lib/boards/positioning";
 import { baseName } from "@/lib/sets/catalog";
 
 /**
@@ -28,36 +28,8 @@ import { baseName } from "@/lib/sets/catalog";
 /** Only 3-star units get a star marker: upgrading to 2 stars is implied, but a 3-star changes how the board is played. */
 const SHOWN_STARS = 3;
 
-/* Where a space sits on HexBoard's picture, in percent of the board (keep in step with components/game/HexBoard). */
-const COLS = 7;
-const ROWS_TALL = 1 + (4 - 1) * 0.75;
-const SPACE_W = 100 / (COLS + 0.5);
-const SPACE_H = 100 / ROWS_TALL;
-/** A tag's top edge, as a share of its space's height: just above the space's bottom point. */
-const TAG_AT = 0.8;
 const ROW_WORD = ["Front row", "Second row", "Third row", "Back row"];
 const ROLE_WORD = { carry: "carry", tank: "main tank" } as const;
-
-const centreX = (h: Hex) => h.col + (h.row % 2 === 1 ? 0.5 : 0) + 0.5;
-/** The middle of a unit's spaces across the board, in spaces. */
-const midX = (hexes: Hex[]) => hexes.reduce((n, h) => n + centreX(h), 0) / hexes.length;
-
-/**
- * How wide a unit's name tag may be, in spaces: centred on its spaces, it reaches half a space toward a
- * taken neighbour in the row and a whole space toward an empty one, never past the board's edge.
- */
-function tagSpan(hexes: Hex[], taken: ReadonlySet<string>): number {
-  const row = hexes[0].row;
-  const cols = hexes.map((h) => h.col);
-  const centre = midX(hexes);
-  const half = hexes.length / 2;
-  const room = (dir: -1 | 1) => {
-    const edge = dir < 0 ? centre - half : COLS + 0.5 - centre - half;
-    const next = dir < 0 ? Math.min(...cols) - 1 : Math.max(...cols) + 1;
-    return Math.max(0, Math.min(edge, taken.has(`${row}-${next}`) ? 0.5 : 1));
-  };
-  return hexes.length + 2 * Math.min(room(-1), room(1));
-}
 
 const pick = (on: boolean) =>
   `min-h-11 rounded-control px-3 py-1.5 text-left text-sm leading-tight font-bold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
@@ -101,7 +73,6 @@ export function GuidedBoard({
       marked: step !== null && stepIndex(u) === step,
     };
   });
-  const taken = new Set(shown.flatMap((u) => u.hexes.map((h) => `${h.row}-${h.col}`)));
 
   const shownStep = guide.steps[step ?? lastStep];
   const edge = "m-0 flex items-center gap-2 text-sm font-bold text-ink-muted";
@@ -130,26 +101,8 @@ export function GuidedBoard({
             </p>
             <div aria-hidden="true" className="relative">
               <HexBoard pieces={hexPieces} cardFocus={false} fade />
-              {/* Name tags: as wide as the row leaves free, so tags in a row never touch. */}
-              {guide.units.map((u) => {
-                const hidden = !shownSet.has(u.piece);
-                return (
-                  <span
-                    key={`tag-${u.piece}`}
-                    style={{
-                      left: `${midX(u.hexes) * SPACE_W}%`,
-                      top: `${(u.hexes[0].row * 0.75 + TAG_AT) * SPACE_H}%`,
-                      maxWidth: `calc(${SPACE_W * tagSpan(u.hexes, taken)}% - 2px)`,
-                      fontSize: `clamp(0.625rem, calc(100cqw / ${COLS + 0.5} * 0.135), 0.75rem)`,
-                    }}
-                    className={`pointer-events-none absolute z-30 w-max -translate-x-1/2 truncate rounded-sm bg-paper/90 px-px leading-[1.35] font-bold tracking-tighter text-ink shadow-card transition-opacity duration-300 ${hidden ? "opacity-0" : ""}`}
-                  >
-                    {name(u.piece)}
-                  </span>
-                );
-              })}
             </div>
-            <p aria-hidden="true" className={`${edge} mt-4`}>
+            <p aria-hidden="true" className={`${edge} mt-1.5`}>
               Back
             </p>
           </div>

@@ -1,6 +1,6 @@
 {
   "id": "augments",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
+  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Augment rounds 2-1/3-2/4-2, real set-18 cards, Brawler Emblem recipe, stage 6 damage 12+4=16, check keys and notes." },
   "track": "next-steps",
   "order": 9,
   "title": "Augments: economy or combat?",

@@ -1,6 +1,6 @@
 {
   "id": "board-transitions",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
+  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "set", "notes": "Rule lines vs spending.md (save-to-50 spend list, big roll at 8 for 4-cost and at 9 for 5-cost, stage 5, health override), 2-star health x1.8, trait steps and holder pictures." },
   "track": "next-steps",
   "order": 2,
   "title": "Grow your board step by step",

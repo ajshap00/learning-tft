@@ -1,6 +1,6 @@
 {
   "lessonId": "game-flow",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
+  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Carousel 4-4/5-4/2-4, monster 4-7, augment rounds, stage 1 rules, pick order, board lock; scenes r1-r3 (health, results, traits on, items held) vs resolveScene." },
   "track": "quick-start",
   "replays": [
     {

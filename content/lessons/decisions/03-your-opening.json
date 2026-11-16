@@ -1,6 +1,6 @@
 {
   "id": "your-opening",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
+  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Opening-check picture and recipe figure (Karma, Jeweled Gauntlet), stage 2 damage, interest and streak arithmetic, keys vs spending.md; checklist read as our own wording." },
   "track": "decisions",
   "order": 3,
   "title": "Your opening: win or save?",

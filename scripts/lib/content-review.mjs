@@ -20,6 +20,7 @@ const DATA_FILES = {
     "levelling.json",
     "sets/set-notes.json",
     "sets/item-effects.json",
+    "sets/search-aliases.json",
     "sets/unit-items.json",
     "sets/item-number-review.json",
     "sets/set-details.json",
@@ -29,7 +30,7 @@ const DATA_FILES = {
     "sets/tft-queues.json",
     "sets/tft-trait.json",
   ],
-  Boards: ["sets/meta-boards.json", "sets/meta-comps.json", "sets/board-notes.json", "sets/source-aliases.json", "sets/meta-boards-skip.json"],
+  Boards: ["sets/meta-boards.json", "sets/meta-comps.json", "sets/board-notes.json", "sets/source-aliases.json", "sets/meta-boards-skip.json", "sets/positioning-notes.json"],
 };
 
 const readJson = (file) => JSON.parse(readFileSync(file, "utf8"));

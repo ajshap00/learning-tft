@@ -93,24 +93,44 @@ function ContinuePanel({ tracks, hub, ready }: { tracks: TrackBoard[]; hub: HubS
   const track = next ? tracks[next.track] : undefined;
   const lesson = next && track ? track.lessons[next.index] : undefined;
   const look = lookOf(next?.track ?? 0);
+  // "Start here" belongs to the course's first lesson only; a later level opened first (its URL) names itself instead.
+  const courseStart = hub.done === 0 && next?.track === 0;
+  const levelStart = next !== undefined && track !== undefined && next.index === 0 && hub.tracks[next.track].done === 0;
   return (
     <NextPanel
       ready={ready}
       ground={next?.track}
-      srTitle={lesson ? (hub.done === 0 ? "Start here" : "Your next lesson") : "Every lesson done"}
+      srTitle={lesson ? (courseStart ? "Start here" : "Your next lesson") : "Every lesson done"}
       iconClass={lesson ? `${look.tint} ${look.text}` : "bg-correct-tint text-correct"}
       icon={lesson ? <LessonIcon name={lesson.icon} size={40} className="sm:size-14" /> : <CheckIcon size={40} />}
+      label={
+        levelStart && track ? (
+          <>
+            First lesson in <span className={look.text}>{track.level}</span>
+          </>
+        ) : undefined
+      }
       title={lesson ? lesson.title : "Every lesson done"}
       subtitle={lesson ? lesson.subtitle : "Open any lesson to go over it again, or test yourself with a quiz."}
       aside={<CourseCount tracks={tracks} hub={hub} ready={ready} />}
     >
       {lesson && track && next ? (
         <Button href={lessonHref(track.id, lesson.id)} variant="advance" size="lg" className="w-full sm:w-auto">
-          {hub.done === 0 ? "Start here" : "Continue"}
+          {courseStart ? "Start here" : hub.done === 0 ? "Start" : "Continue"}
           <span className="sr-only">: {lesson.title}</span>
           <ArrowRightIcon size={20} />
         </Button>
-      ) : (
+      ) : null}
+      {/* A later level opened first (its URL) with nothing done yet: a quiet way back to the course's start. */}
+      {lesson && hub.done === 0 && next && next.track > 0 && tracks[0]?.lessons[0] && (
+        <Link
+          href={lessonHref(tracks[0].id, tracks[0].lessons[0].id)}
+          className="inline-flex min-h-11 items-center text-base font-bold text-ink-muted underline decoration-line-strong underline-offset-4 transition-colors duration-150 hover:text-ink hover:decoration-ink"
+        >
+          New to TFT? Start with {tracks[0].level}
+        </Link>
+      )}
+      {lesson && track && next ? null : (
         <Button href="/quizzes" variant="advance" size="lg" className="w-full sm:w-auto">
           Take a quiz
           <ArrowRightIcon size={20} />
@@ -264,7 +284,7 @@ function TrackLane({
                   <span className="min-w-0">
                     {lit && (
                       <span className={`mb-1 ml-6 inline-block rounded-full px-2 py-0.5 text-sm leading-tight font-bold text-on-accent ${look.bg}`}>
-                        {started ? "Up next" : "Start here"}
+                        {started ? "Up next" : t === 0 ? "Start here" : "First lesson"}
                       </span>
                     )}
                     {/* The lesson's subject glyph sits on the title's first line, small and quiet so the title leads; decorative, the title carries the meaning. */}

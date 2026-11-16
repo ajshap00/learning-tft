@@ -377,7 +377,7 @@ function traits({ kit, example }: PracticeContext): PracticePlan | null {
         instruction: `Move ${joiner.name} onto the board to switch on ${trait.name}.`,
         why: `A trait is a group label units share. Enough different units with it on the board switch on a bonus. ${trait.name} switches on with ${first}, and you have ${first - 1}.`,
         hint: `Press ${joiner.name} on the bench, then press an empty space on the board. Watch the trait list on the left.`,
-        praise: `${trait.name} is on. Its box in the trait list lit up. Point at it to read what it gives.`,
+        praise: `${trait.name} is on. Its box in the trait list lit up. Tap or point at it to read what it gives.`,
         done: isOn,
       },
       {
@@ -426,7 +426,7 @@ function items(ctx: PracticeContext): PracticePlan | null {
         instruction: `Give ${carry.name} a second component to make a finished item.`,
         why: `Two components combine into one finished item. For example, ${parts.first.name} and ${parts.second.name} make ${parts.result.name}.`,
         hint: `Press another component in the storage, then press ${carry.name} again.`,
-        praise: "Two components became one finished item. Point at it to read what it does.",
+        praise: "Two components became one finished item. Tap or point at it to read what it does.",
         done: (s) => (onBoardAt(s, carry.id)?.items ?? []).some((i) => !i.isComponent),
       },
     ],

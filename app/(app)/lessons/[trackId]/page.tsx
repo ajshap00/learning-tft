@@ -13,12 +13,12 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: TrackPageProps): Promise<Metadata> {
   const { trackId } = await params;
-  return { title: isTrackId(trackId) ? `${getTrack(trackId).title} · Learning TFT` : "Lessons · Learning TFT" };
+  return { title: isTrackId(trackId) ? `${getTrack(trackId).level} lessons · Learning TFT` : "Lessons · Learning TFT" };
 }
 
 /**
  * A track's URL: the same lessons page as /lessons (components/lesson/LessonsPage),
- * with this track as the current one until it is finished. Prerendered per
+ * under the level's own heading, with this track as the current one until it is finished. Prerendered per
  * track; the params read sits in Suspense (Cache Components).
  */
 export default function TrackPage({ params }: TrackPageProps) {
@@ -32,5 +32,5 @@ export default function TrackPage({ params }: TrackPageProps) {
 async function TrackBoard({ params }: TrackPageProps) {
   const { trackId } = await params;
   if (!isTrackId(trackId)) notFound();
-  return <LessonsPage trackId={trackId} finalQuiz={finalQuizSlots()} />;
+  return <LessonsPage trackId={trackId} trackPage finalQuiz={finalQuizSlots()} />;
 }

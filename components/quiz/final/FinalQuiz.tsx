@@ -40,7 +40,7 @@ type Finished = { attempt: FinalAttempt; result: AttemptResult; earlier: Attempt
  * over again, every question to review, misses first). Answers never count toward the subject
  * gradebook; the finished score is kept per track (and on the account).
  */
-export function FinalQuiz({ track, lessons, pool, nextTrack }: { track: FinalTrack; lessons: FinalLesson[]; pool: FinalQuestion[] | null; nextTrack?: FinalTrack }) {
+export function FinalQuiz({ track, lessons, pool, nextTrack, heading }: { track: FinalTrack; lessons: FinalLesson[]; pool: FinalQuestion[] | null; nextTrack?: FinalTrack; /** Overrides the not-yet card's heading (the done page says it is the finish line, not the quiz). */ heading?: string }) {
   const lessonIds = lessons.map((l) => l.id);
   const { status, ready } = useFinalStatus(track.id, lessonIds);
   const saved = useFinalAttempt(track.id);
@@ -107,7 +107,7 @@ export function FinalQuiz({ track, lessons, pool, nextTrack }: { track: FinalTra
   } else if (finished) {
     body = <Results track={track} finished={finished} byId={byId} nextTrack={nextTrack} onAgain={start} />;
   } else if (!status.unlocked) {
-    body = <Locked track={track} remaining={status.remaining.flatMap((id) => byId.get(id) ?? [])} passedBest={status.passed ? status.best : undefined} />;
+    body = <Locked track={track} heading={heading} remaining={status.remaining.flatMap((id) => byId.get(id) ?? [])} passedBest={status.passed ? status.best : undefined} />;
   } else if (saved) {
     const q = saved.questions[saved.index];
     body = (
@@ -178,7 +178,7 @@ function useFocusOnMount<T extends HTMLElement>() {
   return ref;
 }
 
-function Locked({ track, remaining, passedBest }: { track: FinalTrack; remaining: FinalLesson[]; passedBest?: AttemptResult }) {
+function Locked({ track, heading, remaining, passedBest }: { track: FinalTrack; heading?: string; remaining: FinalLesson[]; passedBest?: AttemptResult }) {
   const n = remaining.length;
   const first = remaining[0];
   return (
@@ -186,7 +186,7 @@ function Locked({ track, remaining, passedBest }: { track: FinalTrack; remaining
       <div className="flex items-start gap-4 sm:gap-6">
         <Badge track={track} tone="locked" />
         <div className="min-w-0">
-          <h1 className="text-3xl leading-tight sm:text-4xl">{track.level} final quiz</h1>
+          <h1 className="text-3xl leading-tight sm:text-4xl">{heading ?? `${track.level} final quiz`}</h1>
           <div className="mt-2">
             <Kicker track={track} />
           </div>

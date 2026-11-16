@@ -344,17 +344,22 @@ export function ItemInfo({ item }: { item: ItemView }) {
         </div>
       )}
       {item.bestOn && item.bestOn.length > 0 && (
-        <div className="mt-2.5 flex items-center gap-2">
-          <span className="text-xs text-ink-muted">Best on</span>
+        // The names are written out under the faces, like a unit card's recommended items: a card opened by a tap
+        // or keyboard cannot show the faces' tooltips.
+        <section className="mt-2.5">
+          <h4 className="m-0 mb-1 text-xs font-normal text-ink-muted">Best on</h4>
           <ul className="m-0 flex list-none gap-1.5 p-0">
             {item.bestOn.map((unit) => (
-              <li key={unit.id} title={unit.name} className="flex">
+              <li key={unit.id} className="flex">
                 <UnitPortrait unit={unit} sizes="24px" quality={75} edge className="size-6 rounded-md" />
                 <span className="sr-only">{unit.name}</span>
               </li>
             ))}
           </ul>
-        </div>
+          <p aria-hidden="true" className="m-0 mt-1 text-xs text-ink-muted">
+            <Dotted parts={item.bestOn.map((unit) => unit.name)} />
+          </p>
+        </section>
       )}
       {(item.recipe || item.radiantOf || notCraftable || wanted) && (
         <div className={`${DIVIDED} space-y-1.5 text-xs text-ink-muted`}>

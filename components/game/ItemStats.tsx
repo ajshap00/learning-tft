@@ -29,10 +29,11 @@ export const STAT_ICONS: Record<string, { Icon: ComponentType<{ size?: number; c
 };
 
 /**
- * The stats an item gives as a wrapping row of glyph + value ("+35%"), the
- * stat's name spoken with the value and shown as a plain tooltip. A stat
- * without a glyph falls back to its words ("+35% attack damage"). Every item
- * stat on the site is drawn here, so none is formatted by hand.
+ * The stats an item gives as a wrapping row of glyph, value and the stat's
+ * name in words ("+35% attack damage"), the name written out so touch and
+ * keyboard readers, and beginners who don't know the glyphs yet, see it too.
+ * A stat without a glyph shows its words alone. Every item stat on the site is
+ * drawn here, so none is formatted by hand.
  */
 export function ItemStats({ stats, size = 15, className = "" }: { stats: readonly ItemStat[]; size?: number; className?: string }) {
   if (stats.length === 0) return null;
@@ -45,16 +46,10 @@ export function ItemStats({ stats, size = 15, className = "" }: { stats: readonl
         const word = statWord(stat.key) ?? "";
         const value = text.slice(0, text.length - word.length).trim();
         return (
-          <li key={stat.key} className="flex items-center gap-1 whitespace-nowrap" title={icon ? word.charAt(0).toUpperCase() + word.slice(1) : undefined}>
-            {icon ? (
-              <>
-                <icon.Icon size={size} className={`shrink-0 ${icon.tone}`} />
-                <span aria-hidden="true">{value}</span>
-                <span className="sr-only">{text}</span>
-              </>
-            ) : (
-              text
-            )}
+          <li key={stat.key} className="flex items-center gap-1 whitespace-nowrap">
+            {icon && <icon.Icon size={size} className={`shrink-0 ${icon.tone}`} />}
+            {value}
+            {word && <span className="font-normal text-ink-muted">{word}</span>}
           </li>
         );
       })}

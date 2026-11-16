@@ -11,11 +11,13 @@ import { shortLine, type SearchEntry } from "./match";
 
 const TIER_WORD = { silver: "Silver", gold: "Gold", prismatic: "Prismatic" } as const;
 
-function itemEntry(item: ItemView, meta: string, text: string | undefined, tags: string[]): SearchEntry {
+function itemEntry(item: ItemView, meta: string, text: string | undefined, tags: string[], shorthand: ItemShorthand): SearchEntry {
+  const also = shorthand[item.id];
   return {
     c: "item",
     id: item.id,
     name: item.name,
+    ...(also?.length ? { also } : {}),
     meta,
     ...(text ? { text } : {}),
     ...(tags.length > 0 ? { tags } : {}),
@@ -28,14 +30,18 @@ function itemEntry(item: ItemView, meta: string, text: string | undefined, tags:
   };
 }
 
+/** Shorthand players type for items, by item id (data/sets/<set>/search-aliases.json). */
+export type ItemShorthand = Record<string, string[]>;
+
 export type SearchSources = {
   sheet: Pick<CheatSheet, "units" | "traits" | "components" | "recipes" | "radiants" | "artifacts"> | null;
   augments: SetAugment[];
   glossary: Glossary;
+  shorthand?: ItemShorthand;
 };
 
 /** Every entry, in the page's order: units by cost, items, traits, augments by name, then words. */
-export function buildSearchIndex({ sheet, augments, glossary }: SearchSources): SearchEntry[] {
+export function buildSearchIndex({ sheet, augments, glossary, shorthand = {} }: SearchSources): SearchEntry[] {
   const entries: SearchEntry[] = [];
   if (sheet) {
     for (const unit of sheet.units) {
@@ -56,16 +62,16 @@ export function buildSearchIndex({ sheet, augments, glossary }: SearchSources): 
       entries.push(entry);
     };
     for (const part of sheet.components) {
-      add({ ...itemEntry(part, "Component", part.statLine?.length ? part.statLine.join(", ") : shortLine(part.description), []), component: true });
+      add({ ...itemEntry(part, "Component", part.statLine?.length ? part.statLine.join(", ") : shortLine(part.description), [], shorthand), component: true });
     }
     for (const item of sheet.recipes) {
-      const entry = itemEntry(item, item.categoryLabel ?? "Finished item", item.madeFromText ?? shortLine(item.description), item.recipe?.map((p) => p.name) ?? []);
+      const entry = itemEntry(item, item.categoryLabel ?? "Finished item", item.madeFromText ?? shortLine(item.description), item.recipe?.map((p) => p.name) ?? [], shorthand);
       add(item.recipe ? { ...entry, recipe: [item.recipe[0].id, item.recipe[1].id] } : entry);
     }
     for (const item of sheet.radiants) {
-      add(itemEntry(item, item.categoryLabel ?? "Radiant item", shortLine(item.description), item.radiantOf ? [item.radiantOf.name] : []));
+      add(itemEntry(item, item.categoryLabel ?? "Radiant item", shortLine(item.description), item.radiantOf ? [item.radiantOf.name] : [], shorthand));
     }
-    for (const item of sheet.artifacts) add(itemEntry(item, item.categoryLabel ?? "Artifact", shortLine(item.description), []));
+    for (const item of sheet.artifacts) add(itemEntry(item, item.categoryLabel ?? "Artifact", shortLine(item.description), [], shorthand));
     for (const trait of sheet.traits) {
       const text = shortLine(trait.summary) ?? shortLine(trait.steps[0]?.text);
       entries.push({

@@ -8,7 +8,7 @@ import type { SetDetails } from "@/lib/sets/lookup";
 import { buildSearchIndex } from "@/lib/search/build";
 import { lessonForWord, lessonTermIndex, termKey, withLessonLinks } from "@/lib/search/lesson-links";
 import { editDistance, entryAnchor, iconUrl, normalize, prepare, search, shortLine, toPayload, type SearchEntry } from "@/lib/search/match";
-import { cheatSheetReference, setAugments } from "@/lib/search/server";
+import { cheatSheetReference, itemShorthand, setAugments } from "@/lib/search/server";
 
 const entry = (c: SearchEntry["c"], name: string, more: Partial<SearchEntry> = {}): SearchEntry => ({ c, id: name, name, meta: "", ...more });
 
@@ -32,6 +32,35 @@ describe("search matching", () => {
     expect(normalize("  Hunter's  Long-blade ")).toBe("hunters long blade");
     expect(normalize("Ka'Zo")).toBe("kazo");
     expect(normalize("Café")).toBe("cafe");
+    // Abbreviation dots go; a dot in a number or at a sentence's end stays a break.
+    expect(normalize("B.F. Sword")).toBe("bf sword");
+    expect(normalize("Dr. Ombrix")).toBe("dr ombrix");
+    expect(normalize("gains 1.5 mana")).toBe("gains 1 5 mana");
+  });
+
+  it("knows shorthand: listed shorthand first, then initials, ahead of names that merely contain the letters", () => {
+    const index = prepare([
+      entry("item", "Q.R. Blade", {}),
+      entry("item", "Glowing Spire", {}),
+      entry("item", "Giant Shell", { also: ["gs"] }),
+      entry("item", "Gilded Stoneplate Gauntlet", {}),
+      entry("item", "Thief's Gems", {}),
+      entry("unit", "Gus", {}),
+      entry("unit", "Gsandor", {}),
+      entry("trait", "Giant Spirit", {}),
+      entry("item", "Gale Sigil Emblem", { icon: { kind: "item", url: null, category: "emblem" } }),
+    ]);
+    const hits = (q: string) => search(index, q, "all").hits.map((h) => h.name);
+    expect(hits("qr")[0]).toBe("Q.R. Blade");
+    expect(hits("q.r. blade")[0]).toBe("Q.R. Blade");
+    expect(hits("qr blade")[0]).toBe("Q.R. Blade");
+    // Listed shorthand first; then a name that starts with the letters; then items with those initials.
+    expect(hits("gs").slice(0, 3)).toEqual(["Giant Shell", "Gsandor", "Glowing Spire"]);
+    // Emblems and other special items have no initials.
+    expect(hits("gse")).toEqual([]);
+    // Initials are an item's only: a trait or unit with the same letters is not found by them.
+    expect(hits("gs")).not.toContain("Giant Spirit");
+    expect(hits("gsg")).toEqual(["Gilded Stoneplate Gauntlet"]);
   });
 
   it("matches a prefix, a word inside a name and a part of a word", () => {
@@ -116,6 +145,29 @@ describe("index building", () => {
     }
     const json = JSON.stringify(payload);
     console.info(`search index: ${index.length} entries, ${json.length} bytes, ${gzipSync(json).length} gzipped`);
+  });
+
+  it("finds every item by its shorthand, its initials and its name without dots, over the real set", () => {
+    const setNumber = currentSetNumber();
+    const lookup = getSetLookup(setNumber);
+    const sheet = lookup ? toCheatSheet(lookup) : null;
+    if (!lookup || !sheet) return;
+    const { search: payload } = cheatSheetReference(setNumber, lookup, sheet, getGlossary());
+    const index = prepare(payload.entries);
+    const items = index.filter((p) => p.entry.c === "item");
+    const top = (q: string) => search(index, q, "all").hits[0];
+    // Every listed shorthand names an item of this set and finds it first.
+    const shorthand = itemShorthand(setNumber);
+    for (const [id, list] of Object.entries(shorthand)) {
+      expect(lookup.item(id), id).toBeTruthy();
+      for (const a of list) expect(top(a)?.id, a).toBe(id);
+    }
+    for (const p of items) {
+      // A name written with abbreviation dots is found without them, first.
+      if (/\b[a-z]\./i.test(p.entry.name)) expect(top(p.entry.name.replace(/\./g, ""))?.id, p.entry.name).toBe(p.entry.id);
+      // Initials always list the item, among the first few (items can share initials).
+      if (p.initials) expect(search(index, p.initials, "item").hits.map((h) => h.id), p.entry.name).toContain(p.entry.id);
+    }
   });
 
   it("keeps only the set's augment pool, one per name, never the examples' avoid list", () => {

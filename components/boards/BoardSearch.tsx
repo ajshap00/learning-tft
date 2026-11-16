@@ -64,20 +64,22 @@ export function BoardSearch({ filters, pool, noun, onChange }: { filters: Filter
   const expanded = showing && options.length > 0;
   // Names the text matches that are already picked, so the empty list can say so instead of "no unit called".
   const alreadyPicked = showing && options.length === 0 ? PICK_KEYS.flatMap((kind) => suggest(pool, filters.q, { unit: [], trait: [] })[kind]).map((s) => s.name) : [];
+  // The list shows only with something in it: with no suggestion it would cover the page's own "No boards match" (audit B-12).
+  const popupShown = showing && (options.length > 0 || alreadyPicked.length > 0);
 
   useEffect(() => {
-    if (!showing) return;
+    if (!popupShown) return;
     const outside = (e: PointerEvent) => {
       if (!box.current?.contains(e.target as Node)) setOpen(false);
     };
     document.addEventListener("pointerdown", outside);
     return () => document.removeEventListener("pointerdown", outside);
-  }, [showing]);
+  }, [popupShown]);
   // On opening, scroll the page just enough for the whole list to show (on a phone the bar starts low on the
   // screen), at most until the bar reaches its sticky place at the top.
   useEffect(() => {
     const el = popup.current;
-    if (!showing || !el) return;
+    if (!popupShown || !el) return;
     const view = window.visualViewport?.height ?? window.innerHeight;
     const barTop = (el.offsetParent as HTMLElement | null)?.getBoundingClientRect().top ?? 0;
     // From the layout box, not the drawn one, which is still a little raised and shrunk by its fade-in.
@@ -85,7 +87,7 @@ export function BoardSearch({ filters, pool, noun, onChange }: { filters: Filter
     const by = Math.min(bottom - view + 8, barTop - 8);
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (by > 0) window.scrollBy({ top: by, behavior: calm ? "auto" : "smooth" });
-  }, [showing]);
+  }, [popupShown]);
   useEffect(() => {
     if (expanded && active >= 0) document.getElementById(optionId(active))?.scrollIntoView({ block: "nearest" });
   });
@@ -167,9 +169,9 @@ export function BoardSearch({ filters, pool, noun, onChange }: { filters: Filter
       </label>
       {/* What the list holds, said once it settles (the board count beside the view switch is said too). */}
       <span aria-live="polite" className="sr-only">
-        {showing ? (options.length > 0 ? `${options.length} ${options.length === 1 ? "suggestion" : "suggestions"}` : alreadyPicked.length ? `${alreadyPicked.join(", ")} already picked.` : `No unit or trait called ${typed}.`) : ""}
+        {showing ? (options.length > 0 ? `${options.length} ${options.length === 1 ? "suggestion" : "suggestions"}` : alreadyPicked.length ? `${alreadyPicked.join(", ")} already picked.` : "") : ""}
       </span>
-      {showing && (
+      {popupShown && (
         <div ref={popup} className="absolute inset-x-1.5 top-full z-40 mt-2 max-h-[min(28rem,calc(100dvh-9rem))] overflow-y-auto overscroll-contain rounded-card bg-surface p-1.5 shadow-lift motion-pop sm:right-auto sm:w-[min(30rem,calc(100%-0.75rem))]">
           {options.length > 0 ? (
             <ul id={listId} role="listbox" aria-label="Units and traits on these boards" className="m-0 flex list-none flex-col gap-1 p-0">
@@ -207,15 +209,7 @@ export function BoardSearch({ filters, pool, noun, onChange }: { filters: Filter
             </ul>
           ) : (
             <p aria-hidden="true" className="m-0 px-3 py-2.5 text-base text-ink-muted">
-              {alreadyPicked.length ? (
-                <>
-                  <strong className="font-bold text-ink">{alreadyPicked.join(", ")}</strong> {alreadyPicked.length === 1 ? "is" : "are"} already picked. Remove a chip below to change it.
-                </>
-              ) : (
-                <>
-                  No unit or trait called <strong className="font-bold break-words text-ink">“{typed}”</strong> on these {noun[1]}. The search still looks for it in their names and play styles.
-                </>
-              )}
+              <strong className="font-bold text-ink">{alreadyPicked.join(", ")}</strong> {alreadyPicked.length === 1 ? "is" : "are"} already picked. Remove a chip below to change it.
             </p>
           )}
         </div>

@@ -29,7 +29,7 @@ export type SearchEntry = {
   id: string;
   /** The official name, as the game data or the glossary writes it. */
   name: string;
-  /** Other names that find it (a glossary word's other names). */
+  /** Other names that find it (a glossary word's other names, an item's shorthand from data/sets/<set>/search-aliases.json). */
   also?: string[];
   /** Words that find it at a lower weight (a unit's traits, an item's parts). */
   tags?: string[];
@@ -53,8 +53,10 @@ export type SearchEntry = {
 };
 
 /**
- * Lower case, accents and apostrophes gone, every other run of punctuation a
- * single space: "Unit's Long-Blade" and "units long blade" compare alike.
+ * Lower case, accents, apostrophes and abbreviation dots (a dot after a single
+ * letter) gone, every other run of punctuation a single space: "Unit's
+ * Long-Blade" and "units long blade" compare alike, and so do "B.F. Sword" and
+ * "bf sword". A dot in a number ("1.5") stays a break.
  */
 export function normalize(text: string): string {
   return text
@@ -62,6 +64,7 @@ export function normalize(text: string): string {
     .replace(/[̀-ͯ]/g, "")
     .toLowerCase()
     .replace(/['’`]/g, "")
+    .replace(/(?<![a-z0-9])([a-z])\./g, "$1")
     .replace(/[^a-z0-9+]+/g, " ")
     .trim();
 }
@@ -86,15 +89,26 @@ export type PreparedEntry = {
   also: string[];
   tags: string[];
   text: string;
+  /** A component or finished item named in two or more words, by their first letters ("ie" for "Infinity Edge"), else null. */
+  initials: string | null;
 };
+
+/** Item kinds players shorten to initials: components and finished items ("ie"), not emblems or other special items. */
+function hasInitials(entry: SearchEntry): boolean {
+  if (entry.c !== "item") return false;
+  const kind = entry.icon?.kind === "item" ? entry.icon.category : undefined;
+  return kind === undefined || kind === "part" || kind === "finished";
+}
 
 export function prepare(entries: SearchEntry[]): PreparedEntry[] {
   return entries.map((entry) => {
     const name = normalize(entry.name);
+    const nameWords = name.split(" ");
     return {
       entry,
       name,
-      nameWords: name.split(" "),
+      nameWords,
+      initials: hasInitials(entry) && nameWords.length > 1 ? nameWords.map((w) => w[0]).join("") : null,
       also: (entry.also ?? []).map(normalize),
       tags: (entry.tags ?? []).map(normalize),
       text: normalize(entry.text ?? ""),
@@ -131,11 +145,20 @@ export function editDistance(a: string, b: string, max = 1): number {
 /**
  * A direct match score for one entry (0 = no match). The name counts most,
  * then other names, then tags (a unit's traits), then the short line. A query
- * of several words matches when every word is found somewhere in the entry.
+ * that is exactly another name or shorthand ("bt") ranks just under the exact
+ * name; an item's initials ("ie") just under names that start with the query
+ * (so "ah" still finds a unit named Ah… first) and ahead of everything else.
+ * Listed shorthand beats initials, so two items with the same initials are
+ * settled by the data. A query of several words matches when every word is
+ * found somewhere in the entry.
  */
 export function scoreEntry(p: PreparedEntry, q: string): number {
   if (q === "") return 0;
   const name = nameScore(p.name, q);
+  if (name === 100) return 1000;
+  if (p.also.includes(q)) return 960;
+  if (name >= 90) return name * 10;
+  if (p.initials === q) return 850;
   if (name > 0) return name * 10;
   const also = Math.max(0, ...p.also.map((a) => nameScore(a, q)));
   if (also > 0) return also * 8;

@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BoardCard } from "@/components/boards/BoardCard";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { BoardsBrowser } from "@/components/boards/BoardsBrowser";
+import { BoardsBrowser, type BrowserTab } from "@/components/boards/BoardsBrowser";
+import { versionChange, versionShort } from "@/components/boards/versions";
 import { getRecommendedBoards } from "@/lib/boards";
 import { boardsPage, getMetaDatabase } from "@/lib/boards/database";
 import { STRENGTH_MEANING } from "@/lib/boards/tiers";
@@ -24,8 +24,10 @@ export const metadata: Metadata = { title: "Recommended boards · Learning TFT" 
  * or sent to the browser. No data-source credits (owner,
  * 2026-11-12): one set and patch line (lib/sets currentPatch), and a plain
  * pointer to the big stats sites at the bottom.
- * Fully static: every card is drawn once on the server, and BoardsBrowser
- * reads the search, filters and open board from the address in the browser.
+ * Fully static: the page carries the tiles only; a board's details load
+ * when its panel opens (./data/[id]/route.ts, also static; audit B-17), and
+ * BoardsBrowser reads the search, filters and open board from the address in
+ * the browser.
  */
 export default function BoardsPage() {
   const data = getRecommendedBoards();
@@ -54,21 +56,21 @@ export default function BoardsPage() {
           <BoardsBrowser
             tiles={tiles}
             mains={mains}
-            cards={Object.fromEntries(boards.map((board) => [board.id, <BoardCard key={board.id} board={board} />]))}
             meanings={STRENGTH_MEANING}
             tabs={Object.fromEntries(
               boards
-                .filter((board) => !board.variantOf && board.variants.length > 0)
-                .map((board) => [
-                  board.id,
-                  [
-                    { id: board.id, label: "Main" },
-                    ...board.variants.map((id) => {
-                      const change = byId.get(id)?.variation ?? "";
-                      return { id, label: change.charAt(0).toUpperCase() + change.slice(1), change };
-                    }),
-                  ],
-                ]),
+                .filter((board) => !board.variantOf)
+                .map((board) => {
+                  // Each shown version with its label ("Blossom team") and what it changes from Main: in one line, and in a few words.
+                  const versions = board.variants.flatMap((id) => {
+                    const version = byId.get(id);
+                    const label = version?.variation ?? "";
+                    return version ? [{ id, label: label.charAt(0).toUpperCase() + label.slice(1), change: versionChange(board, version), short: versionShort(board, version) }] : [];
+                  });
+                  const tabs: BrowserTab[] = [{ id: board.id, label: "Main" }, ...versions];
+                  return [board.id, tabs] as const;
+                })
+                .filter(([, versions]) => versions.length > 1),
             )}
           />
         </>
@@ -82,7 +84,7 @@ export default function BoardsPage() {
       )}
 
       <div className="mt-14 flex flex-col gap-3 sm:flex-row">
-        <Button href="/cheat-sheet" size="lg" fullWidth className="sm:w-auto">
+        <Button href="/cheat-sheet" variant="secondary" size="lg" fullWidth className="sm:w-auto">
           Open the cheat sheet
         </Button>
       </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import { HoverCard } from "@/components/game/HoverCard";
 import { UnitInfo } from "@/components/game/InfoCards";
@@ -20,13 +20,15 @@ import { bringIntoView, useOpenEntry } from "./open-entry";
 import { SectionKind } from "./ReferenceTags";
 
 /**
- * The cheat sheet's Traits and Units sections, connected. Each trait tile is a
- * toggle that sets the units' trait filter: while one is picked, only its
- * units show below and the tile links down to them. Picking the same trait
+ * The cheat sheet's Units and Traits sections, connected (Units first, the
+ * lookup players reach for most). Each trait tile is a toggle that sets the
+ * units' trait filter: while one is picked, only its units show in the list
+ * above and the tile links up to them. Picking the same trait
  * again clears it. The Units section has its own filter row (find by name,
  * trait or ability; a trait menu; cost chips), one line saying what is shown,
- * and a button to clear the filters (lib/sets/unit-filter). Trait
- * tiles show their units as portraits; unit tiles show one sharp portrait
+ * and a button to clear the filters (lib/sets/unit-filter). Trait tiles show
+ * their unit counts beside the name, their text clamped to two lines ("Read
+ * more"), and their units as faces with names; unit tiles show one sharp portrait
  * per unit with its name and traits, and its card on hover or focus. The
  * data is built on the server from the set's catalogue. On phones the page
  * would be very long, so the traits after the first few wait behind "Show all"
@@ -60,15 +62,30 @@ export function TraitsAndUnits({
   const shownUnits = filterUnits(units, traits, filter);
   const shownIds = new Set(shownUnits.map((u) => u.id));
   const costs = [...new Set(units.map((u) => u.cost))].sort((a, b) => a - b);
-  const toggle = (id: string) => setFilter((f) => ({ ...f, trait: f.trait === id ? null : id }));
+  // Picking a trait narrows the Units list above the tile; the tile stays where it was on screen, so the page
+  // never jumps under the reader (whether or not the browser anchors scrolling itself).
+  const toggle = (id: string) => {
+    const tile = document.getElementById(traitAnchor(id));
+    const before = tile?.getBoundingClientRect().top;
+    flushSync(() => {
+      // The cost groups open or close at once (no slide), so the tile's place can be measured right away.
+      setTraitJump(true);
+      setFilter((f) => ({ ...f, trait: f.trait === id ? null : id }));
+    });
+    const moved = tile && before !== undefined ? tile.getBoundingClientRect().top - before : 0;
+    if (Math.abs(moved) > 1) window.scrollBy({ top: moved, behavior: "instant" });
+  };
   const [allTraits, setAllTraits] = useState(false);
   // How the last press on a trait's member row was made: a tap on a portrait opens its card instead of picking the trait.
   const memberPointer = useRef("mouse");
   const [openCosts, setOpenCosts] = useState<Set<number>>(() => new Set(costs.slice(0, 1)));
   // The cost group a search result opened (then scrolled to): it opens at once, so the scroll lands right.
   const [jumped, setJumped] = useState<number | null>(null);
+  // A trait tile was just picked or cleared: the groups change at once (see `toggle`).
+  const [traitJump, setTraitJump] = useState(false);
   const flipCost = (cost: number) => {
     setJumped(null);
+    setTraitJump(false);
     setOpenCosts((open) => {
       const next = new Set(open);
       if (!next.delete(cost)) next.add(cost);
@@ -77,6 +94,14 @@ export function TraitsAndUnits({
   };
   // The entry a search result opened, marked until another is opened.
   const [lit, setLit] = useState<string | null>(null);
+  // Trait tiles whose text is shown in full (each starts clamped to two lines).
+  const [openTexts, setOpenTexts] = useState<Set<string>>(() => new Set());
+  const flipText = (id: string) =>
+    setOpenTexts((open) => {
+      const next = new Set(open);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
 
   useOpenEntry((anchor) => {
     const trait = traits.find((t) => traitAnchor(t.id) === anchor);
@@ -84,7 +109,10 @@ export function TraitsAndUnits({
     if (!trait && !unit) return;
     flushSync(() => {
       setLit(anchor);
-      if (trait) setAllTraits(true);
+      if (trait) {
+        setAllTraits(true);
+        setOpenTexts((open) => (open.has(trait.id) ? open : new Set([...open, trait.id])));
+      }
       if (unit) {
         // A unit the filters hide comes back into the list first.
         if (!shownIds.has(unit.id)) setFilter(NO_UNIT_FILTER);
@@ -97,120 +125,6 @@ export function TraitsAndUnits({
 
   return (
     <>
-      <section id="traits" aria-labelledby="traits-heading" className="mt-16 scroll-mt-20">
-        <SectionHeading
-          id="traits-heading"
-          title="Traits"
-          aside={aside}
-          eyebrow={<SectionKind kind="tool" />}
-          intro="A trait switches on when enough different units that share it are on your board. The numbers are how many units it takes: the first switches it on, later ones make it stronger. Two copies of the same unit count once. Pick a trait to show only its units below."
-        />
-        {learn?.traits}
-        <ul className="mt-5 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
-          {traits.map((trait, index) => {
-            const on = trait.id === picked;
-            const tiers = stepTiers(trait);
-            const traitUnits = trait.unitIds.map((id) => byId.get(id)).filter((u): u is UnitView => Boolean(u));
-            return (
-              <li
-                key={trait.id}
-                id={traitAnchor(trait.id)}
-                className={`relative scroll-mt-20 rounded-card p-4 shadow-card transition-colors duration-150 ${
-                  on || lit === traitAnchor(trait.id) ? "bg-raised ring-2 ring-accent" : "bg-surface hover:bg-raised"
-                } ${!allTraits && !on && index >= PHONE_TRAITS ? "hidden sm:block" : ""}`}
-              >
-                <div className="flex items-center gap-3">
-                  <TraitHex tier="inactive" iconUrl={trait.iconUrl} size={30} />
-                  <h3 className="min-w-0 flex-1 text-xl">
-                    {/* The whole tile is this button's click area (the ::after layer). */}
-                    <button
-                      type="button"
-                      aria-pressed={on}
-                      onClick={() => toggle(trait.id)}
-                      className="min-h-12 cursor-pointer text-left after:absolute after:inset-0 after:rounded-card after:content-['']"
-                    >
-                      {trait.name}
-                    </button>
-                  </h3>
-                  {on && (
-                    <a
-                      href="#units"
-                      className="relative z-10 inline-flex min-h-11 shrink-0 items-center gap-1 rounded-control px-2 text-sm font-bold text-accent underline underline-offset-2 hover:text-ink"
-                    >
-                      See its {unitCount(shownUnits.length)}
-                      <span aria-hidden="true">↓</span>
-                    </a>
-                  )}
-                </div>
-                {trait.steps.length === 0 && (
-                  <p className="m-0 mt-2 flex flex-wrap items-center gap-1">
-                    <span className="sr-only">
-                      Steps: {trait.breakpoints.map((n, i) => `${unitCount(n)} ${TIER_WORD[tiers[i]]}`).join(", ")}
-                    </span>
-                    {trait.breakpoints.map((n, i) => (
-                      <StepHex key={n} units={n} tier={tiers[i]} size={22} />
-                    ))}
-                  </p>
-                )}
-                {trait.summary && <p className="mt-2 text-sm leading-snug text-ink-muted">{trait.summary}</p>}
-                {trait.steps.length > 0 && (
-                  <ul className="m-0 mt-2 list-none space-y-1.5 p-0 text-sm leading-snug">
-                    {trait.steps.map((step, i) => {
-                      const at = trait.breakpoints.indexOf(step.units);
-                      return (
-                        <li key={`${step.units}-${i}`} className="flex items-start gap-2">
-                          <StepHex units={step.units} tier={tiers[at] ?? tiers[0] ?? "bronze"} size={20} />
-                          <span className="text-ink-muted">
-                            <span className="sr-only">
-                              {unitCount(step.units)}, {TIER_WORD[tiers[at] ?? tiers[0] ?? "bronze"]}:{" "}
-                            </span>
-                            {step.text}
-                          </span>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-                <ul
-                  aria-label={`Units with ${trait.name}`}
-                  onPointerDownCapture={(event) => {
-                    memberPointer.current = event.pointerType;
-                  }}
-                  onClick={(event) => {
-                    const member = (event.target as Element).closest("li");
-                    if (memberPointer.current !== "mouse" && member?.parentElement === event.currentTarget) return;
-                    toggle(trait.id);
-                  }}
-                  className="relative z-10 m-0 mt-3 flex cursor-pointer list-none flex-wrap gap-2 border-t border-line p-0 pt-3"
-                >
-                  {/* Not Tab stops: the names are in the sr-only text, and the unit tiles below take focus. */}
-                  {traitUnits.map((unit) => {
-                    // A unit that has the trait only in one of its forms is named by that form ("Name (Form)").
-                    const name = memberName(unit, trait.id);
-                    return (
-                      <li key={unit.id} title={name}>
-                        <UnitPortrait unit={unit} sizes="32px" quality={75} edge keyboard={false} className="size-8 rounded-full" />
-                        <span className="sr-only">{name}</span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </li>
-            );
-          })}
-        </ul>
-        {traits.length > PHONE_TRAITS && (
-          <button
-            type="button"
-            onClick={() => setAllTraits((v) => !v)}
-            aria-expanded={allTraits}
-            className="mt-3 min-h-12 cursor-pointer rounded-control bg-surface px-4 text-base font-bold text-ink shadow-card hover:bg-raised sm:hidden"
-          >
-            {allTraits ? "Show fewer traits" : `Show all ${traits.length} traits`}
-          </button>
-        )}
-      </section>
-
       <section id="units" aria-labelledby="units-heading" className="mt-16 scroll-mt-20">
         <SectionHeading
           id="units-heading"
@@ -332,7 +246,7 @@ export function TraitsAndUnits({
                 )}
               </div>
               {/* Phones fold each cost group open and shut; from sm every group shows. */}
-              <Collapse open={open} openFrom="sm" instant={jumped === cost} id={`units-cost-${cost}`} className="pt-3">
+              <Collapse open={open} openFrom="sm" instant={jumped === cost || traitJump} id={`units-cost-${cost}`} className="pt-3">
                 <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0 sm:grid-cols-4 sm:gap-3 md:grid-cols-5 lg:grid-cols-6">
                   {group.map((unit) => {
                     const marked = lit === unitAnchor(unit.id);
@@ -364,6 +278,179 @@ export function TraitsAndUnits({
           );
         })}
       </section>
+      <section id="traits" aria-labelledby="traits-heading" className="mt-16 scroll-mt-20">
+        <SectionHeading
+          id="traits-heading"
+          title="Traits"
+          aside={aside}
+          eyebrow={<SectionKind kind="tool" />}
+          intro="A trait switches on when enough different units that share it are on your board. The numbers are how many units it takes: the first switches it on, later ones make it stronger. Two copies of the same unit count once. Pick a trait to show only its units in the list above."
+        />
+        {learn?.traits}
+        <ul className="mt-5 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
+          {traits.map((trait, index) => {
+            const on = trait.id === picked;
+            const tiers = stepTiers(trait);
+            const traitUnits = trait.unitIds.map((id) => byId.get(id)).filter((u): u is UnitView => Boolean(u));
+            return (
+              <li
+                key={trait.id}
+                id={traitAnchor(trait.id)}
+                className={`relative scroll-mt-20 rounded-card p-4 shadow-card transition-colors duration-150 ${
+                  on || lit === traitAnchor(trait.id) ? "bg-raised ring-2 ring-accent" : "bg-surface hover:bg-raised"
+                } ${!allTraits && !on && index >= PHONE_TRAITS ? "hidden sm:block" : ""}`}
+              >
+                <div className="flex items-center gap-3">
+                  <TraitHex tier="inactive" iconUrl={trait.iconUrl} size={30} />
+                  <h3 className="min-w-0 flex-1 text-xl">
+                    {/* The whole tile is this button's click area (the ::after layer). */}
+                    <button
+                      type="button"
+                      aria-pressed={on}
+                      onClick={() => toggle(trait.id)}
+                      className="min-h-12 cursor-pointer text-left after:absolute after:inset-0 after:rounded-card after:content-['']"
+                    >
+                      {trait.name}
+                    </button>
+                  </h3>
+                  {/* How many units each step takes, always in view beside the name; what each step gives is in the text below. */}
+                  <p className="m-0 flex shrink-0 flex-wrap items-center justify-end gap-1">
+                    <span className="sr-only">
+                      Steps: {trait.breakpoints.map((n, i) => `${unitCount(n)} ${TIER_WORD[tiers[i]]}`).join(", ")}
+                    </span>
+                    {trait.breakpoints.map((n, i) => (
+                      <StepHex key={n} units={n} tier={tiers[i]} size={22} />
+                    ))}
+                  </p>
+                </div>
+                {(trait.summary || trait.steps.length > 0) && (
+                  <TraitText
+                    id={`${traitAnchor(trait.id)}-text`}
+                    name={trait.name}
+                    open={openTexts.has(trait.id)}
+                    onToggle={() => flipText(trait.id)}
+                  >
+                    {trait.summary && <p className="m-0 text-ink-muted">{trait.summary}</p>}
+                    {trait.steps.length > 0 && (
+                      <ul className={`m-0 list-none space-y-1.5 p-0 ${trait.summary ? "mt-2" : ""}`}>
+                        {trait.steps.map((step, i) => {
+                          const at = trait.breakpoints.indexOf(step.units);
+                          return (
+                            <li key={`${step.units}-${i}`} className="flex items-start gap-2">
+                              <StepHex units={step.units} tier={tiers[at] ?? tiers[0] ?? "bronze"} size={20} />
+                              <span className="text-ink-muted">
+                                <span className="sr-only">
+                                  {unitCount(step.units)}, {TIER_WORD[tiers[at] ?? tiers[0] ?? "bronze"]}:{" "}
+                                </span>
+                                {step.text}
+                              </span>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    )}
+                  </TraitText>
+                )}
+                <ul
+                  aria-label={`Units with ${trait.name}`}
+                  onPointerDownCapture={(event) => {
+                    memberPointer.current = event.pointerType;
+                  }}
+                  onClick={(event) => {
+                    // A tap on a face opens that unit's card; anywhere else on the row picks the trait.
+                    if (memberPointer.current !== "mouse" && (event.target as Element).closest("[data-face]")) return;
+                    toggle(trait.id);
+                  }}
+                  className="relative z-10 m-0 mt-1 flex cursor-pointer list-none flex-wrap gap-x-3 gap-y-1.5 border-t border-line p-0 pt-3 text-sm text-ink-muted"
+                >
+                  {/* Faces with their names written out (a phone can't hover for them). Not Tab stops: the unit tiles above take focus. */}
+                  {traitUnits.map((unit) => (
+                    <li key={unit.id} className="flex items-center gap-1.5">
+                      <span data-face className="flex">
+                        <UnitPortrait unit={unit} sizes="24px" quality={75} edge keyboard={false} className="size-6 rounded-full" />
+                      </span>
+                      {/* A unit that has the trait only in one of its forms is named by that form ("Name (Form)"). */}
+                      {memberName(unit, trait.id)}
+                    </li>
+                  ))}
+                </ul>
+                {on && (
+                  <a
+                    href="#units"
+                    className="relative z-10 -mx-2 mt-1 inline-flex min-h-11 items-center gap-1 rounded-control px-2 text-sm font-bold text-accent underline underline-offset-2 hover:text-ink"
+                  >
+                    See its {unitCount(shownUnits.length)}
+                    <span aria-hidden="true">↑</span>
+                  </a>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        {traits.length > PHONE_TRAITS && (
+          <button
+            type="button"
+            onClick={() => setAllTraits((v) => !v)}
+            aria-expanded={allTraits}
+            className="mt-3 min-h-12 cursor-pointer rounded-control bg-surface px-4 text-base font-bold text-ink shadow-card hover:bg-raised sm:hidden"
+          >
+            {allTraits ? "Show fewer traits" : `Show all ${traits.length} traits`}
+          </button>
+        )}
+      </section>
+
     </>
   );
 }
+
+/**
+ * A trait tile's text (its summary and what each step gives), clamped to two
+ * lines with a fade until "Read more" shows it all. The button shows only when
+ * the text runs past two lines. The clipped text stays in the page for screen
+ * readers. Sits above the tile's whole-tile button (z-10), so pressing it
+ * never picks the trait.
+ */
+function TraitText({ id, name, open, onToggle, children }: { id: string; name: string; open: boolean; onToggle: () => void; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  // Until measured, assume it runs long (most do), so the server and first paint agree.
+  const [long, setLong] = useState(true);
+  useLayoutEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const measure = () => setLong(el.scrollHeight > TWO_LINES_PX(el) + 1);
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(el);
+    return () => watch.disconnect();
+  }, []);
+  const clamped = long && !open;
+  return (
+    <div className="mt-2 text-sm leading-snug">
+      <div
+        ref={box}
+        id={id}
+        className={clamped ? "overflow-hidden [mask-image:linear-gradient(to_bottom,black_calc(100%-0.9em),transparent)]" : ""}
+        style={clamped ? { maxHeight: TWO_LINES } : undefined}
+      >
+        {children}
+      </div>
+      {long && (
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={id}
+          onClick={onToggle}
+          className="relative z-10 -mx-2 inline-flex min-h-11 cursor-pointer items-center rounded-control px-2 text-sm font-bold text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink"
+        >
+          {open ? "Show less" : "Read more"}
+          <span className="sr-only"> about {name}</span>
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Two lines of the tile's text (14px at 1.375 line height). */
+const TWO_LINES = "calc(2 * 1.375em)";
+const TWO_LINES_PX = (el: HTMLElement) => 2 * 1.375 * parseFloat(getComputedStyle(el).fontSize);
+

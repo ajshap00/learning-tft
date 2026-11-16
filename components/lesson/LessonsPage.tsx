@@ -1,4 +1,5 @@
 import { HubLinks } from "@/components/hub/HubLinks";
+import { lookOf } from "@/components/hub/looks";
 import { Container } from "@/components/ui/Container";
 import { countWord, listWords } from "@/lib/format";
 import { TRACK_IDS, getLessons, getTrack, type TrackId } from "@/lib/lessons";
@@ -26,17 +27,33 @@ export function levelsLine(tracks: Pick<TrackBoard, "level">[]): string {
  * lane in course order. `/lessons`
  * (the canonical page every "all lessons" link uses) and each track URL
  * render the same page; the track in the URL is the current one until it is
- * finished, and `/lessons` starts at the first. `finalQuiz` puts a tile at
- * the end of a track's lane, after its last lesson.
+ * finished, and `/lessons` starts at the first. A track URL (`trackPage`)
+ * heads the page with its level and title ("Advanced: Make the right call")
+ * and, for a level that builds on others, what to finish first. `finalQuiz`
+ * puts a tile at the end of a track's lane, after its last lesson.
  */
-export function LessonsPage({ trackId = TRACK_IDS[0], finalQuiz }: { trackId?: TrackId; finalQuiz?: TrackSlots }) {
+export function LessonsPage({ trackId = TRACK_IDS[0], trackPage = false, finalQuiz }: { trackId?: TrackId; trackPage?: boolean; finalQuiz?: TrackSlots }) {
   const tracks = trackBoards();
+  const track = trackPage ? tracks.find((t) => t.id === trackId) : undefined;
   return (
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
-      <h1 className="font-display text-5xl font-normal tracking-normal sm:text-6xl">Lessons</h1>
-      <p className="mt-3 max-w-prose text-lg text-ink-muted">
-        {levelsLine(tracks)} Each level builds on the one before, so start with {tracks[0].level}.
-      </p>
+      {track ? (
+        <>
+          <h1 className="font-display text-4xl font-normal tracking-normal text-balance sm:text-6xl">
+            <span className={lookOf(tracks.indexOf(track)).text}>{track.level}:</span> {track.title}
+          </h1>
+          <p className="mt-3 max-w-prose text-lg text-ink-muted">
+            {track.needs ?? `${levelsLine(tracks)} Each level builds on the one before, and this is where it starts.`}
+          </p>
+        </>
+      ) : (
+        <>
+          <h1 className="font-display text-5xl font-normal tracking-normal sm:text-6xl">Lessons</h1>
+          <p className="mt-3 max-w-prose text-lg text-ink-muted">
+            {levelsLine(tracks)} Each level builds on the one before, so start with {tracks[0].level}.
+          </p>
+        </>
+      )}
       <LessonIndexBoard tracks={tracks} trackId={trackId} finalQuiz={finalQuiz} />
 
       {/* Two ways to keep going besides the lessons. */}

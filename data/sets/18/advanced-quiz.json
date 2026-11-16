@@ -841,7 +841,7 @@
       "prompt": "Your next opponent's damage came down the left side of your board last time, and {{unit:DA_18_Sivir}} fell first. What do you change?",
       "context": "Round 5-1. {{unit:DA_18_Sivir}}, your main carry, stands in the back-left corner, with your sturdiest tank {{unit:DA_Amumu18}} in front of it.",
       "options": [
-        { "id": "move", "text": "Swap {{unit:DA_18_Sivir}} with {{unit:DA_KogMaw18_AD}} in the back-right corner and keep {{unit:DA_Amumu18}} in the left side's path", "note": "The carry gets time to fight away from the damage, and the tank still takes it." },
+        { "id": "move", "text": "Move {{unit:DA_18_Sivir}} to the empty back-right corner and keep {{unit:DA_Amumu18}} in the left side's path", "note": "The carry gets time to fight away from the damage, and the tank still takes it." },
         { "id": "same", "text": "Leave the board as it is", "note": "You know where their damage comes from; leaving the carry in its path invites the same result." },
         { "id": "front", "text": "Put {{unit:DA_18_Sivir}} in the front row to hit back sooner", "note": "A back-line carry in front takes the first hits and falls even sooner." }
       ],
@@ -1015,10 +1015,10 @@
         { "unitId": "DA_18_Ivern", "stars": 1, "itemIds": ["DA_SpearOfShojin", "DA_AdaptiveHelm"] },
         { "unitId": "DA_18_Alune", "stars": 2, "itemIds": ["DA_BlueBuff", "DA_ArchangelsStaff", "DA_JeweledGauntlet"] }
       ],
-      "prompt": "Your next opponent has no units that jump. Their damage comes from a carry in the corner facing your right side, and last time it broke through {{unit:DA_Taric18}} and then {{unit:DA_18_Alune}}. What do you change?",
+      "prompt": "Your next opponent has no units that jump. Their damage comes from a carry in the corner facing your right side, and last time it broke through {{unit:DA_Sentinel18}} and then {{unit:DA_18_Alune}}. What do you change?",
       "context": "Round 5-5, four players left, low health. Your board is capped at level 9 and your gold is nearly spent.",
       "options": [
-        { "id": "shift", "text": "Swap {{unit:DA_Sentinel18}} into the right end of your front row, and {{unit:DA_18_Alune}} into the left corner", "note": "Your toughest tank now stands in their carry's path, and your carry is as far from it as it can be." },
+        { "id": "shift", "text": "Keep {{unit:DA_Sentinel18}} on the right of your front row, and move {{unit:DA_18_Alune}} into the left corner", "note": "Your toughest tank still stands in their carry's path, and your carry is now as far from it as it can be." },
         { "id": "beside", "text": "Swap {{unit:DA_18_Alune}} and {{unit:DA_18_Ivern}}, so {{unit:DA_18_Ivern}} takes the corner beside your carry", "note": "Their damage comes from one side, and both units would still stand on it, so your carry stays in its path." },
         { "id": "front", "text": "Move {{unit:DA_18_Alune}} to the right end of your front row, to reach their carry sooner", "note": "Units mostly attack the nearest enemy, so a back-line carry in front takes the first hits from their whole board, not just their carry." }
       ],

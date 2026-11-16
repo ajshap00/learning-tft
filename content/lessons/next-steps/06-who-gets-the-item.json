@@ -1,6 +1,6 @@
 {
   "id": "who-gets-the-item",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
+  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Item roles, recipes, stage damage (lossRiseStage 3) and checks vs set data and rules.json." },
   "track": "next-steps",
   "order": 6,
   "title": "Who gets the item?",

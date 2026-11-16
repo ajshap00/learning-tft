@@ -1,6 +1,6 @@
 {
   "lessonId": "augments",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
+  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "r1-r3 cards vs augmentPool tiers and rounds; XP to level 8 and stage damage vs levelling.json and rules.json." },
   "track": "next-steps",
   "replays": [
     {

@@ -143,8 +143,18 @@ export type Layout = {
  * - "split": one tank stands in front of the carry's flank and the rest of the front line holds the far side.
  */
 export type FrontShape = "wall" | "lone" | "split";
-/** Where a ranged carry starts: the back corner, or a step in from it. */
-export type CarrySpot = "corner" | "inner";
+/**
+ * Where the carry starts. A ranged carry: "corner" (the back corner) or "inner" (a step in from it). A melee carry stands
+ * in the second row behind its front line unless the board's intent holds it back: "held-back" (the third row on the
+ * carry side) or "back-corner" (the back corner on the carry side). Only a board's intent gives the last two.
+ */
+export type CarrySpot = "corner" | "inner" | "held-back" | "back-corner";
+/** The carry spots that hold a melee carry back from the second row (a board's intent only). */
+const MELEE_HELD_ROW: Partial<Record<CarrySpot, number>> = { "held-back": LAYOUT_ROWS.third, "back-corner": LAYOUT_ROWS.back };
+/** The row a melee carry starts in: the board's intent when it holds the carry back, the third row behind a lone front, else the second row. */
+export function meleeCarryRow(formation: Pick<Formation, "front" | "carrySpot"> | undefined): number {
+  return (formation && MELEE_HELD_ROW[formation.carrySpot]) ?? (formation?.front === "lone" ? LAYOUT_ROWS.third : LAYOUT_ROWS.second);
+}
 /** How the back line is shared out: the carry with a partner beside it, or everyone spread with gaps. Null: the score decides. */
 export type BacklineShape = "corner-pair" | "spread";
 /**
@@ -524,6 +534,9 @@ function read(units: readonly LayoutUnit[], options: LayoutOptions): Reading {
   // A melee carry on a lone front waits in the third row on the carry side with the rest of the team: no tank stands in
   // front of a second-row flank hex there, so the carry would be nearer some enemies than the anchor and take the opening hits.
   if (carryKind === "melee" && formation.front === "lone") carrySpots = [[2, 0], [2, 1], [2, 2]];
+  // A board's intent may hold a melee carry back: the third row on the carry side, or the back corner there.
+  if (carryKind === "melee" && formation.carrySpot === "held-back") carrySpots = [[2, 0], [2, 1], [2, 2]];
+  if (carryKind === "melee" && formation.carrySpot === "back-corner") carrySpots = [[3, 0]];
   return { units, side, carry, parts, secondary, wish, reach, line, frontFighters, carrySpots, coverOptions, worthyCover, carryKind, formation, anchor };
 }
 
@@ -951,9 +964,10 @@ export function checkLayout(units: readonly LayoutUnit[], layout: Layout, level?
     if (carry.reason === "FRONT_CARRY" && units[carry.index]?.job !== "tank") say(`the carry ${carry.unitId} leads from the front but is not a tank`);
     const s = sideOf(carry.col);
     if (s !== null && s !== layout.side) say(`the carry ${carry.unitId} is on the far half, not the carry side (${layout.side})`);
-    // A melee carry stands in the second row, behind its front line; on a lone front it waits in the third row with the rest.
-    const meleeRow = layout.formation?.front === "lone" ? LAYOUT_ROWS.third : LAYOUT_ROWS.second;
-    if (carry.reason === "SECOND_MELEE_CARRY" && carry.row !== meleeRow) say(`the melee carry ${carry.unitId} is not in the ${meleeRow === LAYOUT_ROWS.second ? "second" : "third"} row`);
+    // A melee carry stands in the second row, behind its front line; on a lone front it waits in the third row with the rest;
+    // a board's intent may hold it back to the third row or the back corner (`meleeCarryRow`).
+    const meleeRow = meleeCarryRow(layout.formation);
+    if (carry.reason === "SECOND_MELEE_CARRY" && carry.row !== meleeRow) say(`the melee carry ${carry.unitId} is not in the ${["front", "second", "third", "back"][meleeRow]} row`);
   }
   // A tank that is the carry itself stands as the carry does; any other tank holds the front.
   const tanks = layout.placements.filter((p) => units[p.index]?.job === "tank" && p.unitId !== layout.carryId);
@@ -1018,7 +1032,7 @@ export function reviewLayout(units: readonly LayoutUnit[], layout: Layout): Revi
     const role = roles[p.index];
     if (carry && roles[carry.index] === "back" && u.job === "tank" && p !== carry && p.row >= LAYOUT_ROWS.third && hexesTouch(p, carry)) flags.push({ code: "TANK_BY_CARRY", unitId: p.unitId, note: "a tank beside the carry in the back" });
     if (role === "line" && p !== carry && p.row >= farRow(layout)) flags.push({ code: "LINE_IN_BACK", unitId: p.unitId, note: "a front-line unit in the back rows" });
-    if ((role === "fighter" && !u.ranged) && p.row >= farRow(layout)) flags.push({ code: "MELEE_FAR", unitId: p.unitId, note: "a melee unit behind the second row" });
+    if ((role === "fighter" && !u.ranged) && p.row >= farRow(layout) && !(p === carry && p.row <= meleeCarryRow(layout.formation))) flags.push({ code: "MELEE_FAR", unitId: p.unitId, note: "a melee unit behind the second row" });
     const short = toEnemyFront(p) - rangeOf(u);
     if (u.ranged && role !== "leap" && ((p === carry && short > 0) || (isSecondary(u) && short > 1))) flags.push({ code: "OUT_OF_RANGE", unitId: p.unitId, note: `range ${rangeOf(u)} from row ${p.row}: it walks before it hits` });
     if (positionWish(u) === "together" && gainAt(units, p.index, p, taken) === 0) flags.push({ code: "ADJACENCY_UNUSED", unitId: p.unitId, note: "no neighbor gains from its adjacency bonus" });

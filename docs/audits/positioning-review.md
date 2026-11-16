@@ -31,7 +31,7 @@ This file is internal. Source names appear only here and in `docs/rules/position
 
 ## Unresolved disagreements (kept on our side)
 
-- **Brambleback's start** (`da-brambleback18`): the example starts it in a back corner; we keep it in the third row on the carry side, two steps from the fight.
+- **Brambleback's start** (`da-brambleback18`): settled 2026-11-16 (owner): a board intent (`carrySpot: back-corner`) now starts it in the carry-side back corner, out of the opening attacks; its leap at the next target after each takedown carries it in.
 - **Attack-damage Nidalee** (`da-18-sivir`, `da-18-aphelios-2`; also `da-18-sivir-2`): examples start the melee cougar on the carry-side edge further back, like a leaper. Our data gives her no leap (her line only says she turns into a melee assassin), so she stands as a fighter. On `da-18-sivir-2` the lone-front rule now puts her on the carry-side edge of the third row anyway.
 - **Caitlyn's back line** (`da-18-caitlyn`): the example packs three ranged units in the corner; our intent keeps them spread against splash.
 - **Anchor column**: several examples set the lone anchor one hex toward the carry side; we keep the middle (the shape's definition).
@@ -50,7 +50,7 @@ Carry Brambleback; main tank Krug. Formation: lone front, carry spot corner, bac
 - What changed: Second line moved from the second row off the anchor's sides to the third row behind it (engine change, all lone boards). Brambleback (the melee carry), Elder Dragon and Gnar wait in the third row too; Brambleback on the carry-side edge.
 - Evidence: Verified example (TFT Academy, exact board, patch 18.6)
 - Confidence: High on the front; medium on Brambleback's spot.
-- Disagreements: The example starts Brambleback in a back corner; we keep it in the third row, two steps from the fight (its leap passive needs it fighting early). Guide text: Group Hug's clump (augment only) and Taric's pairing (a trait drag) are not placements.
+- Disagreements: Settled 2026-11-16 (owner): a board intent (`carrySpot: back-corner`) starts Brambleback in the carry-side back corner, as the example does; its leap at the next target after each takedown carries it into the fight. Guide text: Group Hug's clump (augment only) and Taric's pairing (a trait drag) are not placements.
 - Rendered rows (left to right, as the player sees their board):
   - Front row: Krug.
   - Second row: Murkwolf.
@@ -130,7 +130,7 @@ Carry Master Yi; main tank Vi. Formation: split front, carry spot corner, back l
 - What changed: None.
 - Evidence: Verified example (TFT Academy, exact board, patch 18.6)
 - Confidence: High on the front.
-- Disagreements: The example keeps Master Yi a row deeper; our rule keeps a melee carry in the second row.
+- Disagreements: Settled 2026-11-16 (owner): a board intent (`carrySpot: held-back`) starts Master Yi in the third row; his burst of speed on each takedown carries him in.
 - Rendered rows (left to right, as the player sees their board):
   - Front row: Vi, Yorick, Sett, Krug.
   - Second row: Master Yi.
@@ -562,7 +562,7 @@ Carry Morgana; main tank Sentinel. Formation: wall front, carry spot corner, bac
 - What changed: None.
 - Evidence: Verified example (TFT Academy, exact board, patch 18.6)
 - Confidence: High.
-- Disagreements: The earlier Question (the carry-side back corner empty) is settled: the example leaves it empty too. The example keeps Morgana a row deeper; we keep her in the second row (range 2 reaches the front from there).
+- Disagreements: The earlier Question (the carry-side back corner empty) is settled: the example leaves it empty too. Settled 2026-11-16 (owner): a board intent (`carrySpot: held-back`) starts Morgana a row deeper, so the enemy bunches on the front line before her blast and zone arrive.
 - Rendered rows (left to right, as the player sees their board):
   - Front row: Sentinel, Taric, Hecarim.
   - Second row: Morgana, Brambleback, Diana.

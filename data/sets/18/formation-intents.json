@@ -7,7 +7,7 @@
   },
   "patch": "18.6",
   "checkedOn": "2026-11-16",
-  "_note": "Per-board formation intents, only where the general rules in lib/boards/positioning.ts (formationOf) would build a different shape than the board wants. Each entry says the shape in words (front: wall | lone | split; carrySpot: corner | inner; backline: corner-pair | spread) and why, from the units' own abilities and items. The engine turns the words into hexes by its own rules (docs/rules/positioning.md, \"Formation intents\"). No coordinate, row or column is ever stored here.",
+  "_note": "Per-board formation intents, only where the general rules in lib/boards/positioning.ts (formationOf) would build a different shape than the board wants. Each entry says the shape in words (front: wall | lone | split; carrySpot: corner | inner for a ranged carry, held-back | back-corner to hold a melee carry back; backline: corner-pair | spread) and why, from the units' own abilities and items. The engine turns the words into hexes by its own rules (docs/rules/positioning.md, \"Formation intents\"). No coordinate, row or column is ever stored here.",
   "intents": {
     "da-karma18": {
       "front": "lone",
@@ -53,6 +53,22 @@
     "da-18-warwick": {
       "front": "split",
       "reason": "Warwick fights up close and heals from what he bites, so he wants a lane of his own. Malphite opens that lane in front of Warwick's side, where his shield bursts on the enemies Warwick is fighting, while Krug and Rek'Sai hold the far side."
+    },
+    "da-brambleback18": {
+      "carrySpot": "back-corner",
+      "reason": "Brambleback leaps at a new target each time its target dies, so its work starts once the fight is under way, not in the opening seconds. Starting in the back corner on the carry side keeps it out of reach of the enemy's first attacks and spells while Krug holds the middle alone; its leaps then carry it into the fight."
+    },
+    "da-18-morgana": {
+      "carrySpot": "held-back",
+      "reason": "Morgana's blast hits the enemies near her and leaves a damaging zone behind, and she heals from the damage she deals. Starting a row further back lets the enemy bunch up on the front line first, so her blast and zone catch more of them when she arrives."
+    },
+    "da-18-morgana-2": {
+      "carrySpot": "held-back",
+      "reason": "Morgana's blast hits the enemies near her and leaves a damaging zone behind, and she heals from the damage she deals. Starting a row further back lets the enemy bunch up on Elise and the front line first, so her blast and zone catch more of them when she arrives."
+    },
+    "da-18-masteryi-ad-2": {
+      "carrySpot": "held-back",
+      "reason": "Master Yi gains a burst of movement speed on every takedown, so he does not need to start close. From the third row the enemy's opening attacks land on the front line instead of him, and his first takedown carries him onto the next target."
     }
   }
 }

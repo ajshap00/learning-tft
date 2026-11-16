@@ -612,6 +612,23 @@ describe("formation intents", () => {
     }
   });
 
+  it("holds a melee carry back when the board's intent says so: the third row, or the back corner on the carry side", () => {
+    const blade = unit({ unitId: "blade", job: "fighter", cost: 4, items: [damage, damage, damage] });
+    const units = [unit({ unitId: "t1", job: "tank", items: [defense, defense] }), unit({ unitId: "t2", job: "tank" }), unit({ unitId: "t3", job: "tank" }), blade, unit({ unitId: "mage", job: "caster", ranged: true, range: 4 })];
+    const plain = generateLayout(units, { intent: { front: "wall" } });
+    expect(at(plain, "blade").row).toBe(LAYOUT_ROWS.second);
+    const held = generateLayout(units, { intent: { front: "wall", carrySpot: "held-back" } });
+    expect(checkLayout(units, held)).toEqual([]);
+    expect(at(held, "blade")).toMatchObject({ row: LAYOUT_ROWS.third, reason: "SECOND_MELEE_CARRY" });
+    expect(sideOf(at(held, "blade").col)).toBe("left");
+    const corner = generateLayout(units, { intent: { front: "wall", carrySpot: "back-corner" } });
+    expect(checkLayout(units, corner)).toEqual([]);
+    expect(at(corner, "blade")).toMatchObject({ row: LAYOUT_ROWS.back, col: 0, reason: "SECOND_MELEE_CARRY" });
+    expect(reviewLayout(units, corner).filter((f) => f.code === "MELEE_FAR" && f.unitId === "blade")).toEqual([]);
+    // Without the intent, a melee carry in the back corner breaks the hard rule.
+    expect(checkLayout(units, { ...corner, formation: { ...corner.formation, carrySpot: "corner" } })).toContain("the melee carry blade is not in the second row");
+  });
+
   it("puts a tank carry on a wall in the second row, as a melee carry, without breaking", () => {
     const brute = unit({ unitId: "brute", job: "tank", cost: 4, health: 1000, items: [damage, damage, defense] });
     const units = [brute, tank2, tank3, mage];

@@ -22,7 +22,7 @@ const LINK =
 /* Our own glyphs on the site's 24-unit stroke grid (components/game/icons): never traced from another site or the game. */
 function Glyph({ children }: { children: ReactNode }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 24 24" width={24} height={24} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="size-6 @3xl:size-7">
+    <svg aria-hidden="true" viewBox="0 0 24 24" width={28} height={28} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" className="size-7">
       {children}
     </svg>
   );
@@ -54,13 +54,13 @@ function AnvilGlyph() {
 const AUGMENT_GLYPH: Record<AugmentCategory, () => ReactNode> = {
   ECON: CoinsGlyph,
   ITEMS: AnvilGlyph,
-  COMBAT: () => <SwordsIcon size={24} className="size-6 @3xl:size-7" />,
+  COMBAT: () => <SwordsIcon size={24} className="size-7" />,
 };
 
 /** A quiet chevron between two picks. */
-function Chevron() {
+function Chevron({ className = "" }: { className?: string }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 12 12" width={12} height={12} className="shrink-0 text-ink-muted/70" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden="true" viewBox="0 0 12 12" width={12} height={12} className={`shrink-0 text-ink-muted/70 ${className}`} fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
       <path d="M4.5 2.5 8 6l-3.5 3.5" />
     </svg>
   );
@@ -69,16 +69,29 @@ function Chevron() {
 /** The pick's place, small, beside it. */
 function Rank({ n }: { n: number }) {
   return (
-    <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center rounded-full bg-paper text-xs font-bold tabular text-ink-muted">
+    <span aria-hidden="true" className={`flex size-5 shrink-0 items-center justify-center rounded-full bg-paper text-xs font-bold tabular text-ink-muted mt-3 ${BESIDE}`}>
       {n}
     </span>
   );
 }
 
+/*
+ * Both rows share one geometry: the same padding, the label, then the picks in a 44px line, centred in the
+ * row. Each pick is its place, a 28px picture in a 44px box and its word: the word sits beside the picture
+ * once the row is 24rem wide (laptops, tablets), under it on a narrower row (phones), so three picks never
+ * wrap; beside it, the box tucks 4px toward its place so the place, picture and word sit 8px apart. The line's bottom 8px reaches into the row's padding, so the pictures sit as far from the bottom
+ * edge as the label does from the top.
+ */
+const PICK = "flex flex-col items-center @[24rem]:flex-row";
+const WORD = "-mt-1.5 text-xs leading-tight font-bold text-ink @[24rem]:mt-0 @[24rem]:text-sm";
+const LINE = "m-0 -mb-2 flex min-h-11 list-none items-center p-0";
+/* Under the picture, the word leaves the place and chevron level with the picture, not the pair. */
+const BESIDE = "self-start @[24rem]:mt-0 @[24rem]:self-center";
+
 function Row({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
-    <div className="min-w-0 rounded-control bg-sunken px-3.5 py-2.5">
-      <p className="m-0 mb-1.5">{label}</p>
+    <div className="@container flex min-w-0 flex-col justify-center rounded-control bg-sunken px-4 py-3">
+      <p className="m-0 mb-1.5 leading-4">{label}</p>
       {children}
     </div>
   );
@@ -103,18 +116,19 @@ export function PriorityRows({ board, idBase }: { board: Pick<BoardDetail, "caro
   const { carousel, augmentOrder, anchors } = board;
   if (carousel.length === 0 && augmentOrder.length === 0) return null;
   return (
-    <div className="mt-4 grid gap-2 @3xl:grid-cols-2 @3xl:gap-3">
+    <div className="grid gap-3 @3xl:grid-cols-2">
       {carousel.length > 0 && (
         <Row label={<Label word="Carousel" rest="priority" anchor={anchors.carousel} id={`${idBase}-carousel`} />}>
-          <ol aria-labelledby={`${idBase}-carousel`} className="m-0 flex list-none flex-wrap items-center gap-x-1.5 gap-y-1 p-0">
+          {/* The three components kept together, a chevron between each. */}
+          <ol aria-labelledby={`${idBase}-carousel`} className={`${LINE} gap-x-1`}>
             {carousel.map(({ item, short }, i) => (
-              <li key={item.id} className="flex items-center gap-1.5">
-                {i > 0 && <Chevron />}
+              <li key={item.id} className="flex items-center gap-1">
+                {i > 0 && <Chevron className={`mx-0.5 mt-4 ${BESIDE}`} />}
                 <Rank n={i + 1} />
-                <span className="flex flex-col items-center">
+                <span className={PICK}>
                   {/* p-2 around the 28px picture: a 44px area to tap for its card. */}
-                  <ItemIcon item={item} size={28} focusable className="p-2" />
-                  <span aria-hidden="true" className="-mt-1.5 text-xs leading-tight font-bold text-ink">
+                  <ItemIcon item={item} size={28} focusable className="p-2 @[24rem]:-ml-1" />
+                  <span aria-hidden="true" className={WORD}>
                     {short}
                   </span>
                 </span>
@@ -125,18 +139,23 @@ export function PriorityRows({ board, idBase }: { board: Pick<BoardDetail, "caro
       )}
       {augmentOrder.length > 0 && (
         <Row label={<Label word="Augment" rest="priority" anchor={anchors.augment} id={`${idBase}-augment`} />}>
-          <ol aria-labelledby={`${idBase}-augment`} className="m-0 flex min-h-11 list-none flex-wrap items-center gap-x-1.5 gap-y-1 p-0">
+          {/* Spread evenly across the row: each later pick takes an equal share of the room, its chevron centred in it. */}
+          <ol aria-labelledby={`${idBase}-augment`} className={`${LINE} max-w-[30rem] gap-x-1`}>
             {augmentOrder.map((kind, i) => {
               const Icon = AUGMENT_GLYPH[kind];
               return (
-                <li key={kind} className="flex items-center gap-1.5">
-                  {i > 0 && <Chevron />}
+                <li key={kind} className={`flex items-center gap-1 ${i > 0 ? "flex-1" : ""}`}>
+                  {i > 0 && (
+                    <span className={`flex min-w-3 flex-1 justify-center mt-4 ${BESIDE}`}>
+                      <Chevron />
+                    </span>
+                  )}
                   <Rank n={i + 1} />
-                  <span className="flex items-center gap-1.5 text-sm font-bold text-ink">
-                    <span className="text-accent">
+                  <span className={PICK}>
+                    <span className="flex size-11 items-center justify-center text-accent @[24rem]:-ml-1">
                       <Icon />
                     </span>
-                    <span>
+                    <span className={WORD}>
                       <span className="sr-only">{`${i + 1}. `}</span>
                       {AUGMENT_CATEGORY_LABEL[kind]}
                     </span>

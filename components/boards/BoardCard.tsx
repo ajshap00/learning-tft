@@ -183,9 +183,12 @@ export function BoardCard({ board }: { board: BoardDetail }) {
           <h3 id={`${headingId}-how`} className={`mb-2 ${LABEL}`}>
             How to play it
           </h3>
-          {plan && <p className="m-0 mb-3 max-w-prose text-lg leading-snug">{plan.text}</p>}
-          {when && <div className="mb-3">{when}</div>}
-          <PriorityRows board={board} idBase={headingId} />
+          {/* One 12px rhythm from the plan line through the When box to the priority rows (the rows' own gap too). */}
+          <div className="flex flex-col gap-3">
+            {plan && <p className="m-0 max-w-prose text-lg leading-snug">{plan.text}</p>}
+            {when}
+            <PriorityRows board={board} idBase={headingId} />
+          </div>
         </section>
       ) : (
         when
@@ -198,7 +201,7 @@ export function BoardCard({ board }: { board: BoardDetail }) {
         tablets so it stays whole on screen). From a 64rem card (laptops and up) the board sits on the left
         with the item cards and traits beside it (TOP_LAYOUT).
       */}
-      <div className={`grid gap-4 border-t border-line pt-4 @5xl:gap-x-6 @5xl:gap-y-6 ${TOP_LAYOUT}`}>
+      <div className={`grid gap-4 border-t border-line pt-3 @5xl:gap-x-6 @5xl:gap-y-6 ${TOP_LAYOUT}`}>
         <section aria-labelledby={`${headingId}-positioning`} className="min-w-0 @5xl:self-start @5xl:[grid-area:board]">
           <h3 id={`${headingId}-positioning`} className={`mb-2 ${LABEL}`}>
             Positioning

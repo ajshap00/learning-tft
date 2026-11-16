@@ -4,20 +4,19 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { BoardPick } from "@/components/home/BoardPick";
 import { ClosingCard, type ClosingTrack } from "@/components/home/ClosingCard";
-import { ClosingVisitorNote, HeroVisitorLine } from "@/components/home/VisitorLines";
+import { ClosingVisitorNote } from "@/components/home/VisitorLines";
+import { Hero } from "@/components/home/Hero";
 import { HeroQuiz } from "@/components/home/HeroQuiz";
 import { LessonPeek, LookupPeek, PracticePeek } from "@/components/home/Peeks";
 import { PracticeRound } from "@/components/home/PracticeRound";
 import { Reveal } from "@/components/home/Reveal";
 import { LESSON_HREF, PlanStep, SPLIT, SplitCells, type SplitProps, StepButton, StepHead, TesterStepThree, TONES } from "@/components/home/Steps";
 import { ArrowRightIcon, BookIcon, CheckIcon, QuestionIcon, StarIcon } from "@/components/lesson/icons";
-import { HeroBackdrop } from "@/components/stage/HeroBackdrop";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { getLandingPreview, type LandingPreview } from "@/lib/landing";
 import { PRACTICE } from "@/content/lessons/practice";
 import { TRACK_IDS, getLesson, getLessons, getTrack } from "@/lib/lessons";
-import { LESSONS_HREF } from "@/lib/lessons/types";
 import { getShowcaseArt } from "@/lib/sets/showcase";
 
 /** The Fundamentals lesson with the stage-by-stage plan for a first game and the after-game checklist. */
@@ -26,51 +25,6 @@ const PLAN_LESSON_ID = "first-game-plan";
 /** Every section below the hero: the same vertical rhythm. */
 const SECTION = "py-16 sm:py-24";
 const TEXT_LINK = "font-bold text-primary underline underline-offset-4 hover:text-ink";
-
-/**
- * The hero: what the site is in two lines, one big action and one quiet one,
- * the free / no account line (for signed-in visitors, "progress saved to
- * your account" instead), and a real quiz question to try on the spot.
- * The grid aligns to the top on wide screens, so the question card grows
- * downward when its answer opens instead of re-centering the hero.
- * Game art pinned around the edges (stage/HeroBackdrop).
- */
-function Hero({ preview, images, videoSrc }: { preview: LandingPreview; images: string[]; videoSrc?: string }) {
-  return (
-    <section aria-labelledby="hero-title" className="relative overflow-hidden">
-      <HeroBackdrop images={images} videoSrc={videoSrc} />
-      <Container className="relative grid items-center gap-10 pt-28 pb-16 sm:pt-32 lg:min-h-[min(100svh,56rem)] lg:grid-cols-[minmax(0,1fr)_27rem] lg:content-start lg:items-start lg:gap-14 lg:pt-[max(8rem,calc((min(100svh,56rem)_-_36rem)/2))] lg:pb-20">
-        <div className="text-center lg:text-left">
-          <h1
-            id="hero-title"
-            className="animate-rise font-display text-[clamp(2.9rem,10.5vw,5.6rem)] leading-[0.92] font-normal tracking-normal lg:text-[clamp(2.9rem,4.4vw,4.4rem)]"
-          >
-            Learn TFT.
-            <span className="block text-accent">Play smarter.</span>
-          </h1>
-          <p className="mx-auto mt-6 max-w-xl animate-rise text-lg text-ink [animation-delay:120ms] sm:text-xl lg:mx-0">
-            New to Teamfight Tactics (TFT)? Short lessons take you from your first game to better decisions.
-          </p>
-          <div className="mt-8 flex animate-rise flex-col items-stretch gap-3 [animation-delay:220ms] sm:flex-row sm:flex-wrap sm:items-center sm:justify-center lg:justify-start">
-            <Button href={LESSON_HREF(preview.firstLesson.id)} size="xl" className="group">
-              Start learning
-              <ArrowRightIcon size={26} className="transition-transform group-hover:translate-x-1" />
-            </Button>
-            <Button href={LESSONS_HREF} variant="secondary" size="lg">
-              Browse all lessons
-            </Button>
-          </div>
-          <HeroVisitorLine />
-        </div>
-        {preview.question && (
-          <div className="mx-auto w-full max-w-md animate-rise [animation-delay:360ms] lg:max-w-none">
-            <HeroQuiz question={preview.question} />
-          </div>
-        )}
-      </Container>
-    </section>
-  );
-}
 
 /** A step as text beside its picture. */
 function SplitStep(props: SplitProps) {
@@ -382,7 +336,12 @@ export default function HomePage() {
   const preview = getLandingPreview();
   return (
     <>
-      <Hero preview={preview} images={getShowcaseArt(6)} videoSrc={existsSync(VIDEO_FILE) ? "/hero/gameplay.mp4" : undefined} />
+      <Hero
+        firstLessonId={preview.firstLesson.id}
+        images={getShowcaseArt(6)}
+        videoSrc={existsSync(VIDEO_FILE) ? "/hero/gameplay.mp4" : undefined}
+        card={preview.question && <HeroQuiz question={preview.question} />}
+      />
       <HowItWorks preview={preview} />
       <Boards picks={preview.boardPicks} />
       <Approach firstLesson={preview.firstLesson} />

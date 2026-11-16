@@ -164,7 +164,7 @@
           "title": "A trait card at 3-2",
           "setup": [
             "It's 3-2, the second augment round. You lost most of stage 2, but your health is still high.",
-            "Your board stays at level 6 and rolls for a 2-cost carry. Four of your units share one trait, and they're part of that final board.",
+            "Your board stays at level 6 and rolls for a 2-cost carry. Four of your units share one trait, and your final board keeps that trait switched on.",
             "You're offered an economy augment, a trait augment for that trait, and one that hands you a new set of units to build around."
           ],
           "state": {
@@ -200,12 +200,12 @@
           ],
           "bestOptionId": "trait",
           "matters": [
-            "Four of your units share the trait, and you plan to keep them, so a boost to it keeps paying all game.",
+            "Four of your units share the trait, and your final board keeps it switched on, so a boost to it keeps paying all game.",
             "Your health is high, but you've lost most fights so far, so you're not ahead.",
             "You already have a plan: a carry holding two items and a trait that's switched on."
           ],
           "why": [
-            "A trait augment fits when the trait is part of your final board, not just switched on for now. Four units you plan to keep is plenty.",
+            "A trait augment fits when the trait is part of your final board, not just switched on for now. Your final board keeps this one.",
             "It makes the board you already have stronger now, which your recent results say you need.",
             "Augments that hand you a team plan help most when you don't have one yet. You do, so the trait augment adds more."
           ],
@@ -363,7 +363,7 @@
           "bestOptionId": "xp",
           "matters": [
             "Your plan is level 9, and by the last augment round your team plan decides: a level 9 plan takes economy.",
-            "Level 9 is where 5-cost units show up far more often. Level 8 alone takes {{levelGold}} gold's worth of experience.",
+            "Level 9 is where 5-cost units show up far more often. Reaching level 8 from here takes {{levelGold}} gold's worth of experience.",
             "Your bench has no pairs, so rerolls have nothing nearly finished to look for."
           ],
           "why": [

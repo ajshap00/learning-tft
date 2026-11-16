@@ -8,6 +8,8 @@ import { cardAt, type AugmentCardView } from "./augment-choice";
 import { roleChart } from "./role-chart";
 import { STREAK_STEPS, stepLengths, streakGold, streakOf, type FightResult } from "./streaks";
 import type { FigureSpec, StageFocus } from "./figures";
+import type { SceneSpec, ScenarioState } from "./scenarios";
+import { resolveScene, sceneBoard } from "./scenario-scene";
 import type { ExampleBoard, ExamplePiece } from "@/lib/boards/examples";
 import { lossDamage, stageBaseDamage } from "@/lib/game/player-damage";
 import { xpToNextLevel as xpToNext } from "@/lib/game/sandbox";
@@ -426,12 +428,47 @@ function recipeView(label: string, made: ItemView, parts: [ItemView, ItemView], 
   };
 }
 
-function resolveRecipe(ctx: Context, which: "carry" | "tank" | "opening" | "emblem" | "special"): FigureView | null {
+/** A worked situation's own moment, so its walkthrough figure can draw what that moment's picture shows. */
+export type FigureScene = { spec: SceneSpec; state: ScenarioState };
+
+/**
+ * A situation's recipe figure when its picture has components waiting: the
+ * item those very components make, on the unit the picture outlines (its
+ * carry, or the early holder standing in for it), so the walkthrough's recipe
+ * matches the board above it. Null when the picture has no two components.
+ */
+function sceneRecipe(ctx: Context, scene: FigureScene): FigureView | null {
+  const view = resolveScene(scene.spec, scene.state);
+  const b = sceneBoard(scene.spec);
+  if (!view || !b || view.parts.length < 2) return null;
+  const byName = (name: string) => ctx.catalog.components.find((c) => c.name === name && c.imageUrl);
+  const p0 = byName(view.parts[0].name);
+  const p1 = byName(view.parts[1].name);
+  if (!p0 || !p1) return null;
+  const makes = (i: ItemView) => Boolean(i.imageUrl && i.recipe && [i.recipe[0].id, i.recipe[1].id].sort().join() === [p0.id, p1.id].sort().join());
+  const made = (finalPiece(b, b.carryId)?.items ?? []).find(makes) ?? ctx.catalog.recipes.find(makes);
+  if (!made) return null;
+  const carryName = finalPiece(b, b.carryId)?.unit.name;
+  const holderName = b.early.pieces.find((p) => p.unit.id === b.holderId)?.unit.name ?? b.final.pieces.find((p) => p.unit.id === b.holderId)?.unit.name;
+  const carry = view.pieces.find((p) => p.face.name === carryName);
+  const stand = carry ? null : view.pieces.find((p) => p.face.name === holderName);
+  const who = carry ?? stand;
+  const holder: FigureUnit | null = who ? { face: who.face, stars: who.stars, note: carry ? "Carry" : "Item holder" } : null;
+  const altExtra = carry ? `, an item for ${carry.face.name}, this board's carry` : stand ? `, an item ${stand.face.name} holds until the carry arrives` : "";
+  return recipeView(`${PICTURE} · what the waiting components make`, made, [p0, p1], holder, null, altExtra);
+}
+
+function resolveRecipe(ctx: Context, which: "carry" | "tank" | "opening" | "emblem" | "special", scene?: FigureScene): FigureView | null {
   const part = (id: string) => ctx.catalog.components.find((c) => c.id === id && c.imageUrl);
   const partsOf = (i: ItemView): [ItemView, ItemView] | null => {
     const p = i.recipe?.map((r) => part(r.id));
     return p && p[0] && p[1] ? [p[0], p[1]] : null;
   };
+  // In a worked situation whose picture has components waiting, the carry or opening recipe is the one those components make.
+  if (scene?.spec.parts && (which === "carry" || which === "opening")) {
+    const own = sceneRecipe(ctx, scene);
+    if (own) return own;
+  }
   if (which === "emblem" || which === "special") {
     const made = ctx.catalog.recipes.find((r) => r.imageUrl && (which === "emblem" ? r.category === "emblem" && r.trait : r.category === "tactician") && partsOf(r));
     if (!made) return null;
@@ -870,9 +907,12 @@ function resolveAugments(ctx: Context, show: "kinds" | "economy", round?: string
 
 /**
  * The plain props for one card's figure, or null when the current set
- * cannot fill it (the card then shows its text alone).
+ * cannot fill it (the card then shows its text alone). A worked situation
+ * passes its own moment (`scene`), so a figure that depends on the board
+ * (a recipe for the components waiting) draws that moment's board, not a
+ * fixed example board.
  */
-export function resolveFigure(spec: FigureSpec): FigureView | null {
+export function resolveFigure(spec: FigureSpec, scene?: FigureScene): FigureView | null {
   if (spec.kind === "checklist") {
     const ticked = new Set(spec.ticked ?? []);
     return {
@@ -900,7 +940,7 @@ export function resolveFigure(spec: FigureSpec): FigureView | null {
     case "trait":
       return resolveTrait(ctx, spec.show);
     case "recipe":
-      return resolveRecipe(ctx, spec.item);
+      return resolveRecipe(ctx, spec.item, scene);
     case "items":
       return resolveItems(ctx, spec.show);
     case "board":

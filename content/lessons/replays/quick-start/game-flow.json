@@ -22,7 +22,7 @@
             {
               "id": "item",
               "text": "Plan to take the unit whose item helps your team most",
-              "risk": "The unit itself may not fit your team, but the item it holds is what makes your team stronger."
+              "risk": "The flashiest choice may not fit your team; pick the one that makes your team stronger now."
             },
             {
               "id": "flashy",
@@ -32,14 +32,14 @@
             {
               "id": "none",
               "text": "Don't plan, because you'll pick late",
-              "risk": "Players with the least health pick first, {{carouselPickGroup}} at a time, so you'll choose early and can take the best item for you."
+              "risk": "Players with the least health pick first, {{carouselPickGroup}} at a time, so you'll choose early and can take what helps you most."
             }
           ],
           "bestOptionId": "item",
           "matters": [
             "From stage 2 on, round {{carouselRound}} of every stage is a carousel, so one comes straight after this round.",
             "The players with the least health pick first, {{carouselPickGroup}} at a time, so you'll be among the first to choose.",
-            "Every unit on the carousel holds an item, and the item usually matters more than the unit."
+            "Look at every choice on the carousel, not just the flashiest one, and take what your team needs."
           ],
           "why": [
             "Picking early is how the carousel helps players who are behind catch up, so make the most of it.",
@@ -207,7 +207,7 @@
             {
               "id": "skip",
               "text": "Nothing worth planning for",
-              "risk": "Every unit there holds an item, and a free item can make one of your units much stronger."
+              "risk": "Every player gets a free pick there, and the right one can make your team much stronger."
             }
           ],
           "bestOptionId": "late",
@@ -221,7 +221,7 @@
             "Pick out two or three items your team could use, so you're ready whichever are left."
           ],
           "changes": [
-            { "if": "With the least health in the game", "then": "You'd pick in the first group of {{carouselPickGroup}} and could take the item you want most." },
+            { "if": "With the least health in the game", "then": "You'd pick in the first group of {{carouselPickGroup}} and could take the choice you want most." },
             { "if": "If the next round were 2-7", "then": "It would be a monster round instead, where monsters drop gold and components." }
           ],
           "figure": { "kind": "stages", "stage": "2-3", "focus": "carousel" }

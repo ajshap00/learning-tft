@@ -276,7 +276,7 @@
         },
         {
           "id": "wait",
-          "text": "Don't level; wait for a second copy of the carry",
+          "text": "Don't level; wait for more copies of the carry",
           "risk": "The carry sits on the bench doing nothing, and you stay a unit short in the stage where boards like yours are expected to spike."
         }
       ],
@@ -289,7 +289,7 @@
       "why": [
         "This is the moment the holder was for. Once the carry is on the board, the items do far more on it than on a unit you'll sell.",
         "Selling the holder puts its items on your bench, so they go straight onto the carry in the same planning time.",
-        "Then rebuild your gold and roll for the carry's second copy around 4-5. With gold for both the level and a roll, this is the moment to roll for the carry's 2-star."
+        "Then rebuild your gold and roll around 4-5 for the two more copies the carry's 2-star needs. If you had gold for both the level and a roll, you'd roll for that 2-star now."
       ],
       "changes": [
         {

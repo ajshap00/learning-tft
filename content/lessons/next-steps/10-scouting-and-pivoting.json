@@ -99,7 +99,7 @@
     "Stage 2 is a good time to look around, before you pick a plan.",
     "Before you roll a lot of gold, count how many players hold your units.",
     "A pivot is easier early, while units are cheap and items are few.",
-    "Scouting takes a few seconds, and you can do it any time a fight isn't running."
+    "Scouting takes a few seconds, and you can do it any time, even during a fight."
   ],
   "mistake": "Never looking at other boards means you can't tell when your units are contested. Changing plan every round is the opposite mistake. Scout often, and change plan only when you have a clear reason.",
   "recap": [
@@ -109,7 +109,7 @@
   ],
   "checks": [
     {
-      "question": "It's late in stage 3, you're level 7 on a board that levels up as usual, and you've won four in a row. Scouting shows most players you could meet plan to level to 8 and roll as stage 4 starts. What do you do with your gold?",
+      "question": "It's late in stage 3, you're level 7 on a board built on a 4-cost carry that levels up as usual, and you've won four in a row. Scouting shows most players you could meet plan to level to 8 and roll as stage 4 starts. What do you do with your gold?",
       "options": [
         {
           "id": "a",
@@ -127,9 +127,9 @@
       "correctOptionId": "a",
       "optionNotes": {
         "b": "The boards you'll meet usually get strong as stage 4 starts, so gold spent protecting the streak is likely gone for nothing.",
-        "c": "Slow rolling suits a board that stays at a low level, and yours levels to 8, where its gold buys the units it needs."
+        "c": "Rolling the gold above {{maxInterestGold}} fits after your big roll, but before it that gold pays for the level 8 your carry needs."
       },
-      "explanation": "Boards that level to 8 first usually get strong at the start of stage 4, so the streak will probably end however much you spend. Gold spent protecting it is gone, while gold you save earns interest and pays for your own level 8 and big roll. Slow rolling suits a board that stays at one level, not one that levels to 8."
+      "explanation": "Boards that level to 8 first usually get strong at the start of stage 4, so the streak will probably end however much you spend. Gold spent protecting it is gone, while gold you save earns interest and pays for your own level 8 and big roll. Rolling only the gold above {{maxInterestGold}} comes later for this board, after its big roll."
     },
     {
       "question": "Two other players collect your units, and for several rounds you haven't found upgrades. What fits?",

@@ -105,7 +105,7 @@
           }
         },
         {
-          "question": "It's 3-3 and you're level 6 on a board that levels up as usual. Your health is medium, you hold well under {{maxInterestGold}} gold, and you have no pairs and nothing ready for the board. What fits?",
+          "question": "It's 3-3 and you're level 6 on a board built on a 4-cost carry that levels up as usual. Your health is medium, you hold well under {{maxInterestGold}} gold, and you have no pairs and nothing ready for the board. What fits?",
           "options": [
             {
               "id": "a",
@@ -183,7 +183,7 @@
             {
               "id": "roll",
               "text": "Roll your gold now to find copies",
-              "risk": "With no pairs, a shop must show two copies of the same unit to upgrade anything, so the gold goes and your interest with it."
+              "risk": "With no pairs, your rolls must find two more copies of one unit to upgrade anything, so the gold goes and your interest with it."
             },
             {
               "id": "level",

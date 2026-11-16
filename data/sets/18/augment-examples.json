@@ -208,7 +208,7 @@
         "situation": "It's 3-2, your health is fine, and you're staying at level 6 to reroll. Three pairs wait on your bench, each one copy away from a 2-star.",
         "objective": "rerolls",
         "notes": {
-          "DA_TradeSectorPlus": "Your plan is to roll at level 6, and three pairs are each one copy from 2-star. A free reroll every round is another shop to find those copies, and 8 gold now pays for more. Each 2-star is a big jump in strength.",
+          "DA_TradeSectorPlus": "Your plan is to roll at level 6, and three pairs are each one copy from 2-star. A free reroll every round is another shop to find those copies, and it adds 8 gold now. Each 2-star is a big jump in strength.",
           "DA_CelestialBlessingII": "Healing helps every fight, and it's a fair pick if your fights are close. But your board's next big step is finishing those pairs, and that comes from shops, which free rerolls give you.",
           "DA_SpreadingRootsPlus": "Two emblems and 2 gold add flexibility, and an emblem can add a trait step. But the emblems are random, and your three pairs are a sure path to more strength."
         },
@@ -217,7 +217,7 @@
       },
       "offers": {
         "economy": [
-          { "id": "DA_TradeSectorPlus", "why": "Three pairs are waiting for a third copy, and a free reroll every round is another look for them, plus 8 gold to roll with now." },
+          { "id": "DA_TradeSectorPlus", "why": "Three pairs are waiting for a third copy, and a free reroll every round is another look for them, plus 8 gold now." },
           { "id": "DA_GainGold", "why": "21 gold buys rerolls too, but only once. A free reroll every round keeps looking for your third copies." }
         ],
         "fight": [
@@ -288,10 +288,10 @@
       "quiz": {
         "offer": ["DA_HeroicGrabBagPlusPlus", "DA_TonsOfStatsI", "DA_18_LunarTraitAugmentPlus"],
         "best": "DA_TonsOfStatsI",
-        "situation": "It's 4-2, the last augment pick, and you're low on health. Your plan is to stay at level 8 with the board you have.",
+        "situation": "It's 4-2, the last augment pick, and you're low on health, playing a level 8 board.",
         "objective": "stabilizing",
         "notes": {
-          "DA_TonsOfStatsI": "Your plan is the level 8 board you have, and at low health you need wins now. Tons of Stats! gives every unit health, damage, armor, magic resist, attack speed and mana, starting with the next fight.",
+          "DA_TonsOfStatsI": "You're playing a level 8 board, and at low health you need wins now. Tons of Stats! gives every unit health, damage, armor, magic resist, attack speed and mana, starting with the next fight.",
           "DA_HeroicGrabBagPlusPlus": "14 gold and two Lesser Champion Duplicators are a fair pick, since a duplicator can finish an upgrade. But at this health a sure boost to all eight units next fight does more, and gold suits a healthy board headed to level 9.",
           "DA_18_LunarTraitAugmentPlus": "None of your units are Lunar, so its boost does nothing for this board. Using it means bringing in new units late in the game, at low health, when every loss costs a lot."
         },
@@ -300,8 +300,8 @@
       },
       "offers": {
         "economy": [
-          { "id": "DA_HeroicGrabBagPlusPlus", "why": "14 gold and two duplicators help you upgrade, but your plan is the level 8 board you have, and at this health you need fights won now." },
-          { "id": "DA_ExplosiveGrowthPlus", "why": "Its XP is for going to level 9, and your plan is to stay at level 8, where you already are." }
+          { "id": "DA_HeroicGrabBagPlusPlus", "why": "14 gold and two duplicators help you upgrade, but at this health your level 8 board needs fights won now." },
+          { "id": "DA_ExplosiveGrowthPlus", "why": "Its XP pushes toward level 9, but at this health your level 8 board needs strength in the next fight." }
         ],
         "fight": [
           { "id": "DA_TonsOfStatsI", "why": "At 4-2 a level 8 board takes combat, and this makes every unit stronger from the next fight." },
@@ -388,7 +388,7 @@
         ],
         "fight": [
           { "id": "DA_Staffsmith", "why": "Your carry casts spells and is missing its key items, and this gives two finished items built from Needlessly Large Rod." },
-          { "id": "DA_Swordsmith", "why": "Two random items made with a B.F. Sword are mostly attack items. A few suit a caster, but most won't help your magic carry, while every Rod item gives ability power." }
+          { "id": "DA_Swordsmith", "why": "Two random items made with a B.F. Sword all give attack damage. Some add ability power too, but others give none, while every Rod item gives your magic carry ability power." }
         ],
         "plan": [
           { "id": "DA_18_LunarTraitAugmentPlus", "why": "None of your units are Lunar. Your carry's missing items come first." },
@@ -621,19 +621,18 @@
       "level": 4,
       "streak": 0,
       "from": "da-18-tristana",
-      "trait": "DA_18_Fae",
       "board": ["DA_18_Rakan", "DA_18_Varus", "DA_18_Xayah", "DA_18_Hecarim"],
       "bench": [],
       "quizOnly": true,
       "quiz": {
-        "offer": ["DA_MoneyHungry_NotBroken", "DA_BodyguardTraining", "DA_18_FaeTraitAugment"],
+        "offer": ["DA_MoneyHungry_NotBroken", "DA_BodyguardTraining", "DA_SpreadingRoots"],
         "best": "DA_MoneyHungry_NotBroken",
-        "situation": "It's 2-1, and you're at full health. Rakan and Xayah switch Fae on, but you haven't decided to build around it.",
+        "situation": "It's 2-1, and you're at full health. Rakan and Xayah switch Fae on, but you haven't picked a final board yet.",
         "objective": "economy",
         "notes": {
           "DA_BodyguardTraining": "Armor and magic resist for every unit, growing with your level, help whichever board you end with, so it's a fair pick. It's the pick when your health is low or your fights are close. At full health, gold that keeps paying adds more.",
           "DA_MoneyHungry_NotBroken": "You're at full health with no final board picked yet. Gold now and more at the start of every stage pays for leveling and rolling in whichever board you end with, and taken at 2-1 it pays for the most stages.",
-          "DA_18_FaeTraitAugment": "Your Fae units, Rakan and Xayah, would hit harder, and you'd get a second copy of each, so it's a fair pick. But you haven't decided on Fae, and if you move on, the boost stops helping. It's the pick once Fae is your plan."
+          "DA_SpreadingRoots": "Two emblems over the next few fights can set a direction, so it's a fair pick. But they're random and may not fit the board you end with, while gold now and every stage pays for any board."
         },
         "takeaway": "Full health at 2-1 and no plan yet? Gold that keeps paying fits whichever board you end with.",
         "difficulty": 2
@@ -648,7 +647,6 @@
           { "id": "DA_EarlyLearnings", "why": "Damage that grows after every fight helps any board, but at full health gold adds more over the game." }
         ],
         "plan": [
-          { "id": "DA_18_FaeTraitAugment", "why": "It boosts Rakan and Xayah now and gives copies, but it ties you to Fae before you've decided." },
           { "id": "DA_SpreadingRoots", "why": "Emblems can set a direction, but they're random. At full health, gold is the surer start." }
         ]
       }

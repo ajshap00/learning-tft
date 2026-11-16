@@ -209,10 +209,10 @@
       "question": "Do you roll for upgrades or buy experience?",
       "answer": "roll",
       "notes": {
-        "level": "Level 8 would take most of your little gold for one slot and finish none of your pairs.",
+        "level": "Level 8 takes {{xpToLevel8}} experience, a big spend at 26 gold, for one slot that finishes none of your pairs.",
         "save": "At this health, holding gold only risks being knocked out with it unspent."
       },
-      "explanation": "Leveling would spend your little gold on one more slot, and your health is low. With three pairs, every reroll has a real chance of finishing one, which makes your board stronger right away."
+      "explanation": "Level 8 takes {{xpToLevel8}} experience, a big spend at 26 gold for one more slot, and your health is low. With three pairs, every reroll has a real chance of finishing one, which makes your board stronger right away."
     },
     {
       "id": "pairs-low-health-5-2",

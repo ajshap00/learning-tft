@@ -85,7 +85,7 @@ async function LessonContent({ params }: LessonPageProps) {
       scenarios={scenarios}
       views={resolveScenarios(scenarios)}
       figures={scenarios.map((s, i) => {
-        const view = s.figure ? resolveFigure(s.figure) : null;
+        const view = s.figure ? resolveFigure(s.figure, { spec: s.scene, state: s.state }) : null;
         return view ? <CardFigure key={i} view={view} /> : null;
       })}
     />

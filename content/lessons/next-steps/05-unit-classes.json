@@ -8,7 +8,7 @@
   "icon": "role",
   "goal": "read a unit's role and know where it stands and how it casts.",
   "visual": "role-chart",
-  "visualAlt": "A chart of this set's unit roles. Switch between Attack, Magic and Hybrid. Each job's row shows how it gains mana, its extra effect and the set's units with that role. Picking a job lights up where it stands on a small board.",
+  "visualAlt": "A chart of this set's unit roles. Switch between the set's damage types, such as Attack and Magic. Each job's row shows how it gains mana, its extra effect and the set's units with that role. Picking a job lights up where it stands on a small board.",
   "pictureTask": "Press Attack or Magic, then press each job to see where it stands.",
   "sections": [
     {
@@ -16,7 +16,7 @@
       "lines": [
         "Every unit has a role in two halves, such as Magic Tank. The first half is its damage type. The second is its job.",
         "Many unit cards show the role. You can right-click a unit (or press and hold it on a phone) to read its card.",
-        "Every unit also has a mana bar. When the bar is full, the unit casts its ability."
+        "Most units also have a mana bar. When the bar is full, the unit casts its ability, though a few specialists work another way."
       ],
       "figure": {"kind": "units", "pick": "roles"},
       "focus": "damage"

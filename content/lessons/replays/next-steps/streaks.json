@@ -189,7 +189,7 @@
             {
               "id": "roll",
               "text": "Roll a time or two for your two pairs",
-              "risk": "If the rolls miss, you've spent gold without a stronger board, and a roll more would take you below {{maxInterestGold}}."
+              "risk": "If the rolls miss, you've spent gold without a stronger board, and rolling past the gold above {{maxInterestGold}} costs you interest."
             },
             {
               "id": "lose",
@@ -206,7 +206,8 @@
           "matters": [
             "Your last fight broke the pattern again, so your streak is only {{streakLength}} long and pays nothing.",
             "Mixed results are the worst spot: you lose health in the fights you lose and get no bonus for it.",
-            "Two pairs on the bench mean a roll or two with the gold above {{maxInterestGold}} can upgrade units that already fight, and stage 4 losses only get bigger."
+            "Two pairs on the bench mean a roll or two with the gold above {{maxInterestGold}} can upgrade units that already fight, and stage 4 losses only get bigger.",
+            "Your carry's 3-star is done, so this board levels again on its plan's later rounds. Until then, the spare gold goes into the units already fighting."
           ],
           "why": [
             "The way out of the worst spot is to get strong enough to win most fights. Finished pairs are the quickest way there.",
@@ -313,7 +314,7 @@
     },
     {
       "id": "r3",
-      "label": "New situation: five wins and full health",
+      "label": "New situation: five wins and high health",
       "situations": [
         {
           "id": "streaks-win-streak-level",

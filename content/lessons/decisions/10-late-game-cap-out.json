@@ -223,7 +223,7 @@
         {
           "id": "roll",
           "text": "Roll at 9 for the carry and tank",
-          "risk": "The 5-cost carry's second copy may not show, but the 4-cost tank's copies are far more common at this level."
+          "risk": "The 5-cost carry's copies may not show, but each 4-cost unit, like your tank, shows up more often at this level."
         },
         {
           "id": "hold",
@@ -235,7 +235,7 @@
       "matters": [
         "Your board is complete, so the next gains are upgrades, not new units.",
         "The carry and main tank are core units, and both are 1-star.",
-        "At level 9, 4-cost units are common in the shop, so the tank's upgrade is the most likely find."
+        "At level 9, a 4-cost unit shows up more often than a 5-cost one, so the tank's upgrade is the likelier find."
       ],
       "why": [
         "Upgrading the core units does more for the board than one extra unit in a flex slot.",
@@ -254,7 +254,7 @@
         },
         {
           "if": "If another player held your carry's copies",
-          "then": "Stop hunting the carry's second copy and roll for the tank and flex slots instead."
+          "then": "Stop hunting the carry's copies and roll for the tank and flex slots instead."
         }
       ]
     },

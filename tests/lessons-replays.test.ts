@@ -421,7 +421,7 @@ const CLAIMS: Record<string, (v: Seen, s: LessonScenario) => boolean> = {
   // augments-in-context
   "mid-game-trait-card": (v) => onTraits(v).some(([, n]) => n >= 3),
   "card-that-fits-the-carry": (v) => v.carry?.cost === 4 && v.carry.stars === 1 && v.carry.items === 2,
-  "healthy-late-card": (v) => v.carry?.cost === 3 && v.carry.stars === 3 && v.carry.items === 3 && v.tank?.stars === 3,
+  "healthy-late-card": (v) => v.carry?.cost === 3 && v.carry.stars === 2 && v.carry.items === 3 && v.tank?.stars === 3,
   // late-game-cap-out
   "level-ten-low": (v) => v.carry?.cost === 5 && v.carry.stars === 2 && v.lowestStars >= 2 && v.carry.items === 3,
   "keep-third-safe": (v) => v.carry?.cost === 3 && v.carry.stars === 3 && v.tank?.stars === 3,

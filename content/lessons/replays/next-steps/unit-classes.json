@@ -284,27 +284,27 @@
           "explanation": "Assassins don't share one spot. Some leap to the farthest or lowest-health enemy nearby, and others rush through a group, so read the ability to choose where it starts. Neither the job name alone nor melee range decides it."
         },
         {
-          "question": "A unit's card says Hybrid. What makes it stronger?",
+          "question": "A unit's card says Attack Caster. Which stat makes its ability hit harder?",
           "options": [
             {
               "id": "a",
-              "text": "Both attack damage and ability power"
+              "text": "Ability power, because casters win with their ability"
             },
             {
               "id": "b",
-              "text": "Ability power, like Magic units"
+              "text": "Attack damage, from the Attack half of its role"
             },
             {
               "id": "c",
-              "text": "Attack damage, like Attack units"
+              "text": "Mana, because a caster's mana fills over time"
             }
           ],
-          "correctOptionId": "a",
+          "correctOptionId": "b",
           "optionNotes": {
-            "b": "Ability power alone is the Magic rule, while Hybrid units grow stronger with attack damage too.",
-            "c": "Attack damage alone is the Attack rule, while Hybrid units grow stronger with ability power too."
+            "a": "Caster is the job half, which decides how it gains mana, while ability power is what makes Magic units stronger.",
+            "c": "More mana helps it cast sooner, not harder, because how hard it hits comes from its damage type, Attack."
           },
-          "explanation": "Hybrid units use both attack damage and ability power. Attack units use the first, and Magic units use the second."
+          "explanation": "The first half of a role is the damage type, and Attack units grow stronger with attack damage, abilities included. The second half, Caster, tells you its mana also fills over time."
         }
       ],
       "figures": {

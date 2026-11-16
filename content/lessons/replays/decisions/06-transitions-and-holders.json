@@ -277,7 +277,7 @@
           }
         },
         {
-          "question": "It's 4-1 and you're about to roll. One early unit is two copies from 3-star, but you'll replace it soon. Your final main tank is 1-star with a pair on the bench. Which upgrade is the roll for?",
+          "question": "It's 4-1 on a board built on a 4-cost carry, and you're about to roll. One early unit is two copies from 3-star, but you'll replace it soon. Your final main tank is 1-star with a pair on the bench. Which upgrade is the roll for?",
           "options": [
             {
               "id": "a",

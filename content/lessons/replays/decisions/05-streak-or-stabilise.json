@@ -229,7 +229,7 @@
       ],
       "checks": [
         {
-          "question": "It's 3-3, your health is high and you've won {{streakStep2Length}} in a row, so one more win takes the streak bonus to its top. Your board levels up as usual, looks clearly ahead of the next opponents and has a pair to finish. What fits?",
+          "question": "It's 3-3, your health is high and you've won {{streakStep2Length}} in a row, so one more win takes the streak bonus to its top. Your board, built on a 4-cost carry, levels up as usual, looks clearly ahead of the next opponents and has a pair to finish. What fits?",
           "options": [
             {
               "id": "a",
@@ -384,7 +384,7 @@
             },
             {
               "id": "b",
-              "text": "Roll to keep winning, since the streak pays the most now"
+              "text": "Roll to keep winning, since the streak pays well now"
             },
             {
               "id": "c",
@@ -394,7 +394,7 @@
           "correctOptionId": "a",
           "explanation": "Boards that roll for cheap 3-stars often spike in stage 3, and these are spiking now. A streak built before that spike can end all at once, so spending to hold it usually loses both. High health doesn't call for a roll-down yet.",
           "optionNotes": {
-            "b": "The streak does pay the most now, but these boards are spiking, so rolling to hold it usually loses both the streak and the gold.",
+            "b": "The streak does pay +{{streakStep2Gold}} a round now, but these boards are spiking, so rolling to hold it usually loses both the streak and the gold.",
             "c": "Matching fresh 3-stars takes a roll-down, which fits low health; at high health, your own spike later is the better use of the gold."
           }
         },

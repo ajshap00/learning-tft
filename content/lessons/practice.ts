@@ -206,7 +206,7 @@ function howYouWin({ screen, press = "Click" }: PracticeContext): PracticePlan {
 const ROUND_KINDS: Record<RoundKind, string> = {
   fight: "Crossed swords mean a fight against another player.",
   augment: "It's an augment round: you pick a bonus that lasts for the rest of the game.",
-  carousel: "It's the carousel: every player grabs a unit holding an item.",
+  carousel: "It's the carousel: every player picks one of the choices circling the middle.",
   monster: "It's a monster round: you fight monsters that drop gold and components.",
   encounter: "It's the opening round. Most games open with an encounter here, a random event that sets up something special for that game.",
 };

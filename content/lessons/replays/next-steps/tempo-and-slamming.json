@@ -44,7 +44,7 @@
             {
               "id": "tank",
               "text": "Build it and give it to a front-row tank",
-              "risk": "It's a damage item, so a tank gets little from it. And your holder misses the boost."
+              "risk": "It's mostly a damage item, so a tank gets far less from it than your holder would. And your holder misses the boost."
             }
           ],
           "bestOptionId": "slam",

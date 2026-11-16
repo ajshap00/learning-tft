@@ -37,7 +37,7 @@
             {
               "id": "save",
               "text": "Save, and keep fielding your strongest board",
-              "risk": "You'll probably lose more fights, so the gold must buy you a strong board by stage 4."
+              "risk": "You'll probably lose more fights, so the gold must buy you a strong board when your plan's big spend comes."
             },
             {
               "id": "middle",
@@ -335,7 +335,7 @@
           }
         },
         {
-          "question": "It's 2-5 and you've won all four fights this stage, with an item on a 2-star unit. You're level 4, you have no pairs on the bench, and buying level 5 now would drop you below an interest step. What fits?",
+          "question": "It's 2-5 and you've won all three fights this stage, with an item on a 2-star unit. You're level 4, you have no pairs on the bench, and buying level 5 now would drop you below an interest step. What fits?",
           "options": [
             { "id": "a", "text": "Hold for the interest step, and level later" },
             { "id": "b", "text": "Level to 5 now, to keep the streak going" },

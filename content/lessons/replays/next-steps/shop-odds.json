@@ -1,6 +1,6 @@
 {
   "lessonId": "shop-odds",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
+  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Shop odds per level, pool copies, reroll cost, level timings and roll lines checked against set-details shopOdds, rules.json, levelling.json and spending.md." },
   "track": "next-steps",
   "replays": [
     {
@@ -159,7 +159,7 @@
         }
       ],
       "figures": {
-        "Roll where your cost peaks": {
+        "Roll where costs are common": {
           "kind": "odds",
           "levels": [
             5,

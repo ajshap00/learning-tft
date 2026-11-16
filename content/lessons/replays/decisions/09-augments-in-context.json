@@ -11,7 +11,7 @@
           "id": "mid-game-trait-card",
           "title": "A trait card at 3-2",
           "setup": [
-            "It's 3-2, your second augment round, so the early game is over. Your fights have been close, with wins and losses taking turns, so you're not ahead of the other players.",
+            "It's 3-2, your second augment round. Your fights have been close, with wins and losses taking turns, so you're not ahead of the other players.",
             "Your health is still high, and three of your units share a trait that's switched on. They're part of the final board you plan to finish.",
             "You're offered an economy card, a trait card for that trait and a trait card for a trait none of your units have."
           ],
@@ -312,9 +312,9 @@
       "situations": [
         {
           "id": "healthy-late-card",
-          "title": "High health and a finished core",
+          "title": "High health and a nearly finished core",
           "setup": [
-            "It's 4-2, your third augment round, and you're playing a reroll board. Your 3-cost carry and main tank are both 3-star, with three items each.",
+            "It's 4-2, your third augment round, and you're playing a reroll board. Your 3-cost carry is 2-star and you're slow rolling for its 3-star. Your main tank is already 3-star, and both hold three items.",
             "Your health is high and you've won most of your fights, so the economy card is tempting.",
             "You're offered an economy card, a combat card that suits your carry and a trait card for a trait your board doesn't use."
           ],
@@ -329,6 +329,7 @@
           "scene": {
             "plan": "reroll",
             "carryCost": 3,
+            "carryStars": 2,
             "highlight": "carry-and-tank"
           },
           "question": "Which kind of card do you take?",
@@ -351,7 +352,7 @@
           ],
           "bestOptionId": "combat",
           "matters": [
-            "Your carry and main tank are finished, so this board is at its peak now, and a combat card makes that peak hit harder in every fight left.",
+            "Your core is in place and holds its items, so a combat card makes this board hit harder in every fight left.",
             "It's 4-2, the last augment round, so your team plan decides the card.",
             "Your health is high, but by 4-2 your plan decides more than your health does."
           ],

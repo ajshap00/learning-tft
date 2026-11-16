@@ -113,8 +113,8 @@
     }
   ],
   "inGame": [
-    "These choices come up a few times a game. In stages 2 and 3 you mostly save, most boards roll big in stage 4 (reroll boards roll earlier), and from stage 5 you spend freely on levels and upgrades.",
-    "Say it's 3-5 on a board that levels, your health is medium and two pairs sit on your bench. Put your gold toward level 7 and the big roll at 8, where those pairs often finish.",
+    "These choices come up a few times a game. In stages 2 and 3 you mostly save, and most boards roll big in stage 4 (1-cost and 2-cost reroll boards roll earlier). From stage 5 you spend freely on levels and upgrades.",
+    "Say it's 3-5 on a board that levels for a 4-cost carry, your health is medium and two pairs sit on your bench. Put your gold toward level 7 and the big roll at 8, where those pairs often finish.",
     "Late in the game, saved gold is worth little, so spend most of it on your board.",
     "After a game, look back at your health in stage 3 and ask whether you spent at the right time.",
     "Next game, before you spend, name your health as high, medium or low, count your pairs and check your bench for a strong unit ready for the board."
@@ -150,7 +150,7 @@
       }
     },
     {
-      "question": "It's 3-5 and you're level 6 on a board that levels up as usual. Your health is medium and you hold well over {{maxInterestGold}} gold. Three pairs sit on your bench, but nothing on it is ready for the board. What fits?",
+      "question": "It's 3-5 and you're level 6 on a board built on a 4-cost carry that levels up as usual. Your health is medium and you hold well over {{maxInterestGold}} gold. Three pairs sit on your bench, but nothing on it is ready for the board. What fits?",
       "options": [
         {
           "id": "a",
@@ -173,7 +173,7 @@
       }
     },
     {
-      "question": "It's 3-1 and you're level 5 on a board that levels up as usual. Your health is medium, your board won its last two fights, and you hold a little under {{maxInterestGold}} gold. You have no pairs and nothing ready for the board, and the next round, 3-2, offers an augment. What fits?",
+      "question": "It's 3-1 and you're level 5 on a board that levels up as usual. Your health is medium, your board won its last two fights after a loss, and you hold a little under {{maxInterestGold}} gold. You have no pairs and nothing ready for the board, and the next round, 3-2, offers an augment. What fits?",
       "options": [
         {
           "id": "a",

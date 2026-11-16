@@ -83,7 +83,8 @@ describe("build profiles in the saved set data", () => {
         expect(lu.ranged, `${v.id} ${p.unit.id}`).toBe(b.ranged);
         const spot = v.layout.placements[i];
         if (b.ranged) expect(spot.row, `${v.id} ${p.unit.id} (${p.unit.build}) stands in the back rows`).toBeGreaterThanOrEqual(LAYOUT_ROWS.third);
-        else expect(spot.row, `${v.id} ${p.unit.id} (${p.unit.build}) stands in the front rows`).toBeLessThanOrEqual(LAYOUT_ROWS.second);
+        // On a lone front the close-range units wait in the third row, behind the anchor.
+        else expect(spot.row, `${v.id} ${p.unit.id} (${p.unit.build}) stands in the front rows`).toBeLessThanOrEqual(v.layout.formation.front === "lone" ? LAYOUT_ROWS.third : LAYOUT_ROWS.second);
       });
     }
     expect(seen).toBeGreaterThan(0);

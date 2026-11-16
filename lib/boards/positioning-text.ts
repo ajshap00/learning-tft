@@ -93,7 +93,7 @@ export function stepLines(units: readonly LineUnit[], facts: (index: number) => 
   const splitMain = formation?.front === "split" && tank && front.includes(tank) ? tank : null;
   const frontLine = anchor
     ? `${name(anchor)} stands alone in the middle of the front row, so the enemy's first attacks and spells all land on it. ${LONE_WHY[formation?.why ?? "default"]}${
-        wings.length > 0 ? ` ${listNames(wings.map(name))} ${wings.length === 1 ? "waits" : "wait"} one row back, off to its sides, and ${wings.length === 1 ? "joins" : "join"} the fight fresh.` : ""
+        wings.length > 0 ? ` ${listNames(wings.map(name))} ${wings.length === 1 ? "waits" : "wait"} two rows back, behind it, so ${name(anchor)} stays the nearest target, and ${wings.length === 1 ? "joins" : "join"} the fight fresh.` : ""
       }`
     : splitMain && front.length > 1
       ? `${name(splitMain)} stands in front of your carry's side, and ${listNames(front.filter((u) => u !== splitMain).map(name))} ${front.length === 2 ? "holds" : "hold"} the far side, so your carry's flank is not where the crowd forms.`
@@ -119,7 +119,7 @@ export function stepLines(units: readonly LineUnit[], facts: (index: number) => 
     const byTank = tank && carry.neighbor === tank.unitId ? name(tank) : null;
     carryLine =
       formation?.front === "lone" && !byTank
-        ? `${carryName} fights up close, so it starts in the second row on your carry's side, one step from the fight.`
+        ? `${carryName} fights up close, but with one tank alone in front it waits in the third row on your carry's side with the others, so the enemy hits the tank first; it reaches the fight two steps later.`
         : `${carryName} fights up close, so it starts in the second row, right behind ${byTank ?? "your front line"}.`;
   } else {
     const h = carry.hexes[0];

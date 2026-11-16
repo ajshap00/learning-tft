@@ -7,7 +7,7 @@ import { holderFit } from "@/lib/game/item-fit";
 import { seededRng } from "@/lib/game/sandbox";
 import { getLesson } from "@/lib/lessons";
 import type { TrackId } from "@/lib/lessons/types";
-import { partsLeft, resolveScenarioText, validateAdvancedQuiz, type AdvancedCatalogue, type AdvancedQuizFile, type AdvancedScenario } from "@/lib/quizzes/advanced";
+import { partsLeft, resolveScenarioText, scenarioTraitsOn, validateAdvancedQuiz, type AdvancedCatalogue, type AdvancedQuizFile, type AdvancedScenario } from "@/lib/quizzes/advanced";
 import { getQuizKit, loadAdvancedQuiz } from "@/lib/quizzes/load";
 import { scenarioQuestion } from "@/lib/quizzes/makers";
 import { makeRun } from "@/lib/quizzes/select";
@@ -54,7 +54,15 @@ describe("advanced-quiz.json", () => {
       // Traits on, counted from the raw board with the raw set files.
       if (q.picture?.type !== "scenario") throw new Error("scenario picture expected");
       const counts = new Map<string, number>();
-      for (const id of new Set(rawS.board.map((p) => p.unitId))) for (const t of details.units[id].traits) counts.set(t, (counts.get(t) ?? 0) + 1);
+      for (const id of new Set(rawS.board.map((p) => p.unitId))) {
+        for (const t of details.units[id].traits) counts.set(t, (counts.get(t) ?? 0) + 1);
+        // A unit's own trait can add to another ("grants +2 to the Riftbeast trait": it counts as 2 in all).
+        for (const t of details.units[id].traits) {
+          const grant = /grants \+(\d+) to the (.+?) trait/i.exec(details.traits[t]?.summary ?? "");
+          const target = grant ? Object.keys(details.traits).find((x) => lookup.trait(x)?.name.toLowerCase() === grant[2].toLowerCase()) : undefined;
+          if (grant && target) counts.set(target, (counts.get(target) ?? 0) + Number(grant[1]) - (details.units[id].traits.includes(target) ? 1 : 0));
+        }
+      }
       const on = [...counts].filter(([t, n]) => n >= (details.traits[t]?.breakpoints[0] ?? Infinity));
       expect(q.picture.traitsOn.map((t) => t.count).sort()).toEqual(on.map(([, n]) => n).sort());
       expect(q.picture.board).toHaveLength(rawS.board.length);
@@ -95,8 +103,10 @@ describe("advanced-quiz.json", () => {
 
 describe("validateAdvancedQuiz catches", () => {
   // A made-up set, so these cases never depend on the real file's scenarios.
-  const UNITS: Record<string, { traits: string[]; role: UnitRole }> = {
+  const UNITS: Record<string, { traits: string[]; role: UnitRole; slots?: number; bonus?: Record<string, number> }> = {
     tank: { traits: ["guard"], role: { damage: "magic", job: "tank" } },
+    // Takes 2 team spaces and counts as 2 Spark.
+    dragon: { traits: ["spark"], role: { damage: "magic", job: "caster" }, slots: 2, bonus: { spark: 1 } },
     mage: { traits: ["spark"], role: { damage: "magic", job: "caster" } },
     mage2: { traits: ["spark"], role: { damage: "magic", job: "caster" } },
     archer: { traits: ["guard"], role: { damage: "attack", job: "marksman" } },
@@ -184,8 +194,10 @@ describe("validateAdvancedQuiz catches", () => {
       /has no free item slot/,
     ],
     ["a streak longer than the fights", (s) => (s.facts.streak = 9), /longer than/],
-    ["health a win streak could not leave you with", (s) => (s.facts.health = 84), /last 2 were wins/],
+    ["health a win streak could not leave you with", (s) => (s.facts.health = 84), /health 84 at 2-5 is lower than the damage rules allow \(at least 92, with every fight not won/],
+    ["health no lost fights could reach", (s) => ((s.facts.round = "3-3"), (s.facts.streak = 0), (s.facts.health = 27)), /health 27 at 3-3 is lower than the damage rules allow/],
     ["health higher than a loss streak allows", (s) => ((s.facts.round = "4-1"), (s.facts.streak = -6), (s.facts.health = 80)), /higher than 6 lost fights/],
+    ["a two-space unit past the level", (s) => ((s.facts.level = 3), s.board.push({ unitId: "dragon", row: 3, col: 0, stars: 1 })), /3 units taking 4 team spaces on the board is more than level 3/],
     ["experience the level does not hold", (s) => (s.facts.xp = rules.xpToLevel5), new RegExp(`below the ${rules.xpToLevel5} experience`)],
     ["experience at the top level", (s) => ((s.facts.level = rules.maxLevel), (s.facts.xp = 0)), /top level/],
     ["an unknown placeholder", (s) => (s.prompt = "{{item:nothing}}"), /unknown item/],
@@ -196,6 +208,15 @@ describe("validateAdvancedQuiz catches", () => {
       expect(check(change)).toMatch(message);
     });
   }
+
+  it("counts a unit's trait bonus in the traits on", () => {
+    const board = [
+      { unitId: "dragon", row: 3, col: 0, stars: 1 },
+      { unitId: "tank", row: 0, col: 3, stars: 1 },
+    ];
+    expect(scenarioTraitsOn(board, fake)).toEqual([{ id: "spark", name: "Spark", count: 2 }]);
+    expect(scenarioTraitsOn(board.slice(1), fake)).toEqual([]);
+  });
 
   it("parts left after building an item", () => {
     expect(partsLeft(["a", "b", "c"], ["c", "a"])).toEqual(["b"]);

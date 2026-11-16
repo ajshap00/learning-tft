@@ -5,6 +5,7 @@ import path from "node:path";
 import levelOrRoll from "@/content/quizzes/level-or-roll.json";
 import rules from "@/data/rules.json";
 import { getRecommendedBoards } from "@/lib/boards";
+import { unitEffects } from "@/lib/boards/derive";
 import { getLesson } from "@/lib/lessons";
 import type { TrackId } from "@/lib/lessons/types";
 import { augmentChoiceView } from "@/lib/lessons/augment-examples";
@@ -43,14 +44,17 @@ export function advancedCatalogue(lookup: SetLookup, catalog: Catalog = getCatal
   return {
     unit: (id) => {
       const u = units.get(id);
-      return u
-        ? {
-            name: u.name,
-            traits: lookup.unit(id)?.traits ?? [],
-            ...(u.role ? { role: u.role } : {}),
-            ...(u.recommendedItems ? { usualItems: u.recommendedItems.map((r) => r.id) } : {}),
-          }
-        : null;
+      if (!u) return null;
+      // Team spaces and trait bonus from the unit's own trait text, as the boards page counts them.
+      const { slots, bonus } = unitEffects(u, catalog.traits);
+      return {
+        name: u.name,
+        traits: lookup.unit(id)?.traits ?? [],
+        ...(u.role ? { role: u.role } : {}),
+        ...(u.recommendedItems ? { usualItems: u.recommendedItems.map((r) => r.id) } : {}),
+        ...(slots > 1 ? { slots } : {}),
+        ...(Object.keys(bonus).length > 0 ? { bonus } : {}),
+      };
     },
     item: (id) => {
       const i = items.get(id);

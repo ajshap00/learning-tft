@@ -962,23 +962,23 @@
         "positioning"
       ],
       "kind": "decision",
-      "question": "Your next opponent has stacked their tanks and most of their units on one side, leaving only two cheap 1-star units on the other. You have a unit that jumps into the back row. Where do many players aim it?",
+      "question": "Your next opponent has stacked their tanks and strongest units on one side, leaving only two cheap 1-star units on the other. Where should your carry stand?",
       "options": [
         {
           "id": "a",
-          "text": "At the side with their tanks, to hit the most units"
+          "text": "In the back row, on the side their strongest units will attack"
         },
         {
           "id": "b",
-          "text": "At the side with only the two cheap units"
+          "text": "In the back row, on the side facing only the two cheap units"
         },
         {
           "id": "c",
-          "text": "At the middle, so it can reach either side"
+          "text": "In the front row, so it attacks first"
         }
       ],
       "correctOptionId": "b",
-      "explanation": "The side of a board with fewer or weaker units is called the weak side, and many players aim units that jump into the back row at it. On the stacked side, it lands among their tanks and most of their units."
+      "explanation": "Put your carry on the side their strongest units won't attack, so they have to get through the rest of your team first. Two cheap 1-star units won't reach it quickly. When you scout, remember their board is shown from their side, flipped compared with the fight."
     },
     {
       "id": "qs-tank-moved-to-the-back",

@@ -43,6 +43,7 @@
  * three abstract situations. No names in code. Nothing here reads a live game.
  */
 
+import { fightsBefore, healthProblem, healthRange, streakResults, type HealthReachRules } from "@/lib/game/player-damage";
 import type { UnitView } from "@/lib/sets/catalog";
 
 /** The three cards of an offer, one per kind the lesson names. */
@@ -377,7 +378,8 @@ export type AugmentExamplesFile = {
 /** What the checks need from the set data. */
 export type ExamplesCatalogue = {
   augment(id: string): { name: string; tier: Tier | null; text: string; placeholderIcon: boolean; rounds: string[] | null } | null;
-  unit(id: string): { traits: string[]; name?: string } | null;
+  /** `slots`: team spaces the unit takes when more than one (read from its trait text). */
+  unit(id: string): { traits: string[]; name?: string; slots?: number } | null;
   trait(id: string): { name: string; breakpoints: number[] } | null;
   /** Every trait name in the set. */
   traitNames: string[];
@@ -402,12 +404,19 @@ export type ExampleRules = {
   monsterRound: number;
   playerDamageBaseByStage: number[];
   playerDamagePerUnit: number;
-};
+} & HealthReachRules;
 
 /** Teaching lines the situations must sit clearly on one side of (the quiz's level-or-roll guide uses the same). */
 export const SITUATION_GUIDE = {
   /** At or below: low health, fight now. */
   lowHealth: 40,
+  /**
+   * Early on no one can be down to `lowHealth` yet (at 3-2 the damage rules
+   * leave at least about 45), so a moment also counts as low within this
+   * much of the lowest health its round and losses allow: lower than most
+   * players'.
+   */
+  lowAboveFloor: 10,
   /** At or above: healthy, economy can pay off. */
   healthy: 60,
   /** This many pairs or more counts as "several pairs". */
@@ -436,24 +445,6 @@ const PAYS_CLUE: Record<Pays, RegExp> = {
 const has = (text: string, name: string) => new RegExp(`(^|[^\\w'])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\w'])`, "i").test(text);
 const numbers = (text: string): string[] => text.match(/\d+(\.\d+)?/g) ?? [];
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
-
-/**
- * The player fights before a round, as the stage of each fight (oldest
- * first): stage 1 has none (monster rounds), later stages fight every round
- * but the carousel and the monster round. The augment round itself is not
- * counted, as the pick comes before its fight.
- */
-export function fightsBefore(round: string, rules: Pick<ExampleRules, "carouselRound" | "monsterRound">): number[] {
-  const m = /^(\d+)-(\d+)$/.exec(round);
-  if (!m) return [];
-  const [stage, at] = [Number(m[1]), Number(m[2])];
-  const out: number[] = [];
-  for (let s = 2; s <= stage; s++) {
-    const last = s < stage ? Math.max(rules.carouselRound, rules.monsterRound) : at - 1;
-    for (let r = 1; r <= last; r++) if (r !== rules.carouselRound && r !== rules.monsterRound) out.push(s);
-  }
-  return out;
-}
 
 /** Trait counts for a board (each unit once), as trait id → count. */
 export function traitCounts(board: string[], unitTraits: (id: string) => string[]): Map<string, number> {
@@ -582,13 +573,9 @@ export function validateAugmentExamples(file: AugmentExamplesFile, cat: Examples
     if (!int(s.gold) || s.gold < 0) say(where, `gold ${s.gold} is not a whole number of 0 or more`);
     if (!int(s.level) || s.level < 1 || s.level > rules.maxLevel) say(where, `level ${s.level} is not 1 to ${rules.maxLevel}`);
     if (!int(s.streak) || Math.abs(s.streak) > fights.length) say(where, `a streak of ${s.streak} is longer than the ${fights.length} player fights before ${s.round}`);
-    const base = (stage: number) => rules.playerDamageBaseByStage[Math.min(stage, rules.playerDamageBaseByStage.length) - 1] ?? 0;
-    const mostLost = fights.reduce((sum, stage) => sum + base(stage) + rules.playerDamagePerUnit * rules.maxLevel, 0);
-    if (s.health < rules.startingHealth - mostLost) say(where, `health ${s.health} is lower than ${fights.length} player fights can take you`);
-    if (s.streak < 0) {
-      const leastLost = fights.slice(s.streak).reduce((sum, stage) => sum + base(stage) + rules.playerDamagePerUnit, 0);
-      if (s.health > rules.startingHealth - leastLost) say(where, `health ${s.health} is higher than ${-s.streak} lost fights allow`);
-    }
+    // Health the damage rules can reach by this round, with the streak as the latest results (lib/game/player-damage).
+    const healthWrong = int(s.health) && s.health > rules.eliminatedAtHealth && s.health <= rules.startingHealth && int(s.streak) && Math.abs(s.streak) <= fights.length ? healthProblem(s.round, s.health, streakResults(s.streak, fights.length), rules) : null;
+    if (healthWrong) say(where, healthWrong);
 
     // Units: from the named board, fit the level and the bench, no unit with three copies.
     const pool = cat.boardUnits(s.from);
@@ -599,7 +586,9 @@ export function validateAugmentExamples(file: AugmentExamplesFile, cat: Examples
       if (!cat.unit(id)) say(where, `unit ${id} is not in the set data`);
       else if (pool && !pool.has(id)) say(where, `unit ${id} is not on board ${s.from}`);
     }
-    if (board.length === 0 || board.length > s.level) say(where, `${board.length} units on the board does not fit level ${s.level}`);
+    const spaces = board.reduce((n, id) => n + (cat.unit(id)?.slots ?? 1), 0);
+    if (board.length === 0 || spaces > s.level)
+      say(where, `${board.length} units on the board${spaces !== board.length ? ` (${spaces} team spaces)` : ""} does not fit level ${s.level}`);
     if (new Set(board).size !== board.length) say(where, "a unit is on the board twice");
     if (bench.length > rules.benchSize) say(where, `${bench.length} units do not fit a bench of ${rules.benchSize}`);
     const copies = new Map<string, number>();
@@ -614,7 +603,8 @@ export function validateAugmentExamples(file: AugmentExamplesFile, cat: Examples
 
     // Facts against the rule.
     const g = SITUATION_GUIDE;
-    if (s.rule === "low" && (s.health > g.lowHealth || s.streak >= 0)) say(where, `low health means at most ${g.lowHealth} health and losing`);
+    const lowLimit = Math.max(g.lowHealth, healthRange(s.round, streakResults(int(s.streak) ? s.streak : 0, fights.length), rules).min + g.lowAboveFloor);
+    if (s.rule === "low" && (s.health > lowLimit || s.streak >= 0)) say(where, `low health means at most ${lowLimit} health at ${s.round} (${g.lowHealth}, or within ${g.lowAboveFloor} of the lowest the round allows) and losing`);
     if ((s.rule === "early" || s.rule === "ahead") && s.health < g.healthy) say(where, `${s.rule} means at least ${g.healthy} health`);
     if (s.rule === "early" && s.round !== firstRound) say(where, `early means the first augment round, ${firstRound}`);
     if (s.rule === "ahead" && s.streak < g.aheadStreak) say(where, `ahead means a win streak of ${g.aheadStreak} or more`);

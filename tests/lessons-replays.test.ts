@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import rules from "@/data/rules.json";
 import { HEALTH_BANDS } from "@/config/quiz";
+import { fightsBefore, healthRange } from "@/lib/game/player-damage";
 import { TRACK_IDS, getLessons, lessonValues } from "@/lib/lessons";
 import { resolveFigure } from "@/lib/lessons/figure-resolve";
 import { figureText } from "@/lib/lessons/figures";
@@ -49,22 +50,6 @@ function replayText(replay: LessonReplay): string[] {
     ...Object.values(replay.figures ?? {}).flatMap((f) => figureText(f)),
   ];
 }
-
-/** The player fights before a stage-round, each by its stage number (carousel and monster rounds left out). */
-function fightsBefore(stage: string): number[] {
-  const [current, round] = stage.split("-").map(Number);
-  const fights: number[] = [];
-  for (let st = 2; st <= current; st++) {
-    for (let r = 1; r <= rules.monsterRound; r++) {
-      if (st === current && r >= round) break;
-      if (r !== rules.carouselRound && r !== rules.monsterRound) fights.push(st);
-    }
-  }
-  return fights;
-}
-
-/** The most a lost fight at a stage can cost: the stage's damage plus one unit per level a board can have then. */
-const worstLoss = (stage: number) => rules.playerDamageBaseByStage[stage - 1] + Math.min(rules.maxLevel, stage + 4) * rules.playerDamagePerUnit;
 
 describe("replay files", () => {
   it("every lesson has at least 3 replays, and every replay file names a lesson", () => {
@@ -179,7 +164,9 @@ describe("replay situations are believable moments", () => {
     }
   });
 
-  it("keep health reachable: no lower than every possible loss before the round could leave it", () => {
+  // Every surface's health against the damage rules' generous worst case: tests/content-health.test.ts. Replays keep this stricter writers' bound.
+  it("keep health reachable: no lower than every possible loss before the round could leave it (a board of stage + 4 units)", () => {
+    const worstLoss = (stage: number) => rules.playerDamageBaseByStage[stage - 1] + Math.min(rules.maxLevel, stage + 4) * rules.playerDamagePerUnit;
     for (const { s, at } of situations) {
       const fights = fightsBefore(s.state.stage);
       const results = s.state.results ?? "";
@@ -190,11 +177,11 @@ describe("replay situations are believable moments", () => {
     }
   });
 
-  it("keep stage 2 health within what the listed losses could cost", () => {
+  it("keep stage 2 health within what the listed losses could cost (unlisted stage 2 fights count as wins)", () => {
     for (const { s, at } of situations) {
       if (stageNumber(s.state.stage) !== 2) continue;
-      const losses = [...(s.state.results ?? "")].filter((c) => c === "L").length;
-      expect(s.state.health, at).toBeGreaterThanOrEqual(rules.startingHealth - losses * worstLoss(2));
+      const fights = fightsBefore(s.state.stage).length;
+      expect(s.state.health, at).toBeGreaterThanOrEqual(healthRange(s.state.stage, (s.state.results ?? "").padStart(fights, "W")).min);
     }
   });
 

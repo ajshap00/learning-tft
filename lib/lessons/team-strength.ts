@@ -202,14 +202,13 @@ export type ChecklistItem = {
 export const CHECKLIST: readonly ChecklistItem[] = [
   { id: "damage-stat", group: "damage", label: "Damage stat", hint: "Attack damage or ability power on the carry.", kind: "scale" },
   { id: "speed", group: "damage", label: "Attack speed or mana", hint: "So the carry attacks or casts more often.", kind: "scale" },
-  { id: "crit", group: "damage", label: "Critical strike", hint: "Some hits do extra damage. Not every board can get it.", kind: "scale", optional: true },
+  { id: "bigger-hits", group: "damage", label: "Critical strike or damage amplification", hint: "Crit makes some hits bigger, amplification makes all of them bigger. Either one counts.", kind: "scale" },
   { id: "shred", group: "damage", label: "Lower enemy resistances", hint: "Cuts the armor or magic resist of the enemies you hit.", kind: "yes-no" },
   { id: "anti-heal", group: "damage", label: "Anti-heal", hint: "Cuts enemy healing. Skip it if the enemies barely heal.", kind: "yes-no", optional: true },
-  { id: "amp", group: "damage", label: "Damage amplification", hint: "A bonus that makes all of a unit's damage bigger.", kind: "scale" },
   { id: "able", group: "damage", label: "Able to deal damage", hint: "Range, or protection so a melee carry keeps hitting.", kind: "yes-no" },
   { id: "health", group: "tank", label: "Health", hint: "More hits before your front line falls.", kind: "scale" },
   { id: "resists", group: "tank", label: "Resistances", hint: "Armor and magic resist, both.", kind: "scale" },
-  { id: "healing", group: "tank", label: "Healing on the damage dealer", hint: "Keeps the carry alive while it works.", kind: "yes-no" },
+  { id: "healing", group: "tank", label: "Healing on the damage dealer", hint: "Keeps the carry alive while it works. Skip it if your carry survives anyway.", kind: "yes-no", optional: true },
   { id: "stop-damage", group: "tank", label: "Stop enemy damage", hint: "Stuns, effects that cut enemy damage, or reaching their back line.", kind: "yes-no" },
 ];
 

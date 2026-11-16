@@ -22,7 +22,7 @@ const DESCRIBE: Record<RoundKind, string> = {
   monster: "Monsters fight your team. Beat them to collect gold and components, the pieces items are made from.",
   carousel: `Everyone grabs one unit holding an item from a shared circle. The players with the least health pick first, ${rules.carouselPickGroup} at a time.`,
   augment: "Pick one of three augments, a strong bonus for the rest of the game. Then the round's fight starts.",
-  encounter: "The game opens with a random event that sets up something special for this game. There is no carousel in stage 1.",
+  encounter: "Most games open with an encounter, a random event that sets up something special for that game. There is no carousel in stage 1.",
 };
 
 /**

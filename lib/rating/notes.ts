@@ -64,7 +64,10 @@ export function teamNotes(input: GradeInput): string[] {
   }
 
   const carry = findCarry(input.player.units);
-  if (carry && carry.cost <= TEAM_NOTES.lowCarryMaxCost && carry.stars < 3) {
+  // The reroll plan fits only a board whose items all sit on cheap units: a 4- or 5-cost unit holding items means
+  // the board leveled for it, so the slow-roll note would not fit (spending-check RB6).
+  const dearHolder = input.player.units.some((u) => u.cost > TEAM_NOTES.lowCarryMaxCost && u.items.length > 0);
+  if (carry && carry.cost <= TEAM_NOTES.lowCarryMaxCost && carry.stars < 3 && !dearHolder) {
     const plan = getLevelling().reroll.find((row) => row.cost === carry.cost);
     const name = carry.name ?? carry.characterId;
     notes.push(

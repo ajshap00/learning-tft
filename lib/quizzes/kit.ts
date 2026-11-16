@@ -4,6 +4,7 @@ import type { BoardView } from "@/lib/boards/derive";
 import { resolvePlaceholders } from "@/lib/lessons";
 import type { AugmentCardView, AugmentChoiceView } from "@/lib/lessons/augment-choice";
 import { abilityScales } from "@/lib/game/item-fit";
+import { healthProblem } from "@/lib/game/player-damage";
 import type { Catalog, ItemView, UnitView } from "@/lib/sets/catalog";
 import { availableKinds } from "./bank";
 import { KIND_SUBJECT, sectionOf, type LevelOrRollScenario, type QuizAdvancedPart, type QuizAugment, type QuizAugmentMoment, type QuizBoardData, type QuizKit, type QuizRules, type QuizScenarioData, type QuizUnit } from "./types";
@@ -61,10 +62,14 @@ export function validateScenarios(raw: unknown, rules: Record<string, unknown>):
       if (typeof note !== "string" || note.trim() === "") fail(`"notes.${move}" must be a non-empty string`);
       notes[move] = resolvePlaceholders(note as string, rules);
     }
+    const health = whole("health", 1);
+    // Health the damage rules can reach by this round (lib/game/player-damage healthRange).
+    const healthWrong = healthProblem(stage, health);
+    if (healthWrong) fail(healthWrong);
     return {
       id,
       stage,
-      health: whole("health", 1),
+      health,
       gold: whole("gold", 0),
       level: whole("level", 1),
       pairs: whole("pairs", 0),

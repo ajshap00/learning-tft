@@ -33,7 +33,7 @@
         "From stage 4, the late game, add the expensive units that finish your board.",
         "They replace the early units that were holding your items. So move those items to your final carry and tank.",
         "Upgrade your core units before nice-to-have extras, because the board stands or falls on its core.",
-        "By stage 5, saved gold does little for you. So spend it on upgrades rather than holding on to it."
+        "By stage 5, saved gold does little for you. So spend it on levels and upgrades rather than holding on to it."
       ],
       "figure": {"kind": "board", "step": "final", "highlight": "carry"}
     },

@@ -29,7 +29,7 @@
     "DA_TradeSectorPlus": { "kind": "economy", "pays": "rerolls", "short": "Gain a free shop reroll every round, and 8 gold now." },
     "DA_18_FaeTraitAugment": { "kind": "trait", "trait": "DA_18_Fae", "gives": ["DA_18_Xayah", "DA_18_Rakan"], "short": "Fae units gain 18% attack damage and ability power. Gain a Xayah and a Rakan." },
     "DA_EpicRolldown": { "kind": "economy", "pays": "rerolls", "short": "When you reach level 8, gain 20 free shop rerolls." },
-    "DA_SalvageBinPlus": { "kind": "item", "short": "Gain a random finished item now, and a component after 4 player fights." },
+    "DA_SalvageBinPlus": { "kind": "item", "short": "A finished item now, a component after 4 fights. Selling breaks items into components." },
     "DA_HeroicGrabBagPlusPlus": { "kind": "economy", "pays": "gold", "short": "Gain 14 gold and 2 Lesser Champion Duplicators." },
     "DA_TonsOfStatsI": { "kind": "combat", "short": "Your team gains 44 health, plus 4 or 4% of six other stats." },
     "DA_18_LunarTraitAugmentPlus": { "kind": "trait", "trait": "DA_18_Lunar", "gives": ["DA_18_Leona", "DA_18_Kayle", "DA_18_Aphelios"], "short": "Lunar units gain 100 health and 8% damage amp per Solar unit. Gain Leona, Kayle, Aphelios." },
@@ -236,7 +236,7 @@
       "rule": "low",
       "tier": "gold",
       "round": "3-2",
-      "health": 34,
+      "health": 55,
       "gold": 14,
       "level": 6,
       "streak": -5,
@@ -246,15 +246,15 @@
       "quiz": {
         "offer": ["DA_EpicRolldown", "DA_SalvageBinPlus", "DA_SpreadingRootsPlus"],
         "best": "DA_SalvageBinPlus",
-        "situation": "It's 3-2, you're low on health, and you've lost five fights in a row.",
+        "situation": "It's 3-2, you've lost five fights in a row, and your health is lower than most players'.",
         "question": "Which augment helps you most right now?",
         "objective": "stabilizing",
         "notes": {
-          "DA_SalvageBinPlus": "A finished item goes to work in your very next fight, on whichever unit needs it most, and a component follows after four fights. Low and losing, you need wins now, and this is the card that helps soonest.",
-          "DA_EpicRolldown": "It can be strong for a board headed to level 8, but it pays only once you get there. After five losses at low health, level 8 is still rounds away, and you need wins before then.",
+          "DA_SalvageBinPlus": "A finished item goes to work in your very next fight, on whichever unit needs it most, and a component follows after four fights. Behind and losing, you need wins now, and this is the card that helps soonest.",
+          "DA_EpicRolldown": "It can be strong for a board headed to level 8, but it pays only once you get there. After five losses in a row, level 8 is still rounds away, and you need wins before then.",
           "DA_SpreadingRootsPlus": "Emblems can be a strong pick when your board has good holders for them. But they're random, and their payoff often needs units you don't have yet. A finished item helps the board you have, starting next fight."
         },
-        "takeaway": "Low and losing at an augment pick? Take the card that helps in your next fight.",
+        "takeaway": "Losing fights and falling behind on health at an augment pick? Take the card that helps in your next fight.",
         "difficulty": 1
       },
       "offers": {
@@ -263,8 +263,8 @@
           { "id": "DA_MoneyHungryPlus", "why": "Some gold now helps, but most of it comes in later stages, and at this health power in the next fight matters more." }
         ],
         "fight": [
-          { "id": "DA_SalvageBinPlus", "why": "A finished item goes to work in the next fight, which is what a losing board at low health needs." },
-          { "id": "DA_CelestialBlessingII", "why": "Your health is low, and healing makes every fight from the next one easier to win." }
+          { "id": "DA_SalvageBinPlus", "why": "A finished item goes to work in the next fight, which is what a losing board needs." },
+          { "id": "DA_CelestialBlessingII", "why": "Your health is falling, and healing makes every fight from the next one easier to win." }
         ],
         "plan": [
           { "id": "DA_SpreadingRootsPlus", "why": "Emblems can pay off, but they need the right holders and often a few rounds. At this health you need power in the next fight." },
@@ -388,11 +388,11 @@
         ],
         "fight": [
           { "id": "DA_Staffsmith", "why": "Your carry casts spells and is missing its key items, and this gives two finished items built from Needlessly Large Rod." },
-          { "id": "DA_Swordsmith", "why": "Two finished items help, but items made with a B.F. Sword give attack damage, and your carry deals magic damage." }
+          { "id": "DA_Swordsmith", "why": "Two random items made with a B.F. Sword are mostly attack items. A few suit a caster, but most won't help your magic carry, while every Rod item gives ability power." }
         ],
         "plan": [
           { "id": "DA_18_LunarTraitAugmentPlus", "why": "None of your units are Lunar. Your carry's missing items come first." },
-          { "id": "DA_18_BlossomTraitAugment", "why": "Only two of your units are Blossom, not enough to switch it on. Your carry's missing items matter more." }
+          { "id": "DA_18_BlossomTraitAugment", "why": "Its Yunara would switch Blossom on, but that means fitting in new units, and your carry's missing items come first." }
         ]
       }
     },
@@ -411,29 +411,28 @@
       "bench": [],
       "quizOnly": true,
       "quiz": {
-        "offer": ["DA_HeroicGrabBagPlusPlus", "DA_PlotArmor", "DA_18_PrimalAugmentPlus_Nidalee"],
+        "offer": ["DA_MaliciousMonetization", "DA_PlotArmor", "DA_18_PrimalAugmentPlus_Nidalee"],
         "best": "DA_PlotArmor",
-        "situation": "It's 4-2, and your reroll board is built: its main units are already 2-star. You're staying at level 7 to keep it strong.",
+        "situation": "It's 4-2, and your reroll board is at level 7. Its main units are 2-star, and you're rebuilding toward full interest to slow roll for the 3-stars.",
         "objective": "strength-now",
         "notes": {
-          "DA_PlotArmor": "Your board is built, so it wants strength now. Plot Armor gives every unit armor and magic resist, rising sharply once a unit drops below half health, starting with the next fight.",
-          "DA_HeroicGrabBagPlusPlus": "Gold and duplicators suit a board still on its way, where they pay for the roll or finish an upgrade. Your reroll board is built and staying at level 7, so they add less than strength now.",
-          "DA_18_PrimalAugmentPlus_Nidalee": "None of your units are Primal, so its boost does nothing for this board, and fitting in its Vi and Nidalee would mean breaking up a board that's already built."
+          "DA_PlotArmor": "By 4-2 your plan decides, and a reroll board is close to its final board, so it wants strength now. Plot Armor gives every unit armor and magic resist, rising sharply once a unit drops below half health, starting with the next fight.",
+          "DA_MaliciousMonetization": "Gold gets you back to your slow roll a little sooner, but most of it comes over the next two rounds. By 4-2 a reroll board takes combat: it needs fights won now while it finishes its 3-stars.",
+          "DA_18_PrimalAugmentPlus_Nidalee": "None of your units are Primal, so its boost does nothing for this board, and fitting in its Vi and Nidalee would mean breaking up a board that's nearly finished."
         },
-        "takeaway": "Reroll board built at the last augment? Take the card that makes it stronger now.",
+        "takeaway": "Reroll board at the last augment? Take the card that makes it stronger now.",
         "difficulty": 2
       },
       "offers": {
         "economy": [
-          { "id": "DA_HeroicGrabBagPlusPlus", "why": "Gold and duplicators help a board still upgrading, but your reroll board is built, and at 4-2 it takes strength now." },
-          { "id": "DA_MaliciousMonetization", "why": "A little gold now and over two rounds. Your reroll board is built, and at 4-2 it takes strength now." }
+          { "id": "DA_MaliciousMonetization", "why": "A little gold now and over two rounds helps the slow roll, but at 4-2 a reroll board takes strength now." }
         ],
         "fight": [
-          { "id": "DA_PlotArmor", "why": "Your reroll board is built, so tougher units from the next fight on are what it needs at 4-2." },
-          { "id": "DA_ClockworkAccelerator", "why": "Your reroll board is built, and at 4-2 it takes combat: attack speed that grows through every fight." }
+          { "id": "DA_PlotArmor", "why": "Your reroll board is close to its final board, so tougher units from the next fight on are what it needs at 4-2." },
+          { "id": "DA_ClockworkAccelerator", "why": "At 4-2 a reroll board takes combat: attack speed that grows through every fight." }
         ],
         "plan": [
-          { "id": "DA_18_PrimalAugmentPlus_Nidalee", "why": "None of your units are Primal, and its Vi and Nidalee would replace units on a board that's already built." }
+          { "id": "DA_18_PrimalAugmentPlus_Nidalee", "why": "None of your units are Primal, and its Vi and Nidalee would replace units on a board that's nearly finished." }
         ]
       }
     },
@@ -544,7 +543,7 @@
       "quiz": {
         "offer": ["DA_RollingForDays", "DA_CelestialBlessingI", "DA_18_BranchingOutPlus"],
         "best": "DA_RollingForDays",
-        "situation": "It's 3-2, your health is fine, and you're staying at level 6 to reroll with two traits on. Two pairs sit on your bench, each one copy away from a 2-star.",
+        "situation": "It's 3-2, your health is fine, and you're staying at level 6 to reroll, built around Sprykin and Elderwood. Two pairs sit on your bench, each one copy away from a 2-star.",
         "objective": "rerolls",
         "notes": {
           "DA_RollingForDays": "Ten free rerolls are ten more shops to find the third copies your pairs need. Each pair you finish is a 2-star, a big jump in strength.",
@@ -614,7 +613,7 @@
     {
       "id": "early-shared-trait",
       "label": "Moment 14",
-      "rule": "flexible",
+      "rule": "early",
       "tier": "gold",
       "round": "2-1",
       "health": 100,
@@ -628,29 +627,29 @@
       "quizOnly": true,
       "quiz": {
         "offer": ["DA_MoneyHungry_NotBroken", "DA_BodyguardTraining", "DA_18_FaeTraitAugment"],
-        "best": "DA_BodyguardTraining",
-        "situation": "It's 2-1, your opening is weak, and you want to win stage 2 fights rather than save. Rakan and Xayah switch Fae on, but you haven't decided to build around it.",
-        "objective": "strength-now",
+        "best": "DA_MoneyHungry_NotBroken",
+        "situation": "It's 2-1, and you're at full health. Rakan and Xayah switch Fae on, but you haven't decided to build around it.",
+        "objective": "economy",
         "notes": {
-          "DA_BodyguardTraining": "You want to win stage 2 fights with a weak opening, and you haven't picked a final board. Armor and magic resist for every unit, growing with your level, help now and help whichever board you end with.",
-          "DA_MoneyHungry_NotBroken": "Money Hungry is a strong pick if you plan to save and lose stage 2, since its gold keeps coming each stage. You want to win fights now, so power helps more.",
+          "DA_BodyguardTraining": "Armor and magic resist for every unit, growing with your level, help whichever board you end with, so it's a fair pick. It's the pick when your health is low or your fights are close. At full health, gold that keeps paying adds more.",
+          "DA_MoneyHungry_NotBroken": "You're at full health with no final board picked yet. Gold now and more at the start of every stage pays for leveling and rolling in whichever board you end with, and taken at 2-1 it pays for the most stages.",
           "DA_18_FaeTraitAugment": "Your Fae units, Rakan and Xayah, would hit harder, and you'd get a second copy of each, so it's a fair pick. But you haven't decided on Fae, and if you move on, the boost stops helping. It's the pick once Fae is your plan."
         },
-        "takeaway": "Trait on, but no plan yet? A card that helps any board keeps your options open.",
+        "takeaway": "Full health at 2-1 and no plan yet? Gold that keeps paying fits whichever board you end with.",
         "difficulty": 2
       },
       "offers": {
         "economy": [
-          { "id": "DA_MoneyHungry_NotBroken", "why": "Gold now and each stage is a good start for saving, but you want to win fights now." },
-          { "id": "DA_TradeSector", "why": "A free reroll every round finds upgrades over time, but your weak opening needs help in fights now." }
+          { "id": "DA_MoneyHungry_NotBroken", "why": "At full health, gold now and each stage pays the most when you take it at the first augment, whatever board you end with." },
+          { "id": "DA_TradeSector", "why": "A free reroll every round finds upgrades over time, and it fits any board too." }
         ],
         "fight": [
-          { "id": "DA_BodyguardTraining", "why": "Your opening is weak and you want to win stage 2. Tougher units help every fight, whatever board you end with." },
-          { "id": "DA_EarlyLearnings", "why": "Damage that grows after every fight helps a board that wants to win now, whatever board you end with." }
+          { "id": "DA_BodyguardTraining", "why": "Tougher units help any board, but at full health a card that keeps paying adds more. It's the pick when fights are close." },
+          { "id": "DA_EarlyLearnings", "why": "Damage that grows after every fight helps any board, but at full health gold adds more over the game." }
         ],
         "plan": [
           { "id": "DA_18_FaeTraitAugment", "why": "It boosts Rakan and Xayah now and gives copies, but it ties you to Fae before you've decided." },
-          { "id": "DA_SpreadingRoots", "why": "Emblems can set a direction, but they help your weak opening win fights less." }
+          { "id": "DA_SpreadingRoots", "why": "Emblems can set a direction, but they're random. At full health, gold is the surer start." }
         ]
       }
     },
@@ -676,20 +675,20 @@
         "objective": "team-direction",
         "notes": {
           "DA_TheTraitTreePlus": "It gives three emblems, a Reforger and 4 gold. Each emblem gives the unit holding it that trait, so with no two units sharing one, three emblems are your best chance to switch traits on and pick a direction.",
-          "DA_InvestedPlus": "26 gold now, and free rerolls while you hold over 50, suit a board with health to spare and a plan to follow. Your board has no trait on, and emblems give you one now.",
-          "DA_TonsOfStatsII": "Stats help every unit right away, and they'd be the pick for a set board that needs strength. Your board has no trait on, so traits to build around add more than stats alone."
+          "DA_InvestedPlus": "26 gold now, and free rerolls while you hold over 50, suit a board with health to spare and a plan to follow. No two of your units share a trait, and emblems can switch one on now.",
+          "DA_TonsOfStatsII": "Stats help every unit right away, and they'd be the pick for a set board that needs strength. No two of your units share a trait, so traits to build around add more than stats alone."
         },
-        "takeaway": "Nothing switched on at 3-2? Emblems can give you traits and a direction.",
+        "takeaway": "No shared trait at 3-2? Emblems can give you traits and a direction.",
         "difficulty": 2
       },
       "offers": {
         "economy": [
-          { "id": "DA_InvestedPlus", "why": "26 gold is strong, and your health could afford it. But nothing on your board is on, and emblems can start a trait now." },
-          { "id": "DA_PrismaticTicket", "why": "Free rerolls help you find units, but with nothing on, a card that hands you traits adds more now." }
+          { "id": "DA_InvestedPlus", "why": "26 gold is strong, and your health could afford it. But no two of your units share a trait, and emblems can start one now." },
+          { "id": "DA_PrismaticTicket", "why": "Free rerolls help you find units, but with no shared trait, a card that hands you traits adds more now." }
         ],
         "fight": [
-          { "id": "DA_TonsOfStatsII", "why": "Stats help every unit, but your board has no trait on. Three emblems give you traits to build around." },
-          { "id": "DA_RadiantRelic", "why": "A Radiant item is a big boost for one unit. With no trait on, traits to build around add more." }
+          { "id": "DA_TonsOfStatsII", "why": "Stats help every unit, but no two of your units share a trait. Three emblems give you traits to build around." },
+          { "id": "DA_RadiantRelic", "why": "A Radiant item is a big boost for one unit. With no shared trait, traits to build around add more." }
         ],
         "plan": [
           { "id": "DA_TheTraitTreePlus", "why": "No two of your units share a trait. Three emblems can switch traits on, and a Reforger and 4 gold come with them." }

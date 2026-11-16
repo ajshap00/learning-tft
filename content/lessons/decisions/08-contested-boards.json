@@ -21,7 +21,7 @@
       "lines": [
         "Contested isn't a feeling. It's a number. Count the copies you hold, the copies you can see on other boards and benches, and the shared pool's size.",
         "The pool holds {{poolCopiesCost1}} copies of each 1-cost unit, {{poolCopiesCost2}} of each 2-cost, {{poolCopiesCost3}} of each 3-cost, {{poolCopiesCost4}} of each 4-cost and {{poolCopiesCost5}} of each 5-cost.",
-        "Take away every copy you can see. What's left is the most you can ever find. Often you'll find fewer, since some sit on unscouted benches or in other shops."
+        "Take away every copy you can see. What's left is the most you can find right now, though the count goes up when someone sells copies or is knocked out. Often you'll find fewer, since some sit on unscouted benches or in other shops."
       ],
       "figure": {
         "kind": "units",
@@ -63,7 +63,7 @@
       "lines": [
         "Scouting also shows the matchup. That's how your board lines up against the boards you'll meet, and how they attack. So you can place your units against them.",
         "If a likely opponent's damage comes from one side, keep your carry away from that side and put your main tank in its path.",
-        "If units jump to your back line, keep the carry beside a sturdy unit rather than alone in a corner."
+        "If units jump to your back line, keep the carry in the back row, next to a sturdy unit, rather than alone in a corner. Watch what their jumpers target, though: if they go for the unit furthest back, put a sturdy unit there instead."
       ],
       "figure": {
         "kind": "board",
@@ -105,7 +105,7 @@
   ],
   "mistake": "Rolling for a 3-star when most of its copies sit on other boards spends gold chasing copies that are mostly gone. Count first. If you'd need nearly every copy left, settle for the 2-star and strengthen the rest of the board.",
   "recap": [
-    "Contested is something you count: the pool's copies minus every copy you can see is the most you could still find.",
+    "Contested is something you count: the pool's copies minus every copy you can see is the most you could find right now.",
     "A rival takes copies from the same pool, so a goal that needs most of what's left, like a 3-star, suffers most.",
     "Changing course costs less early, while units are cheap and items still fit many carries, so watch for contests from the start."
   ],
@@ -284,7 +284,7 @@
         {
           "id": "sell-all",
           "text": "Sell everything and switch boards completely",
-          "risk": "Rebuilding from nothing in stage 4 loses fights while you search, at {{stageDamage}} or more health each."
+          "risk": "Rebuilding from nothing in stage 4 loses fights while you search, at more than {{stageDamage}} health each."
         }
       ],
       "bestOptionId": "adapt",

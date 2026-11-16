@@ -44,7 +44,7 @@
       "heading": "By 4-2, your plan decides",
       "lines": [
         "By the third augment round, you should have settled on a team plan. That plan, more than your health, decides which card fits.",
-        "Going to level 9 for 5-cost units takes economy, because reaching level 9 and rolling there costs a lot of gold.",
+        "Going to level 9 for 5-cost units takes economy, since reaching it and rolling there costs a lot of gold, if your health can last that long.",
         "A reroll board takes combat, and so does a level 8 board from the fast 8 plan. Each is close to its final board and needs fights won now.",
         "A carry without its items can't do its job. So if important units are missing key items, an item card comes first, whatever the plan."
       ],
@@ -262,7 +262,7 @@
         },
         {
           "if": "With a weak opening",
-          "then": "Economy is no longer the clear pick. A trait card your units share, or an emblem to build around, can be just as good, so your units and your plan decide."
+          "then": "Economy still fits at full health, because you have health to spare while it pays. A trait card your units share can match it, so your units and your plan decide."
         }
       ],
       "figure": {

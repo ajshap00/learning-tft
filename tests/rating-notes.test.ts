@@ -19,7 +19,8 @@ const activeTrait = (name: string, numUnits: number, breakpoints: number[], tier
 });
 
 describe("team notes", () => {
-  const tank = unit(4, 2, defensive(2), { name: "Tank", traits: ["T_Guard"] });
+  // A 3-cost tank: a 4- or 5-cost item holder would rule out the low-cost carry note (spending-check RB6).
+  const tank = unit(3, 2, defensive(2), { name: "Tank", traits: ["T_Guard"] });
 
   it("names a cheap 1-star unit that adds to no active trait, and the trait one unit short", () => {
     const idle = unit(1, 1, [], { name: "Teemo", traits: ["T_Lonely"] });
@@ -58,6 +59,12 @@ describe("team notes", () => {
     expect(teamNotes(input(me))).toEqual([
       `Your carry Camille was a 1-star 3-cost unit. Low-cost carries usually need 3 stars to keep up late: the leveling guide's plan for 3-cost carries is to stay at level ${stayAt}, roll for their 2-star first (even below ${rules.maxInterestGold} gold), and slow roll until they reach 3 stars, rolling down if your health gets low.`,
     ]);
+  });
+
+  it("keeps the reroll note off a board where a 4- or 5-cost unit holds items", () => {
+    const carry = unit(2, 2, offensive(3), { name: "Camille" });
+    expect(teamNotes(input(player({ units: [carry, unit(4, 2, offensive(1)), tank, ...units(5, 3, 2)] })))).toEqual([]);
+    expect(teamNotes(input(player({ units: [carry, unit(5, 1, defensive(2)), tank, ...units(5, 3, 2)] })))).toEqual([]);
   });
 
   it("has nothing to say about a 3-star low-cost carry, a 4-cost carry or a sparse board", () => {

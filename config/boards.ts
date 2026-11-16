@@ -181,7 +181,10 @@ export const BOARD_REQUIRES = {
  * 2-star: the plan's own roll is there to find it (owner's brief,
  * 2026-11-14). Then the emblem the board depends on, and, only when the
  * carry depends on an item part (its two most recommended items share it),
- * parts for those items, at most `commitItems` (one beside the copies). A
+ * parts for the items the card shows on the carry built from that part, at
+ * most `commitItems` (one beside the copies; audit B-6: every item a line
+ * names is on the same card). Without that part the board is still played
+ * when it is strong, the card's other item first (audit B-7). A
  * carry that can use a variety of items gets no item part (owner,
  * 2026-11-13: tips only for real item or emblem dependencies), and a board
  * with no copies, emblem or item part to name gets no commit line.
@@ -194,8 +197,9 @@ export const BOARD_REQUIRES = {
  * go back down a level to 3-star cheaper units), and, from a reroll board,
  * that does not reroll at all (owner's brief, 2026-11-14: once the gold is in
  * one reroll, starting another is no recovery). It must share at least
- * `pivotSharedItems` of the carry's `pivotTopItems` most recommended finished
- * items, or at least `pivotSharedUnits` units of the final board. Patch 18.6:
+ * `pivotSharedItems` of the carry's `pivotTopItems` finished items as both
+ * cards show them (audit B-6), or at least `pivotSharedUnits` units of the
+ * final board. Patch 18.6:
  * item overlaps between different carries run 0 to 3 of 3, and at 2 of 3 a
  * carry's items already fit the other carry; unit overlaps between main
  * boards run 0 to 5. A fast board at this board's level or lower is a pivot
@@ -211,7 +215,7 @@ export const BOARD_REQUIRES = {
  *
  * Stop: unless the pivot is for now, a line says when to stop chasing the
  * carry and who takes its items: a unit whose own recommended items use
- * `holderSharedItems` of the carry's top items (lib/boards/when.ts
+ * `holderSharedItems` of the items the card shows on the carry (lib/boards/when.ts
  * `holderFact`). A 3-star carry stops at two rivals whatever the copies, or
  * at one unless you hold clearly more copies (docs/rules/spending.md rule 3b:
  * "With two rivals on {carry}, or one close in copies, stop and

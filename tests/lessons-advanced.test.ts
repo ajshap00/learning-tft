@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import rules from "@/data/rules.json";
 import { HEALTH_BANDS } from "@/config/quiz";
+import { fightsBefore, healthRange } from "@/lib/game/player-damage";
 import { getLessons, getTrack, lessonValues, validateLesson, type Lesson } from "@/lib/lessons";
 import { resolveFigure } from "@/lib/lessons/figure-resolve";
 import { figureText } from "@/lib/lessons/figures";
@@ -89,14 +90,13 @@ describe("advanced lessons with worked situations", () => {
     }
   });
 
-  it("keep stage 2 health reachable: no more lost than the losses in its results could cost", () => {
-    // Stage 2 boards field at most a handful of units, so a loss there costs at most the stage's damage plus one per unit of a level 6 board.
-    const worst = rules.playerDamageBaseByStage[1] + 6 * rules.playerDamagePerUnit;
+  it("keep stage 2 health reachable: no more lost than the losses in its results could cost (unlisted stage 2 fights count as wins)", () => {
+    // The damage rules' worst case per lost fight: lib/game/player-damage healthRange; every round's health: tests/content-health.test.ts.
     for (const lesson of advanced) {
       for (const s of lesson.scenarios!) {
         if (!s.state.stage.startsWith("2-")) continue;
-        const losses = [...(s.state.results ?? "")].filter((c) => c === "L").length;
-        expect(s.state.health, `${lesson.id}/${s.id}`).toBeGreaterThanOrEqual(rules.startingHealth - losses * worst);
+        const fights = fightsBefore(s.state.stage).length;
+        expect(s.state.health, `${lesson.id}/${s.id}`).toBeGreaterThanOrEqual(healthRange(s.state.stage, (s.state.results ?? "").padStart(fights, "W")).min);
       }
     }
   });

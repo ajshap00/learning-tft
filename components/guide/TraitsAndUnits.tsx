@@ -11,7 +11,8 @@ import { Collapse } from "@/components/ui/Collapse";
 import { DotList } from "@/components/ui/DotList";
 import { SectionHeading } from "@/components/ui/PageHeader";
 import { StepHex, TraitHex } from "@/components/game/TraitBadge";
-import type { TraitView, UnitView } from "@/lib/sets/catalog";
+import { unitCount } from "@/lib/format";
+import { formOnlyTraits, memberName, type TraitView, type UnitView } from "@/lib/sets/catalog";
 import { NO_UNIT_FILTER, filterUnits, isFiltering, type UnitFilter } from "@/lib/sets/unit-filter";
 import { stepTiers, TIER_WORD } from "@/lib/sets/tiers";
 import { traitAnchor, unitAnchor } from "@/lib/search/match";
@@ -136,7 +137,7 @@ export function TraitsAndUnits({
                       href="#units"
                       className="relative z-10 inline-flex min-h-11 shrink-0 items-center gap-1 rounded-control px-2 text-sm font-bold text-accent underline underline-offset-2 hover:text-ink"
                     >
-                      See its {shownUnits.length} {shownUnits.length === 1 ? "unit" : "units"}
+                      See its {unitCount(shownUnits.length)}
                       <span aria-hidden="true">↓</span>
                     </a>
                   )}
@@ -144,7 +145,7 @@ export function TraitsAndUnits({
                 {trait.steps.length === 0 && (
                   <p className="m-0 mt-2 flex flex-wrap items-center gap-1">
                     <span className="sr-only">
-                      Steps: {trait.breakpoints.map((n, i) => `${n} units ${TIER_WORD[tiers[i]]}`).join(", ")}
+                      Steps: {trait.breakpoints.map((n, i) => `${unitCount(n)} ${TIER_WORD[tiers[i]]}`).join(", ")}
                     </span>
                     {trait.breakpoints.map((n, i) => (
                       <StepHex key={n} units={n} tier={tiers[i]} size={22} />
@@ -161,7 +162,7 @@ export function TraitsAndUnits({
                           <StepHex units={step.units} tier={tiers[at] ?? tiers[0] ?? "bronze"} size={20} />
                           <span className="text-ink-muted">
                             <span className="sr-only">
-                              {step.units} units, {TIER_WORD[tiers[at] ?? tiers[0] ?? "bronze"]}:{" "}
+                              {unitCount(step.units)}, {TIER_WORD[tiers[at] ?? tiers[0] ?? "bronze"]}:{" "}
                             </span>
                             {step.text}
                           </span>
@@ -183,12 +184,16 @@ export function TraitsAndUnits({
                   className="relative z-10 m-0 mt-3 flex cursor-pointer list-none flex-wrap gap-2 border-t border-line p-0 pt-3"
                 >
                   {/* Not Tab stops: the names are in the sr-only text, and the unit tiles below take focus. */}
-                  {traitUnits.map((unit) => (
-                    <li key={unit.id} title={unit.name}>
-                      <UnitPortrait unit={unit} sizes="32px" quality={75} edge keyboard={false} className="size-8 rounded-full" />
-                      <span className="sr-only">{unit.name}</span>
-                    </li>
-                  ))}
+                  {traitUnits.map((unit) => {
+                    // A unit that has the trait only in one of its forms is named by that form ("Name (Form)").
+                    const name = memberName(unit, trait.id);
+                    return (
+                      <li key={unit.id} title={name}>
+                        <UnitPortrait unit={unit} sizes="32px" quality={75} edge keyboard={false} className="size-8 rounded-full" />
+                        <span className="sr-only">{name}</span>
+                      </li>
+                    );
+                  })}
                 </ul>
               </li>
             );
@@ -331,11 +336,16 @@ export function TraitsAndUnits({
                 <ul className="m-0 grid list-none grid-cols-3 gap-2 p-0 sm:grid-cols-4 sm:gap-3 md:grid-cols-5 lg:grid-cols-6">
                   {group.map((unit) => {
                     const marked = lit === unitAnchor(unit.id);
+                    // A unit in several forms (one per trait) says so here; its card names them.
+                    const traitWords = [
+                      ...unit.traits.map((t) => t.name),
+                      ...(formOnlyTraits(unit).length > 0 ? [`${unit.forms?.length} other forms`] : []),
+                    ];
                     return (
                       <li key={unit.id} id={unitAnchor(unit.id)} className="scroll-mt-20">
                         <HoverCard
                           focusable
-                          label={`${unit.name}, ${unit.cost}-cost, ${unit.traits.map((t) => t.name).join(", ")}`}
+                          label={`${unit.name}, ${unit.cost}-cost, ${traitWords.join(", ")}`}
                           card={<UnitInfo unit={unit} />}
                           className={`flex h-full flex-col items-center gap-1.5 rounded-card bg-surface p-2 text-center shadow-card transition-[background-color,translate] duration-fast ease-snap hover:-translate-y-0.5 hover:bg-raised sm:p-3 ${
                             marked ? "ring-2 ring-accent" : ""
@@ -343,7 +353,7 @@ export function TraitsAndUnits({
                         >
                           <UnitPortrait unit={unit} sizes="96px" edge className="size-18 shrink-0 rounded-lg sm:size-24" />
                           <p className="text-sm leading-tight font-bold sm:text-base">{unit.name}</p>
-                          <DotList items={unit.traits.map((t) => t.name)} className="block text-xs leading-snug text-ink-muted sm:text-sm" />
+                          <DotList items={traitWords} className="block text-xs leading-snug text-ink-muted sm:text-sm" />
                         </HoverCard>
                       </li>
                     );

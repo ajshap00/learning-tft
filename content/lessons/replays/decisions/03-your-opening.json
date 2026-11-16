@@ -200,14 +200,14 @@
           "explanation": "Play for wins when most boxes are true: an item on a 2-star unit, some upgrades, clear wins so far and beatable opponents. One box out of four isn't enough."
         },
         {
-          "question": "It's 2-5 and your health is medium. Your 2-star carry wants one exact item, but your components can't make it. They can make an item that does the same job. What do you do?",
+          "question": "It's 2-5, you've lost every fight so far, and your health is lower than most players'. Your 2-star carry wants one exact item, but your components can't make it. They can make an item that does the same job. What do you do?",
           "options": [
-            { "id": "a", "text": "Hold the components until the exact item's arrive" },
+            { "id": "a", "text": "Hold the components until you can make the exact item" },
             { "id": "b", "text": "Build the item that does the same job now" },
             { "id": "c", "text": "Build the strongest-looking item, whoever can use it" }
           ],
           "correctOptionId": "b",
-          "explanation": "An item that does the same job helps your carry win now, which is what an early item is for. Holding fits high health with the exact item one component away. An item nobody on your board can use wins nothing."
+          "explanation": "An item that does the same job helps your carry win now, which is what an early item is for, and you need wins to stop the losses. Holding fits a winning start with the exact item one component away. An item nobody on your board can use wins nothing."
         },
         {
           "question": "It's 2-5. You have an item on a 2-star unit, some upgrades and two clear wins. Scouting shows your next opponents just upgraded and look stronger than you. What do you do?",

@@ -8,7 +8,7 @@
   "icon": "stages",
   "goal": "read a round number and know what kind of round it is.",
   "visual": "stage-timeline",
-  "visualAlt": "The stage tracker from the top of the game screen, one icon per round: the opening encounter, monster rounds, fights against players, the carousel and augment rounds. Next round walks through the rounds one at a time; Next stage jumps to the next stage.",
+  "visualAlt": "The stage tracker from the top of the game screen, one icon per round: the opening encounter (in most games), monster rounds, fights against players, the carousel and augment rounds. Next round walks through the rounds one at a time; Next stage jumps to the next stage.",
   "pictureTask": "Press Next round to walk through a stage one round at a time, and read what happens in each. Press Next stage to jump ahead.",
   "sections": [
     {
@@ -24,8 +24,8 @@
     {
       "heading": "Inside a round",
       "lines": [
-        "Each round starts with a short planning time, when you buy units from the shop and move them around.",
-        "Then the fight starts and plays out by itself, so make your changes before it begins.",
+        "Each round starts with a short planning time. That's when you set up your board: put units on it, move them around, take them off.",
+        "Then the fight starts and plays out by itself. Your board is locked until it ends, but you can still buy, sell, reroll and buy experience while you watch.",
         "Most fights are against other players. A win pays +{{pvpWinGold}} gold, and a loss costs you health."
       ],
       "figure": {"kind": "shop", "show": "row"}
@@ -35,7 +35,7 @@
       "lines": [
         "Some rounds put you up against monsters instead of other players.",
         "Monsters drop gold and components, the small pieces that combine into items. An item makes the unit holding it stronger. So these rounds help you build your team.",
-        "After the opening encounter, the rest of stage 1 is monster rounds. From stage 2 on, round {{monsterRound}} of every stage is one too."
+        "After the opening round, the rest of stage 1 is monster rounds. From stage 2 on, round {{monsterRound}} of every stage is one too."
       ],
       "figure": {"kind": "stages", "stage": "2-7", "focus": "monster"}
     },
@@ -45,7 +45,7 @@
         "On a carousel round, units holding items circle in the middle, and every player grabs one.",
         "The players with the least health pick first, {{carouselPickGroup}} at a time. Then the next {{carouselPickGroup}} pick, and so on. This gives players who are behind a chance to catch up.",
         "The first carousel is at 2-{{carouselRound}}. From then on, every stage has one in round {{carouselRound}}.",
-        "Look at the items before the units, because the item a unit holds usually matters more to your team."
+        "Look at the items before the units, because the item a unit holds usually matters more to your team, unless the unit finishes an upgrade you need."
       ],
       "figure": {"kind": "stages", "stage": "2-4", "focus": "carousel"}
     },
@@ -53,7 +53,7 @@
       "heading": "Augment rounds",
       "lines": [
         "Every few months the game starts a new set, a season with its own units and items.",
-        "In most sets, you also pick an augment at {{augmentRounds}}. It's a bonus that lasts for the rest of the game.",
+        "You also pick an augment at {{augmentRounds}}. It's a bonus that lasts for the rest of the game.",
         "You choose one of three cards. If you don't want a card, you can usually reroll it, which swaps it for a new one. Some augments pay gold, some give items, and some boost a trait, a group label whose bonus switches on with enough units.",
         "So pick one that fits your team."
       ],
@@ -75,7 +75,7 @@
     },
     {
       "term": "encounter",
-      "meaning": "A random event that opens the game."
+      "meaning": "A random event that opens most games."
     },
     {
       "term": "augment",
@@ -83,15 +83,15 @@
     }
   ],
   "inGame": [
-    "The game opens at {{openingEncounterRound}} with an encounter, a random event that sets up something special for that game. The stage 1 monster rounds then drop your first components and gold while you buy units.",
+    "Most games open at {{openingEncounterRound}} with an encounter, a random event that sets up something special for that game. The stage 1 monster rounds then drop your first components and gold while you buy units.",
     "There is no carousel in stage 1, so the one at 2-{{carouselRound}} is your first pick.",
     "Players talk in round numbers, so if someone says \"level at 4-1\", they mean level up on round 1 of stage 4.",
     "Try it next game: before each round, read the stage tracker and say what kind of round comes next."
   ],
-  "mistake": "It's tempting to grab the flashiest unit on the carousel, but the item it holds usually matters more. Look at the items first and pick the one your team needs.",
+  "mistake": "It's tempting to grab the flashiest unit on the carousel, but the item it holds usually matters more, unless the unit finishes an upgrade you need. Look at the items first and pick the one your team needs.",
   "recap": [
     "Read a round as stage, then round, and the stage tracker's icons show whether a fight, monsters or a carousel comes next.",
-    "Fights play out by themselves, so the planning time before each one is when your buying and moving counts.",
+    "Your board locks when the fight starts, so set it up in the planning time. Shopping still works during the fight.",
     "Monster rounds and carousels feed your team items, and the lowest-health players pick first at the carousel so they can catch up."
   ],
   "checks": [

@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import rules from "@/data/rules.json";
 import type { MetaBoardsFile } from "@/lib/boards";
+import { unitEffects } from "@/lib/boards/derive";
 import { loadSetFile } from "@/lib/sets";
 import { getCatalog, toUnitView, type UnitView } from "@/lib/sets/catalog";
 import { PLACEHOLDER_AUGMENT_ICON, type SetDetails, type SetLookup } from "@/lib/sets/lookup";
@@ -43,7 +44,11 @@ export function examplesCatalogue(lookup: SetLookup, details: SetDetails | null,
     },
     unit: (id) => {
       const unit = lookup.unit(id);
-      return unit && unit.traits.length > 0 ? { traits: unit.traits, name: unit.name } : null;
+      if (!unit || unit.traits.length === 0) return null;
+      // Team spaces from the unit's own trait text, as the boards page counts them (lib/boards/derive).
+      const view = catalog.units.find((u) => u.id === id);
+      const slots = view ? unitEffects(view, catalog.traits).slots : 1;
+      return { traits: unit.traits, name: unit.name, ...(slots > 1 ? { slots } : {}) };
     },
     trait: (id) => {
       const trait = lookup.trait(id);

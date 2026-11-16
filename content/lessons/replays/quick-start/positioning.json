@@ -205,7 +205,7 @@
           "bestOptionId": "move",
           "matters": [
             "Keep your carry away from the side the enemy attacks.",
-            "The enemy's strongest units and a unit that jumps to the back row are aimed at your carry's corner.",
+            "The enemy's strongest units and a unit that jumps to the back row line up facing your carry's corner.",
             "Moving units between fights is free, and your low health means this fight matters."
           ],
           "why": [
@@ -230,17 +230,17 @@
             { "id": "c", "text": "Neither, because units spread out once the fight starts" }
           ],
           "correctOptionId": "a",
-          "explanation": "The weak side is the side of a board with fewer or weaker units, and many players aim units that jump into the back row at it."
+          "explanation": "The weak side is the side of a board with fewer or weaker units, so it puts up the least fight. Your carry is safest on the side that faces it."
         },
         {
           "question": "Your next opponent's strongest units all stand on one side of their board. Where does your carry go?",
           "options": [
-            { "id": "a", "text": "In the back row, on the side away from their strongest units" },
-            { "id": "b", "text": "In the back row, on the same side as their strongest units" },
+            { "id": "a", "text": "In the back row, on the side their strongest units won't attack" },
+            { "id": "b", "text": "In the back row, on the side their strongest units will attack" },
             { "id": "c", "text": "In the front row, ahead of your tanks" }
           ],
           "correctOptionId": "a",
-          "explanation": "By default, put your carry in the back row on the side away from their strongest units, so it lasts longer behind your tanks. On their strong side it gets reached first, and in the front row it takes hits before your tanks do."
+          "explanation": "By default, put your carry in the back row on the side their strongest units won't attack, so it lasts longer behind your tanks. When you scout, their board is shown from their side, flipped: in the fight, units on their left face your right. Watching which of your units get hit first shows you the side for sure."
         },
         {
           "question": "You have a melee unit and a ranged unit, and room for one in the back row. Which can do its job from there?",

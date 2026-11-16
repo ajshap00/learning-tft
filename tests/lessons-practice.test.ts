@@ -88,7 +88,8 @@ describe("practice plans for the quick-start lessons", () => {
   });
 
   it("stands the early units on their early spaces (except the positioning mistake)", () => {
-    for (const id of ["gold", "items", "level-or-reroll", "first-game-plan", "who-gets-the-item", "tempo-and-slamming", "shop-and-upgrades", "shop-odds"]) {
+    // (Lesson 7's Try it is a full level 6 board, whose later units stand on their saved spaces: lesson 9's level moment.)
+    for (const id of ["gold", "items", "first-game-plan", "who-gets-the-item", "tempo-and-slamming", "shop-and-upgrades", "shop-odds"]) {
       const s = start(practicePlan(id, ctx)!);
       for (const p of s.board) {
         const early = example.early.pieces.find((e) => e.unit.id === p.unit.id)!;

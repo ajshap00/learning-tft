@@ -54,6 +54,8 @@ export type FigureView = Base &
     | { kind: "trait"; show: "members" | "bench" | "ladder"; trait: FigureTrait; count: number; tier: TraitTier; board: FigureUnit[]; bench: FigureUnit[] }
     | { kind: "recipe"; parts: [FigureItem, FigureItem]; item: FigureItem; holder: FigureUnit | null; makes: string | null }
     | { kind: "items"; show: "stacked" | "spread" | "carry" | "tank" | "holder"; holders: FigureUnit[]; stats: { words: string; have: boolean }[] }
+    /** Every pictured standard component with the stats it gives (set data), for "which component gives what". */
+    | { kind: "items"; show: "components"; parts: { item: FigureItem; words: string }[] }
     | {
         kind: "board";
         pieces: { row: number; col: number; face: FigureFace; stars: number; marked: boolean }[];
@@ -459,7 +461,19 @@ function resolveRecipe(ctx: Context, which: "carry" | "tank" | "opening" | "embl
 
 const STAT_ORDER = ["health", "armor", "magic resist"];
 
-function resolveItems(ctx: Context, show: "stacked" | "spread" | "carry" | "tank" | "holder"): FigureView | null {
+function resolveItems(ctx: Context, show: "stacked" | "spread" | "carry" | "tank" | "holder" | "components"): FigureView | null {
+  if (show === "components") {
+    // Standard components only: the ones with saved stats (special components make emblems and the like).
+    const parts = ctx.catalog.components.filter((c) => c.imageUrl && c.statWords?.length).map((c) => ({ item: item(c), words: list(c.statWords!) }));
+    if (parts.length === 0) return null;
+    return {
+      kind: "items",
+      show,
+      label: PICTURE,
+      alt: `${PICTURE}: each component and what it gives: ${parts.map((p) => `${p.item.name}, ${p.words}`).join("; ")}.`,
+      parts,
+    };
+  }
   if (show === "holder") {
     const b = ctx.boards["board-stages"];
     const holder = b?.early.pieces.find((p) => p.unit.id === b.holderId);

@@ -45,7 +45,12 @@ export function countWord(n: number, capital = false): string {
   return capital ? word.charAt(0).toUpperCase() + word.slice(1) : word;
 }
 
-/** ["A", "B", "C"] → "A, B and C". */
-export function listWords(items: readonly string[]): string {
-  return items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+/** 1 → "1 unit", 3 → "3 units". */
+export function unitCount(n: number): string {
+  return `${n} ${n === 1 ? "unit" : "units"}`;
+}
+
+/** ["A", "B", "C"] → "A, B and C" (no Oxford comma); `joiner` "or" gives "A, B or C". */
+export function listWords(items: readonly string[], joiner: "and" | "or" = "and"): string {
+  return items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} ${joiner} ${items[items.length - 1]}`;
 }

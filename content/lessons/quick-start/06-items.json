@@ -15,8 +15,8 @@
       "heading": "Components",
       "lines": [
         "Components are the small pieces that combine into finished items. Each one is half of a finished item.",
-        "Components drop from monster rounds. Every unit on the carousel holds an item too, usually a component.",
-        "Your first components drop from the stage 1 monsters. The first carousel, at 2-{{carouselRound}}, adds another."
+        "Components drop from monster rounds. Every unit on the carousel holds an item too.",
+        "Your first components drop from the stage 1 monsters. The first carousel, at 2-{{carouselRound}}, adds the item your pick holds."
       ],
       "figure": {"kind": "stages", "stage": "1-3", "focus": "monster"}
     },
@@ -28,6 +28,15 @@
         "A unit can hold {{itemsPerUnit}} items. It keeps them when it upgrades to 2 or 3 stars."
       ],
       "figure": {"kind": "recipe", "item": "carry"}
+    },
+    {
+      "heading": "What each component gives",
+      "lines": [
+        "Each component gives a small bonus, and the item it makes keeps that bonus and adds more.",
+        "So the components tell you who an item suits: attack damage and ability power for your carry, health, armor and magic resist for your tank.",
+        "Match them to the unit: an Attack carry wants attack damage, a Magic carry wants ability power."
+      ],
+      "figure": {"kind": "items", "show": "components"}
     },
     {
       "heading": "Who holds them",
@@ -114,7 +123,7 @@
       "options": [
         {
           "id": "a",
-          "text": "Monster rounds and the carousel"
+          "text": "Mostly from monster rounds"
         },
         {
           "id": "b",
@@ -126,7 +135,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Components drop from monster rounds, and every unit on the carousel holds an item, usually a component."
+      "explanation": "Components drop from monster rounds. The carousel adds one more item each time: the one held by the unit you pick."
     },
     {
       "question": "You're holding four components on your bench. What should you do?",

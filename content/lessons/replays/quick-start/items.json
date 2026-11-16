@@ -11,7 +11,7 @@
           "id": "items-r1-four-parts",
           "title": "Four components at 2-5",
           "setup": [
-            "It's 2-5, and the stage 1 monster rounds and the first carousel have left four components on your bench.",
+            "It's 2-5, and you've collected four components so far, all waiting on your bench.",
             "None of your units holds an item yet, and the components make two of the items your carry will want."
           ],
           "state": { "stage": "2-5", "health": 90, "gold": 10, "level": 4, "xp": 6, "results": "WLL" },
@@ -201,7 +201,7 @@
             {
               "id": "fresh",
               "text": "Wait for new components to build the carry fresh items",
-              "risk": "New components come slowly, from monster rounds and carousels, and meanwhile your items sit on a weak unit."
+              "risk": "New components come slowly, mostly from monster rounds, and meanwhile your items sit on a weak unit."
             }
           ],
           "bestOptionId": "sell",

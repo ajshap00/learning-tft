@@ -12,7 +12,7 @@
           "title": "The first augment on a saving plan",
           "setup": [
             "It's 2-1, the first augment round. Your opening is weak: four 1-star units and no items.",
-            "You've decided to save gold through stages 2 and 3 and accept some losses while you do, then spend in stage 4.",
+            "You plan to save toward {{maxInterestGold}} gold through stages 2 and 3 and spend in stage 4, so this weak board may lose some fights while you save.",
             "You're offered an economy augment, a combat augment and a trait augment for a trait only one of your units has."
           ],
           "state": {
@@ -45,7 +45,7 @@
           "bestOptionId": "economy",
           "matters": [
             "Augments last the whole game, so this pick shapes everything after it.",
-            "Your plan is to save and accept some losses, so a card that adds gold builds on it.",
+            "Your plan is to save toward {{maxInterestGold}}, so a card that adds gold builds on it.",
             "Your health is full and stage 2 losses are cheap, so you can afford the losses that may come while you save."
           ],
           "why": [
@@ -63,7 +63,7 @@
               "then": "The combat augment becomes a fair pick, because a small boost can turn close stage 2 fights into wins, and that saves health while you save gold."
             },
             {
-              "if": "If it were 3-2 with low health",
+              "if": "If it were 3-2 after losing every fight",
               "then": "Take the combat augment, because you need fights won soon. Economy only pays if you survive to use it."
             }
           ],
@@ -181,7 +181,7 @@
             },
             {
               "id": "units",
-              "text": "The augment that hands you new units",
+              "text": "The augment that hands you a set of units for one trait",
               "risk": "It helps most when you have no plan. Yours already has its carry, items and a trait switched on."
             }
           ],
@@ -222,7 +222,7 @@
       ],
       "checks": [
         {
-          "question": "Some augments hand you a set of units or an item that adds a trait. When do they help most?",
+          "question": "Some augments hand you a set of units for one trait, or an item that adds a trait, to build a new board around. When do they help most?",
           "options": [
             {
               "id": "a",
@@ -369,11 +369,11 @@
       ],
       "checks": [
         {
-          "question": "You're offered an economy augment that gives free units, and your board is decent but not yet strong. Does that kind suit you?",
+          "question": "You're offered an economy augment that gives you a few random units now, and your board is decent but not yet strong. Does that kind suit you?",
           "options": [
             {
               "id": "a",
-              "text": "Yes, free units help a decent board get strong"
+              "text": "Yes, a few extra units now help a decent board get strong"
             },
             {
               "id": "b",
@@ -381,11 +381,11 @@
             },
             {
               "id": "c",
-              "text": "No, free units suit a board with no plan yet"
+              "text": "No, units from an augment only suit a board with no plan yet"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Economy augments pay in different ways. Free units help a decent board get strong. Gold suits saving, and rerolls suit a bench of pairs."
+          "explanation": "This is an economy card: random units for the board you have, not a set for one trait to build a new board around. A few extra units help a decent board get strong. Gold suits saving, and rerolls suit a bench of pairs."
         },
         {
           "question": "It's 3-2, your health is medium, and your last few fights were close, won or lost by a unit or two. Which kind helps most?",

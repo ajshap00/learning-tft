@@ -40,10 +40,32 @@ export type UnitView = {
   /** Damage type and job, when the game files give a role the app understands. */
   role?: UnitRole;
   /** Other forms of the same unit (same name before a bracket), shown on this one's card. */
-  forms?: { id: string; traits: TraitRef[] }[];
+  forms?: { id: string; name: string; traits: TraitRef[] }[];
   /** Items worth building on it, best first (at most five), when the set's unit-items file has them. */
   recommendedItems?: ItemView[];
 };
+
+/** Traits that only the unit's other forms carry, each once, by name. */
+export function formOnlyTraits(unit: Pick<UnitView, "traits" | "forms">): TraitRef[] {
+  const own = new Set(unit.traits.map((t) => t.id));
+  return [...new Map((unit.forms ?? []).flatMap((f) => f.traits).filter((t) => !own.has(t.id)).map((t) => [t.id, t])).values()].sort((a, b) =>
+    a.name.localeCompare(b.name),
+  );
+}
+
+/** Each other form adds exactly one trait, and no two the same (a unit that comes in one form per trait). */
+export function formsAddOneTraitEach(unit: Pick<UnitView, "traits" | "forms">): boolean {
+  const forms = unit.forms ?? [];
+  const own = new Set(unit.traits.map((t) => t.id));
+  const added = forms.map((f) => f.traits.filter((t) => !own.has(t.id)));
+  return forms.length > 0 && added.every((a) => a.length === 1) && new Set(added.map((a) => a[0].id)).size === forms.length;
+}
+
+/** The name to show for a unit in a trait's member list: the form that carries the trait ("Name (Form)") when the unit itself does not. */
+export function memberName(unit: Pick<UnitView, "name" | "traits" | "forms">, traitId: string): string {
+  if (unit.traits.some((t) => t.id === traitId)) return unit.name;
+  return unit.forms?.find((f) => f.traits.some((t) => t.id === traitId))?.name ?? unit.name;
+}
 
 /** Enough of a unit to picture and name it (an item's best holders). */
 export type UnitRef = Pick<UnitView, "id" | "name" | "cost" | "portraitUrl" | "splashUrl">;
@@ -445,7 +467,7 @@ export function getCatalog(lookup: SetLookup): Catalog {
     .map((unit) => {
       const [, ...others] = shown.get(unit.id) ?? [];
       const view = toUnitView(unit, lookup);
-      return others.length > 0 ? { ...view, forms: others.map((f) => ({ id: f.id, traits: traitRefs(f.traits, lookup) })) } : view;
+      return others.length > 0 ? { ...view, forms: others.map((f) => ({ id: f.id, name: f.name, traits: traitRefs(f.traits, lookup) })) } : view;
     });
 
   const traits = lookup.setTraits().map((trait) => ({

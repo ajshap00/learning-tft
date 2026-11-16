@@ -265,12 +265,12 @@
     {
       "id": "streak-pairs-3-2",
       "stage": "3-2",
-      "health": 84,
+      "health": 94,
       "gold": 42,
       "level": 6,
       "pairs": 2,
       "plan": "streak",
-      "context": "It's 3-2 and you've won five fights in a row, with 84 health and 42 gold, level 6 on pace. Your last fight was close, and two of your front-line units are each one copy from a 2-star.",
+      "context": "It's 3-2 and you've won five fights in a row, with 94 health and 42 gold, level 6 on pace. Your last fight was close, and two of your front-line units are each one copy from a 2-star.",
       "question": "Do you buy experience, roll or hold your gold?",
       "answer": "roll",
       "notes": {

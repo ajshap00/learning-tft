@@ -1,9 +1,9 @@
 {
   "_verified": {
     "patch": "18.6",
-    "checkedOn": "2026-11-15",
+    "checkedOn": "2026-11-16",
     "scope": "set",
-    "notes": "Each id checked against the name the cheat sheet shows for it (set 18's own DA_ item ids, from the set catalogue): DA_Bloodthirster Bloodthirster, DA_RabadonsDeathcap Rabadon's Deathcap, DA_Quicksilver Quicksilver, DA_DragonsClaw Dragon's Claw, DA_GiantSlayer Giant Slayer. Gargoyle Stoneplate shares Giant Slayer's initials, so \"gs\" is listed for Giant Slayer."
+    "notes": "Re-checked 2026-11-16 (ids, names, and Gargoyle Stoneplate / Giant Slayer being the only gs pair in tft-item.json). Each id checked against the name the cheat sheet shows for it (set 18's own DA_ item ids, from the set catalogue): DA_Bloodthirster Bloodthirster, DA_RabadonsDeathcap Rabadon's Deathcap, DA_Quicksilver Quicksilver, DA_DragonsClaw Dragon's Claw, DA_GiantSlayer Giant Slayer. Gargoyle Stoneplate shares Giant Slayer's initials, so \"gs\" is listed for Giant Slayer."
   },
   "_note": "Common shorthand players type for items, keyed by item id, for the cheat sheet search and the recipe picker (read by itemShorthand in lib/search/server.ts). Only shorthand the search can't work out for itself: it already ignores case, apostrophes and abbreviation dots (\"bf sword\" finds B.F. Sword), matches name prefixes and words (\"tear\", \"rod\"), and adds every multi-word item's initials (\"ie\", \"jg\", \"hoj\"). Two items with the same initials both show; a shorthand listed here for one of them settles which comes first.",
   "items": {

@@ -1,6 +1,6 @@
 {
   "lessonId": "team-strength",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
+  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Situation states, XP, loss damage, item effects (Dragon's Claw) and scene boards vs rules.json, set-details.json and spending.md." },
   "track": "decisions",
   "replays": [
     {

@@ -1,6 +1,6 @@
 {
   "id": "how-you-win",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
+  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "set", "notes": "Loss damage per stage, time-out rule, top 4 cutoff and starting health checked against rules.json." },
   "track": "quick-start",
   "order": 1,
   "title": "Win the survival game",

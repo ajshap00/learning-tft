@@ -1,6 +1,6 @@
 {
   "lessonId": "level-or-reroll",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
+  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "set", "notes": "Level timings, reroll levels, interest and spending lines checked against levelling.json, rules.json and spending.md; streak rounds use the winning/losing timings." },
   "track": "quick-start",
   "replays": [
     {
@@ -213,7 +213,7 @@
           "id": "level-or-reroll-r3-usual-time",
           "title": "Pairs on the bench at 3-5",
           "setup": [
-            "It's 3-5, and the usual pace says level 7 around {{level7Round}}. But your board is built around a 2-cost carry, so it stays at level 6 on purpose and rolls there.",
+            "It's 3-5, and the usual pace says level 7 around {{level7RoundLosing}}. But your board is built around a 2-cost carry, so it stays at level 6 on purpose and rolls there.",
             "Your carry is still 1-star with a second copy on the bench, and another unit has a pair too.",
             "You've lost your last four fights, your health is low, and you hold 36 gold."
           ],
@@ -266,10 +266,10 @@
           ],
           "correctOptionId": "a",
           "optionNotes": {
-            "b": "Rolling until both finish could leave you far from {{maxInterestGold}}, costing interest and the gold you need for level 7 around {{level7Round}}.",
+            "b": "Rolling until both finish could leave you far from {{maxInterestGold}}, costing interest and the gold you need for level 7 around {{level7RoundWinning}}.",
             "c": "At 3-2, level 7 isn't due yet, so buying it spends savings to get ahead of pace while your pairs could keep the streak alive."
           },
-          "explanation": "A streak pays bonus gold every win, and 2-star front-line units can keep it going, so a roll or two is worth it. Two rolls leave you on 40, so your interest stays the same. Rolling until both finish could leave you far from {{maxInterestGold}} and short for level 7 around {{level7Round}}. Level 7 isn't due yet, so buying it now spends savings to get ahead of pace."
+          "explanation": "A streak pays bonus gold every win, and 2-star front-line units can keep it going, so a roll or two is worth it. Two rolls leave you on 40, so your interest stays the same. Rolling until both finish could leave you far from {{maxInterestGold}} and short for level 7 around {{level7RoundWinning}}. Level 7 isn't due yet, so buying it now spends savings to get ahead of pace."
         },
         {
           "question": "It's 3-6 and you're level 7, on pace, but you've lost five fights in a row and your health is low. You hold 50 gold, with two pairs on the bench. What do you do?",
@@ -281,7 +281,7 @@
           "correctOptionId": "a",
           "optionNotes": {
             "b": "At low health each loss costs more than the +{{maxInterest}} interest you'd protect, and that interest only helps if you survive to use it.",
-            "c": "Level 8 isn't due until around {{level8Round}}, and at low health you may not last that long without a stronger board now."
+            "c": "Level 8 isn't due until around {{level8RoundLosing}}, and at low health you may not last that long without a stronger board now."
           },
           "explanation": "Losing a lot of health is when it's fine to spend below {{beginnerGoldFloor}}, because each loss now costs more than interest pays back. Your pairs give each roll a real chance at a 2-star. Full interest and the big roll at level 8 only help if you survive that long."
         },

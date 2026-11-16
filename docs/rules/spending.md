@@ -55,7 +55,7 @@ In order of weight:
 
 ## 3b. Contest (every board style)
 
-- **Reroll board (3-star target):** one other player collecting your carry makes the 3-star much harder. Race only if you hold clearly more copies than they do; otherwise pivot early. A player who holds a copy or two but plays a different carry isn't collecting it: count their copies as gone from the shop, and keep going if enough are left. Two or more players collecting it: pivot.
+- **Reroll board (3-star target):** one other player collecting your carry makes the 3-star much harder. Race only if you hold clearly more copies than they do; otherwise pivot early. A player who holds a copy or two but plays a different carry isn't collecting it: count their copies as gone from the shop, and keep going if enough are left. Two or more players collecting it: don't chase the 3-star; take the 2-star if it comes on the way (a 3-cost board's roll at its level), then level and pivot to a standard board rather than rolling deeper.
 - **Standard board (2-star 4-cost or 5-cost carry):** one rival barely changes a 2-star search; roll at your normal time. Two or more rivals: plan a carry with the same job as a backup and pivot if the roll misses.
 - **Pivot** means: stop rolling for that unit; keep any 2-star you have and level on pace, or move to a carry with the same job that your items fit.
 

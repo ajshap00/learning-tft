@@ -186,7 +186,7 @@
       "title": "Another player holds your 2-cost carry",
       "setup": [
         "It's 3-3, and your board rolls for a 2-cost carry at level 6. Your carry is already 2-star.",
-        "Scouting shows another player with 2 copies of your carry on their bench, but their board plays a different carry. You hold 4.",
+        "Scouting shows another player with 2 copies of your carry on their bench, but their board plays a different carry. You hold 3, all in your 2-star carry.",
         "Your health is high and your gold sits just above the {{maxInterestGold}} mark."
       ],
       "state": {
@@ -196,7 +196,7 @@
         "level": 6,
         "xp": 12,
         "copies": {
-          "mine": 4,
+          "mine": 3,
           "seen": 2
         }
       },
@@ -238,7 +238,7 @@
       "changes": [
         {
           "if": "If that player collected your carry, with 5 copies",
-          "then": "Race only while you hold clearly more copies than they do, and your 4 to their 5 isn't that. So stop rolling for the 3-star: keep the 2-star and level on pace."
+          "then": "Race only while you hold clearly more copies than they do, and your 3 to their 5 isn't that. So stop rolling for the 3-star: keep the 2-star and level on pace."
         },
         {
           "if": "If two players collected it, with 5 copies each",

@@ -48,7 +48,7 @@
             {
               "id": "three",
               "text": "Roll down for its 3-star to stay ahead",
-              "risk": "The 3-star needs {{toThreeStar}} more copies and only {{poolLeft}} are left, so it can't happen however long you roll."
+              "risk": "The 3-star needs {{toThreeStar}} more copies and only {{poolLeft}} are left, so unless the rival sells theirs, it can't happen however long you roll."
             }
           ],
           "bestOptionId": "keep",
@@ -167,7 +167,7 @@
           "title": "A rival on your 1-cost carry",
           "setup": [
             "It's 3-2. Your board buys no levels while it rolls for a 1-cost carry, which is already 2-star with two items.",
-            "You hold 5 copies. Scouting shows one other player collecting it too, with 2 copies on their board and bench.",
+            "You hold 3 copies, all in your 2-star carry. Scouting shows one other player starting on it too, with 1 copy on their board.",
             "Your health is high, and you hold a little over {{maxInterestGold}} gold."
           ],
           "state": {
@@ -178,8 +178,8 @@
             "xp": 4,
             "results": "WWLWW",
             "copies": {
-              "mine": 5,
-              "seen": 2
+              "mine": 3,
+              "seen": 1
             }
           },
           "scene": {

@@ -124,7 +124,7 @@
     }
   ],
   "inGame": [
-    "At the first carousel, at 2-{{carouselRound}}, a component that makes strong items for many boards keeps your options open.",
+    "At the first carousel, at 2-{{carouselRound}}, pick what keeps your options open: something many boards can use, not something that fits only one plan.",
     "When your first augment is offered, ask which checklist your board matches.",
     "Scout before stage 2 ends to see whether the boards you'll meet are stronger than yours.",
     "If you saved through stage 2, plan your big spend for stage 4, or earlier if your health drops fast. A board that stays at a low level spends at its own level: in stage 3 on 1-cost or 2-cost units, at {{reroll3RollAt}} on 3-cost units.",

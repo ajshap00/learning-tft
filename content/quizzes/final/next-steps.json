@@ -394,7 +394,7 @@
         "streaks"
       ],
       "kind": "decision",
-      "question": "It's 2-5 and you've won your last two fights on full health, on level pace, with no pairs or strong units waiting on your bench. A friend says to sell your best unit and start a loss streak instead, since it pays the same gold and an earlier carousel pick. What do you do?",
+      "question": "It's 2-5 and you've won your last two fights on high health, on level pace, with no pairs or strong units waiting on your bench. A friend says to sell your best unit and start a loss streak instead, since it pays the same gold and an earlier carousel pick. What do you do?",
       "options": [
         {
           "id": "a",
@@ -513,9 +513,9 @@
       "correctOptionId": "a",
       "explanation": "An item can't be dragged off a unit, but selling the unit puts it back on your bench, so you can give it to a better holder later. Upgrading keeps the item on the same unit, which doesn't help when another unit should end up with it. A finished item can't be split back into components, which is why early slams should favor items many units can use.",
       "optionNotes": {
-        "b": "An item can't be dragged off a unit on the board; it comes back to your bench only when you sell the holder.",
+        "b": "An item can't be dragged off a unit on the board; selling the holder is the usual way to get it back to your bench.",
         "c": "Upgrading keeps the item on the same unit, but here a different unit should end up with it, so what matters is getting it off.",
-        "d": "Early wins do pay, but the question is about later: the item still has to reach its final holder, and selling the first one is how."
+        "d": "Early wins do pay, but the question is about later: the item still has to reach its final holder, and selling the first one is the usual way."
       }
     },
     {

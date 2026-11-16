@@ -224,12 +224,12 @@
       "prompt": "Your front line held to the end of the last fights, but the enemy carry outlasted yours. What do you build?",
       "context": "Round 4-5. {{unit:DA_18_Aphelios}}, your carry, holds two items, and your main tank {{unit:DA_18_Hecarim}} holds three. Your two components make {{item:DA_InfinityEdge}}.",
       "options": [
-        { "id": "carry", "itemId": "DA_InfinityEdge", "text": "{{item:DA_InfinityEdge}} for {{unit:DA_18_Aphelios}}", "note": "Your carry's third item. Its other two make it attack fast; this adds the attack damage and critical strike chance that make each of those attacks hit harder." },
+        { "id": "carry", "itemId": "DA_InfinityEdge", "text": "{{item:DA_InfinityEdge}} for {{unit:DA_18_Aphelios}}", "note": "Your carry's third item. {{item:DA_GuinsoosRageblade}} speeds up its attacks and {{item:DA_KrakensFury}} adds attack damage that grows with each attack; this adds critical strike chance and more attack damage, so each of those attacks hits harder." },
         { "id": "tank", "text": "Keep the components for a second tank item on {{unit:DA_18_Lillia}}", "note": "Your front line already lasts to the end of fights, so more toughness there doesn't fix a carry that can't finish the enemy, and components on the bench help in no fights." },
         { "id": "spread", "itemId": "DA_InfinityEdge", "text": "{{item:DA_InfinityEdge}} for {{unit:DA_18_Ezreal}}", "note": "{{unit:DA_18_Ezreal}} could use its attack damage and critical strikes, but items add up best on one carry: a third item on {{unit:DA_18_Aphelios}} does more than a second on {{unit:DA_18_Ezreal}}." }
       ],
       "answer": "carry",
-      "explanation": "Build for how you're losing. Your front line holds, so damage is what's missing, and it adds the most on your main carry, because items stack best on one unit. {{unit:DA_18_Aphelios}} is an Attack Marksman whose damage comes from its attacks. {{item:DA_GuinsoosRageblade}} and {{item:DA_KrakensFury}} already make it attack fast, so {{item:DA_InfinityEdge}}'s attack damage and critical strike chance are what it lacks.",
+      "explanation": "Build for how you're losing. Your front line holds, so damage is what's missing, and it adds the most on your main carry, because items stack best on one unit. {{unit:DA_18_Aphelios}} is an Attack Marksman whose damage comes from its attacks. {{item:DA_GuinsoosRageblade}} speeds up its attacks and {{item:DA_KrakensFury}} adds attack damage that grows with each one, so {{item:DA_InfinityEdge}}'s critical strike chance, plus more attack damage, is what it lacks.",
       "takeaway": "Front line holds but you still lose? Finish your main carry's items next.",
       "lesson": { "track": "decisions", "id": "item-calls" }
     },
@@ -333,7 +333,7 @@
       "context": "Round 2-3. No unit on your board is 2-star yet, so you don't know your final carry. Your back line holds two casters: {{unit:DA_Karma18}} deals magic damage and {{unit:DA_18_Yunara}} attack damage.",
       "options": [
         { "id": "spear", "itemId": "DA_SpearOfShojin", "note": "Attack damage and ability power, plus mana on every attack: it fits {{unit:DA_18_Yunara}}, {{unit:DA_Karma18}} and most casters you could end up with." },
-        { "id": "edge", "itemId": "DA_EdgeOfNight", "note": "Its small ability power helps {{unit:DA_Karma18}} a little, but its damage leans to attack damage and attack speed, and its armor and escape at low health suit a carry that gets hit. {{item:DA_SpearOfShojin}}'s mana on every attack serves both casters." },
+        { "id": "edge", "itemId": "DA_EdgeOfNight", "note": "It splits a little attack damage and ability power evenly and adds attack speed, but its armor and escape at low health suit a carry that gets hit. {{item:DA_SpearOfShojin}}'s mana on every attack serves both casters." },
         { "id": "vow", "itemId": "DA_ProtectorsVow", "note": "Its mana at the start of combat helps a caster cast once early, but most of {{item:DA_ProtectorsVow}} is armor, magic resist and a shield when its holder gets low: a tank item that adds no damage to a carry." }
       ],
       "answer": "spear",
@@ -675,11 +675,11 @@
       "context": "Round 3-2. Your board is built around {{unit:DA_18_Cassiopeia}}, a Magic Caster holding {{item:DA_ArchangelsStaff}}. You're offered three cards.",
       "options": [
         { "id": "items", "text": "The item card: gain an {{item:DA_ArchangelsStaff}}, and each one gives its holder extra mana once it has high ability power", "note": "It adds an ability power item for your Magic carry, and its mana bonus also works on the {{item:DA_ArchangelsStaff}} {{unit:DA_18_Cassiopeia}} already holds." },
-        { "id": "trait", "text": "The trait card for {{trait:DA_18_Fae}}", "note": "No unit on your board plays {{trait:DA_18_Fae}}. A card that only works after you start again isn't worth the rounds it costs. If several of your units were {{trait:DA_18_Fae}}, it would strengthen units you already hold and could be the better pick." },
+        { "id": "trait", "text": "The trait card for {{trait:DA_18_Fae}}", "note": "No unit on your board plays {{trait:DA_18_Fae}}. The card hands you two {{trait:DA_18_Fae}} units, enough to switch it on, but fielding them takes slots from the units your {{unit:DA_18_Cassiopeia}} board is built on. If several of your units were {{trait:DA_18_Fae}}, it would strengthen units you already hold and could be the better pick." },
         { "id": "emblem", "text": "The emblem card: two random emblems", "note": "Random emblems may not fit your board. With a plan already in place, a card that strengthens what you hold is the surer pick." }
       ],
       "answer": "items",
-      "explanation": "Between the first and third augment rounds, follow a card that fits the units and items you already hold, and pass on one that asks you to start again. Your Magic carry {{unit:DA_18_Cassiopeia}} already holds {{item:DA_ArchangelsStaff}}, so this card strengthens the item it has and adds another ability power item.",
+      "explanation": "Between the first and third augment rounds, follow a card that fits the units and items you already hold, and pass on one that pulls you toward units your board doesn't play. Your Magic carry {{unit:DA_18_Cassiopeia}} already holds {{item:DA_ArchangelsStaff}}, so this card strengthens the item it has and adds another ability power item.",
       "takeaway": "Mid-game augment? Take the card that strengthens the board you already have.",
       "lesson": { "track": "decisions", "id": "augments-in-context" }
     },

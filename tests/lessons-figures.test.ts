@@ -6,6 +6,8 @@ import { getCatalog } from "@/lib/sets/catalog";
 import { healthBar, hybridNote, resolveFigure, SHOP_BUTTONS_LEVEL, type FigureView } from "@/lib/lessons/figure-resolve";
 import { hexesTouch } from "@/lib/lessons/example-boards";
 import rules from "@/data/rules.json";
+import { getReplays } from "@/lib/lessons/replays";
+import { resolveScene } from "@/lib/lessons/scenario-scene";
 import rawGold from "@/content/lessons/quick-start/03-gold.json";
 
 /** The gold lesson names worked examples (lib/lessons/rule-examples.ts), so it is checked with every lesson value. */
@@ -235,5 +237,27 @@ describe("card figures", () => {
   it("fills a checklist's placeholders like any lesson line", () => {
     const lesson = validateLesson(lessonWith({ kind: "checklist", title: "Gold", items: ["Hold {{maxInterestGold}} gold", "Roll above it"] }));
     expect(lesson.sections[0].figure).toMatchObject({ items: ["Hold 50 gold", "Roll above it"] });
+  });
+});
+
+describe("a situation's recipe figure draws its own moment", () => {
+  // Every worked situation (lessons and replays) whose picture has components waiting and whose walkthrough draws a carry or opening recipe.
+  const situations = TRACK_IDS.flatMap((track) =>
+    getLessons(track).flatMap((lesson) => [
+      ...(lesson.scenarios ?? []).map((s) => ({ where: `${lesson.id}/${s.id}`, s })),
+      ...getReplays(lesson.id).flatMap((r) => r.situations.map((s) => ({ where: `${lesson.id}/${r.id}/${s.id}`, s }))),
+    ]),
+  ).filter(({ s }) => s.scene.parts && s.figure?.kind === "recipe" && (s.figure.item === "carry" || s.figure.item === "opening"));
+
+  it("finds the situations to check", () => expect(situations.length).toBeGreaterThan(0));
+
+  it.each(situations.map((x) => [x.where, x.s] as const))("%s: the components and holder are the picture's", (_where, s) => {
+    const scene = resolveScene(s.scene, s.state)!;
+    const view = resolveFigure(s.figure!, { spec: s.scene, state: s.state });
+    expect(view?.kind).toBe("recipe");
+    if (view?.kind !== "recipe") return;
+    expect(view.parts.map((p) => p.name).sort()).toEqual(scene.parts.slice(0, 2).map((p) => p.name).sort());
+    const outlined = scene.pieces.filter((p) => p.marked).map((p) => p.face.name);
+    if (s.scene.highlight === "carry" || s.scene.highlight === "carry-and-tank") expect(outlined).toContain(view.holder?.face.name);
   });
 });

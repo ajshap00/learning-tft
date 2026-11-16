@@ -218,7 +218,7 @@
             },
             {
               "if": "If your carry were still 1-star",
-              "then": "Get it to 2 stars first, because core units come before nice-to-have extras. 1-cost copies are rare at level 7, so stop at the 2-star and level rather than chase the 3-star."
+              "then": "Get it to 2 stars first, because core units come before nice-to-have extras. 1-cost units show up far less often in the shop at level 7 than at level 5, so stop at the 2-star and level rather than chase the 3-star."
             },
             {
               "if": "With high health",
@@ -376,7 +376,7 @@
             },
             {
               "if": "With low health",
-              "then": "Roll now and don't hold back, because a stronger carry is the quickest way to stop losing."
+              "then": "Roll now and keep going until the board can win fights, because a stronger carry is the quickest way to stop losing."
             }
           ],
           "figure": {

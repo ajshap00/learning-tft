@@ -307,7 +307,7 @@
           "correctOptionId": "a",
           "optionNotes": {
             "b": "Armor only cuts attack damage, so a tank with three armor items still falls fast to magic damage.",
-            "c": "Health helps against everything, but with no armor or magic resist, every hit lands in full."
+            "c": "Health helps against everything, but with no item adding armor or magic resist, only the tank's own base defenses cut each hit."
           },
           "explanation": "Armor only cuts attack damage, and magic resist only cuts magic damage. So a mix of health, armor and magic resist holds out against both."
         }
@@ -436,10 +436,10 @@
           ],
           "correctOptionId": "a",
           "optionNotes": {
-            "b": "More health helps, but this tank has nothing that cuts magic damage, so each hit still lands in full.",
+            "b": "More health helps, but none of this tank's items cut magic damage, so each magic hit still hurts as much as before.",
             "c": "Armor only cuts attack damage, so against a magic damage board it does nothing for this tank."
           },
-          "explanation": "Magic resist cuts magic damage, and armor only cuts attack damage. A tank with a mix of health, armor and magic resist holds out longest. This one has no magic resist at all."
+          "explanation": "Magic resist cuts magic damage, and armor only cuts attack damage. A tank with a mix of health, armor and magic resist holds out longest. This one has no item that adds magic resist."
         },
         {
           "question": "Your board has five damage dealers and only one tank. What usually happens in its fights?",

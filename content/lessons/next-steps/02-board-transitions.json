@@ -33,7 +33,7 @@
         "From stage 4, the late game, add the expensive units that finish your board.",
         "They replace the early units that were holding your items. So move those items to your final carry and tank.",
         "Upgrade your core units before nice-to-have extras, because the board stands or falls on its core.",
-        "By stage 5, saved gold does little for you. So spend it on levels and upgrades rather than holding on to it."
+        "By stage 5, saved gold does little for you. So spend it on levels and upgrades, and hold gold only for a level you'll buy next round."
       ],
       "figure": {"kind": "board", "step": "final", "highlight": "carry"}
     },
@@ -88,7 +88,7 @@
   ],
   "inGame": [
     "Stage 2 is about saving health with whatever the shop gives you.",
-    "Save toward {{maxInterestGold}} gold in stages 2 and 3, apart from level ups that keep pace, cheap copies, and a roll or two with a reason. Then roll big at level 8 in stage 4 for a 4-cost carry, or at level 9 for a 5-cost carry. From stage 5, spend freely on levels and upgrades; at low health, or on a board that rolls at a low level, spend earlier.",
+    "Save toward {{maxInterestGold}} gold in stages 2 and 3. Spend only on level ups that keep pace, copies of units you'll keep (from the gold above your last full {{interestPerGold}}), and a roll or two with a reason. Then roll big at level 8 in stage 4 for a 4-cost carry, or at level 9 for a 5-cost carry. From stage 5, spend freely on levels and upgrades, holding gold only for a level you'll buy next round. At low health, or on a board that rolls at a low level, spend earlier.",
     "After you level up, the shop offers pricier units more often. That makes it a good time for a swap.",
     "Your bench is small, so keep only the pieces you plan to swap in.",
     "Check your traits after every swap, because a swap that turns a trait off can make you weaker."

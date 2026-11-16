@@ -145,7 +145,7 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Round {{monsterRound}} of each stage is its monster round and its last round, so once the fight at 3-{{monsterRound}} ends, stage 3 is over. The next monster round comes at 4-{{monsterRound}}. Earlier in the stage, 3-{{monsterRound}} would have been the answer. A player fight you win pays +{{pvpWinGold}} gold, not a component.",
+      "explanation": "From stage 2 on, round {{monsterRound}} of each stage is its monster round and its last round, so once the fight at 3-{{monsterRound}} ends, stage 3 is over. The next monster round comes at 4-{{monsterRound}}. Earlier in the stage, 3-{{monsterRound}} would have been the answer. A player fight you win pays +{{pvpWinGold}} gold, not a component.",
       "optionNotes": {
         "a": "The fight that just ended was 3-{{monsterRound}}, the stage's monster round, so it's behind you.",
         "c": "A player fight you win pays +{{pvpWinGold}} gold, not a component, and stage 3 has no rounds left anyway."
@@ -1067,9 +1067,9 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Units mostly attack the nearest enemy, so with the swap, the carry in front becomes the nearest target and takes the first hits. Enemies don't seek out the toughest unit or the one with the most items: the tank protects your team by standing in front, where it takes those hits.",
+      "explanation": "Units mostly attack the nearest enemy, so with the swap, the carry in front becomes the nearest target and takes the first hits. A tank is more likely to be targeted, but it protects your team best by standing in front, where those first hits land. Items don't decide who gets hit.",
       "optionNotes": {
-        "b": "Units mostly attack the nearest enemy, and the tank now stands behind the carry.",
+        "b": "Tanks are more likely to be targeted, but units mostly attack the nearest enemy, and the tank now stands behind the carry.",
         "c": "Enemies don't pick targets by items; they mostly attack the nearest enemy."
       }
     },
@@ -1124,10 +1124,10 @@
         }
       ],
       "correctOptionId": "c",
-      "explanation": "All players buy from one shared pool with a fixed number of copies, so units several players want run out fast, and a 3-star needs many copies. With three rivals and no lead in copies, move early to a plan that shares your units. Racing pays only with clearly more copies than the others, and rolling at your usual time works when nobody, or only one player, wants them.",
+      "explanation": "All players buy from one shared pool with a fixed number of copies, so units several players want run out fast, and a 3-star needs many copies. With three rivals and no lead in copies, move early to a plan that shares your units. Racing pays only with clearly more copies than the others. Rolling at your usual time fits when nobody else wants them; even one rival means staying only if you hold clearly more copies than they do.",
       "optionNotes": {
         "a": "Racing pays only when you hold clearly more copies than the others; with three rivals and no lead, the copies run out first.",
-        "b": "Staying the course works when one rival or none wants your units; three players collecting them leave too few copies for 3-stars."
+        "b": "Staying the course works when nobody else wants your units, or one rival does and you hold clearly more copies; three players collecting them leave too few copies for 3-stars."
       }
     },
     {

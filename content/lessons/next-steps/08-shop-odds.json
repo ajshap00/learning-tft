@@ -24,9 +24,9 @@
       "figure": {"kind": "odds", "levels": [3,6,9]}
     },
     {
-      "heading": "Roll where your cost peaks",
+      "heading": "Roll where costs are common",
       "lines": [
-        "Each cost shows up most at a certain level, and you find a unit fastest by rolling there.",
+        "Each cost gets common from a certain level up. Roll at a level where your carry's cost is common enough and your board needs the upgrade.",
         "That's why boards built on 1-cost or 2-cost carries stay at a low level and roll there for 3-stars.",
         "Boards built on pricier carries level up first, and roll once their cost is common."
       ],
@@ -76,7 +76,7 @@
   ],
   "mistake": "Rolling for an expensive unit at a low level wastes gold, because it rarely shows up there. Level up first, then roll.",
   "recap": [
-    "Roll where your carry's cost is most common: level 7 for a 3-cost carry, level 8 for a 4-cost one.",
+    "Roll where your carry's cost is common enough: level 7 for a 3-cost carry, level 8 for a 4-cost one.",
     "Rolling at a level where your unit's cost is rare spends gold on shops full of units you don't need.",
     "Odds and the pool work together: a common cost still won't help if most of the copies are already taken."
   ],

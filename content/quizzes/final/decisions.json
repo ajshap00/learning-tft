@@ -213,7 +213,7 @@
         },
         {
           "id": "b",
-          "text": "Neither yet: hold the components for the next carousel"
+          "text": "Neither yet: hold the components for a better item"
         },
         {
           "id": "c",
@@ -225,7 +225,12 @@
         }
       ],
       "correctOptionId": "d",
-      "explanation": "Anti-heal is a yes-or-no box: one source already cuts the enemy's healing, so a second adds little. The box you're missing is a front line that holds, and the health item fills it. Components on the bench help no fight, and anti-heal on the tank is still a second copy of a box you already tick."
+      "explanation": "Anti-heal is a yes-or-no box: one source already cuts the enemy's healing, so a second adds little. The box you're missing is a front line that holds, and the health item fills it. Components on the bench help no fight, and anti-heal on the tank is still a second copy of a box you already tick.",
+      "optionNotes": {
+        "a": "One anti-heal source already cuts their healing, so a second adds little while your front line keeps falling.",
+        "b": "Components on the bench help no fight, and the health item already fixes what's going wrong.",
+        "c": "On the tank it's still a second anti-heal source, and your tank needs the health item to hold."
+      }
     },
     {
       "id": "dc-all-attack-speed",
@@ -905,7 +910,7 @@
         "roll-down-or-save"
       ],
       "kind": "scenario",
-      "question": "It's 4-1 and your board levels to 8 for a 4-cost carry, whose items sit on a holder. You hold 1 copy of the carry, and scouting shows two other players holding 7 between them, both still rolling. Your health is medium. What's your plan?",
+      "question": "It's 4-3. Your board leveled to 8 at 4-2 for a 4-cost carry, whose items sit on a holder, and your roll there found no copy. You hold 1, and scouting shows two other players holding 7 between them, both still rolling. Your health is medium. What's your plan?",
       "options": [
         {
           "id": "a",
@@ -913,7 +918,7 @@
         },
         {
           "id": "b",
-          "text": "Level to 8 and roll down for its 2-star"
+          "text": "Keep rolling at 8 for its 2-star"
         },
         {
           "id": "c",
@@ -921,9 +926,9 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Only {{poolCopiesCost4}} copies of each 4-cost unit exist, so with 8 taken at most {{poolLeftCost4With8Taken}} are left, and your 2-star needs {{toTwoStarWith1Held}} of them while two rivals roll ahead of you. A roll-down at 8 suits a carry with copies left to find, and waiting for a rival to move off it costs rounds the new carry needs. Changing to a carry with the same job keeps your items useful, and with the carry not yet on your board the change is still cheap.",
+      "explanation": "Only {{poolCopiesCost4}} copies of each 4-cost unit exist, so with 8 taken at most {{poolLeftCost4With8Taken}} are left, and your 2-star needs {{toTwoStarWith1Held}} of them while two rivals roll ahead of you. With two rivals, the plan was to pivot if your roll missed, and it did: rolling deeper spends gold on copies that are mostly gone, and waiting for a rival to move off it costs rounds the new carry needs. Changing to a carry with the same job keeps your items useful, and with the carry not yet on your board the change is still cheap.",
       "optionNotes": {
-        "b": "With at most {{poolLeftCost4With8Taken}} copies left and two rivals rolling, the {{toTwoStarWith1Held}} you need are unlikely to show up.",
+        "b": "With at most {{poolLeftCost4With8Taken}} copies left and two rivals rolling, the {{toTwoStarWith1Held}} you need are unlikely to show up, and your roll at 8 already missed.",
         "c": "Both rivals are still rolling, and every round you wait is one the new carry needs."
       }
     },
@@ -1203,9 +1208,9 @@
         }
       ],
       "correctOptionId": "c",
-      "explanation": "Late gold goes first to what the final board lacks, and here it's a front line that holds, so the main tank's upgrade is the buy. Level 9 would take most or all of your gold and add one unit while the front line still falls, and saving for it leaves this round's board losing as it is; it comes next, once the tank is upgraded. Flex-slot upgrades come after the core units, and the main tank is one.",
+      "explanation": "Late gold goes first to what the final board lacks, and here it's a front line that holds, so the main tank's upgrade is the buy. Level 9 takes {{xpToLevel9}} experience, a big spend at 44 gold, for one unit while the front line still falls, and saving for it leaves this round's board losing as it is; it comes next, once the tank is upgraded. Flex-slot upgrades come after the core units, and the main tank is one.",
       "optionNotes": {
-        "a": "Level 9 takes most of your gold and adds one unit while your front line still falls.",
+        "a": "Level 9 takes {{xpToLevel9}} experience, a big spend at 44 gold, and adds one unit while your front line still falls.",
         "b": "Flex slots come after the core; your 1-star main tank is why the front line falls.",
         "d": "Saving for next round leaves this round's front line falling; the tank upgrade comes first."
       }

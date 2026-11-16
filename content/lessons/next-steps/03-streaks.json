@@ -116,7 +116,7 @@
       "explanation": "Streak gold needs at least {{streakStep1Length}} wins or {{streakStep1Length}} losses in a row. Win, lose, win breaks the run each time, so it pays nothing. The lost fight still costs health, too."
     },
     {
-      "question": "It's 3-5 and a close loss just ended your six-fight win streak. Your board levels up as usual, your health is high, and you hold {{maxInterestGold}} gold at level 7. What now?",
+      "question": "It's 3-5 and a close loss just ended your six-fight win streak. Your board is built on a 4-cost carry and levels up as usual, your health is high, and you hold {{maxInterestGold}} gold at level 7. What now?",
       "options": [
         {
           "id": "a",

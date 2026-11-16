@@ -88,11 +88,11 @@
     "Players talk in round numbers, so if someone says \"level at 4-1\", they mean level up on round 1 of stage 4.",
     "Try it next game: before each round, read the stage tracker and say what kind of round comes next."
   ],
-  "mistake": "It's tempting to grab the flashiest unit on the carousel, but the item it holds usually matters more, unless the unit finishes an upgrade you need. Look at the items first and pick the one your team needs.",
+  "mistake": "It's tempting to grab the flashiest pick on the carousel. Look at every choice first and take the one your team needs most right now.",
   "recap": [
     "Read a round as stage, then round, and the stage tracker's icons show whether a fight, monsters or a carousel comes next.",
     "Your board locks when the fight starts, so set it up in the planning time. Shopping still works during the fight.",
-    "Monster rounds and carousels feed your team items, and the lowest-health players pick first at the carousel so they can catch up."
+    "Monster rounds feed your team items, and the lowest-health players pick first at the carousel so they can catch up."
   ],
   "checks": [
     {
@@ -116,7 +116,7 @@
         "a": "The carousel is there to help players who are behind catch up, so having the most health doesn't put you near the front.",
         "b": "Pick order isn't random: it follows each player's health, which is how the carousel helps players who are behind."
       },
-      "explanation": "The players with the least health pick first, {{carouselPickGroup}} at a time, so players who are behind get first choice of the items and a chance to catch up."
+      "explanation": "The players with the least health pick first, {{carouselPickGroup}} at a time, so players who are behind get first choice and a chance to catch up."
     },
     {
       "question": "What do monster rounds give you?",

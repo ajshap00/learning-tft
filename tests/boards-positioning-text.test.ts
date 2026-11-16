@@ -59,11 +59,12 @@ describe("build steps", () => {
     expect(guide.steps[2].line).toMatch(/^Everyone else goes where they help most: fighters close behind the front line, ranged units spread out in the back/);
   });
 
-  it("names a secondary carry beside the carry, and the far corner when a back-line unit takes it", () => {
-    const { layout, guide } = board([...specs, { id: "g", name: "Gunny", job: "marksman", ranged: true, cost: 2, items: [DAMAGE, DAMAGE] }]);
+  it("names a secondary carry beside the carry, and the far corner when a support whose help reaches anywhere takes it", () => {
+    const { layout, guide } = board([...specs, { id: "g", name: "Gunny", job: "marksman", ranged: true, cost: 2, items: [DAMAGE, DAMAGE] }, { id: "h", name: "Helpy", job: "caster", ranged: true, cost: 5, ability: "Grant allies Shield for a short time." }]);
     expect(layout.placements.find((p) => p.unitId === "g")!.reason).toBe("SECOND_CARRY");
+    expect(layout.placements.find((p) => p.unitId === "h")!.reason).toBe("BACK_FAR_CORNER");
     expect(guide.steps[1].line).toBe("Archie holds the damage items, so it goes in a back corner, with Gunny beside it as a second damage dealer behind the same front line.");
-    expect(guide.steps[2].line).toMatch(/one in the far corner so a single attack can't reach them all\.$/);
+    expect(guide.steps[2].line).toMatch(/Helpy in the far back corner, since its help reaches allies from anywhere and the corner keeps it safe longest\.$/);
   });
 
   it("never sets a guard beside the carry, and leaves a carry alone rather than give it a neighbor with no purpose", () => {

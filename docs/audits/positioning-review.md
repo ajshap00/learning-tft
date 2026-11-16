@@ -56,10 +56,10 @@ Carry Brambleback; main tank Krug. Formation: lone front, carry spot back-corner
 - Evidence: Verified example (TFT Academy, exact board, patch 18.6)
 - Confidence: High on the front; medium on Brambleback's spot.
 - Disagreements: Settled 2026-11-16 (owner): a board intent (`carrySpot: back-corner`) starts Brambleback in the carry-side back corner, as the example does; its leap at the next target after each takedown carries it into the fight. Guide text: Group Hug's clump (augment only) and Taric's pairing (a trait drag) are not placements.
+- Owner's hand (2026-11-16): the owner moved Murkwolf one hex down (to the third row, beside Elder Dragon) and put the Sentinel in the hex right of Gnar (`ownerMoves` in formation-intents.json, applied after the engine).
 - Rendered rows (left to right, as the player sees their board):
   - Front row: Krug.
-  - Second row: Murkwolf.
-  - Third row: Elder Dragon, Sentinel, Taric, Gnar.
+  - Third row: Elder Dragon, Murkwolf, Taric, Gnar, Sentinel.
   - Back row: Brambleback, Pebbles.
 
 **Accept.**

@@ -6,7 +6,7 @@ import { isTankRole, parseRole } from "@/lib/sets/roles";
 import { itemDamageLean } from "@/lib/game/item-fit";
 import { traitRows, type DemoTrait } from "@/lib/sets/trait-rows";
 import { type BoardNote, type BoardNotesFile, type NotesCatalogue, type StageKey } from "./notes";
-import { intentFor, type FormationIntentsFile } from "./intents";
+import { boardLayoutOptions, type FormationIntentsFile } from "./intents";
 import { generateLayout, layoutUnit, type Layout } from "./positioning";
 import { itemsCarryId } from "./present";
 import { augmentPriority, carouselPriority, type AugmentCategory } from "./priority";
@@ -500,7 +500,7 @@ export function toBoardViews(
 
       const layout = generateLayout(
         views.map((v) => layoutUnit(v.view, v.items, catalog.traits, { slots: unitEffects(v.view, catalog.traits).slots, stars: v.entry.stars ?? 1 })),
-        { carryId: board.carry, intent: intentFor(intents, board.id) },
+        { carryId: board.carry, ...boardLayoutOptions(intents, board.id) },
       );
       const pieces: BoardPiece[] = layout.placements.map((p) => {
         const v = views[p.index];

@@ -3,10 +3,11 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import rules from "@/data/rules.json";
 import { getExampleBoards, getRecommendedBoards, loadFormationIntents } from "@/lib/boards";
-import { intentFor, validateIntents } from "@/lib/boards/intents";
+import { boardLayoutOptions, validateIntents } from "@/lib/boards/intents";
 import { unitEffects } from "@/lib/boards/derive";
 import type { ExamplePiece } from "@/lib/boards/example-steps";
 import {
+  applyOwnerMoves,
   BUILD_STEPS,
   checkLayout,
   diveOf,
@@ -415,7 +416,7 @@ describe("every saved board, laid out by our rules", () => {
       const units = v.pieces.map((p) => layoutUnit(p.unit, p.items, catalog.traits, { slots: unitEffects(p.unit, catalog.traits).slots, stars: p.stars ?? 1 }));
       expect(checkLayout(units, v.layout, v.level), v.id).toEqual([]);
       expect(v.level).toBeLessThanOrEqual(rules.maxLevel);
-      expect(generateLayout(units, { carryId: v.carry.unit.id, intent: intentFor(intents.intents, v.id) }), `${v.id} is deterministic`).toEqual(v.layout);
+      expect(generateLayout(units, { carryId: v.carry.unit.id, ...boardLayoutOptions(intents.intents, v.id) }), `${v.id} is deterministic`).toEqual(v.layout);
       for (const p of v.layout.placements) {
         const job = units[p.index].job;
         const full = (rows: number[]) => rows.every((r) => v.layout.placements.filter((q) => q.row === r).length >= 7);
@@ -659,10 +660,43 @@ describe("formation intents", () => {
     const file = JSON.parse(raw);
     expect(positionKeysIn(file)).toEqual([]);
     for (const [id, entry] of Object.entries(file.intents as Record<string, Record<string, unknown>>)) {
-      for (const [k, value] of Object.entries(entry)) expect(typeof value, `${id}.${k}`).toBe("string");
+      // Words only; the one exception is the owner's own hand (`ownerMoves`, directions, checked below).
+      for (const [k, value] of Object.entries(entry)) if (k !== "ownerMoves") expect(typeof value, `${id}.${k}`).toBe("string");
     }
-    expect(validateIntents({ ...file, intents: { nope: { front: "wall", reason: "x".repeat(30) } } }, new Set(views.map((v) => v.id)))).toEqual(["nope: no saved board has this id"]);
-    expect(validateIntents({ ...file, intents: { [views[0].id]: { front: "lone", row: 0, reason: "x".repeat(30) } as never } }, new Set(views.map((v) => v.id)))).toEqual([`${views[0].id}: unknown field "row"`]);
+    const ids = new Set(views.map((v) => v.id));
+    expect(validateIntents({ ...file, intents: { nope: { front: "wall", reason: "x".repeat(30) } } }, ids)).toEqual(["nope: no saved board has this id"]);
+    expect(validateIntents({ ...file, intents: { [views[0].id]: { front: "lone", row: 0, reason: "x".repeat(30) } as never } }, ids)).toEqual([`${views[0].id}: unknown field "row"`]);
+    // An owner move holds a unit and a direction, with the owner and date in its reason: never a coordinate.
+    const owned = (ownerMoves: unknown) => validateIntents({ ...file, intents: { [views[0].id]: { reason: "x".repeat(30), ownerMoves } as never } }, ids);
+    expect(owned({ reason: "owner, 2026-11-16: by hand", moves: [{ unit: "U", to: "down-right" }] })).toEqual([]);
+    expect(owned({ reason: "owner, 2026-11-16: by hand", moves: [{ unit: "U", row: 2, col: 1, to: "left" }] })).toEqual([`${views[0].id}.ownerMoves[0]: unknown field "row"`, `${views[0].id}.ownerMoves[0]: unknown field "col"`]);
+    expect(owned({ reason: "from a guide", moves: [{ unit: "U", to: "down" }] })).toEqual([`${views[0].id}.ownerMoves: the reason must say "owner, <date>"`, `${views[0].id}.ownerMoves[0]: "to" is not one of left, right, up-left, up-right, down-left, down-right`]);
+  });
+
+  it("applies the owner's hand placements after the engine, keeping every hard rule, reason and build step", () => {
+    const owned = Object.entries(intents.intents!.intents).filter(([, e]) => e.ownerMoves);
+    expect(owned.length).toBeGreaterThan(0);
+    for (const [id, entry] of owned) {
+      const v = views.find((x) => x.id === id)!;
+      const units = v.pieces.map((p) => layoutUnit(p.unit, p.items, catalog.traits, { slots: unitEffects(p.unit, catalog.traits).slots, stars: p.stars ?? 1 }));
+      const engine = generateLayout(units, { carryId: v.carry.unit.id, intent: boardLayoutOptions(intents.intents, id).intent });
+      const moved = applyOwnerMoves(units, engine, entry.ownerMoves!.moves);
+      expect(moved.problems, id).toEqual([]);
+      expect(v.layout, `${id} shows the owner's placement`).toEqual(moved.layout);
+      expect(v.layout.steps, `${id} keeps its build steps`).toEqual(engine.steps);
+      expect(v.layout.placements.map((p) => [p.reason, p.step]), id).toEqual(engine.placements.map((p) => [p.reason, p.step]));
+    }
+  });
+
+  it("refuses an owner move onto a taken hex or off the board", () => {
+    const tank = unit({ unitId: "tank", job: "tank", items: [defense, defense] });
+    const mage = unit({ unitId: "mage", ranged: true, range: 4, items: [damage, damage] });
+    const units = [tank, mage];
+    const layout = generateLayout(units, { carryId: "mage" });
+    const carry = at(layout, "mage");
+    expect(applyOwnerMoves(units, layout, [{ unit: "mage", to: carry.col === 0 ? "left" : "right" }]).problems[0]).toBe("mage would step off the board");
+    expect(applyOwnerMoves(units, layout, [{ unit: "ghost", to: "left" }]).problems).toContain("ghost is not on the board");
+    expect(generateLayout(units, { carryId: "mage", ownerMoves: [{ unit: "ghost", to: "left" }] }), "a bad move leaves the engine's layout").toEqual(layout);
   });
 });
 

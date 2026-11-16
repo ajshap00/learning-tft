@@ -176,7 +176,18 @@ export type LayoutOptions = {
   carryId?: string | null;
   /** The board's formation intent, where its data gives one (data/sets/<set>/formation-intents.json); every part left out is read from the units. */
   intent?: Partial<FormationIntent> | null;
+  /** Units the owner placed by hand on this board (formation-intents.json `ownerMoves`), applied to the engine's best layout (`applyOwnerMoves`). */
+  ownerMoves?: readonly OwnerMove[] | null;
 };
+
+/** A direction on the board picture as drawn (row 0, the front, at the top; odd rows half a hex to the right). */
+export type ScreenDirection = "left" | "right" | "up-left" | "up-right" | "down-left" | "down-right";
+export const SCREEN_DIRECTIONS: readonly ScreenDirection[] = ["left", "right", "up-left", "up-right", "down-left", "down-right"];
+/**
+ * A unit the owner placed by hand (owner, 2026-11-16: the owner is the authority on how a board looks): it moves
+ * one hex `to` a direction on the picture from its own spot, or from the spot of the unit named in `of`.
+ */
+export type OwnerMove = { unit: string; of?: string; to: ScreenDirection };
 
 // ---------------------------------------------------------------------------
 // Hexes
@@ -215,6 +226,16 @@ export function neighborsOf(h: Hex): Hex[] {
     }
   }
   return out;
+}
+
+/** The hex one step from `h` in a direction on the picture (it may be off the board). */
+export function stepOnScreen(h: Hex, to: ScreenDirection): Hex {
+  if (to === "left" || to === "right") return { row: h.row, col: h.col + (to === "left" ? -1 : 1) };
+  const row = h.row + (to.startsWith("down") ? 1 : -1);
+  // An odd row sits half a hex to the right: its right-hand neighbors above and below share the next column, an even row's left-hand ones the column before.
+  const odd = h.row % 2 === 1;
+  const col = to.endsWith("right") ? h.col + (odd ? 1 : 0) : h.col - (odd ? 0 : 1);
+  return { row, col };
 }
 
 /** How far a column is from the carry side's edge (0 at the edge). */
@@ -913,7 +934,36 @@ export function generateLayout(units: readonly LayoutUnit[], options: LayoutOpti
     // Strictly better only: a tie keeps the earlier candidate (the fixed order in `choices`), so the result never depends on anything else.
     if (!best || score > best.score + 1e-9) best = { layout, score };
   }
-  return best?.layout ?? fallback ?? toLayout(r, { placements: [], order: [], mainTank: null });
+  const chosen = best?.layout ?? fallback ?? toLayout(r, { placements: [], order: [], mainTank: null });
+  if (!options.ownerMoves?.length) return chosen;
+  // The owner's own placement wins when it keeps every hard rule; otherwise the engine's layout stands (the tests fail on it).
+  const moved = applyOwnerMoves(units, chosen, options.ownerMoves);
+  return moved.problems.length === 0 ? moved.layout : chosen;
+}
+
+/**
+ * The owner's hand placements applied to a layout, in order: each unit keeps its reason and build step (so the
+ * guided build highlights the same units) and only changes hex. Problems: a unit not on the board, a step off the
+ * board or onto a taken hex, or any hard rule (`checkLayout`) the result breaks.
+ */
+export function applyOwnerMoves(units: readonly LayoutUnit[], layout: Layout, moves: readonly OwnerMove[]): { layout: Layout; problems: string[] } {
+  const placements = layout.placements.map((p) => ({ ...p, hexes: [...p.hexes] }));
+  const problems: string[] = [];
+  for (const m of moves) {
+    const p = placements.find((q) => q.unitId === m.unit);
+    const from = m.of === undefined ? p : placements.find((q) => q.unitId === m.of);
+    if (!p || !from) {
+      problems.push(`${m.unit}${m.of ? ` or ${m.of}` : ""} is not on the board`);
+      continue;
+    }
+    const to = stepOnScreen(from.hexes[0], m.to);
+    const taken = placements.find((q) => q !== p && q.hexes.some((h) => h.row === to.row && h.col === to.col));
+    if (!onBoard(to)) problems.push(`${m.unit} would step off the board`);
+    else if (taken) problems.push(`${m.unit} would step onto ${taken.unitId}'s hex`);
+    else Object.assign(p, { hexes: [to], row: to.row, col: to.col });
+  }
+  const moved = { ...layout, placements };
+  return { layout: moved, problems: [...problems, ...checkLayout(units, moved)] };
 }
 
 function toLayout(r: Reading, built: Built): Layout {

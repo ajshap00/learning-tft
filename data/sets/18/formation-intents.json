@@ -1,0 +1,42 @@
+{
+  "_verified": {
+    "patch": "18.6",
+    "checkedOn": "2026-11-16",
+    "scope": "patch",
+    "notes": "Written 2026-11-16 from guide text (TFT Academy, MetaTFT, Mobalytics, read through Roma) and our own reading of the units' abilities and items. Words only, never positions. Needs an independent check."
+  },
+  "patch": "18.6",
+  "checkedOn": "2026-11-16",
+  "_note": "Per-board formation intents, only where the general rules in lib/boards/positioning.ts (formationOf) would build a different shape than the board wants. Each entry says the shape in words (front: wall | lone | split; carrySpot: corner | inner; backline: corner-pair | spread) and why, from the units' own abilities and items. The engine turns the words into hexes by its own rules (docs/rules/positioning.md, \"Formation intents\"). No coordinate, row or column is ever stored here.",
+  "intents": {
+    "da-karma18": {
+      "front": "lone",
+      "reason": "Sejuani holds the tank items, two of them Gargoyle Stoneplates that give armor and magic resist for each enemy targeting her. Standing alone in the middle of the front, she is the nearest target for most of the enemy team, while Leona and Yorick wait a row back and join fresh."
+    },
+    "da-18-kayle-2": {
+      "front": "lone",
+      "reason": "Sejuani holds the tank items, including a Gargoyle Stoneplate that grows with every enemy targeting her, so she takes the opening hits alone in the middle while Leona, Shen and Amumu wait a row back."
+    },
+    "da-18-caitlyn": {
+      "front": "lone",
+      "reason": "Scuttlecrab's attacks hit every adjacent enemy and its Gargoyle Stoneplate grows with every enemy targeting it, so it wants the enemy crowded around it alone in the middle of the front. Behind it, Caitlyn, Sivir and Tristana keep gaps between them so one blast cannot hit all three.",
+      "backline": "spread"
+    },
+    "da-18-teemo": {
+      "front": "lone",
+      "reason": "Alistar holds the tank items, two of them Gargoyle Stoneplates that grow with every enemy targeting him, and his roar heals the two weakest allies wherever they stand, so he holds the middle alone while the other tanks wait a row back."
+    },
+    "da-18-khazix": {
+      "front": "lone",
+      "reason": "Hecarim is the only tank and holds a Gargoyle Stoneplate; his riders strike the nearest enemies, so alone in the middle he meets the whole enemy front while the divers start from the sides."
+    },
+    "da-18-ahri": {
+      "front": "lone",
+      "reason": "Sentinel holds the tank items and its fissure is sent toward the most enemies, so drawing the enemy onto one spot lines them up for it; Krug, Sett and Taric wait a row back and join fresh."
+    },
+    "da-18-ezreal": {
+      "front": "wall",
+      "reason": "Sett's ability pays off when he is hit, but so does Ornn's (he stores damage blocked toward an Artifact), so both stand in the front row with Alistar and Fiddlesticks instead of one tank alone."
+    }
+  }
+}

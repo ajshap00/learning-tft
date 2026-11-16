@@ -105,6 +105,29 @@ describe("build steps", () => {
     expect(none.steps[1].line).toBe("No unit on this board holds damage items, so there is no carry to hide.");
   });
 
+  it("words a lone front, a split front and a tank carry from the formation", () => {
+    const lone = board([
+      { id: "t", name: "Rocky", job: "tank", cost: 4, items: [DEFENSE, DEFENSE], ability: "Taunt, forcing enemies to attack this champion." },
+      { id: "b", name: "Bulky", job: "tank", cost: 2 },
+      { id: "s", name: "Stony", job: "tank", cost: 1 },
+      { id: "a", name: "Archie", job: "marksman", ranged: true, cost: 4, items: [DAMAGE, DAMAGE, DAMAGE] },
+    ]).guide;
+    expect(lone.steps[0].line).toMatch(/^Rocky stands alone in the middle of the front row, so the enemy's first attacks and spells all land on it\. Its ability pays off when the enemy focuses it\. (Bulky and Stony|Stony and Bulky) wait one row back, off to its sides, and join the fight fresh\.$/);
+    const split = board([
+      { id: "t", name: "Rocky", job: "tank", cost: 4, items: [DEFENSE, DEFENSE] },
+      { id: "b", name: "Bulky", job: "tank", cost: 2 },
+      { id: "s", name: "Stony", job: "tank", cost: 1 },
+      { id: "c", name: "Slasher", job: "fighter", cost: 4, items: [DAMAGE, DAMAGE] },
+    ]).guide;
+    expect(split.steps[0].line).toMatch(/^Rocky stands in front of your carry's side, and (Stony and Bulky|Bulky and Stony) hold the far side, so your carry's flank is not where the crowd forms\.$/);
+    const brute = board([
+      { id: "x", name: "Brutus", job: "tank", cost: 4, items: [DAMAGE, DAMAGE, DEFENSE] },
+      { id: "b", name: "Bulky", job: "tank", cost: 2 },
+    ]).guide;
+    expect(brute.steps[0].line).toMatch(/^Brutus stands alone in the middle of the front row, so the enemy's first attacks and spells all land on it\. It is a tank that also holds damage items/);
+    expect(brute.steps[1].line).toBe("Brutus is the carry and the front line at once, so the units behind it are there to keep it fighting.");
+  });
+
 });
 
 describe("every shown board's lines", () => {

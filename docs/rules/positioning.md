@@ -2,13 +2,13 @@
 
 Every board picture, guided build, lesson figure, practice board and quiz picture places its units with `lib/boards/positioning.ts`. That code follows this page. If a board needs a placement this page doesn't cover, add the idea here first, then the code, then a test on a made-up board.
 
-The engine reads only our own set data: each unit's job, its attack range in hexes, its health, armor and magic resist, its star level, the items it holds (what their stats are for, and their text), its ability text, the text of its traits, whether it takes two team spaces, and, for a unit whose ability works differently by build, the build its items choose (see "Build profiles" below). No board, unit or position is written into the code, so a board nobody has shown before is placed the same way. No layout, coordinate or ordering from another site is stored or used (owner, 2026-11-16).
+The engine reads our own set data, plus, for some boards, a formation intent in words (`data/sets/<set>/formation-intents.json`, below): each unit's job, its attack range in hexes, its health, armor and magic resist, its star level, the items it holds (what their stats are for, and their text), its ability text, the text of its traits, whether it takes two team spaces, and, for a unit whose ability works differently by build, the build its items choose (see "Build profiles" below). No board, unit or position is written into the code, so a board nobody has shown before is placed the same way. No layout, coordinate or ordering from another site is stored anywhere, and no rule or test uses one (owner, 2026-11-16).
 
 The site shows a **default** starting position, the same whoever the opponent is (owner, 2026-11-16):
 
 - carries stand in the back-line spots that suit them (a ranged carry in a back corner, a melee carry in the second row right behind a tank);
 - the front line protects the carries simply by standing in front of them;
-- tanks and other front-line units are placed to make the front line as strong as it can be;
+- the front line takes the shape the board's units ask for (one wall, one tank alone in front, or a split front: "Formation intents" below);
 - a tank is never pulled back to stand beside a carry, and no unit is set beside the carry as a guard.
 
 No opponent-specific move ("move a guard beside your carry against divers", "put a sturdy unit where jumpers land") appears in a formation, in the three build steps, in any generated reason or step line, or in the lessons' board guidance. Scouting and adapting are taught separately: the lessons keep the general idea (scout the next board, keep the carry away from the side its strength attacks, watch which unit gets hit first, then adjust), and the guided board says "This is a starting position. Watch which unit gets hit first, then adjust."
@@ -52,9 +52,44 @@ On a board, the unit's items choose the build (`lib/sets/builds` `buildFromItems
 
 Set 18 (patch 18.6): the five Adaptor units have profiles (Akali, Gromp, Kog'Maw, Master Yi, Nidalee). Only Nidalee's position changes with its build: built for attack damage it is a melee assassin (the line says so, range 1) and stands with the fighters; built for ability power it is ranged and stands in the back rows. What the data does not settle: its saved range is 1 in every source, and its ability-power range comes from an extra range of 4 in the fact site's numbers that names no form; the engine stores 4 (the lower reading; 4 and 5 place it the same, since the back row needs 4 to reach the enemy front). The live client was not checked.
 
+## Formation intents
+
+No single template fits every board (owner, 2026-11-16). Each board gets a **formation intent** first: the shape its front line takes, where a ranged carry starts, and how the back line is shared. The intent is words, never hexes; the steps below turn it into hexes by our own rules.
+
+**Front shape**
+
+| Shape | What it looks like | How the engine places it |
+| --- | --- | --- |
+| `wall` | The front line side by side in the front row. | The wall of Step 2 below (leaning to the carry side or centered, fighters in it or behind it, chosen by the score). |
+| `lone` | One unit (the anchor) alone in the middle of the front row; the rest of the front line one row back, off to its sides. | The anchor stands on the middle hex of the front row. No other unit stands in the front row or on a hex touching the anchor. The other front-line units take the second row, nearest the anchor first, then the carry side; the third row only when the second is full. |
+| `split` | One tank in front of the carry's flank, the rest of the front line on the far side. | The main tank stands one hex in from the carry side's edge; the others fill the front row from the far edge inward. |
+
+Why each shape (mechanics, not anyone's picture):
+
+- **Lone.** Units attack the nearest enemy, and many abilities hit the target and whoever stands next to it. A tank standing alone in the middle is the nearest unit for most of the enemy team, so the opening attacks and spells land on it by itself. That is worth it when the tank gains from being hit (a taunt, damage blocked stored as power, a shield that bursts when it breaks, mana when it falls low, an item that grows with every enemy targeting it), or when the tank is the carry itself. The other front-line units wait one row back, out of reach of what lands on the anchor, and join fresh. A tank one row back is still one step from the fight.
+- **Split.** A range-1 carry wins by reaching enemies. One tank opens its lane on the flank while the rest of the front holds the far side, so the crowd, and the enemy's area spells, form away from the carry.
+- **Wall.** The default: every front-line unit takes hits at once and no one walks through a gap.
+
+Read from the units (`formationOf` in the code), in this order:
+
+1. A carry that is a tank leads from the front: `lone`, the carry is the anchor (reason code `FRONT_CARRY`).
+2. The board's only item tank (the main tank holds two defensive items or more, and no other front-line unit holds any) whose ability pays off when it is hit: `lone`, that tank is the anchor (`FRONT_ANCHOR`; the second line is `SECOND_LINE`).
+3. A carry with an attack range of 1 that neither leaps nor rushes, on a board with three front-line units or more: `split`.
+4. Otherwise: `wall`.
+
+A shape the board cannot form falls back to a wall (a lone front with no front-line unit, a split with fewer than three). A tank carry on a front that is not lone stands as a melee carry does, in the second row.
+
+**Carry spot.** `corner` (the back corner, else the edge of the third row) or `inner` (one or two hexes in from the corner, in the back row). Read from the units: `inner` for a caster whose spell lands on the spot where the most enemies stand (from a step in, more of the board is within its reach), else `corner`.
+
+**Back line.** `corner-pair` (the carry with a partner beside it: a secondary carry, or a support whose help reaches it), `spread` (no back-line unit beside another where it can be avoided), or left to the score (the default).
+
+**Board intents.** Where the general rules would build a different shape than a board wants, `data/sets/<set>/formation-intents.json` gives that board's intent: any of `front`, `carrySpot`, `backline`, plus a `reason` in our own words naming the mechanic (an ability, an item). It never holds a coordinate, row, column or ordering; a test checks the file is words only, and a file with any problem is not used. Pictures drawn from a saved board (the /boards page, lesson figures, board quizzes) use that board's intent; boards built only for practice, the guide's early board and the advanced quiz scenarios read it from their units.
+
+**Steps before the anchor arrives.** A lesson's or guide's in-between board keeps every unit on its final hex, so a lone front's spot would stand empty until its anchor arrives. On those steps the final board's tank nearest the spot steps onto it (`holdLoneFront` in `lib/boards/example-steps.ts`), and units only on the early board keep off the anchor's neighbors; an early unit moves next to a kept unit whose trait or item rewards adjacent allies when that unit would otherwise stand alone.
+
 ## Step 2: build candidate formations
 
-Every candidate places the units in the same order with the same rules; only these choices change (the list order is the tie-break order):
+Every candidate places the units in the same order with the same rules; only these choices change (the list order is the tie-break order). A `lone` or `split` front fixes choices 1 and 2; the carry spot and back line choices are narrowed to what the intent names.
 
 1. **Fighters in the wall or behind it.** The front line (sturdiest first: tanks before soakers, then defensive items, then sturdiness) forms one wall in the front row. Melee fighters that are not secondary carries either join that wall or stand just behind it.
 2. **Where the wall starts.** Leaning: the main tank one hex in from the carry side's edge (in front of the carry and also covering the middle), then toward the middle, then the edge, then the far half. Centered: the main tank in the middle, spreading toward the carry side first.
@@ -98,18 +133,19 @@ It runs on every board, example step, practice board and quiz picture (`tests/bo
 
 - every unit placed once, on one hex, on the board; no hex used twice;
 - team spaces within the level (a two-space unit counts 2);
-- the carry never in the front row and never on the far half (the middle column is allowed); a melee carry stands in the second row;
+- the carry never in the front row (except a tank carry leading a lone front) and never on the far half (the middle column is allowed); a melee carry stands in the second row;
+- a lone front: the anchor is the only unit in the front row, and no unit touches it;
 - a ranged carry has no melee unit in a row behind it within one column;
-- at least one tank in the front row when the board has a tank besides the carry;
+- at least one tank in the front row when the board has a tank besides the carry (a tank carry leading a lone front counts);
 - every unit whose trait or item rewards adjacent allies touches at least one ally;
 - without a carry, the main tank is not on the far half.
 
 ## Review flags (`reviewLayout`)
 
-Flags question a layout; they never reject one, because some are right for a board. The tests check that saved boards raise none of the first three, and the review in `docs/audits/positioning-review.md` lists the rest board by board.
+Flags question a layout; they never reject one, because some are right for a board. The tests check that saved boards raise none of the first three; `docs/audits/positioning-review.md` says whether any flag is raised.
 
 - `LINE_IN_BACK`, `MELEE_FAR`, `TANK_BY_CARRY`: a front-line unit in the back rows, a melee fighter behind the second row, a tank beside a ranged carry in the back.
-- `THIN_FRONT`: two or fewer units in the front row while more units could hold it.
+- `THIN_FRONT`: two or fewer units in the front row while more units could hold it (not raised for a lone front, which is thin on purpose).
 - `OUT_OF_RANGE`: the carry (or a secondary carry by 2 hexes or more) cannot reach the enemy front from its hex.
 - `ADJACENCY_UNUSED`: no neighbor gains from a unit's adjacency bonus.
 - `SUPPORT_OUT_OF_REACH`: a near support's help does not reach the carry.
@@ -125,7 +161,7 @@ Flags question a layout; they never reject one, because some are right for a boa
 
 ## The guided build's three steps
 
-1. **Build the frontline**: the units the engine put in the front wall.
+1. **Build the frontline**: the units the engine put in the front wall, or a lone front's anchor and its second line.
 2. **Position and protect your carries**: the carry, any secondary carries, and a secondary carry or support placed beside the carry (never a guard).
 3. **Position the remaining units to maximize the composition**: everyone else.
 
@@ -133,7 +169,6 @@ The highlighted units in each step are exactly the engine's picks (reason codes 
 
 ## Left out on purpose
 
-- **A layered front (only the item tank fully forward, the other tanks a row behind on the carry side).** Strong players use it, often against flankers, and it can be right. It is not a default here: it trades the front's width for depth, and judging that needs the opponent's board.
 - **Pulling a tank back beside the carry, or setting any unit beside it as a guard.** It weakens the front for marginal protection, and it is an answer to particular opponents (divers, jumpers), not a default. A secondary carry, a support whose help reaches it, or nobody stands beside the carry.
 - **Any opponent-specific adjustment.** Moving a guard beside the carry against divers, putting a sturdy unit where jumpers land, swapping sides for one opponent: all of these depend on a board the starting position cannot know. The lessons teach scouting and adapting on their own.
 - **Placing by ability shape (cones, lines).** Where a cone or line lands depends on the enemy's layout, which a starting position cannot know.
@@ -141,4 +176,4 @@ The highlighted units in each step are exactly the engine's picks (reason codes 
 
 ## Where the ideas come from
 
-The mechanics above are general TFT knowledge. While reworking the engine (2026-11-16), the principles were compared with a pre-removal snapshot of competitive starting positions from the git history (read locally, never stored), and live guide pages were checked where they could be read without working around a block. See `docs/audits/positioning-review.md` for what that could and could not confirm. Nothing from those sources is stored as a layout, coordinate or ordering.
+The mechanics above are general TFT knowledge. The formation intents (2026-11-16) were developed by studying how competitive guides (TFT Academy, MetaTFT, Mobalytics) position each saved board: their guide text, read through the owner's research workspace (none of their positioning pictures could be read), and a pre-removal snapshot of competitive starting positions from the git history, read locally to see each board's shape and deleted afterwards. From that study came the shape vocabulary and the reasons in our own words; the rules above, not the sources, decide every hex. Nothing from those sources is stored as a layout, coordinate or ordering. `docs/audits/positioning-review.md` lists, board by board, what the sources said, what we decided, and where we disagree.

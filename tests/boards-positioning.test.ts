@@ -1,6 +1,9 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 import rules from "@/data/rules.json";
-import { getExampleBoards, getRecommendedBoards } from "@/lib/boards";
+import { getExampleBoards, getRecommendedBoards, loadFormationIntents } from "@/lib/boards";
+import { intentFor, validateIntents } from "@/lib/boards/intents";
 import { unitEffects } from "@/lib/boards/derive";
 import type { ExamplePiece } from "@/lib/boards/example-steps";
 import {
@@ -13,6 +16,7 @@ import {
   jobRows,
   LAYOUT_ROWS,
   layoutUnit,
+  partOf,
   positionWish,
   reviewLayout,
   scoreLayout,
@@ -45,6 +49,8 @@ const setNumber = currentSetNumber();
 const lookup = getSetLookup(setNumber)!;
 const catalog = getCatalog(lookup);
 const views = getRecommendedBoards(setNumber)!.boards;
+const savedBoards = JSON.parse(readFileSync(path.join(process.cwd(), "data", "sets", String(setNumber), "meta-boards.json"), "utf8"));
+const intents = loadFormationIntents(setNumber, savedBoards);
 
 const unit = (over: Partial<LayoutUnit> & { unitId: string }): LayoutUnit => ({
   cost: 1,
@@ -79,9 +85,11 @@ function stepProblems(pieces: readonly (Pick<ExamplePiece, "unit" | "row" | "col
   if (pieces.some((p) => p.row < 0 || p.row > 3 || p.col < 0 || p.col > 6)) problems.push("a unit off the board");
   if (pieces.length > level) problems.push(`${pieces.length} units at level ${level}`);
   const carry = pieces.find((p) => p.unit.id === carryId);
-  if (carry && carry.row === LAYOUT_ROWS.front) problems.push(`the carry ${carry.unit.name} is in front`);
+  // A carry that is a tank leads from the front (a lone front's anchor); any other carry stays out of it.
+  if (carry && carry.row === LAYOUT_ROWS.front && !isTankRole(carry.unit)) problems.push(`the carry ${carry.unit.name} is in front`);
   const tanks = pieces.filter((p) => isTankRole(p.unit) && p.unit.id !== carryId);
-  if (tanks.length > 0 && !tanks.some((p) => p.row === LAYOUT_ROWS.front)) problems.push("a tank but none in front");
+  const carryLeads = carry !== undefined && carry.row === LAYOUT_ROWS.front && isTankRole(carry.unit);
+  if (tanks.length > 0 && !carryLeads && !tanks.some((p) => p.row === LAYOUT_ROWS.front)) problems.push("a tank but none in front");
   return problems;
 }
 
@@ -179,7 +187,7 @@ describe("the generator's rules (made-up boards)", () => {
 
   it("makes one layout only: no alternate layout for jumpers", () => {
     const layout = generateLayout([archer, sturdy, tank]);
-    expect(Object.keys(layout).sort()).toEqual(["carryId", "placements", "side", "steps", "tankId"]);
+    expect(Object.keys(layout).sort()).toEqual(["carryId", "formation", "placements", "side", "steps", "tankId"]);
   });
 
   it("places an assassin carry by its ability, in the second rows on the carry side", () => {
@@ -342,6 +350,7 @@ describe("strategic review flags (they question a layout, never reject it)", () 
     tankId: "tank",
     side: "left",
     steps: [],
+    formation: { front: "wall", carrySpot: "corner", backline: null, why: "default", anchorId: null },
   };
 
   it("names each weakness a strong player would question", () => {
@@ -370,7 +379,7 @@ describe("every saved board, laid out by our rules", () => {
       const units = v.pieces.map((p) => layoutUnit(p.unit, p.items, catalog.traits, { slots: unitEffects(p.unit, catalog.traits).slots, stars: p.stars ?? 1 }));
       expect(checkLayout(units, v.layout, v.level), v.id).toEqual([]);
       expect(v.level).toBeLessThanOrEqual(rules.maxLevel);
-      expect(generateLayout(units, { carryId: v.carry.unit.id }), `${v.id} is deterministic`).toEqual(v.layout);
+      expect(generateLayout(units, { carryId: v.carry.unit.id, intent: intentFor(intents.intents, v.id) }), `${v.id} is deterministic`).toEqual(v.layout);
       for (const p of v.layout.placements) {
         const job = units[p.index].job;
         const full = (rows: number[]) => rows.every((r) => v.layout.placements.filter((q) => q.row === r).length >= 7);
@@ -392,7 +401,9 @@ describe("every saved board, laid out by our rules", () => {
   it("marks a carry that holds damage items as the carry, and stands every other unit somewhere with a reason", () => {
     for (const v of views) {
       for (const p of v.layout.placements) expect(p.reason, `${v.id} ${p.unitId}`).toBeTruthy();
-      if (v.layout.carryId) expect(v.layout.placements.find((p) => p.unitId === v.layout.carryId)!.row, v.id).not.toBe(LAYOUT_ROWS.front);
+      // A carry that is a tank leads from the front; any other carry never stands there.
+      const carry = v.layout.placements.find((p) => p.unitId === v.layout.carryId);
+      if (carry && carry.reason !== "FRONT_CARRY") expect(carry.row, v.id).not.toBe(LAYOUT_ROWS.front);
     }
   });
 });
@@ -435,3 +446,156 @@ describe("every place a generated board is drawn", () => {
     }
   });
 });
+
+/*
+ * Formation intents (docs/rules/positioning.md, "Formation intents"): each board's front shape, carry
+ * spot and back line, read from its units or from data/sets/<set>/formation-intents.json (words only),
+ * turned into hexes by our own rules. The checks measure the geometry, never saved coordinates.
+ */
+describe("formation intents", () => {
+  const tank = unit({ unitId: "tank", job: "tank", cost: 4, health: 1100, items: [defense, defense] });
+  const taunter = unit({ unitId: "taunter", job: "tank", cost: 4, health: 1100, items: [defense, defense, defense], ability: "Taunt, forcing enemies to attack this champion. When the shield breaks, deal damage." });
+  const tank2 = unit({ unitId: "tank2", job: "tank", cost: 2, health: 800 });
+  const tank3 = unit({ unitId: "tank3", job: "tank", cost: 1 });
+  const archer = unit({ unitId: "archer", job: "marksman", ranged: true, range: 4, cost: 4, items: [damage, damage, damage] });
+  const gunner = unit({ unitId: "gunner", job: "marksman", ranged: true, range: 4, cost: 3, items: [damage, damage] });
+  const mage = unit({ unitId: "mage", job: "caster", ranged: true, range: 4, cost: 2 });
+  const middle = 3;
+  const touching = (layout: Layout, id: string) => layout.placements.filter((p) => p.unitId !== id && hexesTouch(p, at(layout, id)));
+  const frontRow = (layout: Layout) => layout.placements.filter((p) => p.row === LAYOUT_ROWS.front);
+
+  /** The geometry each front shape promises. */
+  function expectShape(units: readonly LayoutUnit[], layout: Layout, label: string) {
+    expect(checkLayout(units, layout), label).toEqual([]);
+    const front = frontRow(layout);
+    const f = layout.formation;
+    if (f.front === "lone") {
+      expect(front.map((p) => p.unitId), `${label}: only the anchor in front`).toEqual([f.anchorId]);
+      expect(front[0].col, `${label}: the anchor in the middle`).toBe(middle);
+      expect(touching(layout, f.anchorId!), `${label}: nobody touches the anchor`).toEqual([]);
+    } else if (f.front === "split") {
+      const tankAt = at(layout, layout.tankId!);
+      const near = front.filter((p) => (layout.side === "left" ? p.col <= 2 : p.col >= 4));
+      expect(tankAt.row, label).toBe(0);
+      expect(near.map((p) => p.unitId), `${label}: one tank alone on the carry's flank`).toEqual([layout.tankId]);
+      expect(front.some((p) => p.col === (layout.side === "left" ? 6 : 0)), `${label}: the rest holds the far edge`).toBe(true);
+    } else {
+      const lineUnits = layout.placements.filter((p) => partOf(units[p.index]) === "line" && p.unitId !== layout.carryId);
+      expect(front.length, `${label}: a wall`).toBeGreaterThanOrEqual(Math.min(lineUnits.length, 3));
+    }
+    const carry = layout.placements.find((p) => p.unitId === layout.carryId);
+    if (carry && carry.reason === "CARRY_BACK_SIDE") {
+      const backBeside = layout.placements.filter((p) => p !== carry && p.row >= LAYOUT_ROWS.third && hexesTouch(p, carry));
+      if (f.backline === "spread") expect(backBeside.map((p) => p.unitId), `${label}: nobody beside the carry in a spread back line`).toEqual([]);
+      if (f.backline === "corner-pair") expect(backBeside.length, `${label}: a partner beside the carry`).toBeGreaterThan(0);
+      const fromEdge = layout.side === "left" ? carry.col : 6 - carry.col;
+      if (f.carrySpot === "corner") expect(fromEdge, `${label}: carry in the corner`).toBe(0);
+      else expect([1, 2], `${label}: carry a step in`).toContain(fromEdge);
+    }
+  }
+
+  it("stands a tank whose ability pays off when hit alone in the middle, the other tanks one row back off its sides", () => {
+    const units = [archer, taunter, tank2, tank3, mage];
+    const layout = generateLayout(units);
+    expect(layout.formation).toMatchObject({ front: "lone", why: "rewards-hits", anchorId: "taunter" });
+    expectShape(units, layout, "taunter");
+    for (const id of ["tank2", "tank3"]) expect(at(layout, id), id).toMatchObject({ row: 1, reason: "SECOND_LINE", step: "front" });
+    expect(reviewLayout(units, layout).map((f) => f.code)).not.toContain("THIN_FRONT");
+    // Another front-line unit holding defensive items keeps the wall: the lone front is for the board's only item tank.
+    const shared = [archer, taunter, unit({ unitId: "tank2", job: "tank", items: [defense] }), tank3, mage];
+    expect(generateLayout(shared).formation.front).toBe("wall");
+  });
+
+  it("lets a carry that is a tank lead alone from the front", () => {
+    const brute = unit({ unitId: "brute", job: "tank", cost: 4, health: 1000, items: [damage, damage, defense] });
+    const units = [brute, tank2, tank3, mage];
+    const layout = generateLayout(units, { carryId: "brute" });
+    expect(layout.carryId).toBe("brute");
+    expect(layout.formation).toMatchObject({ front: "lone", why: "tank-carry", anchorId: "brute" });
+    expect(at(layout, "brute")).toMatchObject({ row: 0, col: middle, reason: "FRONT_CARRY" });
+    expectShape(units, layout, "brute");
+  });
+
+  it("splits the front for a range-1 carry: one tank on the carry's flank, the rest on the far side", () => {
+    const blade = unit({ unitId: "blade", job: "fighter", cost: 4, items: [damage, damage, damage] });
+    const units = [blade, tank, tank2, tank3, mage];
+    const layout = generateLayout(units);
+    expect(layout.formation).toMatchObject({ front: "split", why: "melee-flank" });
+    expectShape(units, layout, "blade");
+    expect(hexesTouch(at(layout, "blade"), at(layout, "tank"))).toBe(true);
+  });
+
+  it("builds one wall by default, and follows a board's intent over the units' reading", () => {
+    const units = [archer, tank, tank2, tank3, mage];
+    const wall = generateLayout(units);
+    expect(wall.formation).toMatchObject({ front: "wall", why: "default" });
+    expectShape(units, wall, "wall");
+    const lone = generateLayout(units, { intent: { front: "lone" } });
+    expect(lone.formation).toMatchObject({ front: "lone", why: "board", anchorId: "tank" });
+    expectShape(units, lone, "lone by intent");
+    const kept = generateLayout([archer, taunter, tank2, tank3, mage], { intent: { front: "wall" } });
+    expect(kept.formation.front).toBe("wall");
+    // A shape the board cannot form falls back to a wall: no front-line unit to stand alone.
+    const bare = [archer, mage, unit({ unitId: "fighter", job: "fighter" })];
+    expect(generateLayout(bare, { intent: { front: "lone" } }).formation.front).toBe("wall");
+  });
+
+  it("starts a caster whose spell lands where the most enemies stand a step in; others in the corner", () => {
+    const bomber = unit({ unitId: "bomber", job: "caster", ranged: true, range: 4, cost: 4, items: [damage, damage, damage], ability: "Launch a bomb at the location nearby that has the most surrounding enemies." });
+    const units = [bomber, tank, tank2, mage];
+    const layout = generateLayout(units);
+    expect(layout.formation.carrySpot).toBe("inner");
+    expectShape(units, layout, "bomber");
+    expect(generateLayout(units, { intent: { carrySpot: "corner" } }).placements.find((p) => p.unitId === "bomber")!.col).toBe(0);
+  });
+
+  it("pairs the carry with its partner, or spreads the back line, as the intent says", () => {
+    const units = [archer, gunner, tank, tank2, mage];
+    const pair = generateLayout(units, { intent: { backline: "corner-pair" } });
+    expect(hexesTouch(at(pair, "gunner"), at(pair, "archer"))).toBe(true);
+    const spread = generateLayout(units, { intent: { backline: "spread" } });
+    expect(checkLayout(units, spread)).toEqual([]);
+    expect(spread.placements.filter((p) => p.row >= LAYOUT_ROWS.third && p.unitId !== "archer" && hexesTouch(p, at(spread, "archer")))).toEqual([]);
+  });
+
+  it("lays out every saved board to its formation intent: the file's words where it names one, the shape's geometry everywhere", () => {
+    const named = intents.intents?.intents ?? {};
+    for (const v of views) {
+      const units = v.pieces.map((p) => layoutUnit(p.unit, p.items, catalog.traits, { slots: unitEffects(p.unit, catalog.traits).slots, stars: p.stars ?? 1 }));
+      const entry = named[v.id];
+      if (entry?.front) expect(v.layout.formation.front, v.id).toBe(entry.front);
+      if (entry?.carrySpot) expect(v.layout.formation.carrySpot, v.id).toBe(entry.carrySpot);
+      if (entry?.backline) expect(v.layout.formation.backline, v.id).toBe(entry.backline);
+      expectShape(units, v.layout, v.id);
+    }
+  });
+
+  it("puts a tank carry on a wall in the second row, as a melee carry, without breaking", () => {
+    const brute = unit({ unitId: "brute", job: "tank", cost: 4, health: 1000, items: [damage, damage, defense] });
+    const units = [brute, tank2, tank3, mage];
+    const layout = generateLayout(units, { carryId: "brute", intent: { front: "wall" } });
+    expect(checkLayout(units, layout)).toEqual([]);
+    expect(at(layout, "brute")).toMatchObject({ row: 1, reason: "SECOND_MELEE_CARRY" });
+  });
+
+  it("keeps the intents file to words: known boards, the vocabulary, a reason, no numbers or positions", () => {
+    expect(intents.problems).toEqual([]);
+    const raw = readFileSync(path.join(process.cwd(), "data", "sets", String(setNumber), "formation-intents.json"), "utf8");
+    const file = JSON.parse(raw);
+    expect(positionKeysIn(file)).toEqual([]);
+    for (const [id, entry] of Object.entries(file.intents as Record<string, Record<string, unknown>>)) {
+      for (const [k, value] of Object.entries(entry)) expect(typeof value, `${id}.${k}`).toBe("string");
+    }
+    expect(validateIntents({ ...file, intents: { nope: { front: "wall", reason: "x".repeat(30) } } }, new Set(views.map((v) => v.id)))).toEqual(["nope: no saved board has this id"]);
+    expect(validateIntents({ ...file, intents: { [views[0].id]: { front: "lone", row: 0, reason: "x".repeat(30) } as never } }, new Set(views.map((v) => v.id)))).toEqual([`${views[0].id}: unknown field "row"`]);
+  });
+});
+
+/** Any position-like key anywhere in a value: a hex, a row with a column, coordinates. */
+function positionKeysIn(value: unknown, at = "$"): string[] {
+  if (Array.isArray(value)) return value.flatMap((v, i) => positionKeysIn(v, `${at}[${i}]`));
+  if (value && typeof value === "object") {
+    return Object.entries(value as Record<string, unknown>).flatMap(([k, v]) => [...(["hex", "hexes", "row", "col", "position", "positions", "boardIndex"].includes(k) ? [`${at}.${k}`] : []), ...positionKeysIn(v, `${at}.${k}`)]);
+  }
+  return [];
+}

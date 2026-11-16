@@ -259,6 +259,16 @@ describe("the generator's rules (made-up boards)", () => {
     expect(layout.placements.filter((p) => p !== spot && hexesTouch(p, spot)).length).toBeGreaterThanOrEqual(2);
   });
 
+  it("keeps a back-line unit that rewards adjacent allies in the back row: the bonus never pulls it a row forward", () => {
+    const moonCaster = unit({ unitId: "moonCaster", job: "caster", ranged: true, range: 4, traitTexts: ["Moon champions and adjacent allies gain Attack Speed."] });
+    const units = [tank, tank2, unit({ unitId: "tank3", job: "tank" }), fighter, archer, mage, moonCaster];
+    const layout = generateLayout(units);
+    expect(checkLayout(units, layout)).toEqual([]);
+    const spot = at(layout, "moonCaster");
+    expect(spot).toMatchObject({ row: LAYOUT_ROWS.back, reason: "POSITION_EFFECT" });
+    expect(layout.placements.some((p) => p !== spot && hexesTouch(p, spot))).toBe(true);
+  });
+
   it("stands a near support within reach of the carry, and a unit that wants no neighbors alone", () => {
     const healer = unit({ unitId: "healer", job: "caster", ranged: true, ability: "Heal the lowest health ally and shield nearby allies." });
     const loner = unit({ unitId: "loner", job: "fighter", items: [{ kind: "mixed", text: "Combat Start: If there are no adjacent allies, gain Health." }] });

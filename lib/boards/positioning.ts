@@ -725,17 +725,25 @@ function build(r: Reading, c: Choice): Built | null {
   }
 
   // 8. Units whose trait or item rewards adjacent allies: in their own rows, where the most allies really gain from it.
-  for (const i of left((i) => r.wish[i] === "together")) {
+  // Back-line units with such a bonus wait until the rest of the back line stands (step 11b).
+  const placeTogether = (i: number) => {
     const rows = r.parts[i] === "leap" || r.parts[i] === "rush" ? [LAYOUT_ROWS.second, LAYOUT_ROWS.third] : r.parts[i] === "fighter" ? fightRows : ownRows(i);
     const company = (h: Hex) => (neighborsOf(h).some((n) => taken.has(key(n))) ? 0 : 1);
-    place(i, rows, (h) => [-gainAt(units, i, h, taken), company(h), r.parts[i] === "back" ? backNeighbors(h) : 0, fromMiddle(h.col)], r.parts[i] === "line" ? (units[i].job === "tank" ? "FRONT_TANK" : "FRONT_SOAK") : r.secondary[i] ? "SECOND_CARRY" : "POSITION_EFFECT", {}, true);
-  }
+    const reason: ReasonCode = r.parts[i] === "line" ? (units[i].job === "tank" ? "FRONT_TANK" : "FRONT_SOAK") : r.secondary[i] ? "SECOND_CARRY" : "POSITION_EFFECT";
+    const score = (h: Hex) => [-gainAt(units, i, h, taken), company(h), r.parts[i] === "back" ? backNeighbors(h) : 0, fromMiddle(h.col)];
+    // A back-line unit stays in the back row, beside an ally there: the bonus never pulls it a row forward, closer to the
+    // enemy than its range needs. Only when no back-row hex touches an ally may it take the third row.
+    const backSpots = r.parts[i] === "back" ? Array.from({ length: BOARD_COLS }, (_, col) => ({ row: LAYOUT_ROWS.back, col })).filter((h) => free(h) && company(h) === 0) : [];
+    if (backSpots.length > 0) put(i, backSpots.sort((a, b) => compare(score(a), score(b)) || fromSide(a.col, side) - fromSide(b.col, side))[0], reason);
+    else place(i, rows, score, reason, {}, true);
+  };
+  for (const i of left((i) => r.wish[i] === "together" && r.parts[i] !== "back")) placeTogether(i);
 
   // 9. Units that want no neighbors: the free hex in their rows with the fewest.
   for (const i of left((i) => r.wish[i] === "alone")) place(i, ownRows(i), (h) => [neighborsOf(h).filter((n) => taken.has(key(n))).length, fromMiddle(h.col)], "POSITION_EFFECT");
 
   // 10. The far back corner: a support whose help reaches anywhere, else the back-line unit holding the fewest damage items (ties: the last listed).
-  const backLeft = left((i) => r.parts[i] === "back");
+  const backLeft = left((i) => r.parts[i] === "back" && r.wish[i] !== "together");
   if (c.far && carryAt && carryAt.row === LAYOUT_ROWS.back && backLeft.length > 0) {
     const anywhere = backLeft.filter((i) => r.reach[i] === "anywhere");
     const pool = anywhere.length > 0 ? anywhere : backLeft;
@@ -745,10 +753,13 @@ function build(r: Reading, c: Choice): Built | null {
 
   // 11. The rest of the back line: spread out, so no hex has a clump around it (a spread back line weighs the third row
   // equally with the back row, so a gap there beats a crowded back row).
-  for (const i of left((i) => r.parts[i] === "back")) {
+  for (const i of left((i) => r.parts[i] === "back" && r.wish[i] !== "together")) {
     const spread = r.formation.backline === "spread";
     place(i, [LAYOUT_ROWS.back, LAYOUT_ROWS.third], (h) => [spread && carryAt && hexesTouch(h, carryAt) ? 1 : 0, backNeighbors(h), fromSide(h.col, side)], "BACK_RANGED", {}, spread);
   }
+
+  // 11b. Back-line units whose trait or item rewards adjacent allies, now that the rest of the back line stands (step 8).
+  for (const i of left((i) => r.wish[i] === "together")) placeTogether(i);
 
   // 12. Anything left (a front-line unit that wants no neighbors placed above is not left): its own rows, nearest the middle.
   for (const i of left(() => true)) place(i, ownRows(i), (h) => [fromMiddle(h.col)], "FILL");

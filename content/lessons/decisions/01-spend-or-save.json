@@ -1,6 +1,6 @@
 {
   "id": "spend-or-save",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
+  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Numbers, figures, check keys and every spending line vs data and spending.md rules 1-7." },
   "track": "decisions",
   "order": 1,
   "title": "Let health decide your spending",

@@ -18,17 +18,16 @@ type LessonNavProps = {
 
 /**
  * The quiet top row of a lesson: "All lessons" back to the track's list on the
- * left; on the right where you are in the track ("Lesson 3 of 9", "2 done") over
- * a thin progress strip, between previous and next arrows. The strip has one
- * short bar per lesson: green when done, yellow for the one on screen (taller,
- * and green once it is done), grey ahead. On wide screens each bar is a link to its lesson (a 44px target around
- * the thin bar, the title on hover); on phones the strip only shows progress and
- * the arrows move. Kept small on purpose: the lesson's steps below are the
- * navigation that leads.
+ * left; on the right where you are in one line ("Lesson 3 of 9 · Fundamentals")
+ * between previous and next arrows. On wide screens a thin strip sits under
+ * the line, one short bar per lesson, each a link to its lesson (a 44px target
+ * around the thin bar, the title on hover): green when done, yellow for the one
+ * on screen (taller, and green once it is done), grey ahead. Phones and tablets
+ * show the line only (one counter, not two). Kept small on purpose: the
+ * lesson's steps below are the navigation that leads.
  */
 export function LessonNav({ basePath, level, lessons, currentIndex }: LessonNavProps) {
   const { progress } = useProgress();
-  const doneCount = lessons.filter((l) => isCompleted(progress, l.id)).length;
   const previous = lessons[currentIndex - 1];
   const next = lessons[currentIndex + 1];
   // Finishing this lesson's quick check turns its bar green with a short swell (none under reduced motion).
@@ -67,33 +66,13 @@ export function LessonNav({ basePath, level, lessons, currentIndex }: LessonNavP
         )}
 
         <div className="flex min-w-0 flex-col items-center gap-0.5 lg:items-stretch">
-          <p className="m-0 flex items-baseline gap-2 text-sm leading-tight whitespace-nowrap text-ink-muted lg:justify-between">
-            <span>
-              {level && <span>{level} · </span>}
-              <span className="sr-only sm:not-sr-only">Lesson </span>
-              <span className="font-bold text-ink tabular">{currentIndex + 1}</span> of {lessons.length}
-            </span>
-            <span className="hidden tabular sm:inline">
-              {doneCount > 0 ? (
-                <>
-                  <span className="text-correct">{doneCount}</span> done
-                </>
-              ) : (
-                "none done yet"
-              )}
-            </span>
+          {/* One line: where you are ("Lesson 3 of 9 · Fundamentals"; "Lesson" is for screen readers only on phones). */}
+          <p className="m-0 text-sm leading-tight whitespace-nowrap text-ink-muted lg:text-center">
+            <span className="sr-only sm:not-sr-only">Lesson </span>
+            <span className="font-bold text-ink tabular">{currentIndex + 1}</span> of {lessons.length}
+            {/* The narrowest phones keep the count only on screen; the level stays for screen readers. */}
+            {level && <span className="max-[359px]:sr-only"> · {level}</span>}
           </p>
-
-          {/* Phones and tablets: the strip shows progress only (the arrows move). */}
-          <span aria-hidden="true" className="flex h-3 w-32 items-center gap-1 sm:w-48 lg:hidden">
-            {lessons.map((lesson, i) => (
-              <span
-                key={lesson.id}
-                data-current-bar={i === currentIndex ? "" : undefined}
-                className={`flex-1 rounded-full ${i === currentIndex ? "h-1.5" : "h-1"} ${barLook(i === currentIndex && !isCompleted(progress, lesson.id), isCompleted(progress, lesson.id))}`}
-              />
-            ))}
-          </span>
 
           {/* Wide screens: every bar is a link to its lesson. */}
           <ol className="m-0 -my-3 hidden list-none items-center p-0 lg:flex">

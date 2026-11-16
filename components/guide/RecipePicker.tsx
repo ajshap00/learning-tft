@@ -1,28 +1,38 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { flushSync } from "react-dom";
 import { HoverCard } from "@/components/game/HoverCard";
 import { ItemInfo, ItemPicture } from "@/components/game/InfoCards";
 import type { ItemView } from "@/lib/sets/catalog";
-import { itemAnchor } from "@/lib/search/match";
+import { itemAnchor, normalize, prepare, scoreEntry } from "@/lib/search/match";
 import { bringIntoView, openEntry, useOpenEntry } from "./open-entry";
 
 /**
- * Item recipes, a tool panel (with a menu for the other way round: pick a
- * finished item and its tile opens with its recipe and card): one row of the set's components (five across on
- * a phone and a tablet, all ten in one row from `lg`), each a toggle; pick one
- * and the grid under it shows what it makes with every component, each tile
- * read as "[other component] then [finished item]". Pointing at or focusing a
- * tile rings its other component in the row, so the pair is plain to see.
- * Pointing at a component or an item (or tabbing to an item, or tapping it)
- * shows its card: what it is made from and what it does. Pictures are from
- * Riot's Data Dragon and only identify the items; every name is written out.
+ * Item recipes, a tool panel: one row of the set's components (four across on
+ * a phone, so every name fits on its lines; five on a tablet; all ten in one
+ * row from `lg`), each a toggle; pick one and the grid under it shows what it
+ * makes with every component, each tile read as "[other component] then
+ * [finished item]". Pointing at or focusing a tile rings its other component
+ * in the row, so the pair is plain to see. Pointing at a component or an item
+ * (or tabbing to an item, or tapping it) shows its card: what it is made from
+ * and what it does. Pictures are from Riot's Data Dragon and only identify the
+ * items; every name is written out. The other way round, `FinishedItemFinder`
+ * above the row finds a finished item by name or shorthand and opens its tile.
  * A search result (or an `#item-…` address) for a component picks it; for a
  * finished item it picks the item's first component, then marks and focuses
  * the item, which opens its card.
  */
-export function RecipePicker({ components, recipes }: { components: ItemView[]; recipes: ItemView[] }) {
+export function RecipePicker({
+  components,
+  recipes,
+  shorthand = {},
+}: {
+  components: ItemView[];
+  recipes: ItemView[];
+  /** Shorthand players type for items, by item id (data/sets/<set>/search-aliases.json). */
+  shorthand?: Record<string, string[]>;
+}) {
   const [picked, setPicked] = useState(components[0]?.id ?? "");
   const byId = new Map(components.map((c) => [c.id, c]));
   const first = byId.get(picked);
@@ -51,32 +61,14 @@ export function RecipePicker({ components, recipes }: { components: ItemView[]; 
 
   return (
     <div className="rounded-card bg-surface p-2 ring-1 ring-line sm:p-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <p id="recipe-pick-label" className="px-1 pt-1 text-sm font-bold text-ink-muted sm:p-0">
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+        {/* Right above the row it names, at every width (on a phone the finder sits above it). */}
+        <p id="recipe-pick-label" className="order-2 m-0 px-1 text-sm font-bold text-ink-muted sm:order-1 sm:p-0">
           Pick a component
         </p>
-        {/* The other way round: pick a finished item to see its recipe (it opens the item's tile and card below). */}
-        <label className="w-full sm:w-64">
-          <span className="sr-only">Or pick a finished item to see its recipe</span>
-          <select
-            value=""
-            onChange={(e) => {
-              if (e.target.value) openEntry(itemAnchor(e.target.value));
-            }}
-            className="block h-11 w-full cursor-pointer rounded-control border-2 border-line-strong bg-sunken px-3 text-base text-ink hover:border-ink-muted"
-          >
-            <option value="">Or pick a finished item…</option>
-            {[...recipes]
-              .sort((a, b) => a.name.localeCompare(b.name))
-              .map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
-              ))}
-          </select>
-        </label>
+        <FinishedItemFinder items={recipes} shorthand={shorthand} className="order-1 w-full sm:order-2 sm:w-72" />
       </div>
-      <div role="group" aria-labelledby="recipe-pick-label" className="mt-2 grid grid-cols-5 gap-1 sm:gap-1.5 lg:grid-cols-10">
+      <div role="group" aria-labelledby="recipe-pick-label" className="mt-2 grid grid-cols-4 gap-1 sm:grid-cols-5 sm:gap-1.5 lg:grid-cols-10">
         {components.map((part) => {
           const selected = part.id === picked;
           const paired = !selected && part.id === partner;
@@ -88,14 +80,15 @@ export function RecipePicker({ components, recipes }: { components: ItemView[]; 
                 id={itemAnchor(part.id)}
                 aria-pressed={selected}
                 onClick={() => setPicked(part.id)}
-                className={`flex h-full min-h-12 w-full cursor-pointer flex-col items-center gap-1 rounded-control px-0.5 pt-1.5 pb-2 text-center text-[0.625rem] leading-tight min-[380px]:text-[0.6875rem] font-bold transition-[background-color,color,scale] duration-fast ease-snap active:scale-[0.97] sm:text-sm ${
+                className={`flex h-full min-h-12 w-full cursor-pointer flex-col items-center gap-1 rounded-control px-0.5 pt-1.5 pb-2 text-center text-[0.625rem] leading-tight min-[360px]:text-xs font-bold transition-[background-color,color,scale] duration-fast ease-snap active:scale-[0.97] sm:text-sm ${
                   selected
                     ? "bg-accent text-on-accent"
                     : `bg-raised text-ink hover:bg-sunken ${paired ? "ring-2 ring-sky ring-inset" : ""}`
                 }`}
               >
                 <ItemPicture item={part} size={36} />
-                <span className="max-w-full break-words">{part.name}</span>
+                {/* Breaks only between words, never mid-word (the type steps down below 360px so the longest word still fits). */}
+                <span className="max-w-full [overflow-wrap:normal] break-normal">{part.name}</span>
               </button>
             </HoverCard>
           );
@@ -153,6 +146,206 @@ export function RecipePicker({ components, recipes }: { components: ItemView[]; 
         ))}
       </ul>
       <p className="mt-3 px-1 text-sm text-ink-muted sm:px-0">Point at an item, or tap it, to read what it does.</p>
+    </div>
+  );
+}
+
+/**
+ * The recipe the other way round (ARIA combobox): a box that finds a finished
+ * item by name, a word of it, one of its components ("tear") or common
+ * shorthand ("ie", "bt"; the same matching as the page search, lib/search),
+ * and lists the matches with their pictures and components, grouped by kind
+ * (finished items, emblems, tactician's items). Focused or clicked while
+ * empty, it lists them all. Focus stays in the box: ArrowUp and ArrowDown move
+ * through the list, Enter or a click picks, Escape closes the list and a
+ * second Escape clears the text, Tab or a click outside closes. Picking opens
+ * the item's tile below (its first component picked, the tile marked and
+ * focused, its card open) and the box keeps the picked name.
+ */
+function FinishedItemFinder({ items, shorthand, className = "" }: { items: ItemView[]; shorthand: Record<string, string[]>; className?: string }) {
+  const id = useId();
+  const listId = `${id}-list`;
+  const optionId = (i: number) => `${id}-opt-${i}`;
+  const [query, setQuery] = useState("");
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const box = useRef<HTMLDivElement>(null);
+
+  const index = useMemo(
+    () =>
+      prepare(
+        items.map((item) => ({
+          c: "item" as const,
+          id: item.id,
+          name: item.name,
+          meta: "",
+          ...(shorthand[item.id] ? { also: shorthand[item.id] } : {}),
+          ...(item.recipe ? { tags: item.recipe.map((p) => p.name) } : {}),
+        })),
+      ),
+    [items, shorthand],
+  );
+  const byId = useMemo(() => new Map(items.map((item) => [item.id, item])), [items]);
+  // Kinds in the order the recipes arrive (finished items first), each listing its matches best first.
+  const groups = useMemo(() => {
+    const q = normalize(query);
+    // The box still showing the picked item's name lists everything again.
+    const all = q === "" || items.find((item) => item.id === chosen)?.name === query;
+    const scored = index
+      .map((p, order) => ({ item: byId.get(p.entry.id)!, score: all ? 1 : scoreEntry(p, q), order }))
+      .filter((s) => s.score > 0);
+    const kinds = new Map<string, typeof scored>();
+    for (const s of scored) {
+      const kind = s.item.categoryLabel ?? "Finished item";
+      kinds.set(kind, [...(kinds.get(kind) ?? []), s]);
+    }
+    return [...kinds.entries()].map(([kind, list]) => ({
+      kind,
+      items: list.sort((a, b) => b.score - a.score || (all ? a.item.name.localeCompare(b.item.name) : a.order - b.order)).map((s) => s.item),
+    }));
+  }, [query, chosen, index, byId, items]);
+  const options = groups.flatMap((g) => g.items);
+  const expanded = open && options.length > 0;
+
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: PointerEvent) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, [open]);
+  useEffect(() => {
+    if (expanded && active >= 0) document.getElementById(optionId(active))?.scrollIntoView({ block: "nearest" });
+  });
+
+  const pick = (item: ItemView) => {
+    setQuery(item.name);
+    setChosen(item.id);
+    setOpen(false);
+    setActive(-1);
+    // Opens the tile below, which takes focus (and so opens its card).
+    openEntry(itemAnchor(item.id));
+  };
+
+  const onKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    const last = options.length - 1;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      if (!open) {
+        setOpen(true);
+        setActive(e.key === "ArrowDown" ? 0 : last);
+      } else if (last >= 0) {
+        const down = e.key === "ArrowDown";
+        setActive((a) => (down ? (a >= last ? 0 : a + 1) : a <= 0 ? last : a - 1));
+      }
+    } else if (e.key === "Enter") {
+      const target = expanded ? (options[active] ?? (normalize(query) !== "" ? options[0] : undefined)) : undefined;
+      if (target) {
+        e.preventDefault();
+        pick(target);
+      } else setOpen(false);
+    } else if (e.key === "Escape") {
+      // Our own Escape: the browser's (which clears a search box at once) and the page's other handlers leave it alone.
+      e.preventDefault();
+      e.stopPropagation();
+      if (open) setOpen(false);
+      else {
+        setQuery("");
+        setChosen(null);
+      }
+      setActive(-1);
+    } else if (e.key === "Tab") setOpen(false);
+  };
+
+  const typed = query.trim();
+  let n = -1;
+  return (
+    <div ref={box} className={`relative ${className}`}>
+      <label className="relative flex items-center">
+        <span className="sr-only">Find a finished item to see its recipe</span>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="pointer-events-none absolute left-3 text-ink-muted">
+          <circle cx="8" cy="8" r="5.5" />
+          <path d="m12.5 12.5 3.5 3.5" />
+        </svg>
+        <input
+          type="search"
+          role="combobox"
+          aria-expanded={expanded}
+          aria-controls={expanded ? listId : undefined}
+          aria-autocomplete="list"
+          aria-activedescendant={expanded && active >= 0 ? optionId(active) : undefined}
+          autoComplete="off"
+          spellCheck={false}
+          value={query}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setOpen(true);
+            setActive(-1);
+          }}
+          onClick={() => setOpen(true)}
+          onKeyDown={onKey}
+          onBlur={(e) => {
+            if (!box.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
+          }}
+          placeholder="Find a finished item…"
+          className="block h-11 w-full rounded-control border-2 border-line-strong bg-sunken pr-3 pl-9 text-base text-ink placeholder:text-ink-muted hover:border-ink-muted [&::-webkit-search-cancel-button]:appearance-none"
+        />
+      </label>
+      <span aria-live="polite" className="sr-only">
+        {open && typed !== "" ? (options.length > 0 ? `${options.length} ${options.length === 1 ? "item" : "items"}` : `No finished item called ${typed}.`) : ""}
+      </span>
+      {open && (
+        <div className="absolute inset-x-0 top-full z-40 mt-1.5 max-h-[min(24rem,calc(100dvh-10rem))] overflow-y-auto overscroll-contain rounded-card bg-surface p-1.5 shadow-lift motion-pop">
+          {options.length > 0 ? (
+            <ul id={listId} role="listbox" aria-label="Finished items" className="m-0 flex list-none flex-col gap-1 p-0">
+              {groups.map((group) => (
+                <li key={group.kind} role="presentation">
+                  <p id={`${id}-${group.kind}`} role="presentation" className="m-0 px-2.5 pt-1.5 pb-1 text-xs font-bold tracking-wide text-ink-muted uppercase">
+                    {group.kind === "Finished item" ? "Finished items" : `${group.kind}s`}
+                  </p>
+                  <ul role="group" aria-labelledby={`${id}-${group.kind}`} className="m-0 flex list-none flex-col gap-0.5 p-0">
+                    {group.items.map((item) => {
+                      n++;
+                      const i = n;
+                      return (
+                        <li
+                          key={item.id}
+                          id={optionId(i)}
+                          role="option"
+                          aria-selected={i === active}
+                          onPointerDown={(e) => e.preventDefault()}
+                          onPointerMove={() => setActive(i)}
+                          onClick={() => pick(item)}
+                          className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-control px-2 py-1 text-base text-ink ${i === active ? "bg-raised" : ""}`}
+                        >
+                          <ItemPicture item={item} size={28} />
+                          <span className="min-w-0 flex-1 truncate font-bold">{item.name}</span>
+                          {item.recipe && (
+                            <span className="flex shrink-0 items-center gap-0.5 text-xs text-ink-muted">
+                              <span className="sr-only">made from {item.recipe[0].name} and {item.recipe[1].name}</span>
+                              <span aria-hidden="true" className="flex items-center gap-0.5">
+                                <ItemPicture item={item.recipe[0]} size={18} />
+                                +
+                                <ItemPicture item={item.recipe[1]} size={18} />
+                              </span>
+                            </span>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="m-0 px-2.5 py-2 text-base text-ink-muted">
+              No finished item called <strong className="font-bold break-words text-ink">“{typed}”</strong>. Try part of its name or one of its components.
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 }

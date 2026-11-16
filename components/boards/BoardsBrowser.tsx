@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent } from "react";
 import {
   activeCount,
   clearPicks,
@@ -20,13 +20,15 @@ import {
   type Filters,
 } from "@/lib/boards/filters";
 import type { RatedStrength } from "@/lib/boards/strength";
+import { Button } from "@/components/ui/Button";
 import { Collapse } from "@/components/ui/Collapse";
+import { BoardDetails, prefetchBoard } from "./BoardDetails";
 import { BoardSearch, findPick, PickIcon } from "./BoardSearch";
 import { CompCard } from "./CompCard";
 import { StrengthChip } from "./StrengthChip";
 
-/** One version of a board with variations: the main board first ("Main"), then each variation, with what it changes ("Rengar for Kog'Maw"). */
-export type BrowserTab = { id: string; label: string; change?: string };
+/** One version of a board with variations: the main board first ("Main"), then each variation, with its label ("Blossom team") and what it changes from Main in one line ("Swaps Sett for Rakan. Switches on Blossom.") and in a few words ("Rakan for Sett"). */
+export type BrowserTab = { id: string; label: string; change?: string; short?: string };
 
 const PAGE = "/boards";
 
@@ -101,14 +103,14 @@ function useInView<T extends Element>() {
  * emblem; picked values show as removable chips under the bar).
  * Picking a board opens its details in a wide panel over the page (all but
  * a strip of the page from laptop width, the whole screen below it; owner,
- * 2026-11-13: "only taking half the screen is unnecessary"): its full card
- * (drawn on the server and passed in by board id, so it costs nothing until
- * opened) and the versions switch when it has variations.
+ * 2026-11-13: "only taking half the screen is unnecessary"): its full card,
+ * loaded when the panel opens (./BoardDetails; the page carries only the
+ * tiles, audit B-17), and the versions switch when it has variations, with
+ * what each version changes.
  */
 export function BoardsBrowser({
   tiles,
   mains,
-  cards,
   tabs,
   meanings,
 }: {
@@ -116,7 +118,6 @@ export function BoardsBrowser({
   tiles: BoardTile[];
   /** The main boards that have a full card (meta-boards.json ids), in page order. */
   mains: string[];
-  cards: Record<string, ReactNode>;
   /** Versions of each main board that has variations, by main board id. */
   tabs: Record<string, BrowserTab[]>;
   /** Each tier's one-line meaning (lib/boards/tiers), passed in so this bundle needs no strength rule. */
@@ -126,7 +127,9 @@ export function BoardsBrowser({
   const params = new URLSearchParams(where.split("#")[0]);
   const filters = filtersFromQuery(params);
   const hash = decodeURIComponent(where.split("#")[1] ?? "");
-  const addressCard = Object.hasOwn(cards, hash) ? hash : null;
+  // A board the page shows (a variation's id opens its main board on that version); anything else shows the list.
+  const known = hash !== "" && (tiles.some((t) => t.cardId === hash) || Object.values(tabs).some((versions) => versions.some((t) => t.id === hash)));
+  const addressCard = known ? hash : null;
   const open = addressCard ? (Object.keys(tabs).find((main) => tabs[main].some((t) => t.id === addressCard)) ?? addressCard) : null;
 
   // Closing keeps the panel drawn for a moment while it slides away (not under reduced motion), showing the
@@ -162,6 +165,7 @@ export function BoardsBrowser({
   const pool = suggestionPool(universe);
   const picked = activeCount(filters);
   const picks = PICK_KEYS.reduce((n, key) => n + filters[key].length, 0);
+  const typed = filters.q.trim() !== "";
   const total = universe.length;
   const count = shownCards.length;
 
@@ -254,13 +258,8 @@ export function BoardsBrowser({
   return (
     <>
       <div ref={list}>
-        {/* The count. */}
-        <p aria-live="polite" className="tabular m-0 mt-8 text-base text-ink-muted">
-          {count === total ? `${total} boards` : `${count} of ${total} boards`}
-        </p>
-
         {/* The one control bar: search and Filters. Sticky on every screen. */}
-        <div className="sticky top-2 z-30 mt-3 flex items-center gap-1.5 rounded-card bg-surface/90 p-1.5 shadow-card backdrop-blur-md">
+        <div className="sticky top-2 z-30 mt-8 flex items-center gap-1.5 rounded-card bg-surface/90 p-1.5 shadow-card backdrop-blur-md">
           <BoardSearch filters={filters} pool={pool} noun={["board", "boards"]} onChange={setFilters} />
           <button
             type="button"
@@ -340,10 +339,40 @@ export function BoardsBrowser({
           )}
         </Collapse>
 
+        {/* The count, under the bar and the picked chips, so it reads as the result of them. */}
+        <p aria-live="polite" className="tabular m-0 mt-3 text-base text-ink-muted">
+          {count === total ? `${total} boards` : `${count} of ${total} boards`}
+        </p>
+
         {sections.map((section) => (
           <Section key={section.tier} tier={section.tier} meaning={meanings[section.tier]} records={section.boards} tabs={tabs} hrefFor={(id) => `${listHref()}#${id}`} onOpen={openBoard} />
         ))}
-        {shownCards.length === 0 && <p className="mt-10 text-base text-ink-muted">No boards match. Clear a filter or the search.</p>}
+        {shownCards.length === 0 && (
+          // A real empty state, with the way out as buttons (audit B-12).
+          <div className="mt-6 flex flex-col items-start gap-4 rounded-card bg-surface p-5 shadow-card sm:p-6">
+            <div>
+              <h2 className="m-0 text-xl">
+                No boards match{typed ? <> “<span className="break-words">{filters.q.trim()}</span>”</> : null}
+                {anyPicked ? (typed ? " with these filters" : " these filters") : ""}.
+              </h2>
+              <p className="m-0 mt-1 max-w-prose text-base text-ink-muted">
+                {typed ? "The search looks in board names, units, traits and play styles. Try a unit or trait name, or clear it to see every board." : "Remove a filter to see more boards."}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {typed && (
+                <Button variant="secondary" onClick={() => setFilters({ ...filters, q: "" })}>
+                  Clear search
+                </Button>
+              )}
+              {anyPicked && (
+                <Button variant={typed ? "ghost" : "secondary"} onClick={() => setFilters(clearPicks(filters))}>
+                  Clear filters
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       <FilterDialog dialogRef={filterDialog} filters={filters} options={options} records={universe} onChange={setFilters} matching={(f) => universe.filter((r) => matches(r, f)).length} />
@@ -400,8 +429,8 @@ export function BoardsBrowser({
             </div>
             <div className="flex flex-col gap-4 px-4 pt-3 pb-10 sm:px-6">
               {openTabs && (
-                // The switch and its one line share a row when there is room, so the board comes up sooner.
-                <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+                // The switch, then what each version changes under it.
+                <div className="flex flex-col gap-2">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                     <p id="versions-label" className="m-0 text-sm font-bold text-ink-muted">
                       {openTabs.length} versions
@@ -431,15 +460,22 @@ export function BoardsBrowser({
                       })}
                     </div>
                   </div>
-                  <p className="m-0 text-base text-ink-muted">
-                    {shownTab?.change ? (
-                      <>
-                        This version: <strong className="font-bold text-ink">{shownTab.change}</strong>. Same carry and play style as Main.
-                      </>
-                    ) : (
-                      "Every version keeps the same carry and play style. Pick a version to see what changes."
-                    )}
-                  </p>
+                  {/* What each version changes (audit B-15): the one on show in full; on Main, each other version in a few words. */}
+                  {shownTab?.change ? (
+                    <p className="m-0 max-w-prose text-base text-ink-muted">
+                      <strong className="font-bold text-ink">{shownTab.change}</strong> Same carry and play style as Main.
+                    </p>
+                  ) : (
+                    <p className="m-0 max-w-prose text-base text-ink-muted">
+                      Every version keeps the same carry and play style.{" "}
+                      {openTabs.slice(1).map((t, i, rest) => (
+                        <span key={t.id}>
+                          <strong className="font-bold text-ink">{t.label}</strong>: {t.short}
+                          {i < rest.length - 1 ? "; " : "."}
+                        </span>
+                      ))}
+                    </p>
+                  )}
                 </div>
               )}
               {/* Switching version fades the new board in (instant under reduced motion). */}
@@ -448,7 +484,7 @@ export function BoardsBrowser({
                 {...(openTabs ? { id: "board-version", role: "tabpanel", "aria-labelledby": `tab-${shownCard}` } : {})}
                 className="flex flex-col gap-4 transition-opacity duration-base ease-snap starting:opacity-0"
               >
-                {shownCard && cards[shownCard]}
+                {shownCard && <BoardDetails id={shownCard} />}
               </div>
             </div>
           </div>
@@ -494,7 +530,7 @@ function Section({
               className={`flex min-w-0 ${state === "waiting" ? "opacity-0" : state === "shown" ? "motion-safe:animate-rise" : ""}`}
               style={state === "shown" ? { animationDelay: `${Math.min(i, 8) * 45}ms` } : undefined}
             >
-              <CompCard record={r} versions={tabs[id]?.length ?? 0} href={hrefFor(id)} onOpen={onOpen(id)} />
+              <CompCard record={r} versions={tabs[id]?.length ?? 0} href={hrefFor(id)} onOpen={onOpen(id)} onIntent={() => void prefetchBoard(id).catch(() => {})} />
             </li>
           );
         })}
@@ -503,7 +539,12 @@ function Section({
   );
 }
 
-/** The Filters panel: one group per filter, each value a toggle with its count; a sheet from the bottom on phones. */
+/**
+ * The Filters panel: one group per filter, each value a toggle with its count; a sheet from the bottom on
+ * phones. Each count is how many boards that value would show with the search and the other filters as
+ * they are (values within one filter are either-or, so its own picks are left out); a value that would show
+ * none is greyed out and cannot be picked, unless it is already on (audit B-14).
+ */
 function FilterDialog({
   dialogRef,
   filters,
@@ -555,16 +596,19 @@ function FilterDialog({
               <fieldset key={key} className="m-0 border-0 p-0">
                 <legend className="mb-2 p-0 text-sm font-bold tracking-wide text-ink-muted uppercase">{FILTER_WORDS[key]}</legend>
                 <div className="flex flex-wrap gap-2">
-                  {options[key].map(({ value, count }) => {
+                  {options[key].map(({ value }) => {
                     const on = (filters[key] as string[]).includes(value);
+                    const count = matching({ ...filters, [key]: [value] });
+                    const none = count === 0 && !on;
                     return (
                       <button
                         key={value}
                         type="button"
                         aria-pressed={on}
+                        disabled={none}
                         onClick={() => toggle(key, value)}
-                        className={`inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full px-3.5 text-sm font-bold transition-colors duration-150 motion-reduce:transition-none ${
-                          on ? "bg-ink text-surface" : "bg-surface text-ink hover:bg-raised"
+                        className={`inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 text-sm font-bold transition-colors duration-150 motion-reduce:transition-none ${
+                          on ? "cursor-pointer bg-ink text-surface" : none ? "cursor-not-allowed bg-transparent text-ink-muted ring-1 ring-line ring-inset" : "cursor-pointer bg-surface text-ink hover:bg-raised"
                         }`}
                       >
                         {facetWord(records, key, value)}

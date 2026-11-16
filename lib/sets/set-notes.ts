@@ -5,8 +5,9 @@ import { verifiedProblems, type Verified } from "./verified";
 /**
  * "New in this set": hand-written notes on the set's own mechanic, saved as
  * data/sets/<set>/set-notes.json. Set-specific names are allowed here because
- * the text lives in set data. The cheat sheet shows them after "The screen";
- * a set without the file shows an empty state instead.
+ * the text lives in set data. The cheat sheet shows the confirmed lines near
+ * its end (never the unconfirmed ones); a set without the file shows an empty
+ * state instead.
  */
 export type SetNotes = {
   title: string;
@@ -18,8 +19,8 @@ export type SetNotes = {
   /** The day of that check, YYYY-MM-DD, from `_verified`; null when never checked. */
   checkedOn: string | null;
   /**
-   * Facts from older notes that the latest check could not confirm in the current data: the page shows them apart,
-   * labelled as unconfirmed, never as current facts. Null when every fact was confirmed (or dropped).
+   * Facts from older notes that the latest check could not confirm in the current data: kept for the next check, never
+   * shown on the page. Null when every fact was confirmed (or dropped).
    */
   unconfirmed: { lastSeen: string; paragraphs: string[] } | null;
   /** Game pictures that help a beginner recognise the mechanic (Data Dragon only), with a short line each. */

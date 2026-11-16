@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { SCREEN_AREA_BY_LESSON } from "@/components/guide/screen-areas";
+import { lookOf } from "@/components/hub/looks";
 import { LessonCheck } from "@/components/lesson/LessonCheck";
 import { LessonVisual, isWideVisual, shownByVisual } from "@/components/lesson/LessonVisual";
 import { LessonNav } from "@/components/lesson/LessonNav";
@@ -243,7 +244,7 @@ async function LessonContent({ params }: LessonPageProps) {
       <article className="mt-2 sm:mt-3">
         <header className="mb-4 sm:mb-5">
           <h1 className="flex items-baseline gap-3 text-3xl sm:text-4xl">
-            <span aria-hidden="true" className="font-display text-accent">
+            <span aria-hidden="true" className={`font-display ${lookOf(TRACK_IDS.indexOf(trackId)).text}`}>
               {String(index + 1).padStart(2, "0")}
             </span>
             {lesson.title}

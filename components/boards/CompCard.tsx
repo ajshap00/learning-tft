@@ -24,25 +24,41 @@ const MAX_FACES = 5;
  * picture (lib/boards/requirements) when there are any, our name, the play
  * style, difficulty · version count, then up to five main units'
  * faces with thin cost-coloured rings. A face grows a little and names its
- * unit on hover, keyboard focus or a tap. No numbers (owner, 2026-11-15:
+ * unit on hover or a tap; keyboard and screen-reader users get the names in
+ * the tile link's description instead ("With Taric, Lillia, …"), so the faces
+ * are no extra tab stops (audit B-13). No numbers (owner, 2026-11-15:
  * board statistics are internal only); the tier shows as the section the
  * tile sits in.
  *
  * The whole tile opens the board: one link laid over it (`data-tile`, which
  * the page uses to put focus back on close), with the faces as small buttons
- * above it. A lift, a lit edge and a slow art zoom on hover; the same edge
+ * above it (pointer only). `onIntent` runs when a pointer or focus reaches
+ * the link, so the page can start loading the board before the click. A lift, a lit edge and a slow art zoom on hover; the same edge
  * as a focus ring; a press settles it. All instant under reduced motion.
  */
-export function CompCard({ record, versions = 0, href, onOpen }: { record: BoardTile; versions?: number; href: string; onOpen: (e: MouseEvent<HTMLAnchorElement>) => void }) {
+export function CompCard({
+  record,
+  versions = 0,
+  href,
+  onOpen,
+  onIntent,
+}: {
+  record: BoardTile;
+  versions?: number;
+  href: string;
+  onOpen: (e: MouseEvent<HTMLAnchorElement>) => void;
+  onIntent?: () => void;
+}) {
   const { carry } = record;
   const nameId = useId();
   const factsId = useId();
   const reqId = useId();
+  const unitsId = useId();
   const [named, setNamed] = useState<string | null>(null);
   const requires = record.requires?.length ? record.requires : null;
   const faces = record.core.slice(0, MAX_FACES);
-  // The art: centred on the unit, its face kept in the upper part the fade leaves clear.
-  const crop = focusStyle(artFocus(carry.id, "splash"), { imageAspect: 2, target: { x: 0.5, y: 0.3 }, fallback: "50% 12%" });
+  // The art: centred on the unit, its face (a zoomed entry) lifted to the top fifth, clear of even a two-line name with a badge on a phone.
+  const crop = focusStyle(artFocus(carry.id, "splash"), { imageAspect: 2, target: { x: 0.5, y: 0.2 }, fallback: "50% 12%" });
   return (
     <div className="group/tile relative aspect-square w-full min-w-0 overflow-hidden rounded-card bg-surface shadow-card ring-1 ring-transparent transition-[translate,box-shadow,background-color] duration-fast ease-snap hover:-translate-y-0.5 hover:bg-raised hover:shadow-lift hover:ring-line-strong has-[a:active]:translate-y-0 has-[a:active]:shadow-card has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-focus motion-reduce:transition-none motion-reduce:hover:translate-y-0">
       {/* The art, framed inside the tile. */}
@@ -70,7 +86,17 @@ export function CompCard({ record, versions = 0, href, onOpen }: { record: Board
       </span>
 
       {/* The link over the whole tile; the words below are read as its name and description. */}
-      <a href={href} onClick={onOpen} data-tile={record.cardId ?? record.id} aria-labelledby={nameId} aria-describedby={requires ? `${reqId} ${factsId}` : factsId} className="absolute inset-0 z-[1] rounded-card outline-none" />
+      <a
+        href={href}
+        onClick={onOpen}
+        onPointerEnter={onIntent}
+        onFocus={onIntent}
+        onTouchStart={onIntent}
+        data-tile={record.cardId ?? record.id}
+        aria-labelledby={nameId}
+        aria-describedby={[requires ? reqId : "", factsId, faces.length > 0 ? unitsId : ""].filter(Boolean).join(" ")}
+        className="absolute inset-0 z-[1] rounded-card outline-none"
+      />
 
       {/*
         The words, on a scrim of their own (`before:`): the tile's colour under the whole word block, fading out just
@@ -97,7 +123,10 @@ export function CompCard({ record, versions = 0, href, onOpen }: { record: Board
         </span>
         <span id={factsId} className="flex flex-col">
           {/* Play style, then difficulty and the version count: each on one line, so no tile wraps taller than its row. */}
-          <span className="mt-0.5 truncate text-xs leading-tight font-bold whitespace-nowrap text-ink sm:mt-1 sm:text-sm">{record.style.name}</span>
+          <span className="mt-0.5 truncate text-xs leading-tight font-bold whitespace-nowrap text-ink sm:mt-1 sm:text-sm">
+            {record.style.name}
+            <span className="sr-only">. </span>
+          </span>
           {/* The difficulty never shrinks; on a narrow tile the version count gives way first. */}
           <span className="mt-0.5 flex h-4 min-w-0 items-center gap-[3px] overflow-hidden text-[0.6875rem] leading-4 whitespace-nowrap text-ink-muted sm:h-5 sm:gap-1.5 sm:text-xs">
             {record.difficulty && (
@@ -113,8 +142,10 @@ export function CompCard({ record, versions = 0, href, onOpen }: { record: Board
             )}
           </span>
         </span>
+        {faces.length > 0 && <span id={unitsId} className="sr-only">With {faces.map((u) => u.name).join(", ")}.</span>}
         {faces.length > 0 && (
-          <span className="pointer-events-auto mt-1.5 flex items-center gap-1.5 sm:mt-1">
+          // Pointer only: the names are in the link's description above, so the row is hidden from screen readers and skipped by Tab.
+          <span aria-hidden="true" className="pointer-events-auto mt-1.5 flex items-center gap-1.5 sm:mt-1">
             {faces.map((u, i) => {
               const on = named === u.id;
               // Edge faces anchor their name to the near side, so it stays inside the tile.
@@ -123,6 +154,7 @@ export function CompCard({ record, versions = 0, href, onOpen }: { record: Board
                 <button
                   key={u.id}
                   type="button"
+                  tabIndex={-1}
                   aria-label={u.name}
                   data-on={on || undefined}
                   onClick={() => setNamed(on ? null : u.id)}

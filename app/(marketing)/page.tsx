@@ -1,10 +1,10 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { BoardPick } from "@/components/home/BoardPick";
 import { HeroQuiz } from "@/components/home/HeroQuiz";
-import { CoachingPeek, LessonPeek, LookupPeek, PracticePeek } from "@/components/home/Peeks";
+import { CoachingPeek, LessonPeek, LookupPeek, PlanPeek, PracticePeek } from "@/components/home/Peeks";
 import { PracticeRound } from "@/components/home/PracticeRound";
 import { Reveal } from "@/components/home/Reveal";
 import { ArrowRightIcon, BookIcon, CheckIcon, QuestionIcon, StarIcon } from "@/components/lesson/icons";
@@ -12,14 +12,15 @@ import { HeroBackdrop } from "@/components/stage/HeroBackdrop";
 import { Marquee } from "@/components/stage/Marquee";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
+import { getRiotTester } from "@/lib/access/riot-gate";
 import { getLandingPreview, type LandingPreview } from "@/lib/landing";
-import { TRACK_IDS, getLesson } from "@/lib/lessons";
+import { TRACK_IDS, getLesson, type Lesson } from "@/lib/lessons";
 import { LESSONS_HREF } from "@/lib/lessons/types";
 import { getShowcaseArt } from "@/lib/sets/showcase";
 
 const LESSON_HREF = (id: string) => `/lessons/${TRACK_IDS[0]}/${id}`;
-/** The Fundamentals lesson that shows how to pick a recommended board for a first game. */
-const BOARD_LESSON_ID = "first-game-plan";
+/** The Fundamentals lesson with the stage-by-stage plan for a first game and the after-game checklist. */
+const PLAN_LESSON_ID = "first-game-plan";
 
 /** Every section below the hero: the same vertical rhythm. */
 const SECTION = "py-16 sm:py-24";
@@ -28,13 +29,15 @@ const TEXT_LINK = "font-bold text-primary underline underline-offset-4 hover:tex
 /**
  * The hero: what the site is in two lines, one big action and one quiet one,
  * the free / no account line, and a real quiz question to try on the spot.
+ * The grid aligns to the top on wide screens, so the question card grows
+ * downward when its answer opens instead of re-centering the hero.
  * Game art pinned around the edges (stage/HeroBackdrop).
  */
 function Hero({ preview, images, videoSrc }: { preview: LandingPreview; images: string[]; videoSrc?: string }) {
   return (
     <section aria-labelledby="hero-title" className="relative overflow-hidden">
       <HeroBackdrop images={images} videoSrc={videoSrc} />
-      <Container className="relative grid items-center gap-10 pt-28 pb-16 sm:pt-32 lg:min-h-[min(100svh,56rem)] lg:grid-cols-[minmax(0,1fr)_27rem] lg:gap-14 lg:pb-20">
+      <Container className="relative grid items-center gap-10 pt-28 pb-16 sm:pt-32 lg:min-h-[min(100svh,56rem)] lg:grid-cols-[minmax(0,1fr)_27rem] lg:content-start lg:items-start lg:gap-14 lg:pt-[max(8rem,calc((min(100svh,56rem)_-_36rem)/2))] lg:pb-20">
         <div className="text-center lg:text-left">
           <h1
             id="hero-title"
@@ -44,7 +47,7 @@ function Hero({ preview, images, videoSrc }: { preview: LandingPreview; images: 
             <span className="block text-accent">Play smarter.</span>
           </h1>
           <p className="mx-auto mt-6 max-w-xl animate-rise text-lg text-ink [animation-delay:120ms] sm:text-xl lg:mx-0">
-            Start with the basics, learn how to build stronger boards, and understand the decisions that win games.
+            New to Teamfight Tactics (TFT)? Short lessons take you from your first game to better decisions.
           </p>
           <div className="mt-8 flex animate-rise flex-col items-stretch gap-3 [animation-delay:220ms] sm:flex-row sm:flex-wrap sm:items-center sm:justify-center lg:justify-start">
             <Button href={LESSON_HREF(preview.firstLesson.id)} size="xl" className="group">
@@ -104,14 +107,78 @@ function StepButton({ href, children }: { href: string; children: ReactNode }) {
   );
 }
 
-/** A step as text beside its picture; `flip` puts the picture first on wide screens. */
-function SplitStep({ text, picture, flip = false }: { text: ReactNode; picture: ReactNode; flip?: boolean }) {
+const SPLIT = "grid items-center gap-8 lg:grid-cols-2 lg:gap-16";
+
+type SplitProps = { text: ReactNode; picture: ReactNode; flip?: boolean };
+
+/** A step's text and picture as two grid cells; `flip` puts the picture first on wide screens. */
+function SplitCells({ text, picture, flip = false }: SplitProps) {
   return (
-    <Reveal className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
+    <>
       <div className={flip ? "lg:order-2" : undefined}>{text}</div>
       <div className="min-w-0">{picture}</div>
+    </>
+  );
+}
+
+/** A step as text beside its picture. */
+function SplitStep(props: SplitProps) {
+  return (
+    <Reveal className={SPLIT}>
+      <SplitCells {...props} />
     </Reveal>
   );
+}
+
+/** Step 3 for everyone: the first-game plan lesson and its after-game checklist. */
+function PlanStep({ lesson }: { lesson: Lesson | undefined }) {
+  return (
+    <SplitCells
+      flip
+      text={
+        <>
+          <StepHead index={2} title="Plan your first game" />
+          <p className="mt-3 max-w-prose text-lg text-ink-muted">
+            Take a plan into your first real game. {lesson ? `Lesson ${lesson.order}` : "A lesson"} walks through it stage by stage, then gives you a
+            short checklist for after each game, so every game teaches you something.
+          </p>
+          {lesson && <StepButton href={LESSON_HREF(lesson.id)}>Open the game plan</StepButton>}
+          <p className="mt-5 max-w-prose text-sm text-ink-muted">Coaching grades from your games: invited testers for now.</p>
+        </>
+      }
+      picture={lesson ? <PlanPeek lesson={lesson} /> : null}
+    />
+  );
+}
+
+/** Step 3 for invited testers (RIOT_TESTERS): review finished games with a coaching grade. */
+function CoachingStep() {
+  return (
+    <SplitCells
+      flip
+      text={
+        <>
+          <StepHead index={2} title="Play and improve" />
+          <p className="mt-3 max-w-prose text-lg text-ink-muted">
+            Play a real game. Nothing here reads or watches it while you play. Afterwards, link your Riot ID to review your finished games and get a
+            private coaching grade with one thing to try next time.
+          </p>
+          <StepButton href="/link">Link your Riot ID</StepButton>
+        </>
+      }
+      picture={<CoachingPeek />}
+    />
+  );
+}
+
+/**
+ * Reads the session, so it streams in on its own behind Suspense: everyone
+ * first gets the plan step from the prerendered page, and only a signed-in
+ * invited tester's swaps to the coaching step. The check runs on the server.
+ */
+async function TesterStepThree({ lesson }: { lesson: Lesson | undefined }) {
+  const tester = (await getRiotTester()) !== null;
+  return tester ? <CoachingStep /> : <PlanStep lesson={lesson} />;
 }
 
 /** The three levels, each with its lesson count, linking to its page. */
@@ -141,13 +208,14 @@ function LevelList({ tracks }: { tracks: LandingPreview["tracks"] }) {
 const PRACTICE_MOVES = ["Buy and sell units", "Move them on the board", "Give items", "Watch traits switch on", "Reroll and level up"];
 
 /**
- * How it works, in four steps: learn, practice, play, look up. Each has its
+ * How it works, in four steps: learn, practice, plan your first game (play
+ * and improve, for invited testers), look up. Each has its
  * own accent, one short line and a real piece of the product. Practice is
  * the wide one: the picture of the game across the page, playable in place.
  */
 function HowItWorks({ preview }: { preview: LandingPreview }) {
   const { firstLesson, board, recipe, byCost, tracks } = preview;
-  const boardLesson = getLesson(TRACK_IDS[0], BOARD_LESSON_ID);
+  const planLesson = getLesson(TRACK_IDS[0], PLAN_LESSON_ID);
   return (
     <section id="how" aria-labelledby="how-title" className={`scroll-mt-16 border-t border-line/60 ${SECTION}`}>
       <Container>
@@ -155,7 +223,7 @@ function HowItWorks({ preview }: { preview: LandingPreview }) {
           <h2 id="how-title" className="text-4xl sm:text-5xl">
             How it works
           </h2>
-          <p className="mt-3 max-w-prose text-lg text-ink-muted">Learn it, try it, play it, and look things up whenever you need to.</p>
+          <p className="mt-3 max-w-prose text-lg text-ink-muted">Learn it, try it, take it into a game, and look things up whenever you need to.</p>
         </Reveal>
 
         <ol className="m-0 mt-12 grid list-none gap-20 p-0 sm:mt-16 lg:gap-28">
@@ -202,7 +270,7 @@ function HowItWorks({ preview }: { preview: LandingPreview }) {
               {board && (
                 <p className="mt-3 text-center text-base text-ink-muted">
                   It is on the cheat sheet too:{" "}
-                  <Link href="/cheat-sheet#screen" className={TEXT_LINK}>
+                  <Link href="/cheat-sheet#screen" className={`inline-flex min-h-12 items-center ${TEXT_LINK}`}>
                     open the practice round there
                   </Link>
                   .
@@ -212,24 +280,11 @@ function HowItWorks({ preview }: { preview: LandingPreview }) {
           </li>
 
           <li>
-            <SplitStep
-              flip
-              text={
-                <>
-                  <StepHead index={2} title="Play and improve" />
-                  <p className="mt-3 max-w-prose text-lg text-ink-muted">
-                    Play a real game. Nothing here reads or watches it while you play. Afterwards, link your Riot ID to review your finished games and get a
-                    private coaching grade with one thing to try next time.
-                  </p>
-                  <p className="mt-4 max-w-prose rounded-control bg-sunken px-4 py-3 text-base text-ink-muted">
-                    <span className="font-bold text-accent">For invited testers.</span> Riot-powered coaching is for invited testers for now. Everything else on the
-                    site is open to everyone.
-                  </p>
-                  {boardLesson && <StepButton href={LESSON_HREF(boardLesson.id)}>Plan your first game</StepButton>}
-                </>
-              }
-              picture={<CoachingPeek />}
-            />
+            <Reveal className={SPLIT}>
+              <Suspense fallback={<PlanStep lesson={planLesson} />}>
+                <TesterStepThree lesson={planLesson} />
+              </Suspense>
+            </Reveal>
           </li>
 
           <li>
@@ -395,6 +450,8 @@ const VIDEO_FILE = path.join(process.cwd(), "public", "hero", "gameplay.mp4");
  * boards; how the teaching works for new players; then one last way in.
  * Static: everything is drawn on the server, with two small client parts
  * (the hero question and the practice round, which loads only when asked).
+ * Step 3 is the one per-visitor part: it streams in behind Suspense, like the
+ * header's account corner, so the rest of the page stays prerendered.
  */
 export default function HomePage() {
   const preview = getLandingPreview();

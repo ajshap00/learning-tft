@@ -39,7 +39,7 @@ export function HeroQuiz({ question }: { question: HeroQuestion }) {
       <h2 id="hero-quiz-title" className="mt-4 text-xl leading-snug font-extrabold sm:text-2xl">
         {question.prompt}
       </h2>
-      <p className="m-0 mt-1.5 text-base text-ink-muted">Components combine into full items. Take a guess: the answer explains it.</p>
+      <p className="m-0 mt-1.5 text-base text-ink-muted">No experience needed: two components combine into one full item. Take a guess.</p>
       <ul className="m-0 mt-4 grid list-none grid-cols-2 gap-2 p-0">
         {question.options.map((o) => {
           const best = o.id === question.correctOptionId;
@@ -64,8 +64,14 @@ export function HeroQuiz({ question }: { question: HeroQuestion }) {
               >
                 {o.item && <ItemIcon item={o.item} size={32} className="shrink-0" />}
                 <span className="min-w-0 flex-1">{o.text}</span>
-                {state === "best" && <CheckIcon size={18} className="shrink-0 text-correct" />}
-                {state === "missed" && <RetryIcon size={18} className="shrink-0 text-retry" />}
+                {/* The mark's slot is always there, so the label never rewraps when the answer opens. */}
+                {state === "best" ? (
+                  <CheckIcon size={18} className="shrink-0 text-correct" />
+                ) : state === "missed" ? (
+                  <RetryIcon size={18} className="shrink-0 text-retry" />
+                ) : (
+                  <span aria-hidden="true" className="size-[18px] shrink-0" />
+                )}
               </button>
             </li>
           );

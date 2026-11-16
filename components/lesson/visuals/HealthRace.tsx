@@ -207,7 +207,7 @@ export function HealthRace({ alt, pictures = [] }: { alt: string; pictures?: (st
                   <span className={`relative block size-full overflow-hidden rounded-full bg-game-slate ring-2 ${isOut ? "ring-game-slate" : p.you ? "ring-game-trim" : "ring-game-ring"}`}>
                     <TacticianPicture src={pictures[i] ?? null} sizes="36px" grey={isOut} />
                   </span>
-                  <span className="absolute -right-1 -bottom-1 flex size-4 items-center justify-center rounded-full game-button text-[0.65rem] leading-none font-bold text-ink ring-1 ring-game-trim/60 tabular">
+                  <span className="absolute -right-1 -bottom-1 flex size-[1.125rem] items-center justify-center rounded-full game-button text-xs leading-none font-bold text-ink ring-1 ring-game-trim/60 tabular">
                     {level}
                     <span className="sr-only">, level {level}</span>
                   </span>
@@ -264,7 +264,7 @@ export function HealthRace({ alt, pictures = [] }: { alt: string; pictures?: (st
           <span className="inline-flex items-center gap-1.5">
             <span
               aria-hidden="true"
-              className="flex size-4 items-center justify-center rounded-full game-button text-[0.65rem] leading-none font-bold text-ink ring-1 ring-game-trim/60 tabular"
+              className="flex size-[1.125rem] items-center justify-center rounded-full game-button text-xs leading-none font-bold text-ink ring-1 ring-game-trim/60 tabular"
             >
               4
             </span>

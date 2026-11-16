@@ -36,7 +36,7 @@ export function FinishGate({ track, lessons, children }: { track: FinalTrack; le
   const first = lessons[0];
   return (
     <>
-      {isTrackFinished(summary) ? children : <FinalQuiz track={track} lessons={lessons} pool={null} />}
+      {isTrackFinished(summary) ? children : <FinalQuiz track={track} lessons={lessons} pool={null} heading={`The ${track.level} finish line`} />}
       {first && summary.completed > 0 && <StartAgain count={summary.completed} firstLessonHref={first.href} lessonIds={lessonIds} />}
     </>
   );

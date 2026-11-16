@@ -32,8 +32,9 @@ export function LaneGround({
 }
 
 /**
- * The next thing to open, big: an icon tile, a title and a line, then the
- * actions (the page's one yellow button) and a short "where this sits" line.
+ * The next thing to open, big: an icon tile, an optional small label over a
+ * title and a line, then the actions (the page's one yellow button) and a
+ * short "where this sits" line.
  * Lit on its lane's ground; hidden until stored progress has loaded.
  */
 export function NextPanel({
@@ -42,6 +43,7 @@ export function NextPanel({
   srTitle,
   icon,
   iconClass,
+  label,
   title,
   subtitle,
   aside,
@@ -55,6 +57,8 @@ export function NextPanel({
   icon: ReactNode;
   /** The icon tile's tint and colour classes. */
   iconClass: string;
+  /** Optional: a short line over the title saying where it sits ("First lesson in Advanced"). */
+  label?: ReactNode;
   title: ReactNode;
   subtitle: ReactNode;
   /** The actions row: buttons, then the muted "where this sits" line. */
@@ -68,6 +72,7 @@ export function NextPanel({
         {icon}
       </span>
       <div className="min-w-0 self-center">
+        {label && <p className="mb-1 text-base leading-snug font-bold text-ink-muted">{label}</p>}
         <p className="text-2xl leading-tight font-extrabold text-balance sm:text-3xl">{title}</p>
         <p className="mt-1.5 text-base leading-snug text-ink-muted sm:text-lg">{subtitle}</p>
       </div>
@@ -184,6 +189,7 @@ export function LaneTitle({
         </span>
         <span className={`font-display leading-none font-normal ${narrowColumn ? "text-3xl md:basis-full md:text-2xl lg:basis-auto" : "text-2xl sm:text-3xl lg:text-2xl"} xl:text-3xl ${look.text}`}>{level}</span>
         {/* The route on to the next lane, across the gap between lanes. */}
+        <span className="sr-only">: </span>
         {!last && <span aria-hidden="true" className="hidden h-0.5 min-w-6 flex-1 rounded-full bg-line-strong/60 lg:-mr-8 lg:block" />}
       </span>
       <span className="mt-3.5 block text-2xl leading-tight font-extrabold text-balance text-ink">{title}</span>

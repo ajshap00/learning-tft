@@ -8,7 +8,7 @@ import type { AugmentExamplesFile } from "@/lib/lessons/augment-choice";
 import { loadSetFile } from "@/lib/sets";
 import type { CheatSheet } from "@/lib/sets/cheat-sheet";
 import type { SetAugment, SetDetails, SetLookup } from "@/lib/sets/lookup";
-import { buildSearchIndex } from "./build";
+import { buildSearchIndex, type ItemShorthand } from "./build";
 import { lessonForWord, lessonTermIndex, withLessonLinks, type LessonLinkTarget } from "./lesson-links";
 import { toPayload, type SearchPayload } from "./match";
 
@@ -36,6 +36,24 @@ export function setAugments(setNumber: number, lookup: SetLookup): SetAugment[] 
   return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
+/**
+ * Shorthand players type for the set's items (data/sets/<set>/search-aliases.json, keyed by item id): lower case,
+ * without the shorthand the search works out itself. A set without the file has none. Throws on a malformed file.
+ */
+export function itemShorthand(setNumber: number): ItemShorthand {
+  if (!hasSetFile(setNumber, "search-aliases.json")) return {};
+  const items = loadSetFile<{ items?: unknown }>("search-aliases.json", setNumber).items;
+  if (typeof items !== "object" || items === null || Array.isArray(items)) throw new Error("search-aliases.json: \"items\" must be an object");
+  return Object.fromEntries(
+    Object.entries(items).map(([id, list]) => {
+      if (!Array.isArray(list) || list.length === 0 || list.some((a) => typeof a !== "string" || a !== a.toLowerCase().trim() || a === "")) {
+        throw new Error(`search-aliases.json: "${id}" must list lower-case shorthand`);
+      }
+      return [id, list as string[]];
+    }),
+  );
+}
+
 /** Every lesson in course order, with its link and taught words. */
 function lessonsWithTerms() {
   return TRACK_IDS.flatMap((track) =>
@@ -58,6 +76,8 @@ export type CheatSheetReference = {
   search: SearchPayload;
   /** "Learn it" links per topic, where a lesson teaches the topic's word. */
   topics: Record<keyof typeof TOPIC_WORDS, LessonLinkTarget | null>;
+  /** Item shorthand by item id, for the recipe picker's finder (the search has it in its entries). */
+  shorthand: ItemShorthand;
 };
 
 /** Everything the cheat sheet's search and lesson links need, built on the server. */
@@ -68,5 +88,6 @@ export function cheatSheetReference(setNumber: number, lookup: SetLookup | null,
   const topics = Object.fromEntries(
     Object.entries(TOPIC_WORDS).map(([topic, word]) => [topic, lessonForWord(word, glossary, taught)]),
   ) as CheatSheetReference["topics"];
-  return { glossary, derivedLinks: derived, search: toPayload(buildSearchIndex({ sheet, augments, glossary })), topics };
+  const shorthand = itemShorthand(setNumber);
+  return { glossary, derivedLinks: derived, search: toPayload(buildSearchIndex({ sheet, augments, glossary, shorthand })), topics, shorthand };
 }

@@ -215,3 +215,51 @@ export function LookupPeek({ recipe, byCost }: Pick<LandingPreview, "recipe" | "
     </figure>
   );
 }
+
+/**
+ * The first-game plan lesson as a plan on one card: its stage cards by
+ * heading, then the after-game checklist it ends with. Headings and checklist
+ * lines come from the lesson itself, so the picture follows the lesson.
+ */
+export function PlanPeek({ lesson }: { lesson: Lesson }) {
+  const checklist = lesson.sections.find((s) => s.figure?.kind === "checklist")?.figure;
+  const stages = lesson.sections.filter((s) => s.figure?.kind !== "checklist");
+  return (
+    <figure className="m-0">
+      <div className="rounded-card bg-surface p-4 shadow-lift sm:p-5">
+        <p className="m-0 flex items-center gap-3 text-sm font-bold text-ink-muted">
+          <span aria-hidden="true" className="inline-flex size-9 shrink-0 items-center justify-center rounded-control bg-retry-tint text-retry">
+            <LessonIcon name={lesson.icon} size={20} />
+          </span>
+          Lesson {lesson.order} · {lesson.title}
+        </p>
+        <ol className="m-0 mt-3 grid list-none gap-1 p-0">
+          {stages.map((s, i) => (
+            <li key={s.heading} className="flex items-baseline gap-3 rounded-control px-1 py-1">
+              <span aria-hidden="true" className="w-5 shrink-0 text-center font-display text-xl leading-none text-retry">
+                {i + 1}
+              </span>
+              <span className="min-w-0 text-base font-bold">{s.heading}</span>
+            </li>
+          ))}
+        </ol>
+        {checklist?.kind === "checklist" && (
+          <div className="mt-3 rounded-card bg-raised/50 p-4">
+            <p className={LABEL}>{checklist.title}</p>
+            <ul className="m-0 mt-2 grid list-none gap-1.5 p-0">
+              {checklist.items.map((item) => (
+                <li key={item} className="flex items-start gap-2.5 text-base leading-snug">
+                  <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-retry" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+      <Caption>
+        A picture of lesson {lesson.order}&apos;s cards.
+      </Caption>
+    </figure>
+  );
+}

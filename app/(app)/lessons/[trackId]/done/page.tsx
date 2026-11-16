@@ -20,7 +20,8 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: DonePageProps): Promise<Metadata> {
   const { trackId } = await params;
-  return { title: isTrackId(trackId) ? `${getTrack(trackId).finishTitle} · Learning TFT` : "Lessons · Learning TFT" };
+  // Prerendered, while progress lives in the browser: the tab names the level, never a celebration the player may not have earned.
+  return { title: isTrackId(trackId) ? `${getTrack(trackId).level} finish line · Learning TFT` : "Lessons · Learning TFT" };
 }
 
 export default function TrackDonePage({ params }: DonePageProps) {
@@ -56,7 +57,7 @@ async function TrackDone({ params }: DonePageProps) {
             <StarIcon size={40} />
           </div>
           <h1 className="mt-6 text-4xl sm:text-5xl">
-            <span className="sr-only">{track.title} complete: </span>
+            <span className="sr-only">{track.level} complete: </span>
             {track.finishTitle}
           </h1>
           <p className="mx-auto mt-5 max-w-md text-lg leading-relaxed">{track.finishMessage}</p>
@@ -130,7 +131,7 @@ function NextSteps({ trackId, nextTrack, tester }: NextStepsProps) {
         )}
         {nextTrack ? (
           <Button href={`/lessons/${nextTrack}`} variant="secondary" size="lg" fullWidth className="sm:w-auto">
-            Next: {getTrack(nextTrack).title}
+            Next: {getTrack(nextTrack).level} lessons
           </Button>
         ) : (
           <Button href="/" variant="secondary" size="lg" fullWidth className="sm:w-auto">

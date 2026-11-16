@@ -1,8 +1,9 @@
 {
   "_verified": {
-    "patch": null,
-    "checkedOn": null,
-    "scope": "unverified"
+    "patch": "18.6",
+    "checkedOn": "2026-11-16",
+    "scope": "set",
+    "notes": "All 44 questions: streak gold, damage, pool sizes, interest, shop odds, roles, reroll timings vs data; spending lines vs spending.md incl. 3b."
   },
   "track": "next-steps",
   "questions": [

@@ -1,5 +1,5 @@
 {
-  "_verified": {"patch": null, "checkedOn": null, "scope": "unverified", "notes": "reroll[].when rewritten in our own words 2026-11-16 (owner rule); timings unchanged."},
+  "_verified": {"patch": "18.6", "checkedOn": "2026-11-16", "scope": "set", "notes": "Normal timings vs source guide; reroll rows vs spending.md rule 3 (1-cost at level 5 by owner model); when lines in our own words."},
   "_note": "About when to reach each level. Rules of thumb, not game rules: checked by lib/levelling. Rounds are stage-round. 'or' cells give a range. `pageNote`'s {{set}} is filled with the current set number where it renders (components/guide/LevelGuide.tsx). A reroll row's rollAt is the round its own line names ('around 3-1'), kept as a field so the boards page can use it.",
   "source": "Rule of thumb from a hand-written guide for set 18, pasted by the owner 2026-11-12 (notes in .cache/reference/bunnymuffins, section 1 'Usual level timings'). The 1-cost reroll row stays at level 5 by the owner's spending model (docs/rules/spending.md rule 3), although the guide notes roll at level 4 on 3-1 first.",
   "pageNote": "A rough guide for set {{set}}, not a rule of the game.",

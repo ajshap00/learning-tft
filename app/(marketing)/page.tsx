@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { BoardPick } from "@/components/home/BoardPick";
 import { ClosingCard, type ClosingTrack } from "@/components/home/ClosingCard";
+import { ClosingVisitorNote, HeroVisitorLine } from "@/components/home/VisitorLines";
 import { HeroQuiz } from "@/components/home/HeroQuiz";
 import { LessonPeek, LookupPeek, PracticePeek } from "@/components/home/Peeks";
 import { PracticeRound } from "@/components/home/PracticeRound";
@@ -28,7 +29,8 @@ const TEXT_LINK = "font-bold text-primary underline underline-offset-4 hover:tex
 
 /**
  * The hero: what the site is in two lines, one big action and one quiet one,
- * the free / no account line, and a real quiz question to try on the spot.
+ * the free / no account line (for signed-in visitors, "progress saved to
+ * your account" instead), and a real quiz question to try on the spot.
  * The grid aligns to the top on wide screens, so the question card grows
  * downward when its answer opens instead of re-centering the hero.
  * Game art pinned around the edges (stage/HeroBackdrop).
@@ -58,10 +60,7 @@ function Hero({ preview, images, videoSrc }: { preview: LandingPreview; images: 
               Browse all lessons
             </Button>
           </div>
-          <p className="mt-5 flex animate-rise items-start justify-center gap-2 text-base text-ink-muted [animation-delay:300ms] lg:justify-start">
-            <CheckIcon size={20} className="mt-0.5 shrink-0 text-correct" />
-            <span>Free, no account needed. Your progress stays in this browser.</span>
-          </p>
+          <HeroVisitorLine />
         </div>
         {preview.question && (
           <div className="mx-auto w-full max-w-md animate-rise [animation-delay:360ms] lg:max-w-none">
@@ -358,7 +357,7 @@ function Closing({ tracks }: { tracks: ClosingTrack[] }) {
               Short lessons, one idea at a time. Start with the basics.
             </p>
           </div>
-          <ClosingCard tracks={tracks} />
+          <ClosingCard tracks={tracks} note={<ClosingVisitorNote />} />
         </Reveal>
       </Container>
     </section>
@@ -375,8 +374,9 @@ const VIDEO_FILE = path.join(process.cwd(), "public", "hero", "gameplay.mp4");
  * boards; how the teaching works for new players; then one last way in.
  * Static: everything is drawn on the server, with two small client parts
  * (the hero question and the practice round, which loads only when asked).
- * Step 3 is the one per-visitor part: it streams in behind Suspense, like the
- * header's account corner, so the rest of the page stays prerendered.
+ * The per-visitor parts (step 3, and the "Free, no account needed." lines
+ * that only guests see) stream in behind Suspense, like the header's account
+ * corner, so the rest of the page stays prerendered.
  */
 export default function HomePage() {
   const preview = getLandingPreview();

@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { lookOf } from "@/components/hub/looks";
 import { ArrowRightIcon, CheckIcon } from "@/components/lesson/icons";
 import { useProgress } from "@/components/lesson/useProgress";
@@ -28,9 +29,10 @@ const lessonHref = (trackId: string, lessonId: string) => `/lessons/${trackId}/$
  * lesson they are up to and "Continue: <title>", the same pick as the lessons
  * hub's Continue panel. The card is not a link, so the button is the only tab
  * stop. The title fits one line (two kept on phones) and the button keeps one,
- * so the swap does not move the page.
+ * so the swap does not move the page. `note` is the line under the button
+ * (the page passes "Free, no account needed." for guests only).
  */
-export function ClosingCard({ tracks }: { tracks: ClosingTrack[] }) {
+export function ClosingCard({ tracks, note }: { tracks: ClosingTrack[]; note?: ReactNode }) {
   const { progress } = useProgress();
   const hub = hubState(
     tracks.map((t) => ({ id: t.id, lessonIds: t.lessons.map((l) => l.id) })),
@@ -91,7 +93,7 @@ export function ClosingCard({ tracks }: { tracks: ClosingTrack[] }) {
           <ArrowRightIcon size={22} className="shrink-0 transition-transform group-hover:translate-x-1" />
         </Button>
       )}
-      <p className="m-0 mt-3 text-center text-sm text-ink-muted">Free, no account needed.</p>
+      {note}
     </div>
   );
 }

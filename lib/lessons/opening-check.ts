@@ -1,3 +1,5 @@
+import { getLevelling } from "@/lib/levelling";
+
 /**
  * The "Start strong" picture's logic: a recommended board's opening (its
  * guide's early units, lib/boards/examples) and four made-up switches,
@@ -37,6 +39,11 @@ export const PLAN_WORDS: Record<OpeningPlan, string> = {
   save: "Save gold, play your strongest board",
 };
 
+/** When a saved-up board spends (docs/rules/spending.md rules 3 and 5): the loss-streak level 8 round, and a 3-cost reroll board's roll. */
+const levelling = getLevelling();
+const SPEND_ROUND = levelling.normal.find((row) => row.level === 8)?.losing;
+const REROLL3_ROLL = levelling.reroll.find((row) => row.cost === 3)?.rollAt;
+
 /** What each plan sets up, and what it costs. */
 export const PLAN_SETS_UP: Record<OpeningPlan, { gives: string; costs: string }> = {
   "play-for-wins": {
@@ -45,7 +52,7 @@ export const PLAN_SETS_UP: Record<OpeningPlan, { gives: string; costs: string }>
   },
   save: {
     gives: "Streak gold, interest and earlier carousel picks.",
-    costs: "Health. Plan to spend around 4-1 (a board that stays at a low level spends at its own level in stage 3), or earlier if your health drops, because once you fall far behind there's no reliable way back.",
+    costs: `Health. Plan to spend around ${SPEND_ROUND} (a board that stays at a low level spends at its own level: in stage 3 on 1-cost or 2-cost units, at ${REROLL3_ROLL} on 3-cost units), or earlier if your health drops, because once you fall far behind there's no reliable way back.`,
   },
 };
 

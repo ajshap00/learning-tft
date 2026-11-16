@@ -528,7 +528,7 @@ describe("the saved boards' cards stay short", () => {
       "PLAY You can bank 50 gold through stage 3 while buying copies for the 4-1 roll.",
       "PLAY You open with Karma, Yorick, Gromp or Master Yi: Yorick and the carry stay.",
       // The plan's own fallback, with no upgrade asked for: the 2-star is what the 4-1 roll is for.
-      "SKIP Low on health at 3-2: play a 4-cost carry instead of saving for the 4-1 roll.",
+      "SKIP Low on health at 3-2: the 4-1 roll comes too late; stop saving and stabilize.",
       "SKIP Another player contests Master Yi, Kog'Maw or Vi: two 3-stars would use all 18 copies.",
       "DECIDE A few copies and no rival collecting: commit to the level 7 roll at 4-1.",
       // Close to the 3-star, keep going; otherwise hand the items to Nidalee, already on the board.
@@ -541,7 +541,7 @@ describe("the saved boards' cards stay short", () => {
     expect(lines(b.steps)).toEqual([
       "Plan: A reroll board: stay at a low level and roll there for 3-star key units.",
       "Stages 1-2: Play Karma, Yorick, Gromp and Master Yi early. | Level to 4 around 2-1, 5 around 2-5.",
-      "Stage 3: Level to 6 around 3-2. | If your health is low at 3-2, play a 4-cost carry instead. | Save gold toward 50 for stage 4.",
+      "Stage 3: Level to 6 around 3-2. | If your health is low at 3-2, stop saving and stabilize. | Save gold toward 50 for stage 4.",
       "Stage 4: Level to 7 around 4-1 and roll for 2-star Master Yi. | Then slow roll at level 7 for 3-star Master Yi, Kog'Maw and Vi. | Add Krug, Nidalee and Sett; swap out Karma and Gromp.",
       "Stage 5 and later: Once the 3-stars are done or you settle for 2-stars, level to 8. | Bring Gromp back for 4 Adaptor.",
     ]);

@@ -143,7 +143,7 @@ const REASONS: Record<RuleId, string> = {
   "mid-tempo": `Your board levels up, and the big roll (level 8, or 9 for a 5-cost carry) is still ahead, so the gold above ${TOP} goes toward your next level or stays saved for that roll. ${PAIRS_AT_MEDIUM}`,
   "mid-save": `Your board levels up, and with nothing ready to add and ${TOP} gold or less, hold: save toward your next level and the big roll (level 8, or 9 for a 5-cost carry). Medium health can pay for a loss while you build. If your next level is due now, buy it on pace, even below ${TOP}. ${PAIRS_AT_MEDIUM}`,
   "high-streak-roll":
-    "Your health is high and a long win streak is worth keeping, so roll a little for your pairs: a roll or two that finish an upgrade can keep the streak alive. Stop there, and keep enough gold to stay on your leveling pace.",
+    "Your health is high and a long win streak is worth keeping, so if your pairs are units you'll keep, roll a little for them: a roll or two that finish an upgrade can keep the streak alive. Stop there, and keep enough gold to stay on your leveling pace.",
   "high-streak-spare": `You're on a long win streak with nothing to finish, so put the gold above ${TOP} toward your next level, or keep it for the big roll (level 8, or 9 for a 5-cost carry): a bigger board helps keep the streak, and your interest stays at its most.`,
   "high-streak-hold": `You're on a long win streak, but with no pairs, nothing to add and no gold above ${TOP}, a roll or a level would buy little. Your high health can pay if the streak ends.`,
   "high-streak-level": `Your health is high and a long win streak is worth keeping, so level and add the strong unit from your bench once your next level is due on the winning timings, or a round early with gold above ${TOP}.`,
@@ -311,11 +311,15 @@ const FLIPS: Array<{ apply: (s: Situation) => Situation; text: (s: Situation) =>
 
 /**
  * The first single change (health, pairs, unit, gold, streak, board type, in that order)
- * that gives a different move, or null when no one change would.
+ * that gives a different move, or null when no one change would. With a long win streak
+ * and pairs, the streak goes first: spending rule 4 (a roll or two on a long streak) has no
+ * health condition, so a health change alone would contradict the medium-health reason.
  */
 export function whatWouldChange(s: Situation): Change | null {
   const now = decide(s).move;
-  for (const flip of FLIPS) {
+  const streakFirst = s.winStreak && s.pairs;
+  const order = streakFirst ? [FLIPS[4], ...FLIPS.filter((_, i) => i !== 4)] : FLIPS;
+  for (const flip of order) {
     const move = decide(flip.apply(s)).move;
     if (move !== now) return { text: flip.text(s), move };
   }

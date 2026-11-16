@@ -190,7 +190,7 @@ export type WhenSignal =
    * the card's other item first (audit B-7: one component is no reason to skip a board).
    */
   | { kind: "no-part"; item: string; by?: string }
-  /** Skip: the stage plan's own fallback (still losing at a round), and the roll it would otherwise save for. */
+  /** Skip: the stage plan's own fallback (low on health at a round: stop saving and stabilize), and the roll it would otherwise save for. */
   | { kind: "losing"; by: string; then: "other-board" | "four-cost-board"; roll?: string }
   /** Skip: how many rivals the carry's star target bears (`contestFact`). */
   | { kind: "contested"; units: string[]; stars: 2 | 3; need: number; pool: number; rivals: number }
@@ -877,9 +877,10 @@ function markedText(ctx: WhenContext, c: WhenSignal): string {
       return forms.find((f) => wordCount(splitTerms(f, new Set()).text) <= WHEN_LIMITS.decideWords) ?? forms[forms.length - 1];
     }
     case "losing": {
-      const then = c.then === "four-cost-board" ? "play a 4-cost carry" : "play another board";
-      // Low health, not losing: a reroll board may lose on purpose for the streak gold.
-      return `Low on health at ${c.by}: ${then} instead${c.roll ? ` of saving for the ${c.roll} roll` : ""}.`;
+      // Low health, not losing: a reroll board may lose on purpose for the streak gold. Low health stops the saving
+      // (docs/rules/spending.md rule 7), as the low-health lines of boards that save for a stage 4 roll say.
+      const stop = `stop saving and ${term(WHEN_TERMS.stabilise, "stabilize")}`;
+      return c.roll ? `Low on health at ${c.by}: the ${c.roll} roll comes too late; ${stop}.` : `Low on health at ${c.by}: ${stop}.`;
     }
     case "contested": {
       // The fewest rivals that leave no spare copy: fewer than that is workable, so the line names this many.

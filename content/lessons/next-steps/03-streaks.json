@@ -157,9 +157,9 @@
       "correctOptionId": "a",
       "optionNotes": {
         "b": "Rolling down spends the gold your levels need, and no amount of rolling guarantees the streak, so if it ends that gold is gone.",
-        "c": "Level 7 isn't due until around {{level7Round}}, so two levels now empty your gold far ahead of pace for a small gain."
+        "c": "Level 7 isn't due until around {{level7RoundWinning}}, so two levels now empty your gold far ahead of pace for a small gain."
       },
-      "explanation": "Your board passes the checks for a long streak, and the pair is a unit you'll keep. A small spend that finishes it is worth it: the upgrade helps keep you winning. You're already level 6, and level 7 isn't due until around {{level7Round}}, so a level isn't the better buy yet. Rolling down spends the gold your levels need, and if the streak ends anyway that gold is gone. Two levels at once put you far ahead of the usual timing and empty your gold for the same small gain."
+      "explanation": "Your board passes the checks for a long streak, and the pair is a unit you'll keep. A small spend that finishes it is worth it: the upgrade helps keep you winning. You're already level 6, and level 7 isn't due until around {{level7RoundWinning}}, so a level isn't the better buy yet. Rolling down spends the gold your levels need, and if the streak ends anyway that gold is gone. Two levels at once put you far ahead of the usual timing and empty your gold for the same small gain."
     }
   ]
 }

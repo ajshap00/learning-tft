@@ -618,7 +618,7 @@ function FilterDialog({
                         }`}
                       >
                         {facetWord(records, key, value)}
-                        <span className={`tabular text-xs ${on ? "opacity-70" : "text-ink-muted"}`}>{count}</span>
+                        <span className={`tabular text-[0.8125rem] ${on ? "opacity-70" : "text-ink-muted"}`}>{count}</span>
                       </button>
                     );
                   })}

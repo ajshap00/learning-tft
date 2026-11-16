@@ -578,7 +578,7 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Level 7 is due around {{level7Round}}, and on a win streak with a strong unit waiting, leveling now adds it to a board that's already winning. Leveling on pace can take you below {{maxInterestGold}}; that's allowed, since tempo matters more than one round of interest. Saving for stage 4 leaves the unit on the bench just as the lobby's cheap 3-stars spike, a few rolls have no pairs to finish, and a roll-down at high health spends your stage 4 gold on units that won't last.",
+      "explanation": "Level 7 is due around {{level7RoundWinning}}, and on a win streak with a strong unit waiting, leveling now adds it to a board that's already winning. Leveling on pace can take you below {{maxInterestGold}}; that's allowed, since tempo matters more than one round of interest. Saving for stage 4 leaves the unit on the bench just as the lobby's cheap 3-stars spike, a few rolls have no pairs to finish, and a roll-down at high health spends your stage 4 gold on units that won't last.",
       "optionNotes": {
         "a": "With no pairs, a few rolls are unlikely to find an upgrade; the strong unit on your bench already is one.",
         "c": "Level 7 is due now and a strong unit is waiting; leveling on pace is worth dipping below {{maxInterestGold}}.",
@@ -645,11 +645,11 @@
         }
       ],
       "correctOptionId": "d",
-      "explanation": "A five-win streak pays streak gold and win gold every round, and your last two wins were close, so a 2-star tank could decide the next fight. One or two rerolls cost little: your interest barely moves, and the gold for level 7 and the level 8 roll-down stays safe. Holding risks a streak worth far more than those rerolls. Rolling down at 6 spends that roll-down's gold, and level 7 isn't due until about {{level7Round}}, so buying it now breaks your savings ahead of pace.",
+      "explanation": "A five-win streak pays streak gold and win gold every round, and your last two wins were close, so a 2-star tank could decide the next fight. One or two rerolls cost little: your interest barely moves, and the gold for level 7 and the level 8 roll-down stays safe. Holding risks a streak worth far more than those rerolls. Rolling down at 6 spends that roll-down's gold, and level 7 isn't due until about {{level7RoundWinning}}, so buying it now breaks your savings ahead of pace.",
       "optionNotes": {
         "a": "Your last two wins were close and a five-win streak pays every round; one copy could keep it alive.",
         "b": "A roll-down at 6 spends the gold your level 8 roll-down needs; one copy needs only a roll or two.",
-        "c": "Level 7 isn't due until about {{level7Round}}, and 44 gold can't buy it and keep your savings."
+        "c": "Level 7 isn't due until about {{level7RoundWinning}}, and 44 gold can't buy it and keep your savings."
       }
     },
     {

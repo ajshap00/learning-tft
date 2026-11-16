@@ -446,6 +446,9 @@ function items(ctx: PracticeContext): PracticePlan | null {
  * One Buy XP reaches the next level, and a second copy from the bench can fill
  * the new slot. The coach answers either move.
  */
+/** When rolling at your level beats a level on a board that levels up (docs/rules/spending.md rules 3, 4 and 7, "Early rolls need a purpose"). */
+const ROLL_INSTEAD = "Rolling at your level wins instead on a board that stays there on purpose, a long win streak worth keeping, pairs for your final board, or low health.";
+
 function levelOrReroll(ctx: PracticeContext): PracticePlan | null {
   const at7 = levelSevenSetup(ctx);
   if (!at7) return null;
@@ -473,7 +476,7 @@ function levelOrReroll(ctx: PracticeContext): PracticePlan | null {
         instruction: "Level up or reroll? Make your move.",
         why: `It's ${round}, when most players reach level ${level + 1}, and your board levels up as usual. You own ${owned} copies each of ${both}: one of each fights, and the other waits on your bench. You have ${gold} gold.`,
         hint: `Use the lesson's test. On a board that levels up, level on pace even without a perfect unit to add, because pairs alone don't mean roll. Press Buy XP, then put a unit in the new slot. A second copy from your bench works, or a unit from the shop.`,
-        praise: `Leveling was the right buy. Level ${level + 1} around ${round} keeps your board as big as the boards you meet, and one more unit fights at once. Keep the gold above ${rules.maxInterestGold} for level 8 and the big roll in stage ${bigRollStage}. Rolling at your level wins instead when your board stays there on purpose, or when you're losing a lot of health.`,
+        praise: `Leveling was the right buy. Level ${level + 1} around ${round} keeps your board as big as the boards you meet, and one more unit fights at once. Keep the gold above ${rules.maxInterestGold} for level 8 and the big roll in stage ${bigRollStage}. ${ROLL_INSTEAD}`,
         done: (s, _p, start) => filled(s, start),
         notQuite: (s, _p, start) => {
           if (!s || !start || filled(s, start)) return null;
@@ -998,14 +1001,14 @@ function levelMoment(ctx: PracticeContext): Moment | null {
   });
   // Gold above the top interest step: it pays for the level, and the rest is best kept for level 8 and the big roll (a roll or two stays within it). Copies bought are not counted.
   const aboveTop = gold - rules.maxInterestGold;
-  const otherwise = " Rolling at your level wins instead on a board that stays there on purpose, a long win streak worth keeping, pairs for your final board, or low health.";
+  const otherwise = ` ${ROLL_INSTEAD}`;
   const pairPlan: PracticePlan = {
     ...common(95, pairs.map((unit) => ({ unit })), [[null, pairs[0]], [null, null, null, pairs[1]]]),
     tasks: [
       {
         instruction: `Your board is full. A second copy each of ${both} waits on your bench. Level up or roll? Make your move, then press End the round.`,
         why: `It's ${round}, when most players reach level ${level + 1}, and your board levels up as usual. You have ${gold} gold.`,
-        hint: `Use lesson 7's test. On a board that levels up, level on pace even without a perfect unit to add: pairs alone don't mean roll. One Buy XP reaches level ${level + 1}. After that, keep the gold above ${rules.maxInterestGold} for level 8 and the big roll in stage ${stageOf(usualRound(8))}; a roll or two fits only if the pairs are units your final board keeps.`,
+        hint: `Use lesson 7's test. On a board that levels up, level on pace even without a perfect unit to add: pairs alone don't mean roll. One Buy XP reaches level ${level + 1}. After that, keep the gold above ${rules.maxInterestGold} for level 8 and the big roll in stage ${stageOf(usualRound(8))}. ${ROLL_INSTEAD}`,
         praise: "",
         done: () => false,
       },

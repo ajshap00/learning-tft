@@ -111,7 +111,7 @@ export const LEVEL_ADVICE = {
   /** A board that levels up, short of its level. */
   onPace: "try keeping your levels on pace for your board's big roll",
   /** A board of 4-cost and 5-cost units, short of level 9 late in the game. */
-  toNine: "try pushing on to level 9 in stage 5, sooner once your carry and main tank are upgraded; a board built on a 5-cost carry gets there before its big roll, since 5-cost units are rare below 9",
+  toNine: "try pushing on to level 9 in stage 5, sooner once your carry and main tank are upgraded and gold is spare; a board built on a 5-cost carry gets there before its big roll, since 5-cost units are rare below 9",
   /** A reroll board, short of the level it rolls at. */
   rerollLevel: "try reaching the level your reroll board rolls at on time",
   /** A reroll board, short of the levels that come after its rolling. */

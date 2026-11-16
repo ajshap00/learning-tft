@@ -309,7 +309,7 @@
           "id": "collect-then-swap",
           "title": "A final-board unit in a stage 3 shop",
           "setup": [
-            "It's 3-5. Your board stays at level 6 for now to roll for a 2-cost carry, which is 1-star with two items.",
+            "It's 3-5. Your board stays at level 6 for now to roll for a 3-star 2-cost carry, which is already 2-star with two items.",
             "Your final board adds a 4-cost unit once you level to 7 in stage 4. One has just shown up in your shop.",
             "Your board is full, your bench is empty and your health is high."
           ],
@@ -324,7 +324,7 @@
           "scene": {
             "plan": "reroll",
             "carryCost": 2,
-            "carryStars": 1,
+            "carryStars": 2,
             "highlight": "carry"
           },
           "question": "What do you do with the 4-cost unit?",

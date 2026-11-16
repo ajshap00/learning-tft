@@ -103,7 +103,7 @@
       "lines": [
         "Saving suits an opening with no clear plan, few upgrades and lost fights. You hold your gold while still playing your strongest board, never losing on purpose.",
         "It's cheapest early. A stage 2 loss with two enemy units left costs {{lossStage2With2Units}} health, while {{maxInterestGold}} gold earns +{{maxInterest}} a round and a long loss streak adds up to +{{maxStreakGold}}.",
-        "Plan to spend around 4-1 (stage 3 for a board that stays low), or earlier if your health drops. A stage 4 loss with three enemy units left costs {{lossStage4With3Units}}, and from far behind there's no reliable way back.",
+        "Spend around {{level8RoundLosing}} (stage 3 for a reroll board of 1-cost or 2-cost units), or earlier if your health drops. A stage 4 loss with three enemy units left costs {{lossStage4With3Units}}, and from far behind there's no reliable way back.",
         "As Win streaks and loss streaks showed, mixed results pay least, so one surprise win or loss doesn't change your plan."
       ],
       "figure": {
@@ -127,7 +127,7 @@
     "At the first carousel, at 2-{{carouselRound}}, a component that makes strong items for many boards keeps your options open.",
     "When your first augment is offered, ask which checklist your board matches.",
     "Scout before stage 2 ends to see whether the boards you'll meet are stronger than yours.",
-    "If you saved through stage 2, plan your big spend for stage 4, or earlier if your health drops fast. A board that stays at a low level spends at its own level in stage 3.",
+    "If you saved through stage 2, plan your big spend for stage 4, or earlier if your health drops fast. A board that stays at a low level spends at its own level: in stage 3 on 1-cost or 2-cost units, at {{reroll3RollAt}} on 3-cost units.",
     "Next game, decide by the end of stage 2 whether you're playing for wins or saving, then keep that plan for a few rounds."
   ],
   "mistake": "Changing your plan every round, or holding every component for a perfect item while you keep losing, gives you the worst of both. You end up with mixed results, no streak gold and no items helping in fights. Pick one plan for a few rounds, and build a good-enough item when it fits.",

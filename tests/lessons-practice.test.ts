@@ -228,7 +228,7 @@ describe("practice plans for the quick-start lessons", () => {
     const slot = leveled.bench.findIndex((p) => p !== null);
     const fielded = move(leveled, { at: "bench", slot }, free(leveled, 3));
     expect(task.done(fielded, null, s0)).toBe(true);
-    expect(task.praise).toMatch(/Rolling at your level wins instead when .*stays there on purpose/);
+    expect(task.praise).toMatch(/Rolling at your level wins instead on a board that stays there on purpose/);
 
     // Rolling first: not done, a "not quite" that points back to leveling, then leveling still finishes it.
     const rolled = reroll(s0, kit, seededRng(2));

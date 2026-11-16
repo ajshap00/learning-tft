@@ -212,7 +212,7 @@
           "options": [
             {
               "id": "move",
-              "text": "Move your carry into the empty back corner on the other side",
+              "text": "Swap your carry with the unit in the back corner on the other side",
               "risk": "The units left near its old corner take the hits instead, so check they can handle them."
             },
             {

@@ -122,11 +122,11 @@ function BlockLabel({ step }: { step: Step }) {
  * (our name for it, its tier chip and the source's difficulty; no numbers:
  * they are internal only, owner 2026-11-15), then "How to play it" first
  * (audit B-16: the step-by-step plan is what a beginner needs most): the Plan
- * line and the board's stage blocks in order, each at most three short lines
+ * line and the board's stage blocks in order, each at most two short bullets
  * (one column on narrow cards, two balanced columns, then one row on wide
  * ones), then the carousel and augment priority rows (./PriorityRows). Then the comp: the board
  * ("Positioning": the guided board, components/boards/GuidedBoard, with name
- * tags and build steps), the units' items, the traits and
+ * tags and its build steps docked under it), the units' items, the traits and
  * "When to play it" (play and skip; TOP_LAYOUT), and "Good
  * augments" across the width. Glossary words link to the cheat sheet.
  * Everything is laid out by the card's own width (container queries), so it
@@ -163,7 +163,7 @@ export function BoardCard({ board }: { board: BoardDetail }) {
           </h3>
           {plan && <p className="m-0 mb-3 max-w-prose text-lg leading-snug">{plan.text}</p>}
 
-          {/* The stages: one column on phones (each is at most three short lines, so nothing needs folding), two balanced columns from tablet width, a row of four in the wide panel. */}
+          {/* The stages: one column on phones (each is at most two short bullets, so nothing needs folding), two balanced columns from tablet width, a row of four in the wide panel. */}
           <ol className="m-0 grid list-none gap-2 p-0 @2xl:grid-cols-2 @2xl:gap-3 @5xl:grid-flow-col @5xl:grid-cols-none @5xl:auto-cols-fr" aria-label="Stage by stage">
             {blocks.map((step) => (
               <li key={step.label} className="min-w-0 rounded-control bg-sunken px-3.5 py-2.5">

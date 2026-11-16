@@ -12,9 +12,12 @@ import {
   jobRows,
   LAYOUT_ROWS,
   layoutUnit,
+  positionWish,
   sideOf,
+  supportReach,
   type Layout,
   type LayoutUnit,
+  type Placement,
 } from "@/lib/boards/positioning";
 import { toQuizBoards } from "@/lib/quizzes/kit";
 import { loadAdvancedQuiz, scenarioLayout, scenarioUnits } from "@/lib/quizzes/load";
@@ -57,8 +60,17 @@ const defense = { kind: "defensive" as const, text: null };
 const at = (layout: Layout, id: string) => layout.placements.find((p) => p.unitId === id)!;
 
 /** Basic rules for a drawn step that keeps the final board's spaces: units and hexes once, within the level, the carry not in front, a tank in front. */
-function stepProblems(pieces: readonly Pick<ExamplePiece, "unit" | "row" | "col">[], level: number, carryId: string | null): string[] {
+function stepProblems(pieces: readonly (Pick<ExamplePiece, "unit" | "row" | "col"> & { items?: ExamplePiece["items"] })[], level: number, carryId: string | null): string[] {
   const problems: string[] = [];
+  const touch = (a: { row: number; col: number }, b: { row: number; col: number }) => hexesTouch(a, b);
+  // A ranged carry in the back rows has no melee unit behind it, within one column.
+  const rc = pieces.find((p) => p.unit.id === carryId && p.unit.ranged && p.row >= LAYOUT_ROWS.third);
+  if (rc) for (const p of pieces) if (p !== rc && !p.unit.ranged && p.row > rc.row && Math.abs(p.col - rc.col) <= 1) problems.push(`melee ${p.unit.name} behind the carry`);
+  // A unit whose trait or item rewards adjacent allies touches one, when it has company on the board.
+  for (const p of pieces) {
+    if (pieces.length < 2 || positionWish(layoutUnit(p.unit, p.items ?? [], catalog.traits)) !== "together") continue;
+    if (!pieces.some((q) => q !== p && touch(p, q))) problems.push(`${p.unit.name} rewards adjacent allies but touches none`);
+  }
   const hexes = new Set(pieces.map((p) => `${p.row},${p.col}`));
   if (hexes.size !== pieces.length) problems.push("a hex used twice");
   if (pieces.some((p) => p.row < 0 || p.row > 3 || p.col < 0 || p.col > 6)) problems.push("a unit off the board");
@@ -160,16 +172,62 @@ describe("the generator's rules", () => {
     expect(checkLayout(units, layout, 3)).toEqual(["4 team spaces at level 3"]);
   });
 
-  it("places assassins by their ability: a leap on the far flank, a rush in the middle near the fight", () => {
+  it("places divers by their ability: a leap in the second row at the carry side's edge, a rush in the middle near the fight", () => {
     const leaper = unit({ unitId: "leaper", job: "assassin", ability: "Leap to the farthest enemy nearby and strike." });
     const rusher = unit({ unitId: "rusher", job: "assassin", ability: "Gain a shield and rush through a nearby group of enemies." });
     const units = [tank, tank2, archer, leaper, rusher];
     const layout = generateLayout(units);
     expect(checkLayout(units, layout)).toEqual([]);
-    expect(at(layout, "leaper")).toMatchObject({ row: 1, col: 6, reason: "ASSASSIN_BY_ABILITY", dive: "leap" });
+    expect(at(layout, "leaper")).toMatchObject({ row: 1, col: 0, reason: "ASSASSIN_BY_ABILITY", dive: "leap" });
     expect(at(layout, "rusher")).toMatchObject({ row: 1, reason: "ASSASSIN_BY_ABILITY", dive: "rush" });
     expect(Math.abs(at(layout, "rusher").col - 3)).toBeLessThanOrEqual(1);
     expect(diveOf("Fire a bolt at the current target.")).toBeNull();
+    // A melee fighter whose ability leaps onto a weak enemy dives the same way, under its own reason.
+    const jumper = unit({ unitId: "jumper", job: "fighter", ability: "Jump to the lowest percent Health enemy nearby and stab them." });
+    const mirrored = generateLayout([tank, tank2, archer, jumper], { side: "right" });
+    expect(at(mirrored, "jumper")).toMatchObject({ row: 1, col: 6, reason: "DIVER_BY_ABILITY", dive: "leap" });
+  });
+
+  it("sends one back-line unit to the far back corner: a support whose help reaches anywhere first, else the one with the fewest damage items", () => {
+    const global = unit({ unitId: "global", job: "caster", ranged: true, ability: "Grant allies Shield for a short time." });
+    const withSupport = generateLayout([tank, tank2, archer, mage, global]);
+    expect(checkLayout([tank, tank2, archer, mage, global], withSupport)).toEqual([]);
+    expect(at(withSupport, "global")).toMatchObject({ row: 3, col: 6, reason: "BACK_FAR_CORNER" });
+    // No such support: of two back-line units left, the one holding fewer damage items goes; the other stays by the carry.
+    const gunner = unit({ unitId: "gunner", job: "marksman", ranged: true, items: [damage] });
+    const spread = generateLayout([tank, sturdy, archer, gunner, mage]);
+    expect(at(spread, "mage")).toMatchObject({ row: 3, col: 6, reason: "BACK_FAR_CORNER" });
+    expect(at(spread, "gunner").reason).toBe("BACK_RANGED");
+    // With one back-line unit left, it stays by the carry: nothing goes to the far corner.
+    const few = generateLayout([tank, sturdy, archer, mage]);
+    expect(few.placements.some((p) => p.reason === "BACK_FAR_CORNER")).toBe(false);
+    // Nobody else can stand by the carry: the support does, so the carry is never alone in its corner.
+    const onlySupport = generateLayout([tank, tank2, archer, global]);
+    expect(at(onlySupport, "global")).toMatchObject({ reason: "PROTECT_CARRY", sturdy: false });
+    expect(hexesTouch(at(onlySupport, "global"), at(onlySupport, "archer"))).toBe(true);
+    expect(supportReach("Restore Health and shield allies nearby.")).toBe("near");
+    expect(supportReach("Grant allies Shield and Damage Amp. Then deal damage to enemies adjacent to them.")).toBe("anywhere");
+    expect(supportReach("Fire a bolt at the current target.")).toBeNull();
+  });
+
+  it("starts the front line one hex in from the carry side's edge and grows it across the middle before taking the edge", () => {
+    const units = [archer, tank, tank2, unit({ unitId: "tank3", job: "tank" }), unit({ unitId: "tank4", job: "tank" }), unit({ unitId: "tank5", job: "tank" }), unit({ unitId: "tank6", job: "tank" })];
+    const layout = generateLayout(units);
+    expect(checkLayout(units, layout)).toEqual([]);
+    expect(at(layout, "tank")).toMatchObject({ row: 0, col: 1 });
+    const fronts = layout.placements.filter((p) => p.row === 0).map((p) => p.col).sort();
+    expect(fronts).toEqual([0, 1, 2, 3, 4]);
+  });
+
+  it("keeps a melee unit that rewards adjacent allies in its own rows, beside the most allies, when it cannot reach the carry", () => {
+    const moon = unit({ unitId: "moon", job: "fighter", traitTexts: ["Lunar champions and adjacent allies gain Attack Speed."] });
+    const units = [tank, tank2, unit({ unitId: "tank3", job: "tank" }), archer, sturdy, moon];
+    const layout = generateLayout(units);
+    expect(checkLayout(units, layout)).toEqual([]);
+    const spot = at(layout, "moon");
+    expect(spot.reason).toBe("POSITION_EFFECT");
+    expect(spot.row).toBeLessThanOrEqual(1);
+    expect(layout.placements.filter((p) => p !== spot && hexesTouch(p, spot)).length).toBeGreaterThanOrEqual(2);
   });
 
   it("stands supports and units that reward adjacent allies touching the carry; a unit that wants no neighbours alone", () => {
@@ -205,6 +263,19 @@ describe("the generator's rules", () => {
     expect(checkLayout(units, front).join("; ")).toMatch(/the carry archer is in the front row/);
     const twice = { ...layout, placements: layout.placements.map((p) => ({ ...p, row: 0, col: 1, hexes: [{ row: 0, col: 1 }] })) };
     expect(checkLayout(units, twice).join("; ")).toMatch(/used twice/);
+    // A melee unit behind a ranged carry, and a unit that rewards adjacent allies standing alone.
+    const brute = unit({ unitId: "brute", job: "fighter" });
+    const moon = unit({ unitId: "moon", job: "caster", ranged: true, traitTexts: ["Lunar champions and adjacent allies gain Attack Speed."] });
+    const three = [archer, tank, brute, moon];
+    const laid = generateLayout(three);
+    expect(checkLayout(three, laid)).toEqual([]);
+    const move = (id: string, row: number, col: number) => (p: Placement) => (p.unitId === id ? { ...p, row, col, hexes: [{ row, col }] } : p);
+    const archerAt = at(laid, "archer");
+    const forward = { ...laid, placements: laid.placements.map(move("archer", 2, 0)).map(move("brute", 3, 0)) };
+    expect(checkLayout(three, forward).join("; ")).toMatch(/the melee unit brute stands behind the ranged carry archer/);
+    const alone = { ...laid, placements: laid.placements.map(move("moon", 3, 6)) };
+    expect(archerAt.row).toBe(3);
+    expect(checkLayout(three, alone).join("; ")).toMatch(/moon rewards adjacent allies but touches none/);
   });
 });
 

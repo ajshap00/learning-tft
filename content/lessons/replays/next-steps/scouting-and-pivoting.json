@@ -328,7 +328,7 @@
           "setup": [
             "It's 4-3, and your board is in good shape. Your 2-cost carry is at 3 stars, holding three items in a back corner.",
             "Scouting the player you're most likely to meet next shows their strongest units all on the side facing your carry. Scouting shows their board from their own side, so you flipped it to see that.",
-            "Your other back corner is free."
+            "A back-line unit stands in your other back corner."
           ],
           "state": {
             "stage": "4-3",
@@ -347,7 +347,7 @@
           "options": [
             {
               "id": "move",
-              "text": "Move your carry to the other back corner, away from their threats",
+              "text": "Swap your carry into the other back corner, away from their threats",
               "risk": "If they move their units too, your carry may meet them anyway, so look again next round."
             },
             {
@@ -365,7 +365,7 @@
           "matters": [
             "You checked your likely next opponent's layout, which is exactly what scouting is for.",
             "Your carry wins your fights, so keeping it away from their strongest units protects your damage.",
-            "A free back corner means the move costs you nothing."
+            "Moving units between fights is free, so the swap costs you nothing."
           ],
           "why": [
             "Check your next opponent's layout so you can move your carry away from threats.",

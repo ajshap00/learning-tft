@@ -5,7 +5,7 @@ import { boardTank, emblemTraits, unitEffects, type BoardView, type LevelGuideRo
 import { boardAt, levelAtEndOf, waitingItem, walkStageOf, WALK_STAGES, type ExampleBoard, type ExamplePiece, type ExampleStep, type ExampleStepId, type WalkPlan } from "./example-steps";
 import type { NoteStep, StageKey } from "./notes";
 import { generateLayout, layoutUnit } from "./positioning";
-import { STAGE_LABELS, type TipFact } from "./tips";
+import { STAGE_LABELS, clauseFacts, type TipFact } from "./tips";
 
 export * from "./example-steps";
 
@@ -123,7 +123,7 @@ export function walkPlan(view: Pick<BoardView, "steps">): WalkPlan | null {
     const stage = STAGE_INDEX.get(step.label);
     if (stage === undefined) continue;
     staged = true;
-    for (const { facts } of step.sentences) {
+    for (const facts of step.sentences.flatMap(clauseFacts)) {
       for (const f of facts) {
         if (f.kind === "timing") walk.levels.push({ level: f.level, stage: WALK_KEY_INDEX.get(f.stage) ?? stage, ...(f.round ? { round: f.round } : {}) });
         if (f.kind === "room") walk.levels.push({ level: f.level, stage });

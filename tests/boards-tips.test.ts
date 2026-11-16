@@ -66,13 +66,13 @@ describe("Plan: the play style in one short line", () => {
   it("fast-level: level first, roll later; the roll and its targets come in Middle, without shop-odds explanations", () => {
     const steps = run(base({ style: { kind: "fast-level", level: 8, carryCost: 4 } }));
     expect(textOf(steps, "Plan")).toBe("A fast 8 board: level up first, roll later.");
-    expect(textOf(steps, "Middle")).toMatch(/^At level 8, roll for Unit E\./);
+    expect(textOf(steps, "Middle")).toMatch(/^At level 8, roll for Unit E[.;]/);
     expect(steps.map((s) => s.text).join(" ")).not.toMatch(/shop slots|copies|fresh shops/);
   });
 
   it("fast-level without a cost rolls for the carry and the board's dearest units, which are not listed again to add", () => {
     const steps = run(base({ board: [A, B, C, D, E, G, H], style: { kind: "fast-level", level: 9 } }));
-    expect(textOf(steps, "Middle")).toBe("At level 9, roll for Unit E, Unit G and Unit H. Add Unit A, Unit B and Unit D as you find them. Keep buying Unit C: this board wants it at 3 stars.");
+    expect(textOf(steps, "Middle")).toBe("At level 9, roll for Unit E, Unit G and Unit H; keep buying Unit C until it's 3-star. Add Unit A, Unit B and Unit D as you find them.");
   });
 
   it("reroll: stays at its reroll level, rolls for the 3-stars and levels up only when the board needs more spaces", () => {
@@ -122,11 +122,11 @@ describe("Early, Middle and Late", () => {
   });
 
   it("rolls, keeps buying the 3-star unit and adds the rest in cost order with the early units that leave", () => {
-    expect(textOf(steps, "Middle")).toBe("At level 8, roll for Unit E. Add Unit D, Unit F and Unit G; swap out Unit X. Keep buying Unit C: this board wants it at 3 stars.");
+    expect(textOf(steps, "Middle")).toBe("At level 8, roll for Unit E; keep buying Unit C until it's 3-star. Add Unit D, Unit F and Unit G; swap out Unit X.");
   });
 
   it("gives the level the board needs, swaps, and extra units only above the board size", () => {
-    expect(textOf(steps, "Late")).toBe("Level up to 7 for the full board. Unit H can replace Unit G. At level 8 there's room for Unit Y too.");
+    expect(textOf(steps, "Late")).toBe("Level up to 7 for the full board; Unit H can replace Unit G. At level 8 there's room for Unit Y too.");
     const eight = run({ ...guided, board: [A, B, C, D, E, F, G, X] });
     expect(textOf(eight, "Late")).not.toMatch(/room for/);
   });
@@ -157,7 +157,7 @@ describe("what changes the level", () => {
 });
 
 describe("the budget", () => {
-  it("keeps at most three bullets a block, dropping the least important first and naming any unit it drops in the fill line", () => {
+  it("keeps at most two bullets a block, joining related ones, dropping the least important first and naming any unit it drops in the fill line", () => {
     const many = base({
       style: { kind: "fast-level", level: 9 },
       board: [A, B, C, D, E, G, H],
@@ -177,13 +177,13 @@ describe("the budget", () => {
     const crowded = structuredClone(good);
     const middle = crowded.find((s) => s.label === "Middle")!;
     middle.sentences.push({ text: "Watch the other boards.", facts: [] }, { text: "Keep your health up.", facts: [] }, { text: "Stay calm.", facts: [] });
-    expect(checkTips(input, crowded)).toEqual(expect.arrayContaining([expect.stringMatching(/Middle: \d bullets, over 3/)]));
+    expect(checkTips(input, crowded)).toEqual(expect.arrayContaining([expect.stringMatching(/Middle: \d bullets, over 2/)]));
     const twice = structuredClone(good);
     twice[1].sentences.push({ text: "Watch the other boards. Keep your health up.", facts: [] });
     expect(checkTips(input, twice)).toEqual(expect.arrayContaining([expect.stringMatching(/more than one sentence/)]));
     const wordy = structuredClone(good);
-    wordy[1].sentences.push({ text: "Watch the other boards every single round and keep your health up and your gold too, always and forever.", facts: [] });
-    expect(checkTips(input, wordy)).toEqual(expect.arrayContaining([expect.stringMatching(/over 18/)]));
+    wordy[1].sentences.push({ text: "Watch the other boards every single round and keep your health up and your gold too, always and forever, whatever happens next round.", facts: [] });
+    expect(checkTips(input, wordy)).toEqual(expect.arrayContaining([expect.stringMatching(/over 21/)]));
   });
 });
 

@@ -239,7 +239,7 @@ describe("the saved boards' cards stay short", () => {
   const box = (b: (typeof boards)[number]) => [...b.when.play.map((l) => `PLAY ${l.text}`), ...b.when.skip.map((l) => `SKIP ${l.text}`)];
   const lines = (steps: PlayStep[]) => steps.map((s) => `${s.label}: ${s.sentences.map((x) => x.text).join(" | ")}`);
 
-  it("keeps every card within the budget: a short Plan, three short bullets a block, about 110 words, a checked When box", () => {
+  it("keeps every card within the budget: a short Plan, two short bullets a block, about 110 words, a checked When box", () => {
     for (const b of boards) {
       expect({ board: b.id, problems: [...checkTips(b.tipInput, b.steps), ...checkWhen(whenContextOf(b)!, b.when)] }).toEqual({ board: b.id, problems: [] });
       expect(b.when.play.length, b.id).toBeGreaterThan(0);
@@ -248,7 +248,8 @@ describe("the saved boards' cards stay short", () => {
       expect(words, b.id).toBeLessThanOrEqual(BUDGET.cardWords);
       for (const s of b.steps.filter((x) => x.label !== "Plan")) {
         expect(s.sentences.length, `${b.id} ${s.label}`).toBeLessThanOrEqual(BUDGET.bullets);
-        for (const x of s.sentences) expect(wordCount(x.text), x.text).toBeLessThanOrEqual(BUDGET.bulletWords);
+        // A single move stays at the bullet target; a bullet joined from two related moves may run to the hard cap.
+        for (const x of s.sentences) expect(wordCount(x.text), x.text).toBeLessThanOrEqual(x.clauses ? BUDGET.bulletHardWords : BUDGET.bulletWords);
       }
     }
   });
@@ -458,10 +459,10 @@ describe("the saved boards' cards stay short", () => {
     // No hand notes since 2026-11-16 (owner rule): the plan is built from the usual timings (derivedNotes).
     expect(lines(b.steps)).toEqual([
       "Plan: A fast 9 board: roll at 8, then level.",
-      "Stages 1-2: Play Pebbles, Yorick, Scuttlecrab and Murkwolf early. | Murkwolf holds items until you find Brambleback. | Level to 4 around 2-1, 5 around 2-5.",
+      "Stages 1-2: Play Pebbles, Yorick, Scuttlecrab and Murkwolf early; Murkwolf holds items until you find Brambleback. | Level to 4 around 2-1, 5 around 2-5.",
       "Stage 3: Level to 6 around 3-2, 7 around 3-5.",
-      "Stage 4: Level to 8 around 4-2 and roll for Brambleback. | Keep buying Krug: this board wants it at 3 stars. | Add Sentinel; swap out Yorick and Scuttlecrab.",
-      "Stage 5 and later: Elder Dragon takes 2 spaces, so level to 9 once Brambleback is 2-star. | Then roll for Elder Dragon, Gnar and Taric. | Play Rakan if you miss Taric, Sett if you miss Gnar.",
+      "Stage 4: Level to 8 around 4-2 and roll for Brambleback; keep buying Krug until it's 3-star. | Add Sentinel; swap out Yorick and Scuttlecrab.",
+      "Stage 5 and later: Elder Dragon takes 2 spaces, so level to 9 once Brambleback is 2-star. | Then roll for Elder Dragon, Gnar and Taric; play Rakan if you miss Taric, Sett if you miss Gnar.",
     ]);
     // The note keeps only its augment priority (no stages), so the plan above still comes from the usual timings; the priority rows carry the picks.
     expect(b.augmentPriority).toEqual(["ITEMS", "COMBAT", "ECON"]);
@@ -481,7 +482,7 @@ describe("the saved boards' cards stay short", () => {
       "Plan: A reroll board: stay at a low level and roll there for 3-star key units.",
       "Stages 1-2: Play Karma, Yorick, Gromp and Master Yi early. | Level to 4 around 2-1, 5 around 2-5.",
       "Stage 3: Level to 6 around 3-2.",
-      "Stage 4: Level to 7 around 4-1 and roll for 2-star Master Yi. | Then slow roll at level 7 for 3-star Kog'Maw, Master Yi and Vi. | Add Krug, Nidalee and Sett; swap out Karma and Gromp.",
+      "Stage 4: Level to 7 around 4-1, roll for 2-star Master Yi, then slow roll for 3-star Kog'Maw, Master Yi and Vi. | Add Krug, Nidalee and Sett; swap out Karma and Gromp.",
       "Stage 5 and later: Once the 3-stars are done or you settle for 2-stars, level to 8. | Then level toward 9 or 2-star Nidalee, whichever makes the board stronger now.",
     ]);
     // Notes rank item, reroll, economy, combat: reroll is none of the three kinds the row shows.

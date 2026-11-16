@@ -6,7 +6,7 @@ import { BoardPick } from "@/components/home/BoardPick";
 import { ClosingCard, type ClosingTrack } from "@/components/home/ClosingCard";
 import { ClosingVisitorNote } from "@/components/home/VisitorLines";
 import { Hero } from "@/components/home/Hero";
-import { HeroQuiz } from "@/components/home/HeroQuiz";
+import { HeroItems } from "@/components/home/HeroItems";
 import { LessonPeek, LookupPeek, PracticePeek } from "@/components/home/Peeks";
 import { PracticeRound } from "@/components/home/PracticeRound";
 import { Reveal } from "@/components/home/Reveal";
@@ -14,6 +14,7 @@ import { LESSON_HREF, PlanStep, SPLIT, SplitCells, type SplitProps, StepButton, 
 import { ArrowRightIcon, BookIcon, CheckIcon, QuestionIcon, StarIcon } from "@/components/lesson/icons";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
+import { getHeroRound } from "@/lib/hero-rounds/load";
 import { getLandingPreview, type LandingPreview } from "@/lib/landing";
 import { PRACTICE } from "@/content/lessons/practice";
 import { TRACK_IDS, getLesson, getLessons, getTrack } from "@/lib/lessons";
@@ -323,24 +324,25 @@ const VIDEO_FILE = path.join(process.cwd(), "public", "hero", "gameplay.mp4");
 
 /**
  * The home page, one job per section: the hero says what this is and lets you
- * try a real question; How it works walks the four steps with real pieces of
+ * try a quick "Build your items" round; How it works walks the four steps with real pieces of
  * the product (the practice round playable in place); a few recommended
  * boards; how the teaching works for new players; then one last way in.
  * Static: everything is drawn on the server, with two small client parts
- * (the hero question and the practice round, which loads only when asked).
+ * (the hero round and the practice round, which loads only when asked).
  * The per-visitor parts (step 3, and the "Free, no account needed." lines
  * that only guests see) stream in behind Suspense, like the header's account
  * corner, so the rest of the page stays prerendered.
  */
 export default function HomePage() {
   const preview = getLandingPreview();
+  const round = getHeroRound();
   return (
     <>
       <Hero
         firstLessonId={preview.firstLesson.id}
         images={getShowcaseArt(6)}
         videoSrc={existsSync(VIDEO_FILE) ? "/hero/gameplay.mp4" : undefined}
-        card={preview.question && <HeroQuiz question={preview.question} />}
+        card={round && <HeroItems view={round} />}
       />
       <HowItWorks preview={preview} />
       <Boards picks={preview.boardPicks} />

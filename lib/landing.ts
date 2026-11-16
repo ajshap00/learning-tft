@@ -4,14 +4,9 @@ import { getRecommendedBoards, type BoardView } from "@/lib/boards";
 import { boardsPage, getMetaDatabase } from "@/lib/boards/database";
 import { lessonBoards } from "@/lib/boards/derive";
 import type { BoardTile } from "@/lib/boards/filters";
-import { seededRng } from "@/lib/game/sandbox";
 import { TRACK_IDS, getLessons, getTrack, type Lesson, type TrackId } from "@/lib/lessons";
-import { getQuizKit } from "@/lib/quizzes/load";
-import { makeCarryItem } from "@/lib/quizzes/makers";
-import type { QuizQuestion } from "@/lib/quizzes/types";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog, type ItemView, type UnitView } from "@/lib/sets/catalog";
-import { roleName } from "@/lib/sets/roles";
 
 /**
  * The real content the landing page previews, read from the same sources as
@@ -20,10 +15,6 @@ import { roleName } from "@/lib/sets/roles";
  */
 
 export type PreviewTrack = { id: TrackId; level: string; levelLine: string; count: number };
-/** One real quiz question with item pictures, trimmed to what the hero's card draws: the carry's face and role, items as answers. */
-export type HeroQuestion = Pick<QuizQuestion, "subject" | "prompt" | "options" | "correctOptionId" | "explanation" | "optionNotes" | "takeaway"> & {
-  carry: Pick<UnitView, "name" | "cost" | "portraitUrl" | "splashUrl"> & { role: string };
-};
 export type BoardPicture = { row: number; col: number; marked?: boolean; unit: UnitView & { stars?: number; items?: ItemView[] } }[];
 
 export type LandingPreview = {
@@ -35,23 +26,12 @@ export type LandingPreview = {
   recipe: { item: ItemView; parts: [ItemView, ItemView] } | null;
   /** One unit per cost, cheapest first, for the "units by cost" strip. */
   byCost: UnitView[];
-  /** A real "which item belongs on your carry?" question (the carry-item quiz), the same every build. */
-  question: HeroQuestion | null;
   /** A few recommended boards that differ in play style and difficulty (never picked or labelled by strength). */
   boardPicks: BoardTile[];
 };
 
 /** How many boards the home page shows. */
 const BOARD_PICKS = 4;
-/**
- * The seed for the hero's question, so every build asks the same one. 51 picks a
- * clear-cut one a newcomer can reason out from the role: a well-known Magic
- * Caster with one ability power item among an attack item, a tank item and a
- * mostly-toughness item (checked blind 2026-11-16). Its explanation and notes
- * do not lean on the board the quiz shows, which the hero leaves out.
- */
-const QUESTION_SEED = 51;
-
 /** A unit for a picture with a card: the catalogue view without its long extras (item suggestions, other forms). */
 const cardUnit = (u: UnitView): UnitView => ({ ...u, recommendedItems: undefined, forms: undefined });
 
@@ -93,30 +73,8 @@ export function getLandingPreview(): LandingPreview {
     return unit ? [cardUnit(unit)] : [];
   });
 
-  const kit = getQuizKit();
-  const made = kit ? makeCarryItem(kit, seededRng(QUESTION_SEED)) : null;
-  const carry = made?.picture?.type === "board" ? made.picture.focus?.unit : undefined;
-  const role = carry?.role ? roleName(carry.role) : null;
-  const question: HeroQuestion | null =
-    made && carry && role
-      ? {
-          subject: made.subject,
-          // The quiz's own prompt points at the board picture; the hero shows the carry alone, so it says the same without it.
-          prompt: `Your carry, ${carry.name}, is ${/^[aeiou]/i.test(role) ? "an" : "a"} ${role}. Which item belongs on it?`,
-          options: made.options.map(({ id, text, item }) => ({ id, text, item: item && lightItem(item) })),
-          correctOptionId: made.correctOptionId,
-          explanation: made.explanation,
-          optionNotes: made.optionNotes,
-          takeaway: made.takeaway,
-          carry: { name: carry.name, cost: carry.cost, portraitUrl: carry.portraitUrl, splashUrl: carry.splashUrl, role },
-        }
-      : null;
-
-  return { firstLesson, tracks, board, recipe, byCost, question, boardPicks: pickBoards() };
+  return { firstLesson, tracks, board, recipe, byCost, boardPicks: pickBoards() };
 }
-
-/** An item for the hero's client card: what its picture and card show, without the "best on" list. */
-const lightItem = (item: ItemView): ItemView => ({ ...item, bestOn: undefined });
 
 /**
  * A small, varied set of recommended boards for the home page: each a different

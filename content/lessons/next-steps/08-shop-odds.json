@@ -1,6 +1,6 @@
 {
   "id": "shop-odds",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
+  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Shop odds per level, pool copies, roll-where-common wording and checks checked against set-details shopOdds, rules.json and spending.md." },
   "track": "next-steps",
   "order": 8,
   "title": "Level for the units you need",

@@ -1,6 +1,6 @@
 {
   "id": "contested-boards",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
+  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Pool sizes, copies held vs pictured, contest answers by rival count checked against rules.json, resolved pictures and spending.md 3b." },
   "track": "decisions",
   "order": 8,
   "title": "When rivals want your units",

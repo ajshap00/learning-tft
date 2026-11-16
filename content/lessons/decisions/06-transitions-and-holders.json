@@ -1,6 +1,6 @@
 {
   "id": "transitions-and-holders",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
+  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Scenes from da-18-ahri (holder items, recipes), level 8 cost 28 from 28/56 XP, copies for a 2-star, monster round 3-7, bench 9, keys vs spending rule 2." },
   "track": "decisions",
   "order": 6,
   "title": "Switch to your final board",

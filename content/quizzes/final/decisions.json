@@ -1,8 +1,9 @@
 {
   "_verified": {
-    "patch": null,
-    "checkedOn": null,
-    "scope": "unverified"
+    "patch": "18.6",
+    "checkedOn": "2026-11-16",
+    "scope": "set",
+    "notes": "45 questions: every key vs spending.md (big roll at 8 for 4-cost, reroll slow roll, 3b contest, low health, stage 5-6 spend, win-streak roll); pool/XP/streak/interest arithmetic."
   },
   "track": "decisions",
   "questions": [

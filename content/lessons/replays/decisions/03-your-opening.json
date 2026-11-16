@@ -1,6 +1,6 @@
 {
   "lessonId": "your-opening",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
+  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Scenes (Caitlyn, Karma, Ahri boards), arithmetic, keys and notes vs spending.md rules 1-3, 3b and 7." },
   "track": "decisions",
   "replays": [
     {

@@ -1,6 +1,6 @@
 {
   "lessonId": "board-transitions",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
+  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Scenes from da-18-caitlyn and da-18-ahri: traits on, unit costs and traits, level costs from XP, shop odds at levels 5/7/8/9, rules 2, 3 and 7, check keys." },
   "track": "next-steps",
   "replays": [
     {

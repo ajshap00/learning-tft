@@ -1,6 +1,6 @@
 {
   "lessonId": "who-gets-the-item",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
+  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Scenes checked against resolveScene (Caitlyn 2-cost carry items, Hextech Gunblade recipe, Karma holder 500 to 900 health, Sentinel with Warmog's on the Alune board), reroll level 6 vs levelling.json, spending rule 1, check keys." },
   "track": "next-steps",
   "replays": [
     {

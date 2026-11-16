@@ -356,8 +356,7 @@ export function ItemInfo({ item }: { item: ItemView }) {
         </div>
       )}
       {item.bestOn && item.bestOn.length > 0 && (
-        // The names are written out under the faces, like a unit card's recommended items: a card opened by a tap
-        // or keyboard cannot show the faces' tooltips.
+        // Faces only (owner, 2026-11-16): each face keeps its name for screen readers.
         <section className="mt-2.5">
           <h4 className="m-0 mb-1 text-xs font-normal text-ink-muted">Best on</h4>
           <ul className="m-0 flex list-none gap-1.5 p-0">
@@ -368,9 +367,6 @@ export function ItemInfo({ item }: { item: ItemView }) {
               </li>
             ))}
           </ul>
-          <p aria-hidden="true" className="m-0 mt-1 text-xs text-ink-muted">
-            <Dotted parts={item.bestOn.map((unit) => (unit.build ? `${unit.name} (${BUILD_STAT_WORD[unit.build]})` : unit.name))} />
-          </p>
         </section>
       )}
       {(item.recipe || item.radiantOf || notCraftable || wanted) && (

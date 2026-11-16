@@ -125,7 +125,7 @@ function BlockLabel({ step }: { step: Step }) {
  * line, then "When to play it" (play and skip, owner 2026-11-16: right under
  * the plan), then the carousel and augment priority rows (./PriorityRows).
  * Then the comp: the board ("Positioning": the guided board,
- * components/boards/GuidedBoard, with name tags and its build steps docked
+ * components/boards/GuidedBoard, with its build steps docked
  * under it), the units' items and the traits (TOP_LAYOUT); then "Stage by
  * stage", the board's stage blocks in order (owner 2026-11-16: after the
  * board), each at most two short bullets (one column on narrow cards, two
@@ -206,7 +206,7 @@ export function BoardCard({ board }: { board: BoardDetail }) {
           <h3 id={`${headingId}-positioning`} className={`mb-2 ${LABEL}`}>
             Positioning
           </h3>
-          {/* The centrepiece, guided (name tags and build steps): capped and centred on wide tablets so it stays whole on screen. */}
+          {/* The centrepiece, guided (build steps): capped and centred on wide tablets so it stays whole on screen. */}
           <div className="@2xl:mx-auto @2xl:max-w-[46rem] @5xl:max-w-none">
             <GuidedBoard pieces={board.pieces} guide={board.guide} />
           </div>

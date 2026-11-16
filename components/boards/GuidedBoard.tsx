@@ -12,9 +12,10 @@ import { baseName } from "@/lib/sets/catalog";
 /**
  * A recommended board's positioning, guided (lib/boards/positioning-text builds
  * what it shows): the board with name tags and its Front and Back edges, and,
- * docked under it in the same frame, a "Build it in 3 steps" control (the
- * front line, then the carry and its cover, then the rest, each step's units
- * appearing with the step's one-line reason).
+ * docked under it in the same frame, a "Build it in 3 steps" control (build
+ * the frontline, then position and protect the carries, then the remaining
+ * units: each step shows the units the positioning engine picked for it,
+ * with the step's one-line reason).
  *
  * It opens with every unit shown and the steps as a control: the Boards panel
  * is a reference players come back to for the finished board, so the full

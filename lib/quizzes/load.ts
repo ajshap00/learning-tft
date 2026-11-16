@@ -112,12 +112,14 @@ export function scenarioUnits(s: Pick<AdvancedScenario, "board">, lookup: SetLoo
 /**
  * Where a scenario's units stand: placed by our positioning rules
  * (lib/boards/positioning) from the units, their stars and items, on the
- * scenario's `carrySide` (left when not given). Null when a unit or item is
+ * scenario's `carrySide` (left when not given), with its named `carry` as the
+ * carry when it is on the board. Null when a unit or item is
  * not in the set data (the file's checks report it).
  */
-export function scenarioLayout(s: Pick<AdvancedScenario, "board" | "carrySide">, lookup: SetLookup, catalog: Catalog = getCatalog(lookup)): Layout | null {
+export function scenarioLayout(s: Pick<AdvancedScenario, "board" | "carrySide" | "carry">, lookup: SetLookup, catalog: Catalog = getCatalog(lookup)): Layout | null {
   const units = scenarioUnits(s, lookup, catalog);
-  return units ? generateLayout(units, { ...(s.carrySide ? { side: s.carrySide } : {}) }) : null;
+  // The scenario's named carry leads the layout when it stands on the board holding damage items (lib/boards/positioning `carryIndex`).
+  return units ? generateLayout(units, { ...(s.carrySide ? { side: s.carrySide } : {}), carryId: s.carry ?? null }) : null;
 }
 
 /** The advanced scenarios as kit values, with the units and items they picture. */

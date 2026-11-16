@@ -377,10 +377,9 @@ const CLAIMS: Record<string, (v: Seen, s: LessonScenario) => boolean> = {
     return v.waiting?.cost === 4 && v.waiting.range >= 2 && /Caster/.test(v.waiting.role) && front.length > 0 && front.every((p) => details.units[p.id].range === 1);
   },
   "positioning-r3-strong-side": (v) => {
-    // The carry in one back corner (our positioning rules) and a unit in the other back corner to swap it with.
+    // The carry in one back corner (our positioning rules), so "the back corner on the other side" is a real move.
     const c = v.pieces.find((p) => p.id === v.carry?.id);
-    const other = c && v.pieces.find((p) => p.row === c.row && p.col === 6 - c.col);
-    return !!c && c.row === 3 && (c.col === 0 || c.col === 6) && !!other;
+    return !!c && c.row === 3 && (c.col === 0 || c.col === 6);
   },
 
   // decisions: spend-or-save

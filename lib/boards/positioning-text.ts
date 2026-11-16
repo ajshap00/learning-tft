@@ -1,3 +1,4 @@
+import { BOARD_COLS, BOARD_ROWS } from "@/lib/game/sandbox";
 import { baseName } from "@/lib/sets/catalog";
 import type { BoardPiece } from "./derive";
 import { BUILD_STEPS, diveOf, itemKind, type BuildStepId, type Hex, type Layout, type ReasonCode, type Side } from "./positioning";
@@ -50,43 +51,79 @@ export function unitFacts(piece: Pick<BoardPiece, "unit" | "items">): UnitFacts 
   };
 }
 
-/** The three build steps' titles and their one-line reasons, worded for this board. `sturdyCover`: the carry's cover is sturdy (lib/boards/positioning `Placement.sturdy`). */
-export function stepLines(units: readonly (GuidedUnit & { reason: ReasonCode })[], facts: (index: number) => UnitFacts, sturdyCover = false): GuidedStep[] {
+/** The three build steps' titles, in order (owner, 2026-11-16). */
+export const STEP_TITLES: Record<BuildStepId, string> = {
+  front: "Build the frontline",
+  carry: "Position and protect your carries",
+  rest: "Position the remaining units to maximize the composition",
+};
+
+/** A unit as the step lines read it: its spot, step and role, why the engine put it there, and who it stands beside on purpose. */
+export type LineUnit = GuidedUnit & { reason: ReasonCode; neighbor: string | null; unitId: string };
+
+const listNames = (names: string[]) => (names.length <= 1 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`);
+
+/**
+ * The three build steps' titles and their one-line reasons, worded for this board from the units the
+ * layout actually picked for each step (lib/boards/positioning). `sturdyCover`: the carry's cover is sturdy
+ * (lib/boards/positioning `Placement.sturdy`).
+ */
+export function stepLines(units: readonly LineUnit[], facts: (index: number) => UnitFacts, sturdyCover = false): GuidedStep[] {
+  const name = (u: LineUnit) => facts(u.piece).name;
   const front = units.filter((u) => u.step === "front");
   const carry = units.find((u) => u.role === "carry");
-  const carryName = carry ? facts(carry.piece).name : null;
-  const cover = units.find((u) => u.reason === "PROTECT_CARRY");
+  const carryName = carry ? name(carry) : null;
   const tank = units.find((u) => u.role === "tank");
   const tankFacts = tank ? facts(tank.piece) : null;
+  const beside = carry ? units.find((u) => u.neighbor === carry.unitId && u.step === "carry" && u !== carry) : undefined;
+  const seconds = units.filter((u) => u.reason === "SECOND_CARRY" && u !== beside);
   const dive = carry && (carry.reason === "ASSASSIN_BY_ABILITY" || carry.reason === "DIVER_BY_ABILITY") ? diveOf(facts(carry.piece).ability) : null;
-  const carryLine = !carry
-    ? // No damage carry: when the main tank holds the items (the Items list marks it "Tank"), say so rather than "no carry".
+
+  const frontLine =
+    front.length === 0
+      ? "No unit here is built to tank, so the fighters just behind take the first hits."
+      : front.length === 1
+        ? `${name(front[0])} is the only unit built to take hits, so it holds the front alone and the fighters stay close behind it.`
+        : `${front.length > 3 && tank && front.includes(tank) ? `${name(tank)} leads a front row of ${front.length} units, standing in front of your carry's side` : `${listNames(front.map(name))} form one front row${tank && front.includes(tank) ? `, with ${name(tank)} in front of your carry's side` : ""}`}, so they take the first hits${
+            front.some((u) => u.reason === "FRONT_FIGHTER") ? ". Fighters join the line because the board is short on tanks" : ""
+          }.`;
+
+  let carryLine: string;
+  if (!carry) {
+    // No damage carry: when the main tank holds the items (the Items list marks it "Tank"), say so rather than "no carry".
+    carryLine =
       tankFacts && tankFacts.damageItems + tankFacts.defensiveItems > 0
-      ? `${tankFacts.name} holds this board's items as its main tank, so it stays in front while the rest of the team deals the damage.`
-      : "No unit on this board holds damage items, so there is no carry to hide."
-    : dive === "rush"
-      ? `${carryName}'s ability charges into a group, so it starts in the second row, close to the fight.`
-      : dive === "leap"
-        ? `${carryName}'s ability leaps onto a far or weak enemy, so it starts in the second row, ready to jump.`
-        : carry.reason === "SECOND_MELEE_CARRY"
-          ? `${carryName} fights up close, so it starts in the second row, right behind your front line.`
-          : cover
-            ? `${carryName} holds the damage items, so it goes in a back corner with ${sturdyCover ? "a sturdy unit" : "a teammate"} beside it.`
-            : `${carryName} holds the damage items, so it goes in a back corner, as far from the enemy as it can get.`;
+        ? `${tankFacts.name} holds this board's items as its main tank, so it stays in front while the rest of the team deals the damage.`
+        : "No unit on this board holds damage items, so there is no carry to hide.";
+  } else if (dive === "rush") carryLine = `${carryName}'s ability charges into a group, so it starts in the second row, close to the fight.`;
+  else if (dive === "leap") carryLine = `${carryName}'s ability leaps onto a far or weak enemy, so it starts on the edge of your board, ready to jump.`;
+  else if (carry.reason === "SECOND_MELEE_CARRY") {
+    const byTank = tank && carry.neighbor === tank.unitId ? name(tank) : null;
+    carryLine = `${carryName} fights up close, so it starts in the second row, right behind ${byTank ?? "your front line"}.`;
+  } else {
+    const h = carry.hexes[0];
+    const spot = h.col === 0 || h.col === BOARD_COLS - 1 ? (h.row === BOARD_ROWS - 1 ? "a back corner" : "the edge of your back rows") : "the back row, a step in from the edge";
+    const with_ = !beside
+      ? ", as far from the enemy as it can get"
+      : beside.reason === "SECOND_CARRY"
+        ? `, with ${name(beside)} beside it as a second damage dealer behind the same front line`
+        : beside.reason === "SUPPORT_NEAR_CARRY"
+          ? `, with ${name(beside)} beside it so its help reaches the carry`
+          : `, with ${sturdyCover ? `${name(beside)}, a sturdy unit,` : name(beside)} beside it`;
+    carryLine = `${carryName} holds the damage items, so it goes in ${spot}${with_}.`;
+  }
+  if (seconds.length > 0) carryLine += ` ${listNames(seconds.map(name))} also ${seconds.length === 1 ? "deals" : "deal"} damage, so ${seconds.length === 1 ? "it stands" : "they stand"} where ${seconds.length === 1 ? "it" : "they"} can hit early.`;
+
+  const extras = [
+    units.some((u) => u.reason === "BACK_FAR_CORNER") ? "one in the far corner so a single attack can't reach them all" : null,
+    units.some((u) => u.reason === "POSITION_EFFECT") ? "units whose trait or item helps their neighbors stand where the most allies gain from it" : null,
+  ].filter((x): x is string => x !== null);
+  const restLine = `Everyone else goes where they help most: fighters close behind the front line, ranged units spread out in the back${extras.length > 0 ? `, ${extras.join(", and ")}` : ""}.`;
+
   return [
-    {
-      id: "front",
-      title: "Set your front line",
-      line: front.length > 0 ? "Tanks and sturdy units go in front, so they take the first hits." : "No unit here is built to tank, so the fighters take the first hits.",
-    },
-    { id: "carry", title: "Protect your carry", line: carryLine },
-    {
-      id: "rest",
-      title: "Fill the rest",
-      line: units.some((u) => u.reason === "BACK_FAR_CORNER")
-        ? "Everyone else goes where their job wants them: fighters close behind the tanks, ranged units in the back, with one in the far corner so a single attack can't reach them all."
-        : "Everyone else goes where their job wants them: fighters close behind the tanks, ranged units in the back.",
-    },
+    { id: "front", title: STEP_TITLES.front, line: frontLine },
+    { id: "carry", title: STEP_TITLES.carry, line: carryLine },
+    { id: "rest", title: STEP_TITLES.rest, line: restLine },
   ];
 }
 
@@ -115,9 +152,11 @@ export function guidedLayout(board: { pieces: readonly Pick<BoardPiece, "unit" |
   const rest = layout.placements.filter((p) => !used.has(p.index));
   const placed = [...ordered, ...rest].map((p) => ({
     piece: p.index,
+    unitId: p.unitId,
     hexes: p.hexes,
     step: p.step,
     reason: p.reason,
+    neighbor: p.neighbor,
     role: p.index === carry ? ("carry" as const) : p.index === tank ? ("tank" as const) : null,
   }));
   return {

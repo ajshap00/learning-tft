@@ -51,25 +51,28 @@ describe("build steps", () => {
 
   it("lists units in build order with the three steps worded for the board", () => {
     const { guide } = board(specs);
-    expect(guide.units.map((u) => u.step)).toEqual(["front", "carry", "carry", "rest", "rest"]);
-    expect(guide.steps.map((s) => s.title)).toEqual(["Set your front line", "Protect your carry", "Fill the rest"]);
-    expect(guide.steps[1].line).toBe("Archie holds the damage items, so it goes in a back corner with a sturdy unit beside it.");
-    expect(guide.steps[2].line).toBe("Everyone else goes where their job wants them: fighters close behind the tanks, ranged units in the back.");
+    expect(guide.units.map((u) => u.step)).toEqual(["front", "front", "carry", "carry", "rest"]);
+    expect(guide.steps.map((s) => s.title)).toEqual(["Build the frontline", "Position and protect your carries", "Position the remaining units to maximize the composition"]);
+    expect(guide.steps[0].line).toBe("Rocky and Brawly form one front row, with Rocky in front of your carry's side, so they take the first hits. Fighters join the line because the board is short on tanks.");
+    expect(guide.steps[1].line).toBe("Archie holds the damage items, so it goes in a back corner, with Sturdo, a sturdy unit, beside it.");
+    expect(guide.steps[2].line).toMatch(/^Everyone else goes where they help most: fighters close behind the front line, ranged units spread out in the back/);
   });
 
-  it("mentions the far corner when a back-line unit takes it", () => {
-    const { layout, guide } = board([...specs, { id: "g", name: "Gunny", job: "marksman", ranged: true, cost: 2, items: [DAMAGE] }]);
-    expect(layout.placements.find((p) => p.unitId === "m")!.reason).toBe("BACK_FAR_CORNER");
+  it("names a secondary carry beside the carry, and the far corner when a back-line unit takes it", () => {
+    const { layout, guide } = board([...specs, { id: "g", name: "Gunny", job: "marksman", ranged: true, cost: 2, items: [DAMAGE, DAMAGE] }]);
+    expect(layout.placements.find((p) => p.unitId === "g")!.reason).toBe("SECOND_CARRY");
+    expect(guide.steps[1].line).toBe("Archie holds the damage items, so it goes in a back corner, with Gunny beside it as a second damage dealer behind the same front line.");
     expect(guide.steps[2].line).toMatch(/one in the far corner so a single attack can't reach them all\.$/);
   });
 
-  it("never calls a cover sturdy unless it is a tank, a fighter or holds defensive items", () => {
+  it("never calls a cover sturdy unless it holds defensive items, and leaves a carry alone rather than give it a neighbor with no purpose", () => {
     const { guide } = board([
       { id: "t", name: "Rocky", job: "tank", cost: 4, items: [DEFENSE] },
       { id: "a", name: "Archie", job: "marksman", ranged: true, cost: 4, items: [DAMAGE, DAMAGE, DAMAGE] },
       { id: "m", name: "Magda", job: "caster", ranged: true, cost: 2 },
     ]);
-    expect(guide.steps[1].line).toBe("Archie holds the damage items, so it goes in a back corner with a teammate beside it.");
+    expect(guide.steps[1].line).toBe("Archie holds the damage items, so it goes in a back corner, as far from the enemy as it can get.");
+    expect(guide.steps[1].line).not.toMatch(/sturd/i);
     expect(Object.keys(guide).sort()).toEqual(["side", "steps", "units"]);
     for (const u of guide.units) expect(Object.keys(u).sort()).toEqual(["hexes", "piece", "role", "step"]);
   });
@@ -79,7 +82,7 @@ describe("build steps", () => {
       { id: "t", name: "Rocky", job: "tank", cost: 4, items: [DEFENSE] },
       { id: "x", name: "Leapy", job: "assassin", cost: 4, items: [DAMAGE, DAMAGE, DAMAGE], ability: "Leap to the farthest enemy and strike." },
     ]).guide;
-    expect(leap.steps[1].line).toBe("Leapy's ability leaps onto a far or weak enemy, so it starts in the second row, ready to jump.");
+    expect(leap.steps[1].line).toBe("Leapy's ability leaps onto a far or weak enemy, so it starts on the edge of your board, ready to jump.");
     const tankHolds = board([
       { id: "t", name: "Rocky", job: "tank", cost: 4, items: [DEFENSE, DEFENSE] },
       { id: "m", name: "Magda", job: "caster", ranged: true },
@@ -92,7 +95,7 @@ describe("build steps", () => {
       { id: "t", name: "Rocky", job: "tank", cost: 4, items: [DEFENSE] },
       { id: "c", name: "Slasher", job: "fighter", cost: 4, items: [DAMAGE, DAMAGE] },
     ]).guide;
-    expect(melee.steps[1].line).toBe("Slasher fights up close, so it starts in the second row, right behind your front line.");
+    expect(melee.steps[1].line).toBe("Slasher fights up close, so it starts in the second row, right behind Rocky.");
     const none = board([
       { id: "t", name: "Rocky", job: "tank" },
       { id: "m", name: "Magda", job: "caster", ranged: true },
@@ -119,7 +122,7 @@ describe("every shown board's lines", () => {
         expect(s.line.length, b.id).toBeGreaterThan(0);
         expect(s.line, b.id).not.toMatch(/undefined|null|NaN|[A-Z]{2,}_[A-Z]/);
       }
-      // "Sturdy" only for a cover that is (a tank, a fighter or a unit holding defensive items).
+      // "Sturdy" only for a cover that holds defensive items.
       const cover = b.layout.placements.find((p) => p.reason === "PROTECT_CARRY");
       if (cover && !cover.sturdy) expect(guide.steps[1].line, b.id).not.toMatch(/sturd/i);
     }

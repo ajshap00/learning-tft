@@ -50,6 +50,7 @@ In order of weight:
   - health is getting low, or
   - the plan's window is ending with the carry still 1-star (late stage 3 for a 2-cost board).
 - **Leaving the level:** level again once the 3-stars are done or you settle for the 2-star (a 3-cost board usually settles in stage 5 and levels to 8 then), or on the plan's own rounds (`data/levelling.json` `reroll` rows, e.g. a 2-cost board levels to 7 near 4-5 and 8 near 5-2). Sooner if health gets low.
+- **Two reroll levels:** a board that 3-stars both 1-cost and 2-cost units can split its rolls: slow roll at level 5 for the 1-cost 3-stars it fields, then level to 6 once they are done (usually early stage 4) and slow roll there for the rest, mostly 2-costs. That second slow roll follows the same rules: gold above 50 only, roll down if health gets low.
 - **The window comes first:** on a reroll board, the plan's window (late stage 3 for a 2-cost board) comes before the 4-1 loss-streak timing in rule 5.
 - **Switching plans:** if the carry is badly contested early, move to another plan that shares your units rather than forcing the 3-star.
 

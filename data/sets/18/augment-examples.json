@@ -500,7 +500,7 @@
       "quiz": {
         "offer": ["DA_TradeSectorPlus", "DA_CelestialBlessingII", "DA_18_LunarTraitAugment"],
         "best": "DA_18_LunarTraitAugment",
-        "situation": "It's 3-2, and the units shown below are part of your planned final board. Its two Lunar units are marked, and Leona, Kayle and Sejuani are Solar.",
+        "situation": "It's 3-2, and the units shown below are part of your planned final board. The two Lunar units shown are marked, and Leona, Kayle and Sejuani are Solar.",
         "objective": "trait",
         "board": {"units": ["DA_18_Diana", "DA_18_Aphelios", "DA_18_Leona", "DA_18_Kayle", "DA_18_Sejuani"], "marked": ["DA_18_Diana", "DA_18_Aphelios"], "traits": ["DA_18_Lunar", "DA_18_Solar"]},
         "notes": {
@@ -556,7 +556,7 @@
       "offers": {
         "economy": [
           { "id": "DA_RollingForDays", "why": "Two pairs are waiting for a third copy, and ten free rerolls are ten looks for them." },
-          { "id": "DA_CognitiveTaxPlus", "why": "12 gold and 3 XP help a little, but XP pulls you up from level 6. Free rerolls look for your third copies directly." }
+          { "id": "DA_CognitiveTaxPlus", "why": "12 gold and 3 XP help a little, but XP does nothing for a board rolling at level 6. Free rerolls look for your third copies directly." }
         ],
         "fight": [
           { "id": "DA_CelestialBlessingI", "why": "Healing helps, but with two pairs waiting, rerolls add strength sooner." },
@@ -725,7 +725,7 @@
       "offers": {
         "economy": [
           { "id": "DA_ExplosiveGrowth", "why": "Your plan is level 8 for a new board, and 7 XP now and for three more rounds gets you there sooner." },
-          { "id": "DA_TradeSectorPlus", "why": "Gold and rerolls help, but your plan moves you up levels, and XP gets you there faster." }
+          { "id": "DA_TradeSectorPlus", "why": "Gold now and a free reroll every round help you find upgrades on the way to level 8, so it suits a board that's only for now." }
         ],
         "fight": [
           { "id": "DA_18_BigGrabBag", "why": "Components will move to your Morgana board, so it's a fair pick. Your board already wins, so the move matters more." },

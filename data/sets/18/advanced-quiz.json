@@ -277,7 +277,7 @@
       ],
       "carry": "DA_18_Cassiopeia",
       "prompt": "Your carry, {{unit:DA_18_Cassiopeia}}, is a 2-star Magic Caster holding {{item:DA_ArchangelsStaff}}. Which item do you work toward next?",
-      "context": "Round 4-1. {{unit:DA_18_Cassiopeia}} casts from the back row, behind six front-line units, so enemies rarely reach it.",
+      "context": "Round 4-1. {{unit:DA_18_Cassiopeia}} casts from the back row, behind your front line, so enemies rarely reach it.",
       "options": [
         { "id": "gunblade", "itemId": "DA_HextechGunblade", "note": "Ability power for every cast, a little mana, and healing: it heals {{unit:DA_18_Cassiopeia}} from its own damage and heals your weakest ally too." },
         { "id": "deathblade", "itemId": "DA_Deathblade", "note": "{{item:DA_Deathblade}} gives attack damage, and {{unit:DA_18_Cassiopeia}} deals magic damage, so most of it goes unused." },

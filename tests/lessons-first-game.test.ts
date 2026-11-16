@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import rules from "@/data/rules.json";
 import { endRoundReply, guarded, interestFor, practicePlan, type Moment, type PracticePlan } from "@/content/lessons/practice";
 import { framePractice, healthAt, nextRound, stageForLevel } from "@/lib/game/practice-frame";
-import { lossDamage, stageBaseDamage } from "@/lib/game/player-damage";
+import { fightRoundsBefore, healthProblem, healthRange, stageBaseDamage } from "@/lib/game/player-damage";
 import { allPieces, buy, buyXp, createSandbox, giveItem, move, reroll, seededRng, type Place, type SandboxState } from "@/lib/game/sandbox";
 import { getLevelling } from "@/lib/levelling";
 import { getLessons } from "@/lib/lessons";
@@ -127,13 +127,18 @@ describe("lesson 9: one game in six moments", () => {
     expect(r.notQuite).toContain(`costs ${stageBaseDamage(3)} health`);
   });
 
-  it("moment 3's twist on low health: holding is the weaker move, spending for an upgrade is right", () => {
+  it("moment 3's twist after a losing streak: holding is the weaker move, spending for an upgrade is right", () => {
     const p = moment("save-or-spend").variants[1];
-    expect(moment("save-or-spend").twist?.[0]).toBe("Same moment on low health");
+    expect(moment("save-or-spend").twist?.[0]).toBe("Same moment after a losing streak");
     const s0 = start(p);
     const framed = framePractice(screen, s0.level, p.frame);
     const you = framed.players.find((x) => x.you)!;
-    expect(you.health).toBe(lossDamage(3, 3) * 3);
+    // Worked out from the lowest health the damage rules allow by then (this stage's fights lost), kept clear of it, and
+    // lower than every made-up player's row.
+    const lostThisStage = "L".repeat(fightRoundsBefore(framed.stage).filter((f) => f.stage === 3).length);
+    expect(you.health).toBeGreaterThan(healthRange(framed.stage, lostThisStage).min);
+    expect(healthProblem(framed.stage, you.health, lostThisStage)).toBeNull();
+    expect(framed.players.filter((x) => !x.you).every((x) => x.health > you.health)).toBe(true);
     expect(framed.streakKind).toBe("loss");
     expect(reply(p, s0, s0).notQuite).toMatch(/knock you out/);
     // The fixed rerolls show copies of the cheapest unit on the board, so two rerolls and two buys make a 2-star in every set.
@@ -225,7 +230,7 @@ describe("lesson 9: one game in six moments", () => {
     expect(reply(p, front, s0).notQuite).toBeNull();
     // Carry in the back on the marked side: answered with the side.
     const wrongSide = move(move(s0, placeOf(s0, tank.id), free(s0, 1, far)), placeOf(s0, carry.id), { at: "board", row: 2, col: near[0] });
-    expect(reply(p, wrongSide, s0).notQuite).toMatch(/same side as their strongest units/);
+    expect(reply(p, wrongSide, s0).notQuite).toMatch(/side their strongest units will attack/);
     // Tank in front but on the marked side, carry far back: nothing guards it.
     const apart0 = move(s0, placeOf(s0, carry.id), free(s0, 3, far));
     const apart = move(apart0, placeOf(apart0, tank.id), { at: "board", row: 1, col: 3 });
@@ -276,8 +281,13 @@ describe("the practice round's frame from its own moment", () => {
     expect(low.streakKind).toBe("loss");
     expect(low.rounds.filter((r) => r.result === "lost").length).toBe(low.winStreak);
     for (const p of low.players.filter((x) => !x.you)) expect(p.level).toBeLessThanOrEqual(rules.maxLevel);
-    expect(healthAt(50, 1)).toBe(rules.startingHealth);
-    expect(healthAt(50, 4)).toBe(50);
+    // Health scales by round: nobody has lost any before the first player fight, the picture's own round keeps its health.
+    expect(healthAt(50, "2-1", screen.stage)).toBe(rules.startingHealth);
+    expect(healthAt(50, screen.stage, screen.stage)).toBe(50);
+    // Fights shown won cost your row nothing: at 2-2 after a won 2-1 you still have every point.
+    const won = framePractice(screen, 3, { stage: "2-2" });
+    expect(won.players.find((p) => p.you)!.health).toBe(rules.startingHealth);
+    for (const p of won.players) expect(healthProblem("2-2", p.health, p.you ? "W" : ""), p.name).toBeNull();
   });
 
   it("gives every lesson's Try it a stage that fits its own level", () => {

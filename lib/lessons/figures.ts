@@ -40,7 +40,7 @@ export const FIGURE_CHOICES = {
   shop: { show: ["row", "buttons", "upgrade"] },
   trait: { show: ["members", "bench", "ladder"] },
   recipe: { item: ["carry", "tank", "opening", "emblem", "special"] },
-  items: { show: ["stacked", "spread", "carry", "tank", "holder"] },
+  items: { show: ["stacked", "spread", "carry", "tank", "holder", "components"] },
   board: {
     step: ["early", "mid", "final"],
     highlight: ["none", "front", "back", "carry", "tank", "weak-side", "carry-and-tank", "melee-carry"],

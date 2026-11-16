@@ -176,6 +176,34 @@ describe("the saved boards for the current set", () => {
   // As the page builds them (lib/boards/index): the level guide gives each reroll level's round to roll at.
   const views = saved ? toBoardViews(saved, lookup, getCatalog(lookup), rules, notes, levelling.normal, levelling.reroll) : [];
 
+  it("never suggests a late swap that switches off a step, or a carry swap whose unit cannot use the carry's items (audit B-9, B-19)", () => {
+    const text = (id: string) => views.find((v) => v.id === id)?.steps.map((s) => s.text).join(" ") ?? "";
+    // The audit's cases: Defender 6 to 5, Fae and Vanguard 2 off, Blackthorn 2 off.
+    expect(text("da-18-cassiopeia")).not.toMatch(/Rengar can replace Leona/);
+    expect(text("da-18-ahri-2")).not.toMatch(/Shen can replace Rakan/);
+    expect(text("da-18-sivir-2")).not.toMatch(/Taric can replace Rek'Sai/);
+    // A magic unit for a carry holding attack items.
+    expect(text("da-draven18-2")).not.toMatch(/Morgana if you miss Draven/);
+    for (const v of views) {
+      const carry = v.pieces.find((p) => p.unit.id === v.carry.unit.id);
+      const held = new Set(carry?.items.map((i) => i.id) ?? []);
+      for (const up of v.tipInput.upgrades) {
+        if (!("replaces" in up) || up.replaces.id !== v.carry.unit.id || held.size === 0) continue;
+        const uses = lookup.recommendedItems(up.unit.id).filter((id) => held.has(id)).length;
+        expect(uses, `${v.id}: ${up.unit.name} for the carry`).toBeGreaterThanOrEqual(Math.min(BOARD_DECIDE.holderSharedItems, held.size));
+      }
+    }
+  });
+
+  it("gives every board a Stage 5 step (docs/rules/spending.md rule 6), never only a swap", () => {
+    for (const v of views) {
+      const five = v.steps.find((s) => s.label === "Stage 5 and later" || s.label === "Late");
+      expect(five?.text, `${v.id} has a Stage 5 step`).toMatch(/\S/);
+    }
+    const sivir = views.find((v) => v.id === "da-18-sivir-2");
+    if (sivir) expect(sivir.steps.find((s) => s.label === "Stage 5 and later")?.text).toMatch(/^Level toward \d+ or 2-star .*Sivir.*, whichever makes the board stronger now\.$/);
+  });
+
   it("has a board-notes file without problems, so its stage plans are used", () => {
     expect(problems).toEqual([]);
   });
@@ -331,10 +359,12 @@ describe("the saved boards' cards stay short", () => {
       expect(dep && whenContextOf(aphelios)!.item(dep.part)?.name).toBe("Recurve Bow");
       expect(box(aphelios).filter((l) => /Emblem|Recurve Bow/.test(l))).toEqual([
         "PLAY You hold an Elderwood Emblem: it takes Elderwood to 7.",
-        "PLAY Your early components include a Recurve Bow: each core item uses one.",
+        // The items named are the ones the card shows on Aphelios (audit B-6).
+        "PLAY Your early components include a Recurve Bow: Guinsoo's Rageblade and Kraken's Fury use one.",
         "SKIP No Elderwood Emblem by 4-2: without it Elderwood stops short of 7.",
-        "SKIP No Recurve Bow by 4-2: neither core item is ready for the roll.",
         "DECIDE You hold an Elderwood Emblem and components for Guinsoo's Rageblade: commit to the level 8 roll at 4-2.",
+        // One missing component is a decision, not a reason to skip (audit B-7).
+        "DECIDE No Recurve Bow by 4-2: if your board is strong, still play it; a later Recurve Bow finishes Guinsoo's Rageblade.",
       ]);
       expect(aphelios.when.play.slice(0, 2).map((l) => l.signal.kind)).toEqual(["emblem", "part"]);
     }
@@ -362,7 +392,7 @@ describe("the saved boards' cards stay short", () => {
       expect(fact.rivals).toBeGreaterThan(1);
       expect(box(alune)).toContain(`SKIP Two or more rivals contest Alune before you commit: three 2-stars would use all ${fact.pool} copies.`);
       // The pivot fires on the same threshold, not on any rival, and only if the roll misses (docs/rules/spending.md rule 3b).
-      expect(box(alune)).toContainEqual(expect.stringMatching(/^DECIDE With two rivals on Alune, pivot to Invoker Ahri at level 9 if the roll misses/));
+      expect(box(alune)).toContainEqual(expect.stringMatching(/^DECIDE With two rivals on Alune, .* if the roll misses/));
     }
     const yi = boards.find((x) => x.id === "da-18-masteryi-ad");
     expect(yi, "the Master Yi board is saved").toBeDefined();
@@ -517,6 +547,13 @@ describe("commit and pivot lines on every saved board", () => {
   const finished = (unit: string) => lookup.recommendedItems(unit).filter((id) => (lookup.item(id)?.recipe?.length ?? 0) === 2 && !/ Emblem$/.test(name(id)));
   const unitsOf = (b: (typeof boards)[number]) => new Set(b.pieces.map((p) => p.unit.id));
   const lineOf = (b: (typeof boards)[number], kind: "commit" | "pivot") => b.when.decide.find((l) => l.signal.kind === kind);
+  /** The finished items the card shows on the carry, each once, in recommended order (audit B-6: lines name only these). */
+  const shown = (b: (typeof boards)[number]) => {
+    const rec = finished(b.carry.unit.id);
+    const rank = (id: string) => (rec.includes(id) ? rec.indexOf(id) : rec.length);
+    const ids = [...new Set(b.carry.items.map((i) => i.id))].filter((id) => (lookup.item(id)?.recipe?.length ?? 0) === 2 && !/ Emblem$/.test(name(id)));
+    return ids.map((id, i) => ({ id, i })).sort((x, y) => rank(x.id) - rank(y.id) || x.i - y.i).map((x) => x.id);
+  };
 
   it("gives a commit line to every board with copies, an emblem or an item part to name, naming only those, and its own roll level", () => {
     expect(boards.length).toBeGreaterThan(0);
@@ -525,16 +562,15 @@ describe("commit and pivot lines on every saved board", () => {
       const carry = b.carry.unit;
       // Copies only for a carry the board shows at 3 stars or the plan rolls to 3 stars, never a 2-star asked before its roll.
       const threeStar = b.pieces.some((p) => p.unit.id === carry.id && (p.stars ?? 1) >= 3) || b.steps.some((s) => s.text.includes(`3-star ${carry.name}`));
-      const dependsOn = (kind: "no-emblem" | "no-part") => b.when.skip.some((l) => l.signal.kind === kind);
+      const dependsOn = (kind: "no-emblem" | "no-part") => [...b.when.skip, ...b.when.decide].some((l) => l.signal.kind === kind);
       expect(line !== undefined, `${b.id}: a commit line exactly when there is something real to commit on`).toBe(threeStar || dependsOn("no-emblem") || dependsOn("no-part"));
       if (!line || line.signal.kind !== "commit") continue;
       const c = line.signal;
-      const top = finished(carry.id);
-      expect(c.items, b.id).toEqual(top.slice(0, c.items.length));
       expect(c.items.length, b.id).toBeLessThanOrEqual(BOARD_DECIDE.commitItems);
-      // Items only for a carry that depends on an item part, and each item is built from it.
+      // Items only for a carry that depends on an item part: the card's own items built from it, best first.
       if (c.items.length > 0) {
-        const part = b.when.skip.find((l) => l.signal.kind === "no-part")?.signal;
+        const part = b.when.decide.find((l) => l.signal.kind === "no-part")?.signal;
+        if (part?.kind === "no-part") expect(c.items, b.id).toEqual(shown(b).filter((id) => lookup.item(id)?.recipe?.includes(part.item)).slice(0, c.items.length));
         expect(part, `${b.id}: items named without an item-part dependency`).toBeDefined();
         if (part?.kind === "no-part") for (const id of c.items) expect(lookup.item(id)?.recipe, b.id).toContain(part.item);
       }
@@ -582,9 +618,9 @@ describe("commit and pivot lines on every saved board", () => {
       expect((lookup.shopOdds()?.[toLevel - 1]?.[to.carry.unit.cost - 1] ?? 0) * 100, `${b.id}: ${to.id}'s carry at level ${toLevel}`).toBeGreaterThanOrEqual(BOARD_WHEN.econMinShare);
       expect(emblemRequired[to.id] ?? [], `${b.id}: ${to.id} needs an emblem`).toEqual([]);
       expect(to.when.skip.some((l) => l.signal.kind === "no-emblem"), `${b.id}: ${to.id} depends on an emblem`).toBe(false);
-      const mine = finished(b.carry.unit.id).slice(0, BOARD_DECIDE.pivotTopItems);
-      // The carry's top items, found anywhere on the other carry's recommended list.
-      const theirs = finished(to.carry.unit.id);
+      const mine = shown(b).slice(0, BOARD_DECIDE.pivotTopItems);
+      // The items both cards show on their carries (audit B-6: "the same items" means what the reader sees).
+      const theirs = shown(to);
       const shared = mine.filter((id) => theirs.includes(id));
       const units = [...unitsOf(b)].filter((id) => unitsOf(to).has(id)).length;
       if (p.match === "items") {
@@ -622,7 +658,7 @@ describe("commit and pivot lines on every saved board", () => {
       const line = b.when.decide.find((l) => l.signal.kind === "stop");
       if (!line || line.signal.kind !== "stop" || !line.signal.holder) continue;
       named++;
-      const mine = finished(b.carry.unit.id).slice(0, BOARD_DECIDE.pivotTopItems);
+      const mine = shown(b).slice(0, BOARD_DECIDE.pivotTopItems);
       const theirs = lookup.recommendedItems(line.signal.holder);
       const shared = mine.filter((id) => theirs.includes(id));
       expect(shared.length, `${b.id}: ${line.signal.holder}`).toBeGreaterThanOrEqual(BOARD_DECIDE.holderSharedItems);

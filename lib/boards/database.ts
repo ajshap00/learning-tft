@@ -12,7 +12,9 @@ import { getRecommendedBoards } from "./index";
 import { requirementsOf, shownEmblemNeed } from "./requirements";
 import { isRated, ratedBoards, type RatedStrength } from "./strength";
 import { STRENGTH_ORDER } from "./tiers";
+import levelling from "@/data/levelling.json";
 import { styleGroup } from "./styles";
+import { bigRollLevel } from "./tips";
 
 /**
  * The meta database for the Boards page: data/sets/<set>/meta-comps.json
@@ -102,6 +104,8 @@ export function toMasterRecords(file: MetaCompsFile, lookup: SetLookup, boards: 
       styleGroup(
         comp.style?.family === "fast" ? { raw: "", kind: "fast-level", level: comp.style.level } : comp.style?.family === "reroll" ? { raw: "", kind: "reroll", carryCost: carry.cost } : null,
         comp.style?.family === "reroll" ? (comp.style.level ?? null) : null,
+        // A comp with no card has no plan: its carry's big roll level (a 5-cost carry rolls at 9) names it, as a card's plan would.
+        comp.style?.family === "fast" ? (bigRollLevel({ shopOdds: lookup.shopOdds() }, carry.cost, levelling.normal.map((r) => r.level)) ?? undefined) : undefined,
       );
     return { c, comp, view, carry, traits, style };
   });

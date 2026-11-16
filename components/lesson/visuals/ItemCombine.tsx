@@ -6,7 +6,8 @@ import { ItemIcon } from "@/components/game/ItemIcon";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
 import rules from "@/data/rules.json";
 import { boardLabel, PICTURE_WHAT, type Build } from "@/lib/lessons/example-boards";
-import type { UnitView } from "@/lib/sets/catalog";
+import { listWords } from "@/lib/format";
+import type { ItemView, UnitView } from "@/lib/sets/catalog";
 import { Scene, Stage, StageButton } from "./Stage";
 
 /**
@@ -19,6 +20,11 @@ import { Scene, Stage, StageButton } from "./Stage";
  * the item from that slot into the carry's next item slot, which lights up.
  * Motion is skipped under reduced motion.
  */
+/** A component with the stats it gives, from set data: "B.F. Sword (attack damage)"; the name alone when the data has none. */
+function gives(part: ItemView): string {
+  return part.statWords?.length ? `${part.name} (${listWords(part.statWords)})` : part.name;
+}
+
 export function ItemCombine({ alt, builds, carry, madeUp = false }: { alt: string; builds: Build[]; carry: UnitView | null; madeUp?: boolean }) {
   const [ready, setReady] = useState(false);
   const [onCarry, setOnCarry] = useState(0);
@@ -55,11 +61,11 @@ export function ItemCombine({ alt, builds, carry, madeUp = false }: { alt: strin
   }
   const [first, second] = build.parts;
 
-  let caption = `${first.name} and ${second.name} are components. Together they make ${build.item.name}, an item ${name} holds on this board.`;
+  let caption = `${gives(first)} and ${gives(second)} are components. Together they make ${build.item.name}, an item ${name} holds on this board.`;
   if (ready) caption = `${build.item.name} is ready. Give it to ${name}, your carry and main damage dealer.`;
   else if (full)
     caption = `${name} is full: ${shown.length} items, the build this board gives it. That is usually stronger than 1 item each on ${shown.length} units.`;
-  else if (onCarry > 0) caption = `${name} holds ${onCarry} of ${slots} items. Combine the next two components: ${first.name} and ${second.name} make ${build.item.name}.`;
+  else if (onCarry > 0) caption = `${name} holds ${onCarry} of ${slots} items. Combine the next two components: ${gives(first)} and ${gives(second)} make ${build.item.name}.`;
 
   function give() {
     flight.current = sceneRef.current?.querySelector<HTMLElement>("[data-finished]")?.getBoundingClientRect() ?? null;

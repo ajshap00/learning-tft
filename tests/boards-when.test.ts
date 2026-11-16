@@ -75,7 +75,8 @@ const ctx = (over: Partial<WhenContext> = {}, input: Partial<TipInput> = {}): Wh
   tipInput: tipInput(input),
   item: (id) => items[id] ?? null,
   trait: (id) => ({ bloom: { name: "Bloom", breakpoints: [3, 5] }, wide: { name: "Wide", breakpoints: [2, 4] } })[id] ?? null,
-  carryItems: ["blade"],
+  // The card shows the carry with both items; item lines name only items the card shows (audit B-6).
+  carryItems: ["blade", "string"],
   // The carry's two most recommended items (the emblem aside) are both built from Bow.
   recommended: ["blade", "bloomBadge", "string"],
   emblems: [],
@@ -126,23 +127,27 @@ const texts = (c: WhenContext, when: BoardWhen = whenSignals(c)) => {
   const box = whenLines(c, when);
   return [...box.play.map((l) => `PLAY ${l.text}`), ...box.skip.map((l) => `SKIP ${l.text}`)];
 };
+const decideTexts = (c: WhenContext) => whenLines(c, whenSignals(c)).decide.map((l) => l.text);
+const checkDecide = (c: WhenContext, play: WhenSignal[], skip: WhenSignal[], decide: WhenSignal[]) => checkWhen(c, whenLines(c, { play, skip, decide }));
 const check = (c: WhenContext, play: WhenSignal[], skip: WhenSignal[]) => checkWhen(c, whenLines(c, { play, skip }));
 
 describe("When to play it: the box from the board's facts", () => {
-  it("a fast board: dependencies first, then the gold for its roll; skip on the missing part, the plan's fallback and the carry's contest", () => {
+  it("a fast board: dependencies first, then the gold for its roll; skip on the plan's fallback and the carry's contest; a missing part is a decision", () => {
     const c = ctx();
     expect(texts(c)).toEqual([
-      "PLAY Your early components include a Bow: each core item uses one.",
+      // The items named are the ones the card shows on the carry (audit B-6).
+      "PLAY Your early components include a Bow: Big Blade and Long Bow use one.",
       "PLAY You hold a Bloom Emblem: on the carry it takes Bloom to 3.",
       // Hold to the interest cap until the roll; the plan then levels to 9 at 5-2.
       "PLAY You can hold 50 gold, the interest cap, until 4-2, then reach level 9 at 5-2.",
-      "SKIP No Bow by 4-2: neither core item is ready for the roll.",
       // The plan's own fallback: no upgrade asked for, only the roll it would otherwise save for.
       "SKIP Low on health at 3-2: play a 4-cost carry instead of saving for the 4-2 roll.",
       // Unit C is a 3-star on the board: one rival already makes it much harder (docs/rules/spending.md rule 3b), so it
       // bears contest worse than the carry, a 4-cost 2-star that bears two rivals (config contestSpare).
       "SKIP Another player contests Unit C: two 3-stars need 18 of 25 copies.",
     ]);
+    // One missing component is no reason to skip (audit B-7): it depends on the board's strength, under Commit or pivot.
+    expect(decideTexts(c)).toContain("No Bow by 4-2: if your board is strong, still play it; a later Bow finishes Big Blade.");
     expect(checkWhen(c, whenLines(c, whenSignals(c)))).toEqual([]);
   });
 
@@ -154,7 +159,7 @@ describe("When to play it: the box from the board's facts", () => {
     expect(contest.parts).toEqual(["Another player ", { term: "contested", text: "contests" }, " Unit C: two 3-stars need 18 of 25 copies."]);
     const pivot = ctx({ pivot: { board: "b", name: "Bloom", items: ["blade", "string"], of: 3, units: 1, match: "items", rerolls: false, level: 8, when: "now" } });
     const lines = whenLines(pivot, whenSignals(pivot));
-    expect(lines.decide[1].parts).toEqual(["With two rivals on Unit E, ", { term: "pivot", text: "pivot" }, " to Bloom at level 8 if the roll misses, keeping two items."]);
+    expect(lines.decide.find((l) => l.signal.kind === "pivot")!.parts).toEqual(["With two rivals on Unit E, ", { term: "pivot", text: "pivot" }, " to Bloom at level 8 if the roll misses, keeping two items."]);
   });
 
   it("a fast board without dependencies: its gold and shop odds, which early units stay, contest judged for a 2-star carry, low health before the roll", () => {
@@ -246,11 +251,11 @@ describe("When to play it: the box from the board's facts", () => {
     const held = ctx({ emblems: [{ item: "badge", holder: "A" }], emblemRequired: ["badge"] }, { board: [{ ...A, traitIds: ["bloom", "wide"], emblemTraitIds: ["wide"] }, C, E, G] });
     expect(texts(held)).toEqual([
       "PLAY You hold a Wide Emblem: on Unit A it takes Wide to 4.",
-      "PLAY Your early components include a Bow: each core item uses one.",
+      "PLAY Your early components include a Bow: Big Blade and Long Bow use one.",
       "PLAY You hold a Bloom Emblem: on the carry it takes Bloom to 3.",
       "SKIP No Wide Emblem by 4-2: without it Wide stops short of 4.",
-      "SKIP No Bow by 4-2: neither core item is ready for the roll.",
       "SKIP Low on health at 3-2: play a 4-cost carry instead of saving for the 4-2 roll.",
+      "SKIP Another player contests Unit C: two 3-stars need 18 of 25 copies.",
     ]);
     expect(checkWhen(held, whenLines(held, whenSignals(held)))).toEqual([]);
     // A board that rolls in stage 3 gives the emblem no round.
@@ -270,11 +275,11 @@ describe("When to play it: the box from the board's facts", () => {
   it("anchors a missing part to the stage 4 board on a level 9 plan, and gives a stage 2 roll no round", () => {
     const stages = fastStages({ "3": [], "4": [{ do: "level", to: 8, at: "4-2" }], "5+": [{ do: "level", to: 9, at: "5-2" }, { do: "roll", level: 9, at: "5-2", for: [{ unit: "G", stars: 1 }] }] });
     const nine = ctx({}, { board: [A, E, G], carryId: "G", style: { raw: "Fast 9", kind: "fast-level", level: 9 }, notes: { pattern: "fast-8-9", stages, holders: [], units: [] } });
-    expect(texts(nine)).toContain("SKIP No Bow by 4-2: neither core item is ready for stage 4.");
+    expect(decideTexts(nine)).toContain("No Bow by 4-2: if your board is strong, still play it; a later Bow finishes Big Blade.");
     expect(checkWhen(nine, whenLines(nine, whenSignals(nine)))).toEqual([]);
     const stage2 = { ...reroll2.notes!, stages: { ...reroll2.notes!.stages, "1-2": [{ do: "level", to: 5, at: "2-5" } as NoteStep, { do: "roll", level: 5, at: "2-5", for: [{ unit: "C", stars: 2 }] } as NoteStep], "3": [] } };
     const early = ctx({}, { ...reroll2, notes: stage2 });
-    expect(texts(early)).toContain("SKIP No Bow: neither core item is ready for the roll.");
+    expect(decideTexts(early)).toContain("No Bow: if your board is strong, still play it; a later Bow finishes Big Blade.");
     expect(checkWhen(early, whenLines(early, whenSignals(early)))).toEqual([]);
   });
 });
@@ -308,6 +313,42 @@ describe("review fixes", () => {
     // With Wide at 2 (steps 2 and 4), one more unit reaches no step: the emblem line goes.
     const noStep = ctx({ strength: "niche", lifts }, { board: [A, C, E] });
     expect(whenSignals(noStep).play.filter((s) => s.kind === "viable" && s.lift === "emblem")).toEqual([]);
+  });
+
+  it("names who holds a team item: the unit holding it in the picture, else the board's unit that uses it best (audit B-19)", () => {
+    const lifts = [{ kind: "item" as const, items: ["plate"], count: 5000, avgPlace: 4.4, base: 4.78 }];
+    const held = ctx({ strength: "niche", lifts, heldItems: [{ item: "blade", holder: "E" }, { item: "plate", holder: "C" }], itemUsers: () => ["A"] });
+    expect(signalText(held, whenSignals(held).play[0])).toBe("A Plate on Unit C: this board works best with one.");
+    expect(checkWhen(held, whenLines(held, whenSignals(held)))).toEqual([]);
+    const best = ctx({ strength: "niche", lifts, itemUsers: () => ["Q", "E", "A"] });
+    // Unit Q is off the board and Unit E is the carry: Unit A is the board's best user.
+    expect(signalText(best, whenSignals(best).play[0])).toBe("A Plate on Unit A: this board works best with one.");
+    expect(checkWhen(best, whenLines(best, whenSignals(best)))).toEqual([]);
+    const wrong = whenLines(best, whenSignals(best));
+    wrong.play[0] = { ...wrong.play[0], signal: { ...wrong.play[0].signal, holder: "C" } as WhenSignal, text: "A Plate on Unit C: this board works best with one." };
+    expect(checkWhen(best, wrong)).toContainEqual(expect.stringMatching(/a team item names who holds it \(A\)/));
+  });
+
+  it("counts a repeated item in a build line (audit B-19)", () => {
+    const c = ctx({ strength: "niche" });
+    expect(signalText(c, { kind: "viable", lift: "build", items: ["blade", "blade", "string"], unit: "E", gain: 0.5 })).toBe(
+      "You can build two Big Blades and a Long Bow: this board works best with them.",
+    );
+  });
+
+  it("names only items the card shows on the carry (audit B-6), and a missing part never rules the board out (audit B-7)", () => {
+    // The card shows only Long Bow: the commit line never names Big Blade, though it is recommended first.
+    const one = ctx({ carryItems: ["string"] });
+    expect(commitSignal(one)).toMatchObject({ items: ["string"] });
+    expect(whenLines(one, whenSignals(one)).play[0].text).toBe("Your early components include a Bow: Long Bow uses one.");
+    // With an item that needs no Bow on the card, the missing-part line says to build it first.
+    const three = ctx({ carryItems: ["blade", "string", "plate"] });
+    expect(decideTexts(three)).toContain("No Bow by 4-2: if your board is strong, play it with Plate first; a later Bow finishes Big Blade.");
+    expect(checkWhen(three, whenLines(three, whenSignals(three)))).toEqual([]);
+    const off = whenLines(three, whenSignals(three));
+    const at = off.decide.findIndex((l) => l.signal.kind === "no-part");
+    off.decide[at] = { ...off.decide[at], text: "No Bow by 4-2: skip the board; a later Bow finishes Big Blade." };
+    expect(checkWhen(three, off)).toContainEqual(expect.stringMatching(/never a reason to skip it alone/));
   });
 
   it("says an early unit a later upgrade replaces stays only into the shown board's level", () => {
@@ -392,14 +433,16 @@ describe("checkWhen", () => {
   it("allows an item line only for the part the carry depends on, and an emblem line only where the data backs it", () => {
     expect(check(c, [{ kind: "part", item: "vest" }], box.skip)).toEqual([expect.stringMatching(/not the part the carry's main items share/)]);
     const flat = ctx({ ...spread });
-    expect(check(flat, [{ kind: "part", item: "bow" }], [{ kind: "no-part", item: "bow" }])).toEqual([expect.stringMatching(/share no part/), expect.stringMatching(/share no part/)]);
+    expect(checkDecide(flat, [{ kind: "part", item: "bow" }], whenSignals(flat).skip, [{ kind: "no-part", item: "bow" }])).toEqual([expect.stringMatching(/share no part/), expect.stringMatching(/share no part/)]);
+    // A missing part is a Commit or pivot line, never a reason to skip (audit B-7).
+    expect(check(c, box.play, [...box.skip, { kind: "no-part", item: "bow", by: "4-2" }])).toContainEqual(expect.stringMatching(/no-part signal in the skip list/));
     expect(check(c, box.play, [{ kind: "no-emblem", item: "bloomBadge", by: "4-2" }])).toEqual([expect.stringMatching(/does not depend on Bloom Emblem/)]);
     expect(check(c, [{ kind: "emblem", item: "odd" }], box.skip)).toEqual([expect.stringMatching(/neither holds up a trait step/)]);
-    expect(check(c, box.play, [{ kind: "no-part", item: "bow", by: "3-2" }])).toEqual([expect.stringMatching(/a missing part's round is 4-2/)]);
+    expect(checkDecide(c, box.play, box.skip, [{ kind: "no-part", item: "bow", by: "3-2" }])).toEqual([expect.stringMatching(/a missing part's round is 4-2/)]);
   });
 
   it("writes only rounds the plan names, and low health only before a roll in stage 4 or later", () => {
-    expect(check(c, box.play, [{ kind: "no-part", item: "bow", by: "2-5" }])).toEqual([expect.stringMatching(/2-5 is not a level, roll or fallback round/), expect.stringMatching(/a missing part's round is 4-2/)]);
+    expect(checkDecide(c, box.play, box.skip, [{ kind: "no-part", item: "bow", by: "2-5" }])).toEqual([expect.stringMatching(/2-5 is not a level, roll or fallback round/), expect.stringMatching(/a missing part's round is 4-2/)]);
     const r = ctx({ ...spread }, reroll2);
     expect(check(r, whenSignals(r).play, [{ kind: "low-health", by: "3-2", level: 6 }])).toEqual([expect.stringMatching(/only before a roll in stage 4 or later/)]);
   });
@@ -422,17 +465,17 @@ describe("checkWhen", () => {
     expect(check(c, [{ kind: "path", units: ["A", "Q"] }], box.skip)).toEqual(expect.arrayContaining([expect.stringMatching(/names Q/)]));
     expect(check(c, [{ kind: "path", units: ["A", "E"] }], box.skip)).toEqual([expect.stringMatching(/not an early unit/)]);
     expect(check(c, box.play, [{ kind: "losing", by: "3-2", then: "other-board" }])).toEqual([expect.stringMatching(/no such fallback/)]);
-    expect(check(c, [{ kind: "losing", by: "3-2", then: "four-cost-board" }], [box.skip[2]])).toEqual([expect.stringMatching(/losing signal in the play list/)]);
+    expect(check(c, [{ kind: "losing", by: "3-2", then: "four-cost-board" }], [box.skip[1]])).toEqual([expect.stringMatching(/losing signal in the play list/)]);
     expect(check(c, [box.play[2], box.play[0]], box.skip)).toEqual([expect.stringMatching(/item and emblem lines come first/)]);
   });
 
   // Owner's brief, 2026-11-14: the heading already says which board it is, and a 2-star carry by 3-2 is not a baseline.
   it("caps the carry's name at once a list", () => {
     const named = whenLines(c, whenSignals(c));
-    named.skip[0] = { ...named.skip[0], text: "No Bow by 4-2: Unit E's core items are not ready for Unit E's roll." };
+    named.skip[0] = { ...named.skip[0], text: "Low on health at 3-2: skip Unit E and Unit E's 4-2 roll." };
     expect(checkWhen(c, named)).toEqual(["skip: names Unit E 2 times, over once"]);
     // A possessive counts too.
-    named.skip[0] = { ...named.skip[0], text: "No Bow by 4-2: neither core item is ready for Unit E or Unit E's roll." };
+    named.skip[0] = { ...named.skip[0], text: "Low on health at 3-2: skip Unit E or Unit E's 4-2 roll." };
     expect(checkWhen(c, named)).toEqual(["skip: names Unit E 2 times, over once"]);
   });
 
@@ -532,7 +575,7 @@ describe("commit and pivot lines", () => {
   it("catches copies asked of a carry not taken to 3 stars, items out of order, the wrong level or round and a commit with nothing in it", () => {
     const c = ctx();
     expect(withDecide(c, [{ kind: "commit", unit: "E", rivals: 2, items: [], level: 8 }])).toEqual([expect.stringMatching(/only of a carry the plan takes to 3 stars/)]);
-    expect(withDecide(c, [{ kind: "commit", items: ["string"], level: 8 }])).toEqual([expect.stringMatching(/not the carry's most recommended/)]);
+    expect(withDecide(c, [{ kind: "commit", items: ["string"], level: 8 }])).toEqual([expect.stringMatching(/not the card's own items built from the part/)]);
     expect(withDecide(c, [{ kind: "commit", items: ["blade"], level: 9 }])).toEqual([expect.stringMatching(/rolls at level 8/)]);
     expect(withDecide(c, [{ kind: "commit", items: ["blade"], at: "2-5" }])).toEqual([expect.stringMatching(/round 2-5 is not a roll round/)]);
     expect(withDecide(c, [{ kind: "commit", items: [] }])).toEqual([expect.stringMatching(/names copies, an emblem or an item/)]);
@@ -562,8 +605,10 @@ describe("commit and pivot lines", () => {
     // One shared item and four shared units: no pivot. Five shared units: a pivot on units.
     const thin = board({ id: "thin", carry: "P", items: ["i1", "x", "y"], units: ["P", "U1", "U2", "U3", "U4"] });
     expect(pivotFact(from, [from, thin])).toBeNull();
-    const wide = board({ id: "wide", carry: "P", items: ["x"], units: ["P", "U1", "U2", "U3", "U4", "U5"] });
+    const wide = board({ id: "wide", carry: "P", items: ["x"], units: ["P", "U1", "U2", "U3", "U4", "U5"], uses: ["x", "i1", "i2"] });
     expect(pivotFact(from, [from, wide])).toMatchObject({ board: "wide", units: 5, match: "units" });
+    // Shared units alone are no pivot when the other carry cannot use the items moving over (another damage type).
+    expect(pivotFact(from, [from, { ...wide, uses: ["x", "i1"] }])).toBeNull();
   });
 
   it("never pivots to a variation, a board with no numbers or a Niche one, the same carry, a board that fields the carry, one that needs an emblem, a reroll board that rolls lower, or from one reroll board to another", () => {
@@ -615,8 +660,9 @@ describe("commit and pivot lines", () => {
     expect(checkWhen(later, whenLines(later, whenSignals(later)))).toEqual([]);
     expect(pivotSignal(ctx())).toBeNull();
     // A pivot for now says what to do: no stop line beside it. A long-term one keeps the stop line for the meantime.
-    expect(whenSignals(two).decide?.map((s) => s.kind)).toEqual(["commit", "pivot"]);
-    expect(whenSignals(later).decide?.map((s) => s.kind)).toEqual(["commit", "stop", "pivot"]);
+    // The missing-part line follows the commit line it answers (audit B-7).
+    expect(whenSignals(two).decide?.map((s) => s.kind)).toEqual(["commit", "no-part", "pivot"]);
+    expect(whenSignals(later).decide?.map((s) => s.kind)).toEqual(["commit", "no-part", "stop", "pivot"]);
   });
 
   it("keeps 'pivot to' and the board when the line runs long, shortening the reason and then dropping it", () => {
@@ -630,7 +676,8 @@ describe("commit and pivot lines", () => {
     // A line that drops "pivot to" is reported.
     const two = pivot("Bloom");
     const box = whenLines(two, whenSignals(two));
-    box.decide[1] = { ...box.decide[1], text: "With two rivals on Unit E, Bloom at level 8 uses Big Blade and Long Bow too." };
+    const at = box.decide.findIndex((l) => l.signal.kind === "pivot");
+    box.decide[at] = { ...box.decide[at], text: "With two rivals on Unit E, Bloom at level 8 uses Big Blade and Long Bow too." };
     expect(checkWhen(two, box)).toContainEqual(expect.stringMatching(/does not say "pivot to Bloom"/));
   });
 

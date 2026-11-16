@@ -19,10 +19,18 @@ export type StyleGroup = {
   note?: string;
 };
 
-/** The group a board belongs to, from its guide style and its saved reroll level. */
-export function styleGroup(style: StyleFacts | null | undefined, rollLevel: number | null | undefined): StyleGroup {
+/**
+ * The group a board belongs to, from its guide style and its saved reroll
+ * level. `fastLevel`: a fast board's actual level (./tips `fastLevelOf`: the
+ * plan's roll for its carry when higher than the source's tag), so a 5-cost
+ * carry saved as "4-Cost Fast 8" groups with the fast 9 boards, as its
+ * panel says. Without it the source's tag decides (what the fetch script's
+ * `styleKey` groups variants by).
+ */
+export function styleGroup(style: StyleFacts | null | undefined, rollLevel: number | null | undefined, fastLevel?: number): StyleGroup {
   const plain = (id: string, name: string): StyleGroup => ({ id, label: name, name });
-  if (style?.kind === "fast-level" && style.level) return plain(`fast-${style.level}`, `Fast ${style.level}`);
+  const level = style?.kind === "fast-level" ? Math.max(style.level ?? 0, fastLevel ?? 0) : 0;
+  if (level) return plain(`fast-${level}`, `Fast ${level}`);
   if (style?.kind === "reroll") {
     const name = rollLevel ? `Level ${rollLevel} reroll` : "Reroll";
     const id = ["reroll", rollLevel, style.carryCost].filter(Boolean).join("-");

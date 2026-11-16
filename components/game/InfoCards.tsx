@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
-import type { ItemRef, ItemView, TraitView, UnitView } from "@/lib/sets/catalog";
+import { formOnlyTraits, formsAddOneTraitEach, type ItemRef, type ItemView, type TraitView, type UnitView } from "@/lib/sets/catalog";
 import type { AbilitySegment, UnitAbility } from "@/lib/sets/lookup";
+import { countWord, listWords, unitCount } from "@/lib/format";
 import { roleName } from "@/lib/sets/roles";
 import { stepTiers, tierAt, TIER_WORD } from "@/lib/sets/tiers";
 import { CardClamp } from "./HoverCard";
@@ -57,10 +58,7 @@ function Dotted({ parts }: { parts: ReactNode[] }) {
  * are not shown. A note on other forms comes last when it applies.
  */
 export function UnitInfo({ unit, items = [] }: { unit: UnitView; items?: ItemView[] }) {
-  const own = new Set(unit.traits.map((t) => t.id));
-  const formTraits = [
-    ...new Map((unit.forms ?? []).flatMap((f) => f.traits).filter((t) => !own.has(t.id)).map((t) => [t.id, t.name])).values(),
-  ];
+  const formTraits = formOnlyTraits(unit).map((t) => t.name);
   const stats = unit.stats;
   const startMana = stats?.startMana ?? null;
   const maxMana = stats?.maxMana ?? unit.mana;
@@ -125,7 +123,13 @@ export function UnitInfo({ unit, items = [] }: { unit: UnitView; items?: ItemVie
           </CardClamp>
         </section>
       )}
-      {formTraits.length > 0 && <p className="m-0 mt-3 text-xs text-ink-muted">Other forms add {formTraits.join(", ")}.</p>}
+      {formTraits.length > 0 && (
+        <p className="m-0 mt-3 text-xs text-ink-muted">
+          {formsAddOneTraitEach(unit)
+            ? `It also comes in ${countWord(formTraits.length)} other forms, each with one more trait: ${listWords(formTraits)}.`
+            : `Other forms add ${listWords(formTraits)}.`}
+        </p>
+      )}
     </div>
   );
 }
@@ -229,12 +233,11 @@ export function TraitInfo({
     if (count !== undefined && count >= n) reached = i;
   });
   const byCost = [...members].sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name));
-  const units = (n: number) => `${n} ${n === 1 ? "unit" : "units"}`;
   let status: string | undefined;
   if (count !== undefined) {
-    if (tier !== "inactive") status = `${units(count)}: ${TIER_WORD[tier]}${nextAt ? ` · next step at ${nextAt}` : ""}`;
-    else if (nextAt) status = `${units(count)}: ${nextAt - count} more ${nextAt - count === 1 ? "switches" : "switch"} it on`;
-    else status = units(count);
+    if (tier !== "inactive") status = `${unitCount(count)}: ${TIER_WORD[tier]}${nextAt ? ` · next step at ${nextAt}` : ""}`;
+    else if (nextAt) status = `${unitCount(count)}: ${nextAt - count} more ${nextAt - count === 1 ? "switches" : "switch"} it on`;
+    else status = unitCount(count);
   }
   return (
     <div>
@@ -255,7 +258,7 @@ export function TraitInfo({
                 <StepHex units={step.units} tier={stepTier} size={20} faded={ahead} />
                 <span className="min-w-0 pt-px">
                   <span className="sr-only">
-                    {step.units} units, {TIER_WORD[stepTier]}
+                    {unitCount(step.units)}, {TIER_WORD[stepTier]}
                     {current ? ", you are here" : ""}:{" "}
                   </span>
                   {step.text}
@@ -292,10 +295,6 @@ const WANTED_BY: Record<string, string> = {
   offensive: "Good on a unit that deals the damage (a carry).",
 };
 
-/** Words joined as a list: "a, b and c". */
-function listWords(words: string[]): string {
-  return words.length <= 1 ? (words[0] ?? "") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
-}
 
 
 /**

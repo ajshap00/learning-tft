@@ -71,17 +71,17 @@
             { "id": "c", "text": "Yes, at the end of stage 1, before stage 2 starts" }
           ],
           "correctOptionId": "a",
-          "explanation": "Stage 1 is the opening encounter and then monster rounds. The first carousel is at 2-{{carouselRound}}, and every later stage has one in round {{carouselRound}}."
+          "explanation": "Stage 1 opens with an encounter in most games, then monster rounds. The first carousel is at 2-{{carouselRound}}, and every later stage has one in round {{carouselRound}}."
         },
         {
-          "question": "When do you buy units and move them around?",
+          "question": "When can you move units on your board?",
           "options": [
-            { "id": "a", "text": "In the planning time at the start of a round" },
-            { "id": "b", "text": "During the fight, while you watch it play out" },
-            { "id": "c", "text": "On carousel rounds and monster rounds" }
+            { "id": "a", "text": "Only in the planning time, before the fight starts" },
+            { "id": "b", "text": "Any time, even while the fight plays out" },
+            { "id": "c", "text": "Only on carousel rounds and monster rounds" }
           ],
           "correctOptionId": "a",
-          "explanation": "Each round starts with a short planning time for buying and moving units. Then the fight plays out by itself, so make your changes before it begins."
+          "explanation": "Each round starts with a short planning time for setting up your board. Once the fight starts, your board is locked until it ends. You can still buy, sell, reroll and buy experience during the fight, and move units on your bench."
         }
       ],
       "figures": {
@@ -230,7 +230,7 @@
             { "id": "c", "text": "A carousel" }
           ],
           "correctOptionId": "a",
-          "explanation": "After the opening encounter, the rest of stage 1 is monster rounds, which drop gold and components."
+          "explanation": "After the opening round, the rest of stage 1 is monster rounds, which drop gold and components."
         },
         {
           "question": "Which round brings your second augment?",
@@ -240,7 +240,7 @@
             { "id": "c", "text": "4-1" }
           ],
           "correctOptionId": "a",
-          "explanation": "In most sets you pick an augment at {{augmentRounds}}, so the second one comes at 3-2."
+          "explanation": "You pick an augment at {{augmentRounds}}, so the second one comes at 3-2."
         },
         {
           "question": "You win a fight against another player. What does it pay?",

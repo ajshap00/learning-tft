@@ -163,7 +163,7 @@
       "options": [
         {
           "id": "a",
-          "text": "Move your carry beside a sturdy unit, away from that corner"
+          "text": "Move your carry out of that corner, along the back row to a sturdy unit"
         },
         {
           "id": "b",
@@ -175,7 +175,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "A capped board gains little from the shop, so the fight comes down to how you place against this one player. Its units went for your carry, so move it where a sturdy unit slows them. A layout that beat other boards hasn't beaten this one."
+      "explanation": "A capped board gains little from the shop, so the fight comes down to how you place against this one player. Its units went for your carry, so keep it in the back row next to a sturdy unit. Your other units can then turn on the jumpers before they finish it. If they go for whatever stands furthest back, put a sturdy unit there instead. A layout that beat other boards hasn't beaten this one."
     }
   ],
   "scenarios": [
@@ -277,7 +277,7 @@
         },
         {
           "id": "move",
-          "text": "Move the carry away from where they landed, beside the tank",
+          "text": "Move the carry along the back row, next to a sturdy unit",
           "risk": "The units you move leave gaps, so check that the rest of the board still covers its weak side."
         },
         {
@@ -293,8 +293,8 @@
         "Your health is low, so this fight matters a lot."
       ],
       "why": [
-        "Last time they landed on your carry, so moving it away and next to a sturdy unit gives it time to fight.",
-        "With the main tank next to it, the units that jump in are slowed down instead of finishing the carry at once.",
+        "Last time they landed on your carry, so moving it away along the back row, next to a sturdy unit, gives it time to fight.",
+        "With a sturdy unit next to it, your other units can turn on the jumpers before they finish the carry.",
         "Scouting this matchup each round, and changing your board for it, is what a capped board has left to do."
       ],
       "changes": [

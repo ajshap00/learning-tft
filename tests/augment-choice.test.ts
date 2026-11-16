@@ -7,7 +7,6 @@ import {
   SLOTS,
   augmentRoundList,
   cardAt,
-  fightsBefore,
   fitInput,
   fitOf,
   streakWords,
@@ -17,6 +16,7 @@ import {
   type ExamplesCatalogue,
 } from "@/lib/lessons/augment-choice";
 import { augmentChoiceView, lessonAugmentView, loadAugmentExamples } from "@/lib/lessons/augment-examples";
+import { fightsBefore } from "@/lib/game/player-damage";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 
 /** A made-up set: augments, units and traits with no real names. */
@@ -270,7 +270,8 @@ describe("augment-examples.json checks", () => {
     // The trait card swapped for the direction card: nothing fits best.
     expect(check(file([{ ...s, offers: { ...s.offers, plan: [{ id: "badge", why: "?" }, { id: "sparks", why: "?" }] } }]))).toEqual([expect.stringMatching(/0 best fits/)]);
     // The same cards at low health: the combat card is the one best fit.
-    const low = situation({ id: "low", rule: "low", round: "3-2", health: 30, streak: -4, trait: undefined });
+    // No one can be down to 40 by 3-2, so low there means near the lowest the round allows.
+    const low = situation({ id: "low", rule: "low", round: "3-2", health: 56, streak: -4, trait: undefined });
     expect(check(file([low]))).toEqual([]);
   });
 
@@ -354,9 +355,13 @@ describe("augment-examples.json checks", () => {
     expect(bad({ health: 120 })).toEqual([expect.stringMatching(/health 120/)]);
     expect(bad({ streak: 7 })).toEqual([expect.stringMatching(/streak of 7 is longer than the 6 player fights/)]);
     expect(bad({ round: "2-1", streak: 1, health: 100 })).toEqual([expect.stringMatching(/streak of 1 is longer than the 0 player fights/)]);
-    expect(bad({ round: "2-1", streak: 0, health: 90 })).toEqual([expect.stringMatching(/health 90 is lower than 0 player fights/)]);
-    expect(bad({ streak: -3, health: 95 })).toEqual([expect.stringMatching(/health 95 is higher than 3 lost fights allow/)]);
+    expect(bad({ round: "2-1", streak: 0, health: 90 })).toEqual([expect.stringMatching(/health 90 at 2-1 is lower than the damage rules allow/)]);
+    expect(bad({ streak: -3, health: 95 })).toEqual([expect.stringMatching(/health 95 at 3-2 is higher than 3 lost fights allow/)]);
     expect(bad({ level: 3 })).toEqual([expect.stringMatching(/4 units on the board does not fit level 3/)]);
+    // A unit that takes two team spaces counts twice against the level.
+    const wide: ExamplesCatalogue = { ...cat, unit: (id) => (UNITS[id] ? { traits: UNITS[id], ...(id === "D" ? { slots: 2 } : {}) } : null) };
+    expect(validateAugmentExamples(file([situation({ level: 4 })]), wide, rules)).toEqual([expect.stringMatching(/4 units on the board \(5 team spaces\) does not fit level 4/)]);
+    expect(validateAugmentExamples(file([situation({ level: 5 })]), wide, rules)).toEqual([]);
     expect(bad({ bench: ["E", "E", "E"] })).toEqual([expect.stringMatching(/3 copies of E/)]);
     expect(bad({ board: ["A", "B", "C", "D", "Z"], level: 6 })).toEqual(expect.arrayContaining([expect.stringMatching(/unit Z is not in the set data/)]));
     expect(bad({ from: "board9" })).toEqual([expect.stringMatching(/board9 is not a saved board/)]);

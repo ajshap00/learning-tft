@@ -42,7 +42,7 @@
       "alsoCalled": [
         "opening encounter"
       ],
-      "meaning": "The random event that opens every game at {{openingEncounterRound}} and sets up something special for that game. It's shown on the carousel stage, so it can look like a carousel.",
+      "meaning": "A random event that opens most games at {{openingEncounterRound}} and sets up something special for that game. It's shown on the carousel stage, so it can look like a carousel.",
       "group": "The basics",
       "lessonId": "game-flow",
       "see": [
@@ -406,7 +406,7 @@
     },
     {
       "term": "hyper roll",
-      "meaning": "A cheap reroll plan pushed hard: you stay at a low level and roll a lot early in stage 3 to get your 1-cost units to 3 stars fast.",
+      "meaning": "A cheap reroll plan pushed hard: you stay at a low level and roll a lot early in stage 3 to get your 1-cost units to 3 stars fast. Not to be confused with Hyper Roll, a faster game mode.",
       "group": "Gold and levels",
       "see": [
         "reroll board"
@@ -435,7 +435,7 @@
     },
     {
       "term": "component",
-      "meaning": "A small piece of an item. Monster rounds and the carousel give you components, and {{componentsPerItem}} of them on the same unit join into one finished item.",
+      "meaning": "A small piece of an item. Monster rounds drop components, and {{componentsPerItem}} of them on the same unit join into one finished item.",
       "group": "Items",
       "lessonId": "items",
       "see": [
@@ -515,10 +515,14 @@
     },
     {
       "term": "anti-heal",
-      "meaning": "An effect that cuts how much the enemy can heal.",
+      "meaning": "An effect that cuts how much the enemy can heal. The game calls it Wound.",
       "group": "Items",
       "see": [
-        "utility item"
+        "utility item",
+        "burn"
+      ],
+      "alsoCalled": [
+        "Wound"
       ]
     },
     {
@@ -537,6 +541,59 @@
       "see": [
         "mana"
       ]
+    },
+    {
+      "term": "burn",
+      "meaning": "Damage over time: every second, a burning enemy loses a percent of its max health as true damage.",
+      "group": "Items",
+      "see": [
+        "true damage",
+        "anti-heal"
+      ]
+    },
+    {
+      "term": "true damage",
+      "meaning": "Damage that skips armor and magic resist, so building those doesn't reduce it.",
+      "group": "Items",
+      "see": [
+        "burn"
+      ]
+    },
+    {
+      "term": "shield",
+      "meaning": "A layer that soaks damage before the unit's own health does, and fades when its time runs out.",
+      "group": "Items",
+      "see": [
+        "durability"
+      ]
+    },
+    {
+      "term": "durability",
+      "meaning": "Cuts the damage a unit takes by that percent.",
+      "group": "Items",
+      "see": [
+        "shield",
+        "tank"
+      ]
+    },
+    {
+      "term": "critical strike",
+      "alsoCalled": [
+        "crit"
+      ],
+      "meaning": "A hit that deals extra damage. Critical Strike Chance is how often a unit's attacks crit; its ability can crit only when an item or trait allows it.",
+      "group": "Items",
+      "see": [
+        "AD"
+      ]
+    },
+    {
+      "term": "crowd control",
+      "alsoCalled": [
+        "CC"
+      ],
+      "meaning": "Effects that stop an enemy from acting for a while, such as a stun. Some items and traits make a unit immune to it.",
+      "group": "Items"
     },
     {
       "term": "comp",
@@ -584,9 +641,6 @@
     },
     {
       "term": "main tank",
-      "alsoCalled": [
-        "solo front line"
-      ],
       "meaning": "The front-line unit that takes the most hits, so it's the one that gets your tank items.",
       "group": "Your board and plan",
       "lessonId": "who-gets-the-item",

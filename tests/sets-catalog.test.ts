@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
-import { baseName, getCatalog, toItemView, toTraitView, toUnitView, unknownItem, unknownUnit } from "@/lib/sets/catalog";
+import { baseName, formOnlyTraits, formsAddOneTraitEach, getCatalog, memberName, toItemView, toTraitView, toUnitView, unknownItem, unknownUnit } from "@/lib/sets/catalog";
 import { createSetLookup } from "@/lib/sets/lookup";
 
 /** A small made-up set: two forms of one unit, a ranged unit, a trait, two parts and the item they make. */
@@ -128,6 +128,15 @@ describe("getCatalog", () => {
     expect(alpha.forms?.map((f) => f.id)).toEqual(["Set_A_Fire", "Set_A_Ice"]);
     expect(alpha.forms?.[0].traits.map((t) => t.name)).toEqual(["Fire", "Own"]);
     expect(catalog.units.find((u) => u.id === "Set_B")!.forms).toBeUndefined();
+  });
+
+  it("names the form that carries a trait, and says when each form adds one trait", () => {
+    const alpha = catalog.units.find((u) => u.id === "Set_A_Plain")!;
+    expect(memberName(alpha, "Fire")).toBe("Alpha (Fire)");
+    expect(memberName(alpha, alpha.traits[0]?.id ?? "Own")).toBe("Alpha");
+    const extra = formOnlyTraits(alpha).map((t) => t.id);
+    expect(extra.length).toBeGreaterThan(0);
+    expect(formsAddOneTraitEach(alpha)).toBe(extra.length === alpha.forms!.length);
   });
 
   it("counts a unit for a trait any of its forms has, once", () => {

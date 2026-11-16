@@ -1166,7 +1166,7 @@
         },
         {
           "id": "b",
-          "text": "Put a sturdy unit furthest back, the carry beside the tank"
+          "text": "Put a sturdy unit furthest back, with the carry beside it"
         },
         {
           "id": "c",
@@ -1178,7 +1178,7 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "If jumping units aim for whatever stands furthest back, a sturdy unit there can take the jump instead of your carry, and a carry beside the tank holds out longer. The other back corner is still furthest back, so they'd land on it again."
+      "explanation": "If jumping units aim for whatever stands furthest back, a sturdy unit there can take the jump instead of your carry, and the carry beside it holds out longer. The other back corner is still furthest back, so they'd land on it again."
     }
   ]
 }

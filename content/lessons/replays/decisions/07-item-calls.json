@@ -173,7 +173,7 @@
             },
             {
               "id": "protect",
-              "text": "Move the carry beside the tank, then build it a defensive item",
+              "text": "Put a sturdy unit beside the carry, then build it a defensive item",
               "risk": "The carry deals a little less than it would with a third damage item, so some fights take longer."
             }
           ],
@@ -185,7 +185,7 @@
           ],
           "why": [
             "Build for the part of the board that gives way first, and here that's the carry itself.",
-            "Moving it next to a sturdy unit costs nothing and gives it time. A defensive item buys it a little more.",
+            "Moving it along the back row, next to a sturdy unit, costs nothing and gives it time. A defensive item buys it a little more.",
             "Once the carry survives the jump, its third damage item becomes the next call."
           ],
           "changes": [
@@ -229,7 +229,7 @@
           "explanation": "Waiting pays only with high health and the key item close. With health falling, an item in the next fight is worth more than a better one later. Holding to stage 4 means more losses with nothing to show for it."
         },
         {
-          "question": "At the 3-4 carousel, your carry is one component from its key item, and that component is on offer. So is a finished item that suits a different kind of carry. Which do you take?",
+          "question": "It's stage 3, and your carry is one component from its key item. You're offered a choice: that component, or a finished item that suits a different kind of carry. Which do you take?",
           "options": [
             {
               "id": "a",
@@ -245,7 +245,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "A finished item is only as good as its holder, and this one suits nobody you're building around. The component becomes your carry's key item at once. Switching carries for one item at 3-4 throws away the plan you've built."
+          "explanation": "A finished item is only as good as its holder, and this one suits nobody you're building around. The component becomes your carry's key item at once. Switching carries for one item in stage 3 throws away the plan you've built."
         },
         {
           "question": "Your components make a specific item, but no unit on your board can use it well. What fits?",
@@ -378,7 +378,7 @@
           "explanation": "An item is only as good as the unit holding it. Attack items belong on a unit that deals attack damage."
         },
         {
-          "question": "It's 5-1 and your board is mostly built. The carousel gives you an emblem, but your board has only one unit of its trait, and adding one more switches nothing on. What do you do with it?",
+          "question": "It's 5-4 and your board is mostly built. You've just made an emblem, but your board has only one unit of its trait, and adding one more switches nothing on. What do you do with it?",
           "options": [
             {
               "id": "a",

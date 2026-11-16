@@ -96,7 +96,7 @@
             },
             {
               "id": "b",
-              "text": "Beside a sturdy unit"
+              "text": "In the back row, next to a sturdy unit"
             },
             {
               "id": "c",
@@ -104,7 +104,7 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "If units jump to your back line, keep the carry beside a sturdy unit, so the jumpers are slowed down instead of finishing it alone."
+          "explanation": "If units jump to your back line, keep the carry in the back row, next to a sturdy unit. Then your other units can turn on the jumpers before they finish it. If the jumpers go for whatever stands furthest back, put a sturdy unit there instead."
         },
         {
           "question": "You need a 3-star of a 3-cost unit, and another player rolls for it too. How do your chances look?",
@@ -123,7 +123,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "A 3-star takes {{copiesForThreeStar}} copies and the pool holds {{poolCopiesCost3}} of each 3-cost unit, so two players chasing it are racing for half the pool."
+          "explanation": "A 3-star takes {{copiesForThreeStar}} copies and the pool holds {{poolCopiesCost3}} of each 3-cost unit, so two players chasing it are racing for half the pool. Race only if you hold clearly more copies than your rival."
         },
         {
           "question": "It's 3-2. You planned a board built on cheap 3-stars, but scouting shows two other players already collecting the same units. Your items still fit many carries. What do you do?",
@@ -351,8 +351,8 @@
               "then": "Changing would cost more, so take the 2-star and level for stronger units instead."
             },
             {
-              "if": "If only one rival held a few copies",
-              "then": "Enough would be left, so keep slow rolling for the 3-star and scout as you go."
+              "if": "If one rival held a few but played another carry",
+              "then": "They wouldn't be collecting it, so count their copies as gone. Enough would be left: keep slow rolling for the 3-star and scout as you go."
             },
             {
               "if": "With low health",

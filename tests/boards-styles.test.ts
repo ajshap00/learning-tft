@@ -23,6 +23,25 @@ describe("style groups", () => {
     expect(styleGroup(null, null)).toMatchObject({ id: "other", label: "Other boards" });
   });
 
+  it("groups a fast board by its actual roll level: a 5-cost carry saved as 4-Cost Fast 8 is a fast 9 board", () => {
+    expect(styleGroup({ raw: "4-Cost Fast 8", kind: "fast-level", level: 8, carryCost: 4 }, null, 9)).toEqual({ id: "fast-9", label: "Fast 9", name: "Fast 9" });
+    // A lower plan roll never lowers the source's tag; other styles ignore it.
+    expect(styleGroup({ raw: "Fast 9", kind: "fast-level", level: 9 }, null, 8)).toMatchObject({ id: "fast-9" });
+    expect(styleGroup({ raw: "3-Cost Reroll", kind: "reroll", carryCost: 3 }, 7, 9)).toMatchObject({ id: "reroll-7-3" });
+    const boards = getRecommendedBoards()?.boards ?? [];
+    const ashe = boards.find((b) => b.id === "da-18-ashe");
+    if (ashe) {
+      expect(ashe.style.id).toBe("fast-9");
+      // The tile's group and the panel's Plan line say the same level.
+      expect(ashe.steps.find((s) => s.label === "Plan")?.text).toMatch(/fast 9/);
+    }
+    // Every fast board's group matches its Plan line.
+    for (const b of boards.filter((x) => x.style.id.startsWith("fast-"))) {
+      const plan = b.steps.find((s) => s.label === "Plan")?.text ?? "";
+      if (/fast \d/.test(plan)) expect(plan, b.id).toContain(`fast ${b.style.id.slice(5)}`);
+    }
+  });
+
   it("puts every saved board in a named group, one label per group", () => {
     const boards = getRecommendedBoards()?.boards ?? [];
     const labels = new Map(boards.map((b) => [b.style.id, b.style.label]));

@@ -4,6 +4,7 @@ import {
   augmentWords,
   checkCardLines,
   checkTips,
+  droppedSteps,
   factLines,
   namedTraits,
   playSteps,
@@ -279,5 +280,29 @@ describe("fact lines", () => {
     expect(factLines({ carousel: [], augmentKinds: [] })).toEqual([]);
     expect(factLines({ carousel: [], augmentKinds: [], leftOut: 2 })).toEqual([{ text: "The picture leaves out 2 pieces you don't buy from the shop." }]);
     expect(factLines({ carousel: ["Sword"], augmentKinds: ["ECON"], leftOut: 2 })).toHaveLength(2);
+  });
+});
+
+describe("late swaps (audit B-9)", () => {
+  it("finds the steps a swap switches off, counting an emblem the swapped-in unit takes over", () => {
+    // Pairs at 2 (A, X): swapping X for D drops Pairs to 1, below its 2 step; one-unit traits never count.
+    const board = [A, X, C, E];
+    expect(droppedSteps({ board, traits }, { unit: D, replaces: X })).toEqual(["pair"]);
+    expect(droppedSteps({ board, traits }, { unit: F, replaces: X })).toEqual([]);
+    expect(droppedSteps({ board, traits }, { unit: { ...X, id: "Y", traitIds: ["pair"] }, replaces: A })).toEqual([]);
+    // X holds a Trios emblem: the unit replacing it takes the emblem over, so Trios (3 with C and E) holds.
+    const held = [A, { ...X, traitIds: ["pair", "trio"], emblemTraitIds: ["trio"] }, C, E];
+    expect(droppedSteps({ board: held, traits }, { unit: { ...F, traitIds: ["pair"] }, replaces: held[1] })).toEqual([]);
+  });
+
+  it("never says a swap you choose that switches off a step; a fallback for a missed unit stays", () => {
+    const input = base({ board: [A, X, C, E], upgrades: [{ unit: D, replaces: X }, { unit: F, replaces: A }] });
+    const late = run(input).map((s) => s.text).join(" ");
+    expect(late).not.toMatch(/Unit D can replace Unit X/);
+    expect(late).toMatch(/Unit F can replace Unit A/);
+    // checkTips catches the swap if it is written anyway.
+    const steps = playSteps(input);
+    const fake: PlayStep[] = [...steps, { label: "Late", text: "Unit D can replace Unit X.", sentences: [{ text: "Unit D can replace Unit X.", facts: [{ kind: "unit", id: "D" }, { kind: "unit", id: "X" }, { kind: "swap", in: "D", out: "X" }] }] }];
+    expect(checkTips(input, fake)).toContainEqual(expect.stringMatching(/Unit D for Unit X switches off a step of pair/));
   });
 });

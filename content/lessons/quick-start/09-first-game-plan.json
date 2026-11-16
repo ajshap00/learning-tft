@@ -21,19 +21,19 @@
       "figure": {"kind": "units", "pick": "board"}
     },
     {
-      "heading": "Early game: stage 1",
+      "heading": "Opening: stage 1",
       "lines": [
         "In stage 1, buy units that pair up, so they're on their way to becoming 2-stars.",
         "A cheap 2-star is often stronger than a pricier 1-star, so early pairs of cheap units pay off.",
         "Combine your items and play your strongest board.",
-        "Losing a few early fights is fine, because early losses cost only a little health."
+        "Losing a few fights in stage 2 is fine too, because early losses cost only a little health."
       ],
       "figure": {"kind": "bench", "show": "pairs"}
     },
     {
-      "heading": "Middle: stages 2 and 3",
+      "heading": "Early and mid game",
       "lines": [
-        "In stages 2 and 3, save toward {{maxInterestGold}} gold so you earn full interest.",
+        "In stages 2 and 3, the early and mid game, save toward {{maxInterestGold}} gold so you earn full interest.",
         "Level up at a steady pace at the same time: a common pace is level 6 around {{level6Round}} and level 7 around {{level7Round}}.",
         "If your health is getting low, stop saving and spend to stop the losses: level for more board slots and roll for 2-stars.",
         "Otherwise, spend on level ups that keep you on pace, plus cheap copies from the gold above your last full {{interestPerGold}}. A roll or two fits only with a reason, like a long win streak worth keeping or pairs of units your final board keeps."
@@ -43,7 +43,7 @@
     {
       "heading": "The big roll: stage 4",
       "lines": [
-        "In stage 4, reach level 8, around {{level8Round}}, then spend your savings on rerolls to upgrade your team.",
+        "Stage 4 starts the late game. Reach level 8, around {{level8Round}}, then spend your savings on rerolls to upgrade your team.",
         "Look for copies of your carry and main tank first, because they hold your best items, and stop once your board looks able to win.",
         "Two kinds of plan work differently, as lesson 7 showed. Plans built on cheap units roll earlier, at a low level. Plans built on a 5-cost carry keep leveling to 9 before their big roll.",
         "For most plans, this big roll at level 8 is where your savings become a stronger team."
@@ -51,7 +51,7 @@
       "figure": {"kind": "level", "level": 8}
     },
     {
-      "heading": "Late game: stage 5 on",
+      "heading": "Finish strong: stage 5 on",
       "lines": [
         "From stage 5, spend freely on upgrades and levels, because few rounds are left for saved gold to earn interest.",
         "Pick whichever makes your board stronger now. 2-starring your carry or main tank beats a level that only adds a weak unit. Level 9 pays off once a 5-cost unit or an extra trait piece is ready to add.",
@@ -84,7 +84,7 @@
   ],
   "mistake": "Changing your plan every round leaves you with no real plan at all. Stick with one instead, unless the game clearly offers something better.",
   "recap": [
-    "The middle of the game is for growing both gold and board: save toward full interest while leveling at a steady pace.",
+    "Through the early and mid game, grow both gold and board: save toward full interest while leveling at a steady pace.",
     "Savings become upgrades in the big roll at level 8; from stage 5, spend freely on upgrades or levels, whichever helps more.",
     "Each game is practice: look back after it with the checklist, and pick one thing to try next game."
   ],

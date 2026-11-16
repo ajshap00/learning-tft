@@ -22,6 +22,7 @@
  * which unit (the picture shows that). Pure: no files, no names in code.
  */
 
+import { listWords } from "@/lib/format";
 import { BOARD_WHEN } from "@/config/boards";
 import { FIND_TWO_STAR_FROM_COST } from "@/lib/levelling";
 import { PATTERNS, STAGE_KEYS, parseRound, roundInStage, roundOrder, type NoteStep, type Pattern, type StageKey, type Timing } from "./notes";
@@ -197,9 +198,7 @@ type Draft = TipSentence & { rank: number };
 
 export const wordCount = (text: string) => text.split(/\s+/).filter(Boolean).length;
 
-const listWords = (words: string[], joiner = "and") =>
-  words.length <= 1 ? (words[0] ?? "") : `${words.slice(0, -1).join(", ")} ${joiner} ${words[words.length - 1]}`;
-const names = (units: TipUnit[], joiner = "and") => listWords(units.map((u) => u.name), joiner);
+const names = (units: TipUnit[], joiner: "and" | "or" = "and") => listWords(units.map((u) => u.name), joiner);
 const unitFacts = (units: TipUnit[]): TipFact[] => units.map((u) => ({ kind: "unit", id: u.id }));
 const byCost = (a: TipUnit, b: TipUnit) => a.cost - b.cost || a.name.localeCompare(b.name);
 const uniqueUnits = <T extends { id: string }>(units: T[]) => [...new Map(units.map((u) => [u.id, u])).values()];
@@ -310,13 +309,23 @@ export function rollTargets(input: TipInput, carry: TipUnit): TipUnit[] {
  * pattern decides fast or reroll (its stages give the levels); without one,
  * the guide's style does, with the reroll level when known.
  */
+/**
+ * The level a fast-level board is named by: the source's tag, or the plan's
+ * roll for the carry when that is higher (a 5-cost carry saved as "4-Cost
+ * Fast 8" rolls at 9, `bigRollLevel`, so it is a fast 9 board). The Plan
+ * line and the page's play-style group (./styles `styleGroup`) both use it,
+ * so the tile, the filter chip and the panel agree. Undefined for any other
+ * style.
+ */
+export function fastLevelOf(input: Pick<TipInput, "style" | "notes" | "carryId">): number | undefined {
+  const tagged = input.style?.kind === "fast-level" ? input.style.level : undefined;
+  const carryRoll = STAGE_KEYS.flatMap((k) => input.notes?.stages[k] ?? []).find((st) => st.do === "roll" && st.for.some((f) => f.unit === input.carryId));
+  return tagged !== undefined && carryRoll?.do === "roll" ? Math.max(tagged, carryRoll.level) : tagged;
+}
+
 function styleLine(input: TipInput, carry: TipUnit, pattern: Pattern | null): TipSentence {
   const style = input.style;
-  // The plan's roll for the carry names the board when it is higher than the source's tag: a 5-cost carry saved as
-  // "Fast 8" rolls at 9 (`bigRollLevel`), so it is a fast 9 board.
-  const carryRoll = STAGE_KEYS.flatMap((k) => input.notes?.stages[k] ?? []).find((st) => st.do === "roll" && st.for.some((f) => f.unit === carry.id));
-  const tagged = style?.kind === "fast-level" ? style.level : undefined;
-  const fastLevel = tagged !== undefined && carryRoll?.do === "roll" ? Math.max(tagged, carryRoll.level) : tagged;
+  const fastLevel = fastLevelOf({ ...input, carryId: carry.id });
   if (pattern === "fast-8-9" || (pattern === null && style?.kind === "fast-level")) {
     // Marked by the words shown ("fast 9"), so the link finds the glossary entry by that name (a term or what it is also called), or none.
     const name = fastLevel ? `A ${term(`${GLOSSARY_TERMS.fastLevel} ${fastLevel}`, `fast ${fastLevel}`)} board` : "A fast-leveling board";
@@ -415,7 +424,8 @@ const wideLine = (unit: TipUnit, spaces: number): Draft => ({
 function swapLines(input: TipInput, searched: Set<string>): Draft[] {
   const swaps = input.upgrades.flatMap((u) => ("replaces" in u ? [u] : []));
   const missing = swaps.filter((s) => searched.has(s.replaces.id));
-  const plain = swaps.filter((s) => !searched.has(s.replaces.id));
+  // A swap you choose never switches off a step the board has (audit B-9); a fallback for a unit you missed stays.
+  const plain = swaps.filter((s) => !searched.has(s.replaces.id) && droppedSteps(input, s).length === 0);
   const missFacts = missing.flatMap((s): TipFact[] => [...unitFacts([s.replaces, s.unit]), { kind: "swap", in: s.unit.id, out: s.replaces.id, ifMissing: true }]);
   const plainFacts = plain.flatMap((s): TipFact[] => [...unitFacts([s.replaces, s.unit]), { kind: "swap", in: s.unit.id, out: s.replaces.id }]);
   // Swaps for the same unit share one clause: "Play Rakan or Yorick if you miss Ornn", "Ahri or Alune can replace Cassiopeia".
@@ -440,6 +450,24 @@ function swapLines(input: TipInput, searched: Set<string>): Draft[] {
 }
 
 /**
+ * The traits a swap takes below a step the shown board reaches: traits with
+ * steps of 2 or more units (a one-unit trait goes with its unit on any swap),
+ * counted with the board's emblems (the swapped-in unit takes over the items
+ * of the unit it replaces, emblem included). Empty when every step holds.
+ */
+export function droppedSteps(input: Pick<TipInput, "board" | "traits">, swap: { unit: TipUnit; replaces: TipUnit }): string[] {
+  const board = uniqueUnits(input.board);
+  const carried = board.find((u) => u.id === swap.replaces.id)?.emblemTraitIds ?? [];
+  const incoming: TipUnit = { ...swap.unit, traitIds: [...new Set([...swap.unit.traitIds, ...carried])] };
+  const after = [...board.filter((u) => u.id !== swap.replaces.id), incoming];
+  const before = traitCounts(board);
+  const now = traitCounts(after);
+  return input.traits
+    .filter((t) => (t.breakpoints[0] ?? 0) >= 2 && reachedAt(t.breakpoints, now.get(t.id) ?? 0) < reachedAt(t.breakpoints, before.get(t.id) ?? 0))
+    .map((t) => t.id);
+}
+
+/**
  * Whether a sentence says a swap the right way round: a clause "<names> if you miss <out>" or "<names> can
  * replace <out>" whose names (one, or several joined by "or") include the swapped-in unit.
  */
@@ -449,6 +477,30 @@ export function swapWritten(text: string, inName: string, outName: string, phras
     if (m[2] === phrase && m[3].trim() === outName && names.split(/,\s*|\s+or\s+/).map((n) => n.trim()).includes(inName)) return true;
   }
   return false;
+}
+
+/**
+ * The Stage 5 line when the plan says nothing else there (docs/rules/spending.md
+ * rule 6): spend the gold on a level toward the level guide's stage 5 level, or
+ * on 2-stars of the board's upgrade targets, whichever makes the board stronger
+ * now. The targets are the board's own: the carry unless the plan takes it to 3
+ * stars, and the units of the board's highest cost no plan takes to 3 stars.
+ */
+function stageFiveLine(input: TipInput, board: TipUnit[], carry: TipUnit, spaces: number, threeStarTargets: Map<string, number>): Draft {
+  const threeStar = (u: TipUnit) => u.stars >= 3 || threeStarTargets.get(u.id) === 3;
+  const top = Math.max(...board.filter((u) => !threeStar(u)).map((u) => u.cost), 0);
+  const ups = uniqueUnits([...(threeStar(carry) ? [] : [carry]), ...board.filter((u) => u.cost === top && u.id !== carry.id && !threeStar(u)).sort(byCost)]).slice(0, 3);
+  const stageFive = Object.entries(input.levelGuide ?? {}).find(([, rounds]) => rounds.some((r) => parseRound(r)?.[0] === 5))?.[0];
+  const level = stageFive ? Number(stageFive) : undefined;
+  const levelPart = level && level > spaces ? `level toward ${level}` : null;
+  const line = (list: TipUnit[]) => {
+    const upPart = list.length > 0 ? `2-star ${names(list)}` : "roll for upgrades";
+    return levelPart ? `${cap(levelPart)} or ${upPart}, whichever makes the board stronger now.` : `Spend your gold: ${upPart} to make the board stronger now.`;
+  };
+  // As many targets as keep the bullet within the budget.
+  let n = ups.length;
+  while (n > 1 && wordCount(line(ups.slice(0, n))) > BUDGET.bulletWords) n--;
+  return { text: line(ups.slice(0, n)), facts: unitFacts(ups.slice(0, n)), rank: RANK.core };
 }
 
 /** "At level 9 there's room for A too." for upgrades above the board's spaces. */
@@ -1086,6 +1138,10 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
     if (s4.length === before) break;
   }
   s4.forEach((s) => s.rank === -1 && (s.rank = RANK.core));
+  // Every board says something for stage 5 (docs/rules/spending.md rule 6): with nothing else to say, spend on
+  // whichever makes the board stronger now, a level toward the guide's stage 5 level or its real upgrades. Added
+  // after the Stage 4 fill, so the units it names are still added in Stage 4.
+  if (blocks[3].length === 0) blocks[3].push(stageFiveLine(input, board, carry, spaces, targets));
   trim(blocks, board, null, 0, false, BUDGET.cardWords - wordCount(splitTerms(plan.text, new Set()).text));
 
   return finish([{ label: "Plan", sentences: [plan] }, ...STAGE_KEYS.map((k, bi) => ({ label: STAGE_LABELS[k], sentences: blocks[bi] }))]);
@@ -1430,6 +1486,9 @@ export function checkTips(input: TipInput, steps: PlayStep[]): string[] {
           if (searched.has(f.out) && !(f.ifMissing && outName && s.text.includes(`if you miss ${outName}`))) {
             problems.push(`${step.label}: swaps out ${outName ?? f.out}, which the card sends the player looking for, without saying it is a fallback`);
           }
+          const swap = input.upgrades.find((u): u is { unit: TipUnit; replaces: TipUnit } => "replaces" in u && u.unit.id === f.in && u.replaces.id === f.out);
+          const dropped = !f.ifMissing && swap ? droppedSteps(input, swap) : [];
+          if (dropped.length > 0) problems.push(`${step.label}: ${inName ?? f.in} for ${outName ?? f.out} switches off a step of ${dropped.join(", ")}`);
         }
         if (f.kind === "emblem") {
           const t = input.traits.find((x) => x.id === f.traitId);
@@ -1483,5 +1542,7 @@ export function checkTips(input: TipInput, steps: PlayStep[]): string[] {
       }
     }
   }
+  // Every staged plan says something for stage 5 (docs/rules/spending.md rule 6).
+  if (notes && !steps.some((st) => st.label === STAGE_LABELS["5+"] && st.sentences.length > 0)) problems.push("Stage 5 and later: the plan says nothing for stage 5");
   return problems;
 }

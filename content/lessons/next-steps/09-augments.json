@@ -15,7 +15,7 @@
       "heading": "What augments are",
       "lines": [
         "Augments are bonuses that last the whole game.",
-        "In most sets you pick one of three at {{augmentRounds}}."
+        "You pick one of three at {{augmentRounds}}."
       ],
       "figure": {"kind": "stages", "stage": "2-1", "focus": "augment"},
       "focus": "choices"
@@ -52,7 +52,7 @@
     {
       "heading": "A low-health pick",
       "lines": [
-        "Say it's the second augment round. Your health is low, and your board already has a few upgrades.",
+        "Say it's the second augment round. You've lost most of your fights, your health is lower than most players', and your board already has a few upgrades.",
         "A combat or item augment helps you win the next fights. An economy one only pays off if you survive long enough to use it."
       ],
       "figure": {"kind": "stages", "stage": "3-2", "focus": "augment"},
@@ -62,7 +62,7 @@
       "heading": "Kinds of economy",
       "lines": [
         "Economy augments pay in different ways, and each suits a different spot.",
-        "Gold suits saving up. Free units help a decent board get strong. Free rerolls work best when your bench holds several pairs. Experience pushes you toward higher levels."
+        "Gold suits saving up. A few random units now help a decent board get strong. Free rerolls work best when your bench holds several pairs. Experience pushes you toward higher levels."
       ],
       "figure": {"kind": "augments", "show": "economy"},
       "focus": "choices"
@@ -70,7 +70,7 @@
     {
       "heading": "When you have no plan",
       "lines": [
-        "Some augments hand you a team plan, such as a set of units or an item that adds a trait.",
+        "Some augments hand you a team plan, such as a set of units for one trait or an item that adds a trait.",
         "They help most when you don't have a plan yet, and at the first augment round they can set one. When you already have a strong plan, other cards usually add more."
       ],
       "figure": {"kind": "recipe", "item": "emblem"}

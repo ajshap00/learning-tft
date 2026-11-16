@@ -3,6 +3,7 @@
 import { HexBoard } from "@/components/game/HexBoard";
 import { StepHex, TraitBadge } from "@/components/game/TraitBadge";
 import { CheckIcon } from "@/components/lesson/icons";
+import { unitCount } from "@/lib/format";
 import type { FigureView } from "@/lib/lessons/figure-resolve";
 import { Arrow, FaceTile, FigureFrame, ItemPic, Mark, Tag } from "./parts";
 
@@ -35,7 +36,7 @@ export function TraitFigure({ view }: { view: View<"trait"> }) {
             return (
               <li key={n} className={`flex flex-col items-center gap-1 rounded-game px-2.5 py-2 ${reached ? "bg-ink/10" : ""}`}>
                 <StepHex units={n} tier={trait.tiers[i] ?? "bronze"} size={30} faded={!reached} />
-                <span className={`text-xs font-bold ${reached ? "text-ink" : "text-ink-muted"}`}>{n} units</span>
+                <span className={`text-xs font-bold ${reached ? "text-ink" : "text-ink-muted"}`}>{unitCount(n)}</span>
               </li>
             );
           })}
@@ -107,6 +108,21 @@ export function RecipeFigure({ view }: { view: View<"recipe"> }) {
 
 /** Items on units: one unit holding its full build (with the stats they cover), the same items spread out, or a holder passing them on. */
 export function ItemsFigure({ view }: { view: View<"items"> }) {
+  if (view.show === "components") {
+    return (
+      <ul className="m-0 grid list-none grid-cols-1 gap-x-4 gap-y-1.5 p-0 min-[22rem]:grid-cols-2">
+        {view.parts.map((p) => (
+          <li key={p.item.name} className="flex min-w-0 items-center gap-2 text-sm leading-snug">
+            <ItemPic item={p.item} size={28} />
+            <span className="min-w-0">
+              <span className="font-bold text-ink">{p.item.name}</span>
+              <span className="block text-xs text-ink-muted">{p.words}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    );
+  }
   const holders = view.holders;
   return (
     <div className="flex flex-col items-center gap-3">

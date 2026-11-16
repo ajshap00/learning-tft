@@ -1017,12 +1017,12 @@
       "prompt": "Your next opponent's strongest units jump to the back line, and last time they landed right on {{unit:DA_18_Alune}} in its corner. What do you change?",
       "context": "Round 5-5, four players left, low health. Your board is capped at level 9 and your gold is nearly spent.",
       "options": [
-        { "id": "move", "text": "Move {{unit:DA_18_Alune}} away from where they landed, with {{unit:DA_18_Lillia}} beside it", "note": "The units that jump in meet a sturdy unit instead of finishing your carry at once." },
+        { "id": "move", "text": "Move {{unit:DA_18_Alune}} along the back row, away from where they landed, with {{unit:DA_18_Lillia}} next to it", "note": "With a sturdy unit beside your carry, your other units can turn on the jumpers before they finish it." },
         { "id": "same", "text": "Change nothing; the board is capped", "note": "A capped board still has one change left that can win this fight: where its units stand." },
         { "id": "front", "text": "Put {{unit:DA_18_Alune}} in the front row", "note": "A back-line carry in front takes the first hits from everyone, not just the jumpers." }
       ],
       "answer": "move",
-      "explanation": "Once your board is capped, positioning is what's left to change, and with few players left you know who you'll meet. Last time they landed on your carry, so move it away from that spot and keep a sturdy unit beside it, which slows the units that jump in.",
+      "explanation": "Once your board is capped, positioning is what's left to change, and with few players left you know who you'll meet. Last time they landed on your carry, so move it away from that spot, keep it in the back row and put a sturdy unit next to it. Your other units can then turn on the jumpers before they finish it. If they go for whatever stands furthest back, put a sturdy unit there instead.",
       "takeaway": "Capped board? Scout your next opponent and move your carry away from where they hit last time.",
       "lesson": { "track": "decisions", "id": "late-game-cap-out" }
     },
@@ -1040,7 +1040,6 @@
         { "unitId": "DA_18_Kennen", "row": 2, "col": 4, "stars": 1 },
         { "unitId": "DA_18_ElderDragon", "row": 2, "col": 5, "stars": 1, "itemIds": ["DA_InfinityEdge", "DA_SteraksGage", "DA_StrikersFlail"] },
         { "unitId": "DA_Cinderling18", "row": 3, "col": 0, "stars": 2 },
-        { "unitId": "DA_18_Ivern", "row": 3, "col": 1, "stars": 1 },
         { "unitId": "DA_18_Ashe", "row": 3, "col": 6, "stars": 1, "itemIds": ["DA_SpearOfShojin", "DA_RedBuff", "DA_LastWhisper"] }
       ],
       "bench": [{ "unitId": "DA_18_Ashe", "stars": 1 }],

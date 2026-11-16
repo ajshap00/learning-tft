@@ -52,7 +52,7 @@
       "lines": [
         "As Front line or back line? showed, when two items both look good, build the one that fixes the side that gives way first.",
         "Read how it gives way, though. If enemies jump past your front line and your carry dies while your tanks still stand, a tank item won't stop that.",
-        "Then the fix is your carry's own safety: an item that keeps it alive, or a spot beside a sturdy unit.",
+        "Then the fix is your carry's own safety: an item that keeps it alive, or a back-row spot next to a sturdy unit.",
         "And once the front line holds, the call flips back to the carry's next damage item."
       ],
       "figure": {
@@ -101,7 +101,7 @@
     "In stage 2, build items early, preferring flexible ones, because a finished item helps every fight from then on.",
     "Point at an item to read what it gives before you build it, and check it suits the unit that will hold it.",
     "After a lost fight in stage 4, ask whether your front line or your carry gave way first, then build for that.",
-    "At a carousel, pick the component that finishes the item your board needs most.",
+    "When you get to pick a component, take the one that finishes the item your board needs most.",
     "Next game, before each item, say out loud who will hold it now and who will hold it later."
   ],
   "mistake": "Building the strongest-looking item for a unit that can't use it wastes both components, because a finished item can't be split. Check the holder's damage type and job first. If no one on your board fits, hold the components or build a flexible item.",
@@ -116,7 +116,7 @@
       "options": [
         {
           "id": "a",
-          "text": "The item that keeps your carry alive, and move it beside a sturdy unit"
+          "text": "The item that keeps your carry alive, and keep it in the back row next to a sturdy unit"
         },
         {
           "id": "b",
@@ -135,7 +135,7 @@
       "options": [
         {
           "id": "a",
-          "text": "Build an item many carries use for it, keeping the component most boards use"
+          "text": "Build a flexible item for your 2-star 2-cost, keeping the component most boards use"
         },
         {
           "id": "b",
@@ -150,7 +150,7 @@
       "explanation": "A flexible item wins fights now and still fits whichever carry you end up with, and the component you keep suits most boards. Holding all three wins nothing yet. A specific item is strongest once you know who'll hold it."
     },
     {
-      "question": "Stage 4, your board is mostly built, and the carousel gives you an item that suits a different kind of carry. What fits best?",
+      "question": "Stage 4, your board is mostly built, and you've just gained a finished item that suits a different kind of carry. What fits best?",
       "options": [
         {
           "id": "a",
@@ -232,8 +232,8 @@
           "then": "Build now without waiting for the perfect pair: an item in the next fight beats a better one later."
         },
         {
-          "if": "If a carousel is next",
-          "then": "Keep the component that combines with the most components on the carousel, so your pick there finishes something useful."
+          "if": "If more components were coming soon",
+          "then": "Keep the component that combines with the most others, so whatever comes next finishes something useful."
         }
       ],
       "figure": {

@@ -14,7 +14,8 @@
  */
 
 import { holderFit } from "@/lib/game/item-fit";
-import { fightsBefore, plays, traitCounts } from "@/lib/lessons/augment-choice";
+import { fightsBefore, healthProblem, streakResults, type HealthReachRules } from "@/lib/game/player-damage";
+import { plays, traitCounts } from "@/lib/lessons/augment-choice";
 import type { ItemStat } from "@/lib/sets/lookup";
 import type { UnitRole } from "@/lib/sets/roles";
 import { SCENARIO_KINDS, KIND_SUBJECT, type Difficulty, type QuizSubject, type ScenarioKind } from "./types";
@@ -63,8 +64,13 @@ export type AdvancedQuizFile = {
 
 /** What the checks need from the set data and the lessons. */
 export type AdvancedCatalogue = {
-  /** A unit of the current set with a picture, or null; its role judges which items it uses. */
-  unit(id: string): { name: string; traits: string[]; role?: UnitRole; usualItems?: string[] } | null;
+  /**
+   * A unit of the current set with a picture, or null; its role judges which
+   * items it uses. `slots`: team spaces it takes when more than one; `bonus`:
+   * what its own trait adds to another trait's count beyond the one it is
+   * (both read from the game's trait text, lib/boards/derive unitEffects).
+   */
+  unit(id: string): { name: string; traits: string[]; role?: UnitRole; usualItems?: string[]; slots?: number; bonus?: Record<string, number> } | null;
   /** An item of the current set (parts, finished, radiant, artifacts), or null; its stat values judge who uses it. */
   item(id: string): { id: string; name: string; isComponent: boolean; category?: string; recipe: [string, string] | null; stats?: ItemStat[]; radiantOf?: { id: string } } | null;
   trait(id: string): { name: string; breakpoints: number[] } | null;
@@ -83,7 +89,7 @@ export type AdvancedRules = {
   monsterRound: number;
   playerDamageBaseByStage: number[];
   playerDamagePerUnit: number;
-};
+} & HealthReachRules;
 
 export const SCENARIO_SUBJECTS: readonly QuizSubject[] = ["item-decisions", "game-decisions"];
 
@@ -152,11 +158,11 @@ export function xpToNext(level: number, rules: Record<string, unknown>): number 
  * data/rules.json. Returns the problems (empty when good):
  * ids unique; subject and kind known and agreeing; difficulty 1 to 3; facts
  * possible by the rules (a round like 3-2, level 1 to max, `xp` below what
- * the next level takes, health above 0
- * and no lower than the fights so far allow, a win streak's fights costing
- * nothing, no higher than a loss streak allows, a streak no longer than those
- * fights); board positions on your half (rows 0 to 3, columns 0 to 6), one
- * unit a hex, no more units than the level, stars 1 to 3, at most
+ * the next level takes, health above 0 and inside what the damage rules can
+ * reach by that round with the streak as the latest results, lib/game/player-damage
+ * healthRange; a streak no longer than the fights so far); board positions on your half (rows 0 to 3, columns 0 to 6), one
+ * unit a hex, no more team spaces than the level (a unit can take more than
+ * one), stars 1 to 3, at most
  * `itemsPerUnit` finished items each and no emblems (traits are counted from
  * units alone); a bench that fits; no three same-star copies (they would have
  * combined); every unit and item id in the current set; `components` are
@@ -203,22 +209,17 @@ export function validateAdvancedQuiz(file: AdvancedQuizFile, cat: AdvancedCatalo
       if (need === undefined || !isInt(f.xp) || f.xp < 0 || f.xp >= need) say(`xp ${f.xp} must be a whole number below the ${need ?? "(none at the top level)"} experience the next level takes`);
     }
     if (!isInt(streak) || Math.abs(streak) > fights.length) say(`a streak of ${streak} is longer than the ${fights.length} player fights before ${f.round}`);
-    const base = (stage: number) => rules.playerDamageBaseByStage[Math.min(stage, rules.playerDamageBaseByStage.length) - 1] ?? 0;
-    // The last `streak` fights of a win streak were won and cost nothing.
-    const losable = streak > 0 ? fights.slice(0, Math.max(0, fights.length - streak)) : fights;
-    const mostLost = losable.reduce((sum, stage) => sum + base(stage) + rules.playerDamagePerUnit * rules.maxLevel, 0);
-    if (isInt(f.health) && f.health < rules.startingHealth - mostLost)
-      say(`health ${f.health} is lower than ${losable.length} lost player fights can take you${streak > 0 ? ` (the last ${streak} were wins)` : ""}`);
-    if (streak < 0 && isInt(f.health)) {
-      const leastLost = fights.slice(streak).reduce((sum, stage) => sum + base(stage) + rules.playerDamagePerUnit, 0);
-      if (f.health > rules.startingHealth - leastLost) say(`health ${f.health} is higher than ${-streak} lost fights allow`);
-    }
+    // Health the damage rules can reach by this round, with the streak as the latest results (lib/game/player-damage).
+    const healthWrong = isInt(f.health) && f.health > rules.eliminatedAtHealth && f.health <= rules.startingHealth && isInt(streak) && Math.abs(streak) <= fights.length ? healthProblem(f.round, f.health, streakResults(streak, fights.length), rules) : null;
+    if (healthWrong) say(healthWrong);
 
     // The board and bench.
     const board = Array.isArray(s.board) ? s.board : [];
     const bench = Array.isArray(s.bench) ? s.bench : [];
     if (board.length === 0) say("the board is empty");
-    if (isInt(f.level) && board.length > f.level) say(`${board.length} units on the board is more than level ${f.level} allows`);
+    const spaces = board.reduce((n, p) => n + (cat.unit(p.unitId)?.slots ?? 1), 0);
+    if (isInt(f.level) && spaces > f.level)
+      say(`${board.length} units${spaces > board.length ? ` taking ${spaces} team spaces` : ""} on the board is more than level ${f.level} allows`);
     if (bench.length > rules.benchSize) say(`${bench.length} units do not fit a bench of ${rules.benchSize}`);
     const hexes = new Set<string>();
     for (const p of board) {
@@ -317,11 +318,18 @@ export function optionText(o: ScenarioOption, s: Pick<AdvancedScenario, "compone
   return (o.itemId && cat.item(o.itemId)?.name) || (o.unitId && cat.unit(o.unitId)?.name) || o.id;
 }
 
-/** Traits switched on by the board (each unit once), most units first. */
+/** A unit's traits as counted on the board: its own, plus each trait its bonus adds (listed once more per extra count). */
+function countedTraits(id: string, cat: AdvancedCatalogue): string[] {
+  const unit = cat.unit(id);
+  if (!unit) return [];
+  return [...unit.traits, ...Object.entries(unit.bonus ?? {}).flatMap(([trait, n]) => Array.from({ length: n }, () => trait))];
+}
+
+/** Traits switched on by the board (each unit once, with its trait bonus), most units first. */
 export function scenarioTraitsOn(board: readonly ScenarioPiece[], cat: AdvancedCatalogue): { id: string; name: string; count: number }[] {
   const counts = traitCounts(
     board.map((p) => p.unitId),
-    (id) => cat.unit(id)?.traits ?? [],
+    (id) => countedTraits(id, cat),
   );
   return [...counts]
     .flatMap(([id, count]) => {

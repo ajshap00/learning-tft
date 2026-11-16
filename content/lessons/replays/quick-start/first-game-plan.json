@@ -85,7 +85,7 @@
         }
       ],
       "figures": {
-        "Middle: stages 2 and 3": { "kind": "gold", "show": "interest", "gold": 40 }
+        "Early and mid game": { "kind": "gold", "show": "interest", "gold": 40 }
       }
     },
     {
@@ -170,7 +170,7 @@
         }
       ],
       "figures": {
-        "Late game: stage 5 on": { "kind": "board", "step": "final", "highlight": "tank" }
+        "Finish strong: stage 5 on": { "kind": "board", "step": "final", "highlight": "tank" }
       }
     },
     {
@@ -232,10 +232,10 @@
             { "id": "c", "text": "Sell your pairs and buy pricier units instead" }
           ],
           "correctOptionId": "a",
-          "explanation": "Losing a few early fights is fine, because early losses cost only a little health. Keep pairing units, combining items and playing your strongest board."
+          "explanation": "Losing a few fights in stage 2 is fine, because early losses cost only a little health. Keep pairing units, combining items and playing your strongest board."
         },
         {
-          "question": "In the middle of the game, how fast should you level?",
+          "question": "In stages 2 and 3, how fast should you level?",
           "options": [
             { "id": "a", "text": "At a steady pace, such as level 6 around {{level6Round}}" },
             { "id": "b", "text": "Slowly, holding off leveling until stage 5" },

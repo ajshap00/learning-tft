@@ -11,6 +11,8 @@
  * board's facts in ./when, not entered. Pure: no files, no names in code.
  */
 
+import { listWords } from "@/lib/format";
+
 export const PATTERNS = ["fast-8-9", "reroll-1", "reroll-2", "reroll-3"] as const;
 export type Pattern = (typeof PATTERNS)[number];
 
@@ -251,8 +253,6 @@ export const AUGMENT_WORDS: Record<AugmentKind, string> = {
   TRAIT: "trait",
 };
 
-const listWords = (words: string[], joiner = "and") =>
-  words.length <= 1 ? (words[0] ?? "") : `${words.slice(0, -1).join(", ")} ${joiner} ${words[words.length - 1]}`;
 
 /** The augment fact line in priority order ("Augments, best first: item or emblem, then economy, then combat."). */
 export function augmentPriorityLine(groups: AugmentKind[][]): string | null {

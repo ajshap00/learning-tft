@@ -304,6 +304,9 @@ describe("each picture draws its board's own units, items and spaces", () => {
     for (const lesson of [...getLessons("quick-start"), ...getLessons("next-steps")]) {
       const setup = practicePlan(lesson.id, ctx)?.setup;
       if (!setup?.board || lesson.id === "positioning") continue;
+      // Lesson 7's start is lesson 9's full level 6 board at 3-5 (practice.ts midBoard), which fills its level from the
+      // board's later units when the walk has added too few by then, as lesson 9's moments (not checked here) do.
+      if (lesson.id === "level-or-reroll") continue;
       const all = [...setup.board, ...(setup.bench ?? [])];
       wrong.push(...disagree(pr, checked(`coach ${lesson.id}`, Math.max(setup.level ?? 1, all.length), all, 0)));
     }

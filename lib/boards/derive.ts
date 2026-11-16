@@ -1,3 +1,4 @@
+import { BOARD_DECIDE } from "@/config/boards";
 import { baseName, toItemView, toUnitView, type Catalog, type ItemView, type TraitRef, type UnitView } from "@/lib/sets/catalog";
 import type { SetAugment, SetLookup } from "@/lib/sets/lookup";
 import { isTankRole } from "@/lib/sets/roles";
@@ -7,7 +8,7 @@ import { itemsCarryId } from "./present";
 import { boardStrength, type Strength } from "./strength";
 import { styleGroup, type StyleGroup } from "./styles";
 import { pivotBoard, pivotFact, whenLines, whenSignals, type WhenBox, type WhenContext } from "./when";
-import { derivedNotes, factLines, fillTimings, playSteps, spacesOf, traitCounts, type PlayStep, type StyleFacts, type TextPart, type TipInput, type TipNotes, type TipUnit } from "./tips";
+import { derivedNotes, factLines, fastLevelOf, fillTimings, playSteps, spacesOf, traitCounts, type PlayStep, type StyleFacts, type TextPart, type TipInput, type TipNotes, type TipUnit } from "./tips";
 
 export type { PlayStep, TextPart } from "./tips";
 
@@ -446,6 +447,10 @@ export function toBoardViews(
     const starsOf = (entry: { unit: string; stars?: number }) => entry.stars ?? (noStarData && entry.unit === carryId ? 3 : 1);
     // The unit the damage items go to, when the carry is a tank holding only tank items: early holders keep its items.
     const itemsCarry = itemsCarryId(views.map((v) => ({ unit: v.view, items: v.items })), carryId);
+    // A unit that takes the item carry's place must be able to use its items (audit B-19: a magic unit for a carry
+    // holding three attack items): its own recommended items include at least `holderSharedItems` of them.
+    const carryHeld = new Set(views.find((v) => v.entry.unit === (itemsCarry ?? carryId))?.items.map((i) => i.id) ?? []);
+    const takesItems = (unit: string) => lookup.recommendedItems(unit).filter((id) => carryHeld.has(id)).length >= Math.min(BOARD_DECIDE.holderSharedItems, carryHeld.size);
     const tipInput: TipInput = {
       board: known(views.map((v) => tipUnit(v.entry.unit, starsOf(v.entry), v.items))),
       carryId,
@@ -461,6 +466,7 @@ export function toBoardViews(
           const u = tipUnit(up.unit);
           if (!u) return null;
           if ("atLevel" in up) return { unit: u, atLevel: up.atLevel };
+          if (up.replaces === (itemsCarry ?? carryId) && !takesItems(up.unit)) return null;
           const was = views.find((v) => v.entry.unit === up.replaces);
           const replaces = was ? tipUnit(up.replaces, was.entry.stars ?? 1) : null;
           return replaces ? { unit: u, replaces } : null;
@@ -503,6 +509,7 @@ export function toBoardViews(
       carryItems: views.find((v) => v.entry.unit === carryId)?.items.map((i) => i.id) ?? [],
       recommended: lookup.recommendedItems(carryId),
       emblems: views.flatMap((v) => v.items.filter((i) => EMBLEM.test(i.name)).map((i) => ({ item: i.id, holder: v.entry.unit }))),
+      heldItems: views.flatMap((v) => v.items.map((i) => ({ item: i.id, holder: v.entry.unit }))),
       pool: [rules.poolCopiesCost1, rules.poolCopiesCost2, rules.poolCopiesCost3, rules.poolCopiesCost4, rules.poolCopiesCost5].map((n) => n ?? 0),
       copiesToUpgrade: rules.copiesToUpgrade ?? null,
       emblemRequired: notes?.emblemRequired?.[board.id] ?? [],
@@ -575,6 +582,7 @@ export function toBoardViews(
       const active = traits.filter((t) => t.active);
       const tankView = boardTank(views, carry, (v) => v.view);
       const carryName = baseName(carry.view.name);
+      const guided = guideParts(board, views, carry.view.id, unread, notes?.boards[board.id]);
       return [
         {
           board,
@@ -589,10 +597,12 @@ export function toBoardViews(
           view: {
             id: board.id,
             popularity: board.popularity,
-            // The chip names the carry's own cost: a source's "2-Cost Reroll" tag can sit on a board whose carry costs 1.
+            // The chip names the carry's own cost: a source's "2-Cost Reroll" tag can sit on a board whose carry costs 1;
+            // and a fast board's actual level (the plan's roll for its carry), as its panel's Plan line does.
             style: styleGroup(
               board.guide?.style?.kind === "reroll" ? { ...board.guide.style, carryCost: carry.view.cost } : board.guide?.style,
               rerollLevel(board, carry.view.cost, notes?.boards[board.id] !== undefined),
+              fastLevelOf(guided.tipInput),
             ),
             strength: boardStrength(board.stats),
             pieces,
@@ -601,7 +611,7 @@ export function toBoardViews(
             level: spacesOf(views.map((v) => ({ id: v.entry.unit, slots: unitEffects(v.view, catalog.traits).slots }))),
             carry: { unit: carry.view, items: carry.items },
             tank: tankView ? { unit: tankView.view, items: tankView.items } : null,
-            ...guideParts(board, views, carry.view.id, unread, notes?.boards[board.id]),
+            ...guided,
           },
         },
       ];

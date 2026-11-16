@@ -656,7 +656,7 @@ describe("commit and pivot lines", () => {
     // "keeping 5 of these units" would run over the budget beside the condition, so the reason goes.
     expect(signalText(units, pivotSignal(units)!)).toBe("With two rivals on Unit E, pivot to Bloom at level 8 if the roll misses.");
     const later = ctx({ pivot: fact({ level: 9, when: "later" }) });
-    expect(signalText(later, pivotSignal(later)!)).toBe("Long-term, if you're healthy with gold for level 9: pivot to Bloom, keeping Big Blade and Long Bow.");
+    expect(signalText(later, pivotSignal(later)!)).toBe("Long-term, if it's contested and you're healthy with gold for level 9: pivot to Bloom, keeping two items.");
     expect(checkWhen(later, whenLines(later, whenSignals(later)))).toEqual([]);
     expect(pivotSignal(ctx())).toBeNull();
     // A pivot for now says what to do: no stop line beside it. A long-term one keeps the stop line for the meantime.

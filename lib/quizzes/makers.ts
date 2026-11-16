@@ -384,7 +384,7 @@ export const makeKeepInterest: Maker = (kit, rng) => {
     key: `keep-interest:${gold}`,
     kind: "keep-interest",
     subject: KIND_SUBJECT["keep-interest"],
-    prompt: `You hold ${gold} gold and want to level up soon. How many times can you buy experience this round and still earn +${interest} interest?`,
+    prompt: `You hold ${gold} gold and your next level is due (you're on pace). How many times can you buy experience this round and still earn +${interest} interest?`,
     context: `Each full ${r.interestPerGold} gold you hold earns +${r.interestPerStep} interest, up to +${r.maxInterest} at ${r.maxInterestGold} gold, and each buy of experience costs ${r.xpCost} gold.`,
     options,
     keepOrder: true,
@@ -396,11 +396,11 @@ export const makeKeepInterest: Maker = (kit, rng) => {
         .map((n) => [
           `b${n}`,
           n < buys
-            ? `${n === 0 ? "Waiting" : "One buy"} keeps your interest too, but you could buy ${buys === 1 ? "once" : "twice"} and reach your next level sooner at no cost to interest.`
+            ? `${n === 0 ? "Waiting" : "One buy"} keeps your interest too, but you could buy ${buys === 1 ? "once" : "twice"} and reach your next level sooner without lowering this round's interest.`
             : `${n === 1 ? "One buy" : "Two buys"} leave${n === 1 ? "s" : ""} you ${after(n)} gold, which pays +${interestFor(after(n), r)} instead of +${interest}.`,
         ]),
     ),
-    takeaway: `Before you buy experience, find the interest step just below your gold: what's above it can level you up without costing any interest.`,
+    takeaway: `Before you buy experience, find the interest step just below your gold: what's above it can level you up without lowering this round's interest.`,
     explanation: `${step}. ${fits}`,
   };
 };
@@ -619,7 +619,12 @@ function spendOrSaveNote(s: Situation, asked: readonly Fact[], move: Move, maxGo
                   ? "if a strong unit were ready for the board and your next level were due"
                   : "if a strong unit were ready for the board"
               : f === "pairs"
-                ? s.pairs ? "if you had no pairs" : "if you held several pairs"
+                ? s.pairs
+                  ? "if you had no pairs"
+                  : // Pairs earn a roll on a leveling board above low health only when the final board keeps them (spending rule 4).
+                    s.health !== "low" && !s.reroll
+                    ? "if you held several pairs of units your final board keeps"
+                    : "if you held several pairs"
                 : s.gold === "lot" ? `if you held ${maxGold} gold or less` : `if you held more than ${maxGold} gold`;
       return { to, words };
     })
@@ -1316,8 +1321,8 @@ export const makeBoardCarry: Maker = (kit, rng) => {
 /** How many wrong-type damage items a carry-item question offers (the rest are tank items), so the options never follow one pattern. */
 const CARRY_ITEM_WRONG_TYPE = [2, 3] as const;
 
-/** Jobs that stand in front, whose usual items mark an item as a front-line one. */
-const FRONT_JOBS = new Set<RoleJob>(["tank", "fighter", "assassin"]);
+/** Jobs that stand in front, whose usual items mark an item as a front-line one. Assassins are left out: where they stand depends on the unit. */
+const FRONT_JOBS = new Set<RoleJob>(["tank", "fighter"]);
 
 export const makeCarryItem: Maker = (kit, rng) => {
   // The answer is a damage item the board puts on its carry and the carry uses

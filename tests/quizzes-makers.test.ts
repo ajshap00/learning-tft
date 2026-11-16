@@ -219,7 +219,7 @@ describe("keep-interest", () => {
       expect(q.picture).toBeUndefined();
       const gold = Number(q.key.split(":")[1]);
       // A game moment: you want to level, so how many buys of experience keep your interest?
-      expect(q.prompt).toContain(`You hold ${gold} gold and want to level up soon.`);
+      expect(q.prompt).toContain(`You hold ${gold} gold and your next level is due (you're on pace).`);
       const buys = Math.floor(spendableKeepingInterest(gold, r) / r.xpCost);
       expect(q.correctOptionId).toBe(`b${buys}`);
       expect(interestFor(gold - buys * r.xpCost, r)).toBe(interestFor(gold, r));

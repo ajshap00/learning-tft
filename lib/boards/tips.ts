@@ -423,9 +423,11 @@ const wideLine = (unit: TipUnit, spaces: number): Draft => ({
  */
 function swapLines(input: TipInput, searched: Set<string>): Draft[] {
   const swaps = input.upgrades.flatMap((u) => ("replaces" in u ? [u] : []));
-  const missing = swaps.filter((s) => searched.has(s.replaces.id));
-  // A swap you choose never switches off a step the board has (audit B-9); a fallback for a unit you missed stays.
-  const plain = swaps.filter((s) => !searched.has(s.replaces.id) && droppedSteps(input, s).length === 0);
+  // No swap switches off a step the board has (audit B-9): not one you choose, and not a fallback for a unit you
+  // missed either ("Play Lillia if you miss Kennen" that takes two traits down a step is left out).
+  const keepsSteps = (s: (typeof swaps)[number]) => droppedSteps(input, s).length === 0;
+  const missing = swaps.filter((s) => searched.has(s.replaces.id) && keepsSteps(s));
+  const plain = swaps.filter((s) => !searched.has(s.replaces.id) && keepsSteps(s));
   const missFacts = missing.flatMap((s): TipFact[] => [...unitFacts([s.replaces, s.unit]), { kind: "swap", in: s.unit.id, out: s.replaces.id, ifMissing: true }]);
   const plainFacts = plain.flatMap((s): TipFact[] => [...unitFacts([s.replaces, s.unit]), { kind: "swap", in: s.unit.id, out: s.replaces.id }]);
   // Swaps for the same unit share one clause: "Play Rakan or Yorick if you miss Ornn", "Ahri or Alune can replace Cassiopeia".
@@ -479,23 +481,29 @@ export function swapWritten(text: string, inName: string, outName: string, phras
   return false;
 }
 
+/** When a reroll board leaves its level (docs/rules/spending.md rule 3): its 3-stars done, or settling for 2-stars. */
+const LEAVE_LEVEL = "Once the 3-stars are done or you settle for 2-stars";
+
 /**
  * The Stage 5 line when the plan says nothing else there (docs/rules/spending.md
  * rule 6): spend the gold on a level toward the level guide's stage 5 level, or
  * on 2-stars of the board's upgrade targets, whichever makes the board stronger
  * now. The targets are the board's own: the carry unless the plan takes it to 3
  * stars, and the units of the board's highest cost no plan takes to 3 stars.
+ * After a reroll board's leave line (`left`: the level it leaves to), it starts "Then" and
+ * levels on from there.
  */
-function stageFiveLine(input: TipInput, board: TipUnit[], carry: TipUnit, spaces: number, threeStarTargets: Map<string, number>): Draft {
+function stageFiveLine(input: TipInput, board: TipUnit[], carry: TipUnit, spaces: number, threeStarTargets: Map<string, number>, left: number | null): Draft {
   const threeStar = (u: TipUnit) => u.stars >= 3 || threeStarTargets.get(u.id) === 3;
   const top = Math.max(...board.filter((u) => !threeStar(u)).map((u) => u.cost), 0);
   const ups = uniqueUnits([...(threeStar(carry) ? [] : [carry]), ...board.filter((u) => u.cost === top && u.id !== carry.id && !threeStar(u)).sort(byCost)]).slice(0, 3);
   const stageFive = Object.entries(input.levelGuide ?? {}).find(([, rounds]) => rounds.some((r) => parseRound(r)?.[0] === 5))?.[0];
   const level = stageFive ? Number(stageFive) : undefined;
-  const levelPart = level && level > spaces ? `level toward ${level}` : null;
+  const levelPart = level && level > (left ?? spaces) ? `level toward ${level}` : null;
   const line = (list: TipUnit[]) => {
     const upPart = list.length > 0 ? `2-star ${names(list)}` : "roll for upgrades";
-    return levelPart ? `${cap(levelPart)} or ${upPart}, whichever makes the board stronger now.` : `Spend your gold: ${upPart} to make the board stronger now.`;
+    const text = levelPart ? `${cap(levelPart)} or ${upPart}, whichever makes the board stronger now.` : `Spend your gold: ${upPart} to make the board stronger now.`;
+    return left ? `Then ${text[0].toLowerCase()}${text.slice(1)}` : text;
   };
   // As many targets as keep the bullet within the budget.
   let n = ups.length;
@@ -911,11 +919,12 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
       } else if (step.do === "holdItems") {
         if (holder) out.push(holderLine(holder, holdsFor));
       } else if (step.do === "fallback") {
-        const when = step.if === "items-missing" ? `If your early items don't suit ${carry.name}` : `If ${carry.name} is still losing${step.by ? ` at ${step.by}` : ""}`;
+        // Leaving the plan depends on health, not on losing alone (docs/rules/spending.md rules 5 and 7).
+        const when = step.if === "items-missing" ? `If your early items don't suit ${carry.name}` : `If your health is low${step.by ? ` at ${step.by}` : ""}`;
         const then = step.then === "other-board" ? "play another board" : "play a 4-cost carry instead";
         out.push({
           text: `${when}, ${then}.`,
-          facts: [{ kind: "unit", id: carry.id }, { kind: "fallback", stage, ...(step.by ? { round: step.by } : {}) }],
+          facts: [...(step.if === "items-missing" ? [{ kind: "unit", id: carry.id } as TipFact] : []), { kind: "fallback", stage, ...(step.by ? { round: step.by } : {}) }],
           // Missing items repeat the "Play this when" box; a losing carry by a round is this board's own decision.
           rank: step.if === "items-missing" ? RANK.extra : RANK.fallback,
         });
@@ -931,9 +940,11 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
           rank: RANK.aim,
         });
       } else if (step.do === "level") {
-        // A wide unit explains the level the full board needs, on the step that reaches it (that reason replaces the "once").
+        // A wide unit explains the level the full board needs, on the step that reaches it. The carry's 2-star
+        // still comes first (docs/rules/spending.md rule 6): with both, the round gives way if the bullet runs long.
         const widePrefix = wide && !wideSaid && step.to === spaces ? `${wide.name} takes ${wide.slots} spaces, so level` : null;
-        const at = `${around(step.at)}${widePrefix ? "" : once(step.to)}`;
+        const roundDropped = !!widePrefix && !!once(step.to) && wordCount(`${widePrefix} to ${step.to}${around(step.at)}${once(step.to)}.`) > BUDGET.bulletWords;
+        const at = `${roundDropped ? "" : around(step.at)}${once(step.to)}`;
         const wideFacts: TipFact[] = widePrefix && wide ? [{ kind: "unit", id: wide.id }, { kind: "slots", id: wide.id, slots: wide.slots ?? 1 }] : [];
         if (widePrefix) wideSaid = true;
         const lead = widePrefix ?? "Level";
@@ -946,11 +957,11 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
           if (extra.length > 0) lateSaid = true;
           const skip = steps[i + 2]?.do === "skipLuxury";
           const rollText = `roll ${targetWords(next, units, extra)}${skip ? " first" : ""}`;
-          const facts = [...wideFacts, timing(step.to, step.at), ...rollFacts(next, stage, units), ...unitFacts(extra), ...(skip ? [{ kind: "skip", stage } as TipFact] : [])];
+          const facts = [...wideFacts, timing(step.to, roundDropped ? undefined : step.at), ...rollFacts(roundDropped ? { ...next, at: undefined } : next, stage, units), ...unitFacts(extra), ...(skip ? [{ kind: "skip", stage } as TipFact] : [])];
           // A wide unit's reason, or a roll list too long for one bullet, puts the level and the roll in two.
           const together = `${lead} to ${step.to}${at} and ${rollText}.`;
           if (widePrefix || wordCount(together) > BUDGET.bulletWords) {
-            out.push({ text: `${lead} to ${step.to}${at}.`, facts: [...wideFacts, timing(step.to, step.at)], rank: RANK.core });
+            out.push({ text: `${lead} to ${step.to}${at}.`, facts: [...wideFacts, timing(step.to, roundDropped ? undefined : step.at)], rank: RANK.core });
             out.push({ text: `Then ${rollText}.`, facts: facts.slice(wideFacts.length + 1), rank: RANK.core });
           } else out.push({ text: together, facts, rank: RANK.core });
           i += skip ? 2 : 1;
@@ -958,7 +969,7 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
         } else if (!step.at && next?.do === "trait" && !next.why) {
           // Level, then a trait the extra space allows: name the units that give the count.
           const t = input.traits.find((x) => x.id === next.trait);
-          const done = !fast && threeStars.length > 0 && stage === "5+" ? "With the 3-stars done, level" : lead;
+          const leaving = !fast && threeStars.length > 0 && stage === "5+";
           const carries = (u: TipUnit) => u.traitIds.includes(next.trait);
           const named = new Set(blocks.flat().flatMap((s) => s.facts.flatMap((f) => (f.kind === "unit" ? [f.id] : []))));
           const onBoard = board.filter(carries);
@@ -967,14 +978,22 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
           const short = Math.max(0, next.count - (traitCounts([...counted, ...fresh]).get(next.trait) ?? 0));
           const back = earlyUnits.filter((u) => carries(u) && !boardIds.has(u.id)).slice(0, short);
           const addWords = [...(fresh.length > 0 ? [`add ${names(fresh)}`] : []), ...(back.length > 0 ? [`bring ${names(back)} back`] : [])];
+          const goal: TipFact = { kind: "goal", traitId: next.trait, count: next.count };
+          const traitWords = `${next.count} ${t?.name ?? next.trait}`;
+          // A reroll board leaving its level says when (rule 3) in a sentence of its own, then what the level adds.
+          if (leaving) out.push({ text: `${LEAVE_LEVEL}, level to ${step.to}.`, facts: [...wideFacts, timing(step.to)], rank: RANK.core });
           out.push({
-            text: `${done} to ${step.to}${addWords.length > 0 ? ` and ${listWords(addWords)}` : ""} for ${next.count} ${t?.name ?? next.trait}.`,
-            facts: [...wideFacts, timing(step.to), { kind: "goal", traitId: next.trait, count: next.count }, ...unitFacts([...fresh, ...back])],
+            text: leaving
+              ? addWords.length > 0
+                ? `${cap(listWords(addWords))} for ${traitWords}.`
+                : `Aim for ${traitWords}.`
+              : `${lead} to ${step.to}${addWords.length > 0 ? ` and ${listWords(addWords)}` : ""} for ${traitWords}.`,
+            facts: [...(leaving ? [] : [...wideFacts, timing(step.to)]), goal, ...unitFacts([...fresh, ...back])],
             rank: RANK.core,
           });
           i++;
         } else if (step.ifWinning) {
-          out.push({ text: `If you're winning, level to ${step.to}${at}.`, facts: [timing(step.to, step.at)], rank: RANK.core });
+          out.push({ text: `If you're winning, level to ${step.to}${at}.`, facts: [timing(step.to, roundDropped ? undefined : step.at)], rank: RANK.core });
         } else {
           // Plain levels in this stage in one bullet, even across a goal or a save between them.
           const run = [step];
@@ -1006,14 +1025,14 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
               used.add(j);
             }
           }
-          const words = run.map((r, j) => `${j === 0 ? `${lead} to ` : ""}${r.to}${around(r.at)}${j === 0 && widePrefix ? "" : once(r.to)}`);
+          const words = run.map((r, j) => (j === 0 ? `${lead} to ${r.to}${at}` : `${r.to}${around(r.at)}${once(r.to)}`));
           const extra = lateHere && !runRoll ? late : [];
           if (extra.length > 0) lateSaid = true;
           if (runRoll) {
             const units = runRoll.step.for.map((t) => unitOf(t.unit));
             out.push({
               text: `${words.join(", ")} and roll ${targetWords(runRoll.step, units)}.`,
-              facts: [...run.map((r) => timing(r.to, r.at)), ...rollFacts(runRoll.step, stage, units)],
+              facts: [...run.map((r, j) => timing(r.to, j === 0 && roundDropped ? undefined : r.at)), ...rollFacts(runRoll.step, stage, units)],
               rank: RANK.core,
             });
             roll = true;
@@ -1021,12 +1040,12 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
             const added = extra.length > 0 ? ` and add ${names(extra)} when you find ${them(extra)}` : "";
             // Over the bullet's word budget, the units to add get a bullet of their own.
             if (added && wordCount(`${words.join(", ")}${added}.`) > BUDGET.bulletWords) {
-              out.push({ text: `${words.join(", ")}.`, facts: [...wideFacts, ...run.map((r) => timing(r.to, r.at))], rank: RANK.core });
+              out.push({ text: `${words.join(", ")}.`, facts: [...wideFacts, ...run.map((r, j) => timing(r.to, j === 0 && roundDropped ? undefined : r.at))], rank: RANK.core });
               out.push({ text: `Add ${names(extra)} when you find ${them(extra)}.`, facts: unitFacts(extra), rank: RANK.core });
             } else
               out.push({
                 text: `${words.join(", ")}${added}.`,
-                facts: [...wideFacts, ...run.map((r) => timing(r.to, r.at)), ...unitFacts(extra)],
+                facts: [...wideFacts, ...run.map((r, j) => timing(r.to, j === 0 && roundDropped ? undefined : r.at)), ...unitFacts(extra)],
                 rank: RANK.core,
               });
           }
@@ -1073,7 +1092,7 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
       } else if (step.do === "save") {
         const stageWords = STAGE_KEYS.includes(step.for as StageKey);
         out.push({
-          text: stageWords ? `If you're winning, save gold for stage ${step.for}.` : `Keep your health up and save gold for the ${step.for} roll.`,
+          text: stageWords ? `Save gold toward 50 for stage ${step.for}.` : `Keep your health up and save gold for the ${step.for} roll.`,
           facts: [{ kind: "save", for: step.for }],
           rank: RANK.extra,
         });
@@ -1117,8 +1136,18 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
   const allFacts = blocks.flat().flatMap((s) => s.facts);
   const levelSaid = !!wide || allFacts.some((f) => (f.kind === "timing" || f.kind === "room") && f.level >= spaces);
   // A reroll board levels again once its 3-stars are done (docs/rules/spending.md rule 3, leaving the level).
-  const levelLead = !fast && threeStars.length > 0 ? "Once the 3-stars are done, level" : "Keep leveling";
-  if (!levelSaid) five.push({ text: `${levelLead} up to ${spaces} for the full board.`, facts: [{ kind: "level", level: spaces, is: "board" }], rank: RANK.core });
+  if (!levelSaid) {
+    const text = !fast && threeStars.length > 0 ? `${LEAVE_LEVEL}, level to ${spaces}.` : `Keep leveling up to ${spaces} for the full board.`;
+    five.push({ text, facts: [{ kind: "level", level: spaces, is: "board" }], rank: RANK.core });
+  }
+  // A reroll board whose full board fits its rolling level says when it levels on (rule 3), unless a step
+  // already takes it past that level (the plan's own rounds).
+  const stay = Math.max(spaces, input.rollLevel ?? 0);
+  const leave: Draft | null =
+    levelSaid && !fast && input.style?.kind === "reroll" && threeStars.length > 0 && stay < 9 && !allFacts.some((f) => f.kind === "timing" && f.level > (input.rollLevel ?? 0))
+      ? { text: `${LEAVE_LEVEL}, level to ${stay + 1}.`, facts: [{ kind: "timing", level: stay + 1, stage: "5+" }], rank: RANK.core }
+      : null;
+  if (leave) five.push(leave);
   // A swap for a unit the player was sent looking for (a roll target or a 5-cost to add) is a fallback.
   const searched = new Set([...rollTargets(input, carry).map((u) => u.id), ...targets.keys(), ...late.map((u) => u.id)]);
   five.push(...swapLines(input, searched), ...extraLines(input, spaces));
@@ -1141,7 +1170,9 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
   // Every board says something for stage 5 (docs/rules/spending.md rule 6): with nothing else to say, spend on
   // whichever makes the board stronger now, a level toward the guide's stage 5 level or its real upgrades. Added
   // after the Stage 4 fill, so the units it names are still added in Stage 4.
-  if (blocks[3].length === 0) blocks[3].push(stageFiveLine(input, board, carry, spaces, targets));
+  if (blocks[3].length === 0 || (leave && blocks[3].length === 1 && blocks[3][0] === leave)) {
+    blocks[3].push(stageFiveLine(input, board, carry, spaces, targets, leave ? stay + 1 : null));
+  }
   trim(blocks, board, null, 0, false, BUDGET.cardWords - wordCount(splitTerms(plan.text, new Set()).text));
 
   return finish([{ label: "Plan", sentences: [plan] }, ...STAGE_KEYS.map((k, bi) => ({ label: STAGE_LABELS[k], sentences: blocks[bi] }))]);
@@ -1380,7 +1411,7 @@ export function checkTips(input: TipInput, steps: PlayStep[]): string[] {
             (f.is === "board" && f.level === spaces) ||
             (f.is === "extra" && f.level > spaces && input.upgrades.some((u) => "atLevel" in u && u.atLevel === f.level));
           if (!ok) problems.push(`${step.label}: level ${f.level} (${f.is}) does not match the data`);
-          if (!new RegExp(`level ${f.level}\\b|\\bup to ${f.level}\\b`).test(s.text)) problems.push(`${step.label}: level ${f.level} is claimed but not written`);
+          if (!new RegExp(`\\blevel (?:up )?(?:to )?${f.level}\\b|\\bup to ${f.level}\\b`).test(s.text)) problems.push(`${step.label}: level ${f.level} is claimed but not written`);
         }
         if (f.kind === "slots") {
           const u = board.find((x) => x.id === f.id);
@@ -1487,7 +1518,7 @@ export function checkTips(input: TipInput, steps: PlayStep[]): string[] {
             problems.push(`${step.label}: swaps out ${outName ?? f.out}, which the card sends the player looking for, without saying it is a fallback`);
           }
           const swap = input.upgrades.find((u): u is { unit: TipUnit; replaces: TipUnit } => "replaces" in u && u.unit.id === f.in && u.replaces.id === f.out);
-          const dropped = !f.ifMissing && swap ? droppedSteps(input, swap) : [];
+          const dropped = swap ? droppedSteps(input, swap) : [];
           if (dropped.length > 0) problems.push(`${step.label}: ${inName ?? f.in} for ${outName ?? f.out} switches off a step of ${dropped.join(", ")}`);
         }
         if (f.kind === "emblem") {

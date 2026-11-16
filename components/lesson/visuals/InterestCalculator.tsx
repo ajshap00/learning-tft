@@ -94,7 +94,7 @@ export function InterestCalculator({ alt }: { alt: string }) {
           ))}
         </div>
         <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
-          <p className="m-0 text-xs font-bold text-ink-muted">Interest piles: one for every {rules.interestPerGold} gold held, up to {rules.maxInterest}.</p>
+          <p className="m-0 text-[0.8125rem] font-bold text-ink-muted">Interest piles: one for every {rules.interestPerGold} gold held, up to {rules.maxInterest}.</p>
           <div className="flex justify-center">
             <GoldTab gold={gold} spoken floats />
           </div>

@@ -83,10 +83,19 @@ export function validateLevelling(data: unknown): Levelling {
 /**
  * Lesson placeholders for the usual level timings, so lessons and the cheat
  * sheet table share one source: {{level6Round}} is the "mixed results" cell
- * for level 6 ("3-2"), and so on for every row.
+ * for level 6 ("3-2"), and so on for every row; {{level7RoundWinning}} and
+ * {{level8RoundLosing}} name the streak cells. {{reroll3RollAt}} is the round
+ * a reroll plan on 3-cost units starts rolling ("4-1"), and so on per cost.
  */
 export function levelTimingPlaceholders(levelling: Levelling): Record<string, string> {
-  return Object.fromEntries(levelling.normal.map((row) => [`level${row.level}Round`, row.mixed]));
+  return Object.fromEntries([
+    ...levelling.normal.flatMap((row) => [
+      [`level${row.level}Round`, row.mixed],
+      [`level${row.level}RoundWinning`, row.winning],
+      [`level${row.level}RoundLosing`, row.losing],
+    ]),
+    ...levelling.reroll.flatMap((row) => (row.rollAt ? [[`reroll${row.cost}RollAt`, row.rollAt]] : [])),
+  ]);
 }
 
 let cached: Levelling | null = null;

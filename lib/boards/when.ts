@@ -589,9 +589,9 @@ export function pivotFact(from: PivotBoard, boards: PivotBoard[]): PivotFact | n
 /**
  * The pivot line for the board's `pivot` fact, or null. "now": "With {n}
  * rivals on {carry}, pivot to {board} at level {n}, keeping {items}" (the
- * trigger is the skip line's own threshold). "later": "Long-term, if you're
- * healthy with gold for level {n}: pivot to {board}, ...", a condition, no
- * promise. "pivot to {board}" always stays (owner's lead, 2026-11-14); over
+ * trigger is the skip line's own threshold). "later": "Long-term, if it's
+ * contested and you're healthy with gold for level {n}: pivot to {board}, ...",
+ * a condition, no promise (a pivot answers contest: docs/rules/spending.md 3b). "pivot to {board}" always stays (owner's lead, 2026-11-14); over
  * the budget the reason shrinks: the shared items by name, how many, none.
  */
 export function pivotSignal(ctx: WhenContext): WhenSignal | null {
@@ -934,7 +934,7 @@ function markedText(ctx: WhenContext, c: WhenSignal): string {
       const lead =
         c.when === "now"
           ? `With ${c.rivals === 1 ? "a rival" : `${count(c.rivals)} rivals`} on ${unitName(c.unit)}, ${to} at level ${c.level} ${carryRolled(ctx) ? "if the roll misses" : "if it stays 1-star"}`
-          : `Long-term, if you're healthy with gold for level ${c.level}: ${to}`;
+          : `Long-term, if it's contested and you're healthy with gold for level ${c.level}: ${to}`;
       if (c.reason === "none") return `${lead}.`;
       if (c.match === "units") return `${lead}, keeping ${c.sharedUnits} of these units.`;
       // A pivot for now carries its condition ("if the roll misses"), so all its items are said in fewer words.

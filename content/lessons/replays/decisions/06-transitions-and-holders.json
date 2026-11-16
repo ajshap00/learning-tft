@@ -211,7 +211,7 @@
           ],
           "changes": [
             {
-              "if": "If you could afford level 9",
+              "if": "If level 9 still left you {{maxInterestGold}} gold",
               "then": "Level, add the carry, sell the holder and move its items, all in the same round."
             },
             {

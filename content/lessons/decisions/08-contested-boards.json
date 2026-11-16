@@ -226,7 +226,7 @@
       ],
       "bestOptionId": "keep",
       "matters": [
-        "The pool holds {{pool}} copies of each 2-cost unit. You and that player already hold 6, so at most {{poolLeft}} are left.",
+        "The pool holds {{pool}} copies of each 2-cost unit. You and that player already hold {{copiesHeld}}, so at most {{poolLeft}} are left.",
         "You need {{toThreeStar}} more for the 3-star, which is fewer than half of what's left.",
         "Your health is high, so you can afford a slower search that keeps full interest."
       ],
@@ -290,7 +290,7 @@
         },
         {
           "id": "adapt",
-          "text": "Get the 2-star, then level and add stronger units",
+          "text": "Level to 7 for the 2-star, then add stronger units",
           "risk": "Your carry stays 2-star, so the board's ceiling is lower than the plan you started with."
         },
         {
@@ -301,13 +301,13 @@
       ],
       "bestOptionId": "adapt",
       "matters": [
-        "The pool holds {{pool}} copies of each 3-cost unit. With 10 already held, at most {{poolLeft}} are left. There are fewer if some sit where you haven't scouted.",
+        "The pool holds {{pool}} copies of each 3-cost unit. With {{copiesHeld}} already held, at most {{poolLeft}} are left. There are fewer if some sit where you haven't scouted.",
         "The 2-star needs only {{toTwoStar}} more copy, while the 3-star needs {{toThreeStar}}.",
         "Your health is medium in stage 4, so a plan that fails costs real health."
       ],
       "why": [
         "The 3-star would take {{toThreeStar}} of at most {{poolLeft}} copies, while two rivals roll for them. So it's possible but very unlikely, and chasing it costs your gold.",
-        "Getting the 2-star is cheap, and a 2-star carry with its items is still a solid core. Leveling brings pricier units that make up for the missing 3-star.",
+        "At level 7, where 3-cost units show up most, the 2-star is cheap, and a 2-star carry with its items is still a solid core. Leveling on from there brings pricier units that make up for the missing 3-star.",
         "Keep your items on the carry, and swap the units that only made sense for the 3-star plan for stronger ones."
       ],
       "changes": [

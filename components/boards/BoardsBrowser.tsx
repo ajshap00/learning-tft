@@ -113,6 +113,7 @@ export function BoardsBrowser({
   mains,
   tabs,
   meanings,
+  dataVersion,
 }: {
   /** One tile per board with a card (variations too), in page order; its tier name, no numbers (lib/boards/database `toTile`). */
   tiles: BoardTile[];
@@ -122,6 +123,8 @@ export function BoardsBrowser({
   tabs: Record<string, BrowserTab[]>;
   /** Each tier's one-line meaning (lib/boards/tiers), passed in so this bundle needs no strength rule. */
   meanings: Record<RatedStrength, string>;
+  /** The version of the boards' detail data (lib/boards/detail `boardDetails`), part of each panel's data address. */
+  dataVersion: string;
 }) {
   const where = useSyncExternalStore(subscribe, address, onServer);
   const params = new URLSearchParams(where.split("#")[0]);
@@ -345,7 +348,7 @@ export function BoardsBrowser({
         </p>
 
         {sections.map((section) => (
-          <Section key={section.tier} tier={section.tier} meaning={meanings[section.tier]} records={section.boards} tabs={tabs} hrefFor={(id) => `${listHref()}#${id}`} onOpen={openBoard} />
+          <Section key={section.tier} tier={section.tier} meaning={meanings[section.tier]} records={section.boards} tabs={tabs} hrefFor={(id) => `${listHref()}#${id}`} onOpen={openBoard} onIntent={(id) => void prefetchBoard(id, dataVersion).catch(() => {})} />
         ))}
         {shownCards.length === 0 && (
           // A real empty state, with the way out as buttons (audit B-12).
@@ -484,7 +487,7 @@ export function BoardsBrowser({
                 {...(openTabs ? { id: "board-version", role: "tabpanel", "aria-labelledby": `tab-${shownCard}` } : {})}
                 className="flex flex-col gap-4 transition-opacity duration-base ease-snap starting:opacity-0"
               >
-                {shownCard && <BoardDetails id={shownCard} />}
+                {shownCard && <BoardDetails id={shownCard} version={dataVersion} />}
               </div>
             </div>
           </div>
@@ -502,6 +505,7 @@ function Section({
   tabs,
   hrefFor,
   onOpen,
+  onIntent,
 }: {
   tier: RatedStrength;
   meaning: string;
@@ -509,6 +513,8 @@ function Section({
   tabs: Record<string, BrowserTab[]>;
   hrefFor: (id: string) => string;
   onOpen: (id: string) => (e: MouseEvent<HTMLAnchorElement>) => void;
+  /** Pointing at a tile starts loading its board early. */
+  onIntent: (id: string) => void;
 }) {
   const [ref, state] = useInView<HTMLElement>();
   return (
@@ -530,7 +536,7 @@ function Section({
               className={`flex min-w-0 ${state === "waiting" ? "opacity-0" : state === "shown" ? "motion-safe:animate-rise" : ""}`}
               style={state === "shown" ? { animationDelay: `${Math.min(i, 8) * 45}ms` } : undefined}
             >
-              <CompCard record={r} versions={tabs[id]?.length ?? 0} href={hrefFor(id)} onOpen={onOpen(id)} onIntent={() => void prefetchBoard(id).catch(() => {})} />
+              <CompCard record={r} versions={tabs[id]?.length ?? 0} href={hrefFor(id)} onOpen={onOpen(id)} onIntent={() => onIntent(id)} />
             </li>
           );
         })}

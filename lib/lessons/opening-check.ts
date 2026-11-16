@@ -45,7 +45,7 @@ export const PLAN_SETS_UP: Record<OpeningPlan, { gives: string; costs: string }>
   },
   save: {
     gives: "Streak gold, interest and earlier carousel picks.",
-    costs: "Health. Plan to spend around 4-1, or earlier if your health drops, because once you fall far behind there's no reliable way back.",
+    costs: "Health. Plan to spend around 4-1 (a board that stays at a low level spends at its own level in stage 3), or earlier if your health drops, because once you fall far behind there's no reliable way back.",
   },
 };
 

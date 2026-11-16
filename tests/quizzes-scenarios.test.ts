@@ -3,12 +3,14 @@ import levelOrRollFile from "@/content/quizzes/level-or-roll.json";
 import rules from "@/data/rules.json";
 import { LEVEL_OR_ROLL_GUIDE } from "@/config/quiz";
 import { LEVELLING } from "@/config/rating";
+import { lessonValues } from "@/lib/lessons";
 import { getLevelling, roundKey } from "@/lib/levelling";
 import { validateScenarios } from "@/lib/quizzes/kit";
 import type { LevelOrRollScenario } from "@/lib/quizzes/types";
 
 const levelOrRoll = levelOrRollFile.scenarios;
-const scenarios = validateScenarios(levelOrRollFile, rules);
+const values = { ...lessonValues(), ...rules };
+const scenarios = validateScenarios(levelOrRollFile, values);
 
 /** Expected level for a stage, as config/rating.ts has it (later stages use the last value). */
 function expectedLevel(stage: string): number {
@@ -102,8 +104,8 @@ describe("level-or-roll scenarios", () => {
 
   it("rejects a malformed scenario, naming it", () => {
     const broken = [{ ...levelOrRoll[0], answer: "sell" }];
-    expect(() => validateScenarios(broken, rules)).toThrow(new RegExp(levelOrRoll[0].id));
-    expect(() => validateScenarios([{ ...levelOrRoll[0], stage: "late" }], rules)).toThrow(/stage/);
-    expect(() => validateScenarios([levelOrRoll[0], levelOrRoll[0]], rules)).toThrow(/duplicate/);
+    expect(() => validateScenarios(broken, values)).toThrow(new RegExp(levelOrRoll[0].id));
+    expect(() => validateScenarios([{ ...levelOrRoll[0], stage: "late" }], values)).toThrow(/stage/);
+    expect(() => validateScenarios([levelOrRoll[0], levelOrRoll[0]], values)).toThrow(/duplicate/);
   });
 });

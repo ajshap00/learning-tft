@@ -1,6 +1,10 @@
 {
   "id": "roll-down-or-save",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
+  "verified": {
+    "patch": null,
+    "checkedOn": null,
+    "scope": "unverified"
+  },
   "track": "decisions",
   "order": 4,
   "title": "When to spend your savings",
@@ -158,7 +162,7 @@
       "correctOptionId": "a",
       "explanation": "Level 8 is this board's big roll, so set your gold floor by what the board needs. Roll until the carry and main tank are upgraded and the board can win, then stop and rebuild toward {{maxInterestGold}}. Medium health doesn't need every coin spent this round. Keeping full interest is the move after the big roll, not instead of it.",
       "optionNotes": {
-        "b": "Rolling to nearly nothing fits low health or a must-win round; at medium health, stop once the board can win and rebuild.",
+        "b": "Nearly nothing fits a must-win round, when a loss could knock you out or a long loss streak must end; at medium health, stop once the board can win.",
         "c": "Rolling only the gold above {{maxInterestGold}} comes after the big roll; with a 1-star carry and tank at level 8, this is the big roll."
       }
     },
@@ -247,7 +251,7 @@
         },
         {
           "if": "With low health",
-          "then": "Same move, but roll nearly everything. There's no point keeping gold if the next few losses knock you out."
+          "then": "Same move, but keep rolling until the board can win, even far below {{maxInterestGold}}. Gold is no use if the next few losses knock you out."
         },
         {
           "if": "If your carry were a 3-cost unit",
@@ -269,81 +273,78 @@
       }
     },
     {
-      "id": "slow-roll-moment",
-      "title": "A 2-cost carry with health to spare",
+      "id": "settle-moment",
+      "title": "A 3-cost carry stuck at 2-star",
       "setup": [
-        "It's 3-3 and your board is built around a 2-cost carry, the kind that stays at level 6 and rolls there.",
-        "Your carry is still 1-star with one more copy on the bench, and another unit has a pair too.",
-        "Your health is high, and you hold a little over {{maxInterestGold}} gold."
+        "It's 5-1. Your board stayed at level 7 for a 3-cost carry, which has been 2-star with three items since 4-1.",
+        "Slow rolling since then hasn't found the copies for its 3-star, and most boards you meet now field eight units.",
+        "Your health is medium, and you hold a little over {{maxInterestGold}} gold."
       ],
       "state": {
-        "stage": "3-3",
-        "health": 76,
+        "stage": "5-1",
+        "health": 50,
         "gold": 56,
-        "level": 6,
-        "xp": 8,
-        "results": "WLLW"
+        "level": 7,
+        "xp": 20,
+        "results": "WLWL"
       },
       "scene": {
         "plan": "reroll",
-        "carryCost": 2,
-        "carryStars": 1,
-        "pairs": 2,
+        "carryCost": 3,
+        "carryStars": 2,
         "highlight": "carry"
       },
       "question": "How do you spend this round?",
       "options": [
         {
-          "id": "level",
-          "text": "Level to 7 now",
-          "risk": "It spends gold on a level this plan doesn't want, and level 7 makes 2-cost units rarer in your shop, so the carry gets harder to find."
+          "id": "slow",
+          "text": "Keep slow rolling at 7 for the 3-star",
+          "risk": "A whole stage of slow rolling hasn't found the copies, and your board stays a unit short of the boards you meet."
+        },
+        {
+          "id": "settle",
+          "text": "Level to 8, then roll for upgrades",
+          "risk": "Level 8 makes 3-cost units a little rarer in your shop, so the carry's 3-star gets less likely."
         },
         {
           "id": "roll-down",
-          "text": "Roll down now until the carry is 3-star",
-          "risk": "A 3-star takes {{copiesForThreeStar}} copies, more than one roll usually finds, and spending down to nothing gives up interest you don't need to give up yet."
-        },
-        {
-          "id": "slow",
-          "text": "Roll only the gold above {{maxInterestGold}}",
-          "risk": "It's slower, so a player rolling down for the same unit could take copies first, and your board stays a little weaker for a few rounds."
+          "text": "Roll down at 7 now for the 3-star",
+          "risk": "It spends everything on copies a stage of rolling hasn't found, and leaves nothing for the level the board needs."
         }
       ],
-      "bestOptionId": "slow",
+      "bestOptionId": "settle",
       "matters": [
-        "Your health is high, so a loss or two costs you less than throwing away interest would.",
-        "This plan stays at level 6, where the picture shows 2-cost units turn up most often.",
-        "You hold {{spareGold}} gold above {{maxInterestGold}}. Your board's next level waits until much later, so that gold can roll now.",
-        "Your carry and another unit have pairs, so every shop has a few units worth buying."
+        "It's stage 5, and a board that stays at 7 fields one unit fewer than boards that leveled.",
+        "Level 8 costs {{levelGold}} gold from here, leaving {{goldAfterLevel}} for {{rollsAfterLevel}} rerolls.",
+        "Your carry has been 2-star since 4-1, and slow rolling hasn't found the rest."
       ],
       "why": [
-        "Rolling only that spare gold is called slow rolling. It keeps +{{interest}} gold in interest coming every round, while each round still gives you a few chances at copies.",
-        "Slow rolling fits a board like this one, which stays at one level on purpose. A board that levels to 8 would put that gold toward its next level and the big roll at 8 instead.",
-        "Once the carry is 2-star and the board wins, keep slow rolling for the 3-star rather than leveling away from it."
+        "A 3-cost board usually settles for the 2-star in stage 5 and levels to 8. The eighth unit and pricier shops add more now than a 3-star that may not come.",
+        "Leveling makes 3-cost units only a little rarer, as the picture shows, so a copy can still turn up while you play at 8.",
+        "From stage 5 on, few rounds are left for interest to pay you back, so roll the rest for whatever makes the board stronger now."
       ],
       "changes": [
         {
+          "if": "If it were 4-3",
+          "then": "Keep slow rolling at 7 with the gold above {{maxInterestGold}}: this plan's 3-star window is still open."
+        },
+        {
+          "if": "If the carry were already 3-star",
+          "then": "Level to 8 all the more: the plan has done its job, so staying low only costs you a unit."
+        },
+        {
           "if": "With low health",
-          "then": "Roll down now. With pairs on the bench, finding those copies is the quickest way to stop losing. Stop once your carry and tank are 2-star."
-        },
-        {
-          "if": "With well under {{maxInterestGold}} gold",
-          "then": "Build up to {{maxInterestGold}} first while your health is high, then slow roll from there."
-        },
-        {
-          "if": "If another player rolls for your carry",
-          "then": "Count the copies: if you hold clearly more, keep rolling for it. Otherwise move to a carry with the same job before you spend more, because one rival makes the 3-star much harder."
+          "then": "Level and roll until the board can win, because the next loss could knock you out."
         }
       ],
-      "exception": "Boards that stay at a low level skip the usual level timings on purpose. Leveling to 7 now would only make this carry harder to find.",
+      "exception": "Boards on a 1-cost or 2-cost carry leave their level on their own rounds, but the idea is the same: once the stars are done or stop coming, level up.",
       "figure": {
         "kind": "odds",
         "levels": [
-          5,
-          6,
-          7
+          7,
+          8
         ],
-        "cost": 2
+        "cost": 3
       }
     },
     {

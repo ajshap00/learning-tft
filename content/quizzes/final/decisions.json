@@ -33,7 +33,12 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Level 8 is on time for a winning board at 4-2, and the strong unit goes straight in. Your carry is already found and upgraded, and the board already wins, so there's nothing a big roll must find: roll a little for the pairs and stop once it looks safe, keeping the rest to rebuild interest. Rolling down nearly everything is for a losing or low-health board. Rolling at 7 rarely shows 4-cost units and leaves the strong unit on the bench, and holding keeps a winning board weaker just as the lobby gets stronger."
+      "explanation": "Level 8 is on time for a winning board at 4-2, and the strong unit goes straight in. Your carry is already found and upgraded, and the board already wins, so there's nothing a big roll must find: roll a little for the pairs and stop once it looks safe, keeping the rest to rebuild interest. Rolling down nearly everything is for a must-win round, when one more loss could knock you out or you're ending a long loss streak. Rolling at 7 rarely shows 4-cost units and leaves the strong unit on the bench, and holding keeps a winning board weaker just as the lobby gets stronger.",
+      "optionNotes": {
+        "a": "Rolling down nearly everything is for a must-win round; this board is winning at medium health, and its carry is already 2-star.",
+        "c": "Rolling at 7 rarely shows 4-cost units, and the strong unit waits on the bench for a slot level 8 would give it now.",
+        "d": "Holding keeps a winning board a unit short just as the lobby gets stronger, and level 8 is on time now."
+      }
     },
     {
       "id": "dc-low-health-roll-at-seven",
@@ -587,7 +592,7 @@
         "your-opening"
       ],
       "kind": "decision",
-      "question": "You're saving through stage 3 for a big spend at 4-1, with high health and no pairs after four losses in a row. At 3-3 you win one fight only because the other player placed their carry badly. Do you change your plan or keep saving?",
+      "question": "You're saving through stage 3 for a big spend at 4-1, with high health, no pairs and no strong unit waiting after four losses in a row. At 3-3 you win one fight only because the other player placed their carry badly. Do you change your plan or keep saving?",
       "options": [
         {
           "id": "a",
@@ -607,10 +612,10 @@
         }
       ],
       "correctOptionId": "c",
-      "explanation": "Change lanes only when scouting tells you something new, not because of one lucky or unlucky round. That win came from the other player's mistake, not a stronger board, so spending for a win streak now would drain your 4-1 gold on a board that still loses most fights. Stabilizing is for low health, a level early is for a real win streak with gold above {{maxInterestGold}}, and with no pairs a few rolls have nothing to finish. Keep playing your strongest board; saving never means losing on purpose.",
+      "explanation": "Change lanes only when scouting tells you something new, not because of one lucky or unlucky round. That win came from the other player's mistake, not a stronger board, so spending for a win streak now would drain your 4-1 gold on a board that still loses most fights. Stabilizing is for low health, a level early is for when you're one buy away or a strong unit is waiting, with gold above {{maxInterestGold}}, and with no pairs a few rolls have nothing to finish. Keep playing your strongest board; saving never means losing on purpose.",
       "optionNotes": {
         "a": "Your health is still high, so there's nothing to stabilize yet; the plan's spend comes at 4-1.",
-        "b": "One win from an opponent's mistake isn't a streak, and leveling early drains the 4-1 spend.",
+        "b": "No strong unit is waiting for the new slot, so leveling early adds little and drains the 4-1 spend.",
         "d": "With no pairs, a few rolls have nothing to finish, and one lucky win isn't a streak to protect."
       }
     },

@@ -36,7 +36,7 @@
       "heading": "3-cost carries roll at 7",
       "lines": [
         "Say your board plays for a 3-star 3-cost carry. 3-cost units show up most at level 7, and a little less at 8.",
-        "So it reaches 7 around {{level7Round}} and rolls there until the carry is 2-star.",
+        "So it reaches 7 around {{reroll3RollAt}} and rolls there until the carry is 2-star.",
         "Going below {{maxInterestGold}} gold for that 2-star is fine, because it's what makes the board strong.",
         "After that, it rolls only the gold above {{maxInterestGold}} for the 3-stars, so interest keeps coming in."
       ],

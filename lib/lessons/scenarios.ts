@@ -155,8 +155,8 @@ const xpTo = (level: number) => (rules as Record<string, unknown>)[`xpToLevel${l
  * and {{rollsAfterLevel}}, {{stageDamage}} and {{lossWith2}} to
  * {{lossWith6}} (health a loss costs at this stage with that many enemy units
  * left), {{streakLength}} and {{streakGold}} (from the results), and with
- * `copies` and a carry cost {{pool}}, {{poolLeft}}, {{toTwoStar}} and
- * {{toThreeStar}}. Lesson-wide placeholders (data/rules.json, level timings)
+ * `copies` and a carry cost {{pool}}, {{copiesHeld}} (yours and the copies
+ * seen elsewhere), {{poolLeft}}, {{toTwoStar}} and {{toThreeStar}}. Lesson-wide placeholders (data/rules.json, level timings)
  * still work alongside these.
  */
 export function scenarioValues(state: ScenarioState, carryCost?: number): Record<string, number> {
@@ -184,6 +184,7 @@ export function scenarioValues(state: ScenarioState, carryCost?: number): Record
   const pool = carryCost ? poolOf(carryCost) : undefined;
   if (state.copies && pool !== undefined) {
     out.pool = pool;
+    out.copiesHeld = state.copies.mine + state.copies.seen;
     out.poolLeft = pool - state.copies.mine - state.copies.seen;
     out.toTwoStar = Math.max(0, rules.copiesToUpgrade - state.copies.mine);
     out.toThreeStar = Math.max(0, rules.copiesForThreeStar - state.copies.mine);

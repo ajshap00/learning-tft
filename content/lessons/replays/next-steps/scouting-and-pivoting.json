@@ -65,7 +65,7 @@
           "changes": [
             {
               "if": "If nobody else collected your carry",
-              "then": "Keep rolling for the 3-star, because enough copies would be left to find."
+              "then": "Keep slow rolling for the 3-star with the gold above {{maxInterestGold}}, because enough copies would be left to find."
             },
             {
               "if": "If no unit shared your carry's job",
@@ -327,7 +327,7 @@
           "title": "Their threats on your carry's side",
           "setup": [
             "It's 4-3, and your board is in good shape. Your 2-cost carry is at 3 stars, holding three items in a back corner.",
-            "Scouting the player you're most likely to meet next shows their strongest units all start on the same side as your carry.",
+            "Scouting the player you're most likely to meet next shows their strongest units all on the side facing your carry. Scouting shows their board from their own side, so you flipped it to see that.",
             "Your other back corner is free."
           ],
           "state": {

@@ -2,9 +2,12 @@ import "server-only";
 
 import { getGlossary } from "@/lib/glossary";
 import { currentSetNumber, loadSetFile } from "@/lib/sets";
+import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import path from "node:path";
+import { boardsPage, getMetaDatabase } from "./database";
 import type { BoardPiece, BoardView } from "./derive";
+import { getRecommendedBoards } from "./index";
 import type { TextPart } from "./tips";
 
 /**
@@ -105,4 +108,24 @@ export function toBoardDetail(board: BoardView, notes: PositioningNotesFile | nu
     positioningNote: positioningNote(board.pieces, notes),
     anchors,
   };
+}
+
+/**
+ * Every shown board's details by id, and their version: a short hash of all of them. The page puts the
+ * version in each detail address (/boards/data/<version>/<id>), so a browser that cached an older
+ * build's details never mixes them with a newer page's code: new details get a new address, and an
+ * old page asking for an old version gets a 404 (its panel offers a reload) rather than data in a
+ * shape its code no longer reads. Unchanged details keep their address, and their cache, across deploys.
+ */
+let shownDetails: { version: string; byId: Map<string, BoardDetail> } | null = null;
+export function boardDetails(): { version: string; byId: Map<string, BoardDetail> } {
+  if (!shownDetails) {
+    const data = getRecommendedBoards();
+    const db = getMetaDatabase();
+    const boards = data && db ? boardsPage(data.boards, db.records).boards : [];
+    const byId = new Map(boards.map((b) => [b.id, toBoardDetail(b)]));
+    const version = createHash("sha256").update(JSON.stringify([...byId])).digest("hex").slice(0, 12);
+    shownDetails = { version, byId };
+  }
+  return shownDetails;
 }

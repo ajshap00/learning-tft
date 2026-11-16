@@ -1011,7 +1011,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Most units attack the nearest enemy, so behind two tanks your carry should be safe at the start. Units that jump straight to your back row skip the tanks, which is why it falls so fast. Scout where those jumpers land, and keep a tank next to your carry or move it away from them.",
+      "explanation": "Most units attack the nearest enemy, so behind two tanks your carry should be safe at the start. Units that jump straight to your back row skip the tanks, which is why it falls so fast. Scout what those jumpers target, and keep your carry next to a sturdy unit or move it away from them.",
       "optionNotes": {
         "b": "It stands behind two tanks, so enemies that walk reach the tanks first; only units that jump get to it that fast.",
         "c": "Traits change how strong it is, not who reaches it; going down in the first seconds behind two tanks points to the jumpers."
@@ -1158,10 +1158,10 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "From stage 5 few rounds are left for interest to add up, and each loss costs {{damageStage5}} plus {{playerDamagePerUnit}} for each enemy unit left, so gold does more as upgrades now. Holding {{maxInterestGold}} pays interest you may not live to spend, rolling only the spare is for a board that already wins, and level 9 would take most of the gold while your carry and tank stay weak.",
+      "explanation": "From stage 5 few rounds are left for interest to add up, and each loss costs {{damageStage5}} plus {{playerDamagePerUnit}} for each enemy unit left, so gold does more as upgrades now. Holding {{maxInterestGold}} or rolling only the spare keeps interest you may not live to spend, and level 9 would take most of the gold while your carry and tank stay weak.",
       "optionNotes": {
         "b": "In stage 5 few rounds are left for interest to add up, and each loss costs {{damageStage5}} plus {{playerDamagePerUnit}} for each enemy unit left.",
-        "c": "Rolling only the spare suits a board that already wins; you've lost two in a row with a 1-star carry and tank, so it finds copies too slowly.",
+        "c": "Rolling only the spare keeps interest with few rounds left to pay, and after two losses with a 1-star carry and tank, it finds copies too slowly.",
         "d": "Level 9 suits 5-cost boards or extra trait pieces that are ready; here it takes most of the gold while your 4-cost carry and tank stay 1-star."
       }
     },

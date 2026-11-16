@@ -295,7 +295,18 @@ describe("late swaps (audit B-9)", () => {
     expect(droppedSteps({ board: held, traits }, { unit: { ...F, traitIds: ["pair"] }, replaces: held[1] })).toEqual([]);
   });
 
-  it("never says a swap you choose that switches off a step; a fallback for a missed unit stays", () => {
+  it("never says a fallback for a missed unit that switches off a step either", () => {
+    // Wide at 4 (B, C, E, G): Unit X for G drops it to 3, below the 4 step; Unit H for G keeps it.
+    const input = base({ board: [A, B, C, D, E, G], style: { raw: "Fast 9", kind: "fast-level", level: 9 }, upgrades: [{ unit: X, replaces: G }, { unit: H, replaces: G }] });
+    const late = textOf(run(input), "Late");
+    expect(late).toContain("Play Unit H if you miss Unit G");
+    expect(late).not.toMatch(/Unit X/);
+    // checkTips catches the fallback if it is written anyway.
+    const fake: PlayStep[] = [...playSteps(input), { label: "Late", text: "Play Unit X if you miss Unit G.", sentences: [{ text: "Play Unit X if you miss Unit G.", facts: [{ kind: "unit", id: "X" }, { kind: "unit", id: "G" }, { kind: "swap", in: "X", out: "G", ifMissing: true }] }] }];
+    expect(checkTips(input, fake)).toContainEqual(expect.stringMatching(/Unit X for Unit G switches off a step of wide/));
+  });
+
+  it("never says a swap you choose that switches off a step", () => {
     const input = base({ board: [A, X, C, E], upgrades: [{ unit: D, replaces: X }, { unit: F, replaces: A }] });
     const late = run(input).map((s) => s.text).join(" ");
     expect(late).not.toMatch(/Unit D can replace Unit X/);

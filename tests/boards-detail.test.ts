@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { versionChange } from "@/components/boards/versions";
 import { getRecommendedBoards } from "@/lib/boards";
 import { boardsPage, getMetaDatabase } from "@/lib/boards/database";
-import { positioningNote, toBoardDetail, type PositioningNotesFile } from "@/lib/boards/detail";
+import { boardDetails, positioningNote, toBoardDetail, type PositioningNotesFile } from "@/lib/boards/detail";
 import type { BoardPiece } from "@/lib/boards/derive";
 
 /*
@@ -29,7 +29,15 @@ describe("board details for the panel", () => {
     }
   });
 
-  it("resolves every marked glossary word it can link", () => {
+  it("serves every shown board under one version that is a hash of the details, so cached old data never meets new code", () => {
+    const { version, byId } = boardDetails();
+    expect(version).toMatch(/^[0-9a-f]{12}$/);
+    expect([...byId.keys()]).toEqual(shown.map((b) => b.id));
+    for (const board of shown) expect(byId.get(board.id)).toEqual(toBoardDetail(board));
+    expect(boardDetails().version).toBe(version);
+  });
+
+    it("resolves every marked glossary word it can link", () => {
     const linked = shown.map((board) => toBoardDetail(board)).find((d) => Object.keys(d.anchors).length > 0);
     expect(linked).toBeDefined();
     for (const [term, anchor] of Object.entries(linked!.anchors)) {

@@ -8,26 +8,26 @@ import { styleKey, VARIANT_MIN_SHARED } from "../scripts/lib/meta-boards.mjs";
 
 describe("style groups", () => {
   it("names each group from the guide style and the saved reroll level, in our own words", () => {
-    expect(styleGroup({ raw: "Fast 9", kind: "fast-level", level: 9 }, null)).toEqual({ id: "fast-9", label: "Fast 9", name: "Fast 9" });
-    expect(styleGroup({ raw: "4-Cost Fast 8", kind: "fast-level", level: 8, carryCost: 4 }, null)).toMatchObject({ id: "fast-8", label: "Fast 8" });
-    expect(styleGroup({ raw: "3-Cost Reroll", kind: "reroll", carryCost: 3 }, 7)).toEqual({
+    expect(styleGroup({ kind: "fast-level", level: 9 }, null)).toEqual({ id: "fast-9", label: "Fast 9", name: "Fast 9" });
+    expect(styleGroup({ kind: "fast-level", level: 8, carryCost: 4 }, null)).toMatchObject({ id: "fast-8", label: "Fast 8" });
+    expect(styleGroup({ kind: "reroll", carryCost: 3 }, 7)).toEqual({
       id: "reroll-7-3",
       label: "Level 7 reroll (3-cost carry)",
       name: "Level 7 reroll",
       note: "3-cost carry",
     });
-    expect(styleGroup({ raw: "2-Cost Reroll", kind: "reroll", carryCost: 2 }, null)).toMatchObject({ id: "reroll-2", label: "Reroll (2-cost carry)" });
-    expect(styleGroup({ raw: "Reroll", kind: "reroll" }, 6)).toEqual({ id: "reroll-6", label: "Level 6 reroll", name: "Level 6 reroll" });
-    expect(styleGroup({ raw: "Slow Roll 7", kind: "slow-roll", level: 7 }, null)).toMatchObject({ id: "slow-roll-7", label: "Slow roll at level 7" });
-    expect(styleGroup({ raw: "Lose Streak", kind: "other" }, null)).toMatchObject({ id: "other", label: "Other boards" });
+    expect(styleGroup({ kind: "reroll", carryCost: 2 }, null)).toMatchObject({ id: "reroll-2", label: "Reroll (2-cost carry)" });
+    expect(styleGroup({ kind: "reroll" }, 6)).toEqual({ id: "reroll-6", label: "Level 6 reroll", name: "Level 6 reroll" });
+    expect(styleGroup({ kind: "slow-roll", level: 7 }, null)).toMatchObject({ id: "slow-roll-7", label: "Slow roll at level 7" });
+    expect(styleGroup({ kind: "other" }, null)).toMatchObject({ id: "other", label: "Other boards" });
     expect(styleGroup(null, null)).toMatchObject({ id: "other", label: "Other boards" });
   });
 
   it("groups a fast board by its actual roll level: a 5-cost carry saved as 4-Cost Fast 8 is a fast 9 board", () => {
-    expect(styleGroup({ raw: "4-Cost Fast 8", kind: "fast-level", level: 8, carryCost: 4 }, null, 9)).toEqual({ id: "fast-9", label: "Fast 9", name: "Fast 9" });
+    expect(styleGroup({ kind: "fast-level", level: 8, carryCost: 4 }, null, 9)).toEqual({ id: "fast-9", label: "Fast 9", name: "Fast 9" });
     // A lower plan roll never lowers the source's tag; other styles ignore it.
-    expect(styleGroup({ raw: "Fast 9", kind: "fast-level", level: 9 }, null, 8)).toMatchObject({ id: "fast-9" });
-    expect(styleGroup({ raw: "3-Cost Reroll", kind: "reroll", carryCost: 3 }, 7, 9)).toMatchObject({ id: "reroll-7-3" });
+    expect(styleGroup({ kind: "fast-level", level: 9 }, null, 8)).toMatchObject({ id: "fast-9" });
+    expect(styleGroup({ kind: "reroll", carryCost: 3 }, 7, 9)).toMatchObject({ id: "reroll-7-3" });
     const boards = getRecommendedBoards()?.boards ?? [];
     const ashe = boards.find((b) => b.id === "da-18-ashe");
     if (ashe) {

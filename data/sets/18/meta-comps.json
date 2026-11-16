@@ -169,11 +169,9 @@
     {
      "source": "tftacademy",
      "sourceId": "h1xsw0nq91zf4fe",
-     "originalName": "Draven Dragon 9",
      "listed": true,
      "carry": "DA_Draven18",
      "style": {
-      "raw": "Fast 9",
       "kind": "fast-level",
       "level": 9
      },
@@ -239,12 +237,10 @@
     {
      "source": "mobalytics",
      "sourceId": "mobalytics-2026-11-13.txt:7",
-     "originalName": "AD Exodia",
      "listed": true,
      "carry": "DA_Draven18",
      "carryInferred": true,
      "style": {
-      "raw": "Fast 9",
       "kind": "fast-level",
       "level": 9
      },
@@ -303,16 +299,13 @@
     {
      "source": "metatft",
      "sourceId": "426030",
-     "originalName": "DA_Juggernaut18, DA_Amumu18",
      "carry": "DA_Draven18",
      "style": {
-      "raw": "Fast 9",
       "kind": "fast-level",
       "level": 9
      },
      "difficulty": null,
      "emblems": [],
-     "levelling": "Fast 9",
      "stats": {
       "games": 1210229,
       "share": 0.1059,
@@ -489,11 +482,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:1",
-     "originalName": "Inferno Draven",
      "listed": true,
      "carry": "DA_Draven18",
      "style": {
-      "raw": "Fast 9",
       "kind": "fast-level",
       "level": 9
      },
@@ -539,7 +530,6 @@
     {
      "source": "tactics-tags",
      "sourceId": "paste-extras-2026-11-13.txt:15",
-     "originalName": "Riftbeast Elder Dragon & Draven",
      "listed": true,
      "carry": "DA_18_ElderDragon",
      "partial": true,
@@ -547,7 +537,6 @@
       "DA_Riftbeast18"
      ],
      "style": {
-      "raw": "Fast Level 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -672,11 +661,9 @@
     {
      "source": "tftacademy",
      "sourceId": "1nyi2iomx1glupn",
-     "originalName": "Tempo Riftbeast",
      "listed": true,
      "carry": "DA_Brambleback18",
      "style": {
-      "raw": "Fast 9",
       "kind": "fast-level",
       "level": 9
      },
@@ -735,12 +722,10 @@
     {
      "source": "mobalytics",
      "sourceId": "mobalytics-2026-11-13.txt:10",
-     "originalName": "Riftbeast Ascension",
      "listed": true,
      "carry": "DA_18_ElderDragon",
      "carryInferred": true,
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -797,16 +782,13 @@
     {
      "source": "metatft",
      "sourceId": "426007",
-     "originalName": "DA_Riftbeast18, DA_18_Sentry",
      "carry": "DA_Brambleback18",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
      "difficulty": null,
      "emblems": [],
-     "levelling": "Fast 8",
      "stats": {
       "games": 944818,
       "share": 0.0827,
@@ -983,7 +965,6 @@
     {
      "source": "tactics",
      "sourceId": "023f742940241942640f3ed4283f3430TFTSet18",
-     "originalName": null,
      "listed": true,
      "carry": "DA_Brambleback18",
      "style": null,
@@ -1065,11 +1046,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:2",
-     "originalName": "Riftbeast Brambleback",
      "listed": true,
      "carry": "DA_Brambleback18",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -1115,7 +1094,6 @@
     {
      "source": "tactics-tags",
      "sourceId": "paste-extras-2026-11-13.txt:1",
-     "originalName": "Riftbeast Brambleback",
      "listed": true,
      "carry": "DA_Brambleback18",
      "partial": true,
@@ -1123,7 +1101,6 @@
       "DA_Riftbeast18"
      ],
      "style": {
-      "raw": "Fast Level 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -1250,11 +1227,9 @@
     {
      "source": "tftacademy",
      "sourceId": "o78b1h1g734c6ya",
-     "originalName": "Coven Elise",
      "listed": true,
      "carry": "DA_18_Elise",
      "style": {
-      "raw": "2-Cost Reroll",
       "kind": "reroll",
       "carryCost": 2
      },
@@ -1310,16 +1285,14 @@
     {
      "source": "metatft",
      "sourceId": "426054",
-     "originalName": "DA_18_Coven, DA_18_Elise",
      "carry": "DA_18_Elise",
      "style": {
-      "raw": "lvl 6",
       "kind": "reroll",
       "level": 6
      },
      "difficulty": null,
      "emblems": [],
-     "levelling": "lvl 6",
+     "rerollLevel": 6,
      "stats": {
       "games": 524918,
       "share": 0.0459,
@@ -1496,10 +1469,8 @@
     {
      "source": "metatft",
      "sourceId": "426059",
-     "originalName": "DA_18_Vanguard, DA_18_Elise",
      "carry": "DA_18_Elise",
      "style": {
-      "raw": "lvl 6",
       "kind": "reroll",
       "level": 6
      },
@@ -1510,7 +1481,7 @@
        "share": 0.15
       }
      ],
-     "levelling": "lvl 6",
+     "rerollLevel": 6,
      "stats": {
       "games": 45428,
       "share": 0.004,
@@ -1628,11 +1599,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:47",
-     "originalName": "Vanguard Elise",
      "listed": true,
      "carry": "DA_18_Elise",
      "style": {
-      "raw": "lvl 6",
       "kind": "reroll",
       "level": 6
      },
@@ -1678,11 +1647,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:5",
-     "originalName": "Coven Morgana",
      "listed": true,
      "carry": "DA_18_Elise",
      "style": {
-      "raw": "lvl 6",
       "kind": "reroll",
       "level": 6
      },
@@ -1728,7 +1695,6 @@
     {
      "source": "tactics-tags",
      "sourceId": "paste-extras-2026-11-13.txt:21",
-     "originalName": "Vanguard Elise & Cassiopeia",
      "listed": true,
      "carry": "DA_18_Elise",
      "partial": true,
@@ -1736,7 +1702,6 @@
       "DA_18_Vanguard"
      ],
      "style": {
-      "raw": "Level 6 Reroll",
       "kind": "reroll",
       "level": 6
      },
@@ -1866,11 +1831,9 @@
     {
      "source": "tftacademy",
      "sourceId": "samyel2xyamea14",
-     "originalName": "Draven Ezreal 9",
      "listed": true,
      "carry": "DA_Draven18",
      "style": {
-      "raw": "Fast 9",
       "kind": "fast-level",
       "level": 9
      },
@@ -1944,12 +1907,10 @@
     {
      "source": "mobalytics",
      "sourceId": "mobalytics-2026-11-13.txt:13",
-     "originalName": "The Final Forest",
      "listed": true,
      "carry": "DA_Draven18",
      "carryInferred": true,
      "style": {
-      "raw": "Fast 9",
       "kind": "fast-level",
       "level": 9
      },
@@ -2013,16 +1974,13 @@
     {
      "source": "metatft",
      "sourceId": "426011",
-     "originalName": "DA_18_Elderwood, DA_18_Ezreal, DA_Draven18",
      "carry": "DA_Draven18",
      "style": {
-      "raw": "Fast 9",
       "kind": "fast-level",
       "level": 9
      },
      "difficulty": null,
      "emblems": [],
-     "levelling": "Fast 9",
      "stats": {
       "games": 550206,
       "share": 0.0482,
@@ -2197,7 +2155,6 @@
     {
      "source": "tactics",
      "sourceId": "0241f4204393eb4104033ed3ff4123fbTFTSet18",
-     "originalName": null,
      "listed": true,
      "carry": "DA_18_Ezreal",
      "style": null,
@@ -2284,11 +2241,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:4",
-     "originalName": "Elderwood Draven",
      "listed": true,
      "carry": "DA_Draven18",
      "style": {
-      "raw": "Fast 9",
       "kind": "fast-level",
       "level": 9
      },
@@ -2338,7 +2293,6 @@
     {
      "source": "tactics-tags",
      "sourceId": "paste-extras-2026-11-13.txt:3",
-     "originalName": "Elderwood Ezreal & Draven",
      "listed": true,
      "carry": "DA_18_Ezreal",
      "partial": true,
@@ -2346,7 +2300,6 @@
       "DA_18_Elderwood"
      ],
      "style": {
-      "raw": "Fast Level 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -2487,11 +2440,9 @@
     {
      "source": "tftacademy",
      "sourceId": "dp3g3imnc4cihl4",
-     "originalName": "Solar Blossom",
      "listed": true,
      "carry": "DA_Karma18",
      "style": {
-      "raw": "2-Cost Reroll",
       "kind": "reroll",
       "carryCost": 2
      },
@@ -2557,12 +2508,10 @@
     {
      "source": "mobalytics",
      "sourceId": "mobalytics-2026-11-13.txt:12",
-     "originalName": "Solar Yunara",
      "listed": true,
      "carry": "DA_18_Yunara",
      "carryInferred": true,
      "style": {
-      "raw": "Level 6 Slow Roll",
       "kind": "reroll",
       "level": 6
      },
@@ -2623,10 +2572,8 @@
     {
      "source": "metatft",
      "sourceId": "426035",
-     "originalName": "DA_18_Blossom, DA_18_Yunara",
      "carry": "DA_Karma18",
      "style": {
-      "raw": "lvl 5",
       "kind": "reroll",
       "level": 5
      },
@@ -2637,7 +2584,7 @@
        "share": 0.29
       }
      ],
-     "levelling": "lvl 5",
+     "rerollLevel": 5,
      "stats": {
       "games": 527101,
       "share": 0.0461,
@@ -2803,11 +2750,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:3",
-     "originalName": "Blossom Karma",
      "listed": true,
      "carry": "DA_Karma18",
      "style": {
-      "raw": "lvl 5",
       "kind": "reroll",
       "level": 5
      },
@@ -2849,7 +2794,6 @@
     {
      "source": "tactics-tags",
      "sourceId": "paste-extras-2026-11-13.txt:6",
-     "originalName": "Blossom Karma & Sejuani",
      "listed": true,
      "carry": "DA_Karma18",
      "partial": true,
@@ -2857,7 +2801,6 @@
       "DA_18_Blossom"
      ],
      "style": {
-      "raw": "Level 5 Reroll",
       "kind": "reroll",
       "level": 5
      },
@@ -2989,11 +2932,9 @@
     {
      "source": "tftacademy",
      "sourceId": "pe2ljiorlrcs6uj",
-     "originalName": "AP Fast 9",
      "listed": true,
      "carry": "DA_18_Alune",
      "style": {
-      "raw": "Fast 9",
       "kind": "fast-level",
       "level": 9
      },
@@ -3057,12 +2998,10 @@
     {
      "source": "mobalytics",
      "sourceId": "mobalytics-2026-11-13.txt:5",
-     "originalName": "AP Exodia",
      "listed": true,
      "carry": "DA_18_Alune",
      "carryInferred": true,
      "style": {
-      "raw": "Fast 9",
       "kind": "fast-level",
       "level": 9
      },
@@ -3124,16 +3063,13 @@
     {
      "source": "metatft",
      "sourceId": "426008",
-     "originalName": "DA_18_Vanguard, DA_18_Morgana",
      "carry": "DA_18_Alune",
      "style": {
-      "raw": "Fast 9",
       "kind": "fast-level",
       "level": 9
      },
      "difficulty": null,
      "emblems": [],
-     "levelling": "Fast 9",
      "stats": {
       "games": 420553,
       "share": 0.0368,
@@ -3308,7 +3244,6 @@
     {
      "source": "tactics",
      "sourceId": "024203fd3fa4004033e94284124183ecTFTSet18",
-     "originalName": null,
      "listed": true,
      "carry": "DA_18_Alune",
      "style": null,
@@ -3389,11 +3324,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:6",
-     "originalName": "Vanguard Alune",
      "listed": true,
      "carry": "DA_18_Alune",
      "style": {
-      "raw": "Fast 9",
       "kind": "fast-level",
       "level": 9
      },
@@ -3559,12 +3492,10 @@
     {
      "source": "mobalytics",
      "sourceId": "mobalytics-2026-11-13.txt:11",
-     "originalName": "Deadwood Execution",
      "listed": true,
      "carry": "DA_18_Ezreal",
      "carryInferred": true,
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -3628,16 +3559,13 @@
     {
      "source": "metatft",
      "sourceId": "426036",
-     "originalName": "DA_18_Elderwood, DA_18_Ezreal, DA_18_Alistar",
      "carry": "DA_18_Ezreal",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
      "difficulty": null,
      "emblems": [],
-     "levelling": "Fast 8",
      "stats": {
       "games": 410431,
       "share": 0.0359,
@@ -3782,11 +3710,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:7",
-     "originalName": "Elderwood Ezreal",
      "listed": true,
      "carry": "DA_18_Ezreal",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -3935,11 +3861,9 @@
     {
      "source": "tftacademy",
      "sourceId": "cm9rvrylwohamlz",
-     "originalName": "Elderwood Veigar",
      "listed": true,
      "carry": "DA_18_Veigar",
      "style": {
-      "raw": "1-Cost Reroll",
       "kind": "reroll",
       "carryCost": 1
      },
@@ -4005,12 +3929,10 @@
     {
      "source": "mobalytics",
      "sourceId": "mobalytics-2026-11-13.txt:14",
-     "originalName": "Kill, Stack, Repeat",
      "listed": true,
      "carry": "DA_18_LeBlanc",
      "carryInferred": true,
      "style": {
-      "raw": "Level 5 Slow Roll",
       "kind": "reroll",
       "level": 5
      },
@@ -4064,10 +3986,8 @@
     {
      "source": "metatft",
      "sourceId": "426014",
-     "originalName": "DA_18_Spellweaver, DA_18_Veigar",
      "carry": "DA_18_Veigar",
      "style": {
-      "raw": "lvl 5",
       "kind": "reroll",
       "level": 5
      },
@@ -4078,7 +3998,7 @@
        "share": 0.09
       }
      ],
-     "levelling": "lvl 5",
+     "rerollLevel": 5,
      "stats": {
       "games": 346149,
       "share": 0.0303,
@@ -4229,11 +4149,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:8",
-     "originalName": "Spellweaver Veigar",
      "listed": true,
      "carry": "DA_18_Veigar",
      "style": {
-      "raw": "lvl 5",
       "kind": "reroll",
       "level": 5
      },
@@ -4275,7 +4193,6 @@
     {
      "source": "tactics-tags",
      "sourceId": "paste-extras-2026-11-13.txt:13",
-     "originalName": "Spellweaver Veigar & Ornn",
      "listed": true,
      "carry": "DA_18_Veigar",
      "partial": true,
@@ -4283,7 +4200,6 @@
       "DA_18_Spellweaver"
      ],
      "style": {
-      "raw": "Level 5 Reroll",
       "kind": "reroll",
       "level": 5
      },
@@ -4416,11 +4332,9 @@
     {
      "source": "tftacademy",
      "sourceId": "t3g9rxk29ayc5qo",
-     "originalName": "Aphelios Elderwood",
      "listed": true,
      "carry": "DA_18_Aphelios",
      "style": {
-      "raw": "4-Cost Fast 8",
       "kind": "fast-level",
       "level": 8,
       "carryCost": 4
@@ -4503,12 +4417,10 @@
     {
      "source": "mobalytics",
      "sourceId": "mobalytics-2026-11-13.txt:6",
-     "originalName": "Wrath of the Woods",
      "listed": true,
      "carry": "DA_18_Lux_Elderwood",
      "carryInferred": true,
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -4575,10 +4487,8 @@
     {
      "source": "metatft",
      "sourceId": "426002",
-     "originalName": "DA_18_Elderwood, DA_18_Aphelios",
      "carry": "DA_18_Aphelios",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -4589,7 +4499,6 @@
        "share": 0.82
       }
      ],
-     "levelling": "Fast 8",
      "stats": {
       "games": 325937,
       "share": 0.0285,
@@ -4738,11 +4647,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:9",
-     "originalName": "Elderwood Ezreal Aphelios",
      "listed": true,
      "carry": "DA_18_Aphelios",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -4897,11 +4804,9 @@
     {
      "source": "tftacademy",
      "sourceId": "tovtvp6zh0jp8wg",
-     "originalName": "Aphelios Nidalee",
      "listed": true,
      "carry": "DA_18_Aphelios",
      "style": {
-      "raw": "4-Cost Fast 8",
       "kind": "fast-level",
       "level": 8,
       "carryCost": 4
@@ -4960,12 +4865,10 @@
     {
      "source": "mobalytics",
      "sourceId": "mobalytics-2026-11-13.txt:15",
-     "originalName": "Moonlit Hunt",
      "listed": true,
      "carry": "DA_18_Aphelios",
      "carryInferred": true,
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -5027,16 +4930,13 @@
     {
      "source": "metatft",
      "sourceId": "426004",
-     "originalName": "DA_18_Lunar, DA_18_Aphelios, DA_Nidalee18_AP",
      "carry": "DA_Nidalee18_AP",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
      "difficulty": null,
      "emblems": [],
-     "levelling": "Fast 8",
      "stats": {
       "games": 309991,
       "share": 0.0271,
@@ -5207,11 +5107,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:12",
-     "originalName": "Lunar Nidalee",
      "listed": true,
      "carry": "DA_Nidalee18_AP",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -5357,11 +5255,9 @@
     {
      "source": "tftacademy",
      "sourceId": "ncbuf2xodxhcgjw",
-     "originalName": "Tee-moo",
      "listed": true,
      "carry": "DA_18_Teemo",
      "style": {
-      "raw": "2-Cost Reroll",
       "kind": "reroll",
       "carryCost": 2
      },
@@ -5432,16 +5328,14 @@
     {
      "source": "metatft",
      "sourceId": "426006",
-     "originalName": "DA_18_Sprykin, DA_18_Teemo",
      "carry": "DA_18_Teemo",
      "style": {
-      "raw": "lvl 6",
       "kind": "reroll",
       "level": 6
      },
      "difficulty": null,
      "emblems": [],
-     "levelling": "lvl 6",
+     "rerollLevel": 6,
      "stats": {
       "games": 307402,
       "share": 0.0269,
@@ -5606,11 +5500,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:10",
-     "originalName": "Invoker Teemo Alistar",
      "listed": true,
      "carry": "DA_18_Teemo",
      "style": {
-      "raw": "lvl 6",
       "kind": "reroll",
       "level": 6
      },
@@ -5656,7 +5548,6 @@
     {
      "source": "tactics-tags",
      "sourceId": "paste-extras-2026-11-13.txt:14",
-     "originalName": "Sprykin Teemo & Alistar",
      "listed": true,
      "carry": "DA_18_Teemo",
      "partial": true,
@@ -5664,7 +5555,6 @@
       "DA_18_Sprykin"
      ],
      "style": {
-      "raw": "Level 6 Reroll",
       "kind": "reroll",
       "level": 6
      },
@@ -5786,11 +5676,9 @@
     {
      "source": "tftacademy",
      "sourceId": "y139z4o9dftfbsy",
-     "originalName": "Ahri Morgana",
      "listed": true,
      "carry": "DA_18_Ahri",
      "style": {
-      "raw": "4-Cost Fast 8",
       "kind": "fast-level",
       "level": 8,
       "carryCost": 4
@@ -5848,12 +5736,10 @@
     {
      "source": "mobalytics",
      "sourceId": "mobalytics-2026-11-13.txt:21",
-     "originalName": "Bloom and Doom",
      "listed": true,
      "carry": "DA_18_Ahri",
      "carryInferred": true,
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -5913,10 +5799,8 @@
     {
      "source": "metatft",
      "sourceId": "426010",
-     "originalName": "DA_18_Invoker, DA_18_Ahri",
      "carry": "DA_18_Ahri",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -5927,7 +5811,6 @@
        "share": 0.46
       }
      ],
-     "levelling": "Fast 8",
      "stats": {
       "games": 298999,
       "share": 0.0262,
@@ -6086,7 +5969,6 @@
     {
      "source": "tactics",
      "sourceId": "024074293fa40f3e93ed42841842a430TFTSet18",
-     "originalName": null,
      "listed": true,
      "carry": "DA_18_Ahri",
      "style": null,
@@ -6167,11 +6049,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:15",
-     "originalName": "Invoker Ahri",
      "listed": true,
      "carry": "DA_18_Ahri",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -6219,7 +6099,6 @@
     {
      "source": "tactics-tags",
      "sourceId": "paste-extras-2026-11-13.txt:2",
-     "originalName": "Vanguard Morgana & Sentinel",
      "listed": true,
      "carry": "DA_18_Morgana",
      "partial": true,
@@ -6227,7 +6106,6 @@
       "DA_18_Vanguard"
      ],
      "style": {
-      "raw": "Fast Level 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -6359,11 +6237,9 @@
     {
      "source": "tftacademy",
      "sourceId": "m85sy8p7quxbwjc",
-     "originalName": "Azir Rammus",
      "listed": true,
      "carry": "DA_18_Azir",
      "style": {
-      "raw": "3-Cost Reroll",
       "kind": "reroll",
       "carryCost": 3
      },
@@ -6419,12 +6295,10 @@
     {
      "source": "mobalytics",
      "sourceId": "mobalytics-2026-11-13.txt:17",
-     "originalName": "Spikes and Soldiers",
      "listed": true,
      "carry": "DA_18_Zyra",
      "carryInferred": true,
      "style": {
-      "raw": "Level 7 Slow Roll",
       "kind": "reroll",
       "level": 7
      },
@@ -6484,16 +6358,14 @@
     {
      "source": "metatft",
      "sourceId": "426003",
-     "originalName": "DA_18_Sprykin, DA_18_Azir",
      "carry": "DA_18_Azir",
      "style": {
-      "raw": "lvl 7",
       "kind": "reroll",
       "level": 7
      },
      "difficulty": null,
      "emblems": [],
-     "levelling": "lvl 7",
+     "rerollLevel": 7,
      "stats": {
       "games": 303751,
       "share": 0.0266,
@@ -6660,11 +6532,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:11",
-     "originalName": "Flora Fatalis Azir",
      "listed": true,
      "carry": "DA_18_Azir",
      "style": {
-      "raw": "lvl 7",
       "kind": "reroll",
       "level": 7
      },
@@ -6706,7 +6576,6 @@
     {
      "source": "tactics-tags",
      "sourceId": "paste-extras-2026-11-13.txt:7",
-     "originalName": "Sprykin Azir & Rammus",
      "listed": true,
      "carry": "DA_18_Azir",
      "partial": true,
@@ -6714,7 +6583,6 @@
       "DA_18_Sprykin"
      ],
      "style": {
-      "raw": "Level 7 Reroll",
       "kind": "reroll",
       "level": 7
      },
@@ -6843,11 +6711,9 @@
     {
      "source": "tftacademy",
      "sourceId": "sjuoqjtaj14morz",
-     "originalName": "Yi Rengar",
      "listed": true,
      "carry": "DA_18_MasterYi_AD",
      "style": {
-      "raw": "3-Cost Reroll",
       "kind": "reroll",
       "carryCost": 3
      },
@@ -6909,12 +6775,10 @@
     {
      "source": "mobalytics",
      "sourceId": "mobalytics-2026-11-13.txt:9",
-     "originalName": "Adapt or Die",
      "listed": true,
      "carry": "DA_Nidalee18_AP",
      "carryInferred": true,
      "style": {
-      "raw": "Level 7 Slow Roll",
       "kind": "reroll",
       "level": 7
      },
@@ -6976,16 +6840,14 @@
     {
      "source": "metatft",
      "sourceId": "426022",
-     "originalName": "DA_18_Blossom, DA_18_Rengar",
      "carry": "DA_18_MasterYi_AD",
      "style": {
-      "raw": "lvl 7",
       "kind": "reroll",
       "level": 7
      },
      "difficulty": null,
      "emblems": [],
-     "levelling": "lvl 7",
+     "rerollLevel": 7,
      "stats": {
       "games": 294304,
       "share": 0.0258,
@@ -7130,7 +6992,6 @@
     {
      "source": "tactics",
      "sourceId": "0243a40240e40f4164373e942841b42aTFTSet18",
-     "originalName": null,
      "listed": true,
      "carry": "DA_18_MasterYi_AD",
      "style": null,
@@ -7209,11 +7070,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:14",
-     "originalName": "Adaptor Master Yi Rengar",
      "listed": true,
      "carry": "DA_18_MasterYi_AD",
      "style": {
-      "raw": "lvl 7",
       "kind": "reroll",
       "level": 7
      },
@@ -7255,7 +7114,6 @@
     {
      "source": "tactics-tags",
      "sourceId": "paste-extras-2026-11-13.txt:5",
-     "originalName": "Blossom Master Yi & Vi",
      "listed": true,
      "carry": "DA_18_MasterYi_AD",
      "partial": true,
@@ -7263,7 +7121,6 @@
       "DA_18_Blossom"
      ],
      "style": {
-      "raw": "Level 7 Reroll",
       "kind": "reroll",
       "level": 7
      },
@@ -7403,11 +7260,9 @@
     {
      "source": "tftacademy",
      "sourceId": "2nwnlv58ru70nlk",
-     "originalName": "Eclipse Kayle",
      "listed": true,
      "carry": "DA_18_Kayle",
      "style": {
-      "raw": "2-Cost Reroll",
       "kind": "reroll",
       "carryCost": 2
      },
@@ -7470,12 +7325,10 @@
     {
      "source": "mobalytics",
      "sourceId": "mobalytics-2026-11-13.txt:16",
-     "originalName": "The Eclipse",
      "listed": true,
      "carry": "DA_18_Aphelios",
      "carryInferred": true,
      "style": {
-      "raw": "Level 6 Slow Roll",
       "kind": "reroll",
       "level": 6
      },
@@ -7536,10 +7389,8 @@
     {
      "source": "metatft",
      "sourceId": "426021",
-     "originalName": "DA_18_Rapidfire, DA_18_Kayle",
      "carry": "DA_18_Kayle",
      "style": {
-      "raw": "lvl 6",
       "kind": "reroll",
       "level": 6
      },
@@ -7550,7 +7401,7 @@
        "share": 0.45
       }
      ],
-     "levelling": "lvl 6",
+     "rerollLevel": 6,
      "stats": {
       "games": 290968,
       "share": 0.0255,
@@ -7711,11 +7562,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:13",
-     "originalName": "Rapidfire Kayle",
      "listed": true,
      "carry": "DA_18_Kayle",
      "style": {
-      "raw": "lvl 6",
       "kind": "reroll",
       "level": 6
      },
@@ -7855,16 +7704,13 @@
     {
      "source": "metatft",
      "sourceId": "426027",
-     "originalName": "DA_18_Vanguard, DA_18_Ahri",
      "carry": "DA_18_Morgana",
      "style": {
-      "raw": "Fast 9",
       "kind": "fast-level",
       "level": 9
      },
      "difficulty": null,
      "emblems": [],
-     "levelling": "Fast 9",
      "stats": {
       "games": 259131,
       "share": 0.0227,
@@ -8025,11 +7871,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:16",
-     "originalName": "Vanguard Morgana",
      "listed": true,
      "carry": "DA_18_Morgana",
      "style": {
-      "raw": "Fast 9",
       "kind": "fast-level",
       "level": 9
      },
@@ -8170,11 +8014,9 @@
     {
      "source": "tftacademy",
      "sourceId": "u17zsaclo9tdx9c",
-     "originalName": "Ashe Juggernauts",
      "listed": true,
      "carry": "DA_18_Ashe",
      "style": {
-      "raw": "4-Cost Fast 8",
       "kind": "fast-level",
       "level": 8,
       "carryCost": 4
@@ -8233,12 +8075,10 @@
     {
      "source": "mobalytics",
      "sourceId": "mobalytics-2026-11-13.txt:18",
-     "originalName": "Ashe to Ashes",
      "listed": true,
      "carry": "DA_18_Ashe",
      "carryInferred": true,
      "style": {
-      "raw": "Fast 9",
       "kind": "fast-level",
       "level": 9
      },
@@ -8299,10 +8139,8 @@
     {
      "source": "metatft",
      "sourceId": "426040",
-     "originalName": "DA_Juggernaut18, DA_18_Sivir",
      "carry": "DA_18_Sivir",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -8313,7 +8151,6 @@
        "share": 0.11
       }
      ],
-     "levelling": "Fast 8",
      "stats": {
       "games": 253552,
       "share": 0.0222,
@@ -8472,11 +8309,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:19",
-     "originalName": "Juggernaut Sivir",
      "listed": true,
      "carry": "DA_18_Sivir",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -8629,11 +8464,9 @@
     {
      "source": "tftacademy",
      "sourceId": "oaeid9p1u7zaqx9",
-     "originalName": "Spirit Blossom",
      "listed": true,
      "carry": "DA_18_Ahri",
      "style": {
-      "raw": "4-Cost Fast 8",
       "kind": "fast-level",
       "level": 8,
       "carryCost": 4
@@ -8696,16 +8529,13 @@
     {
      "source": "metatft",
      "sourceId": "426038",
-     "originalName": "DA_18_Blossom, DA_18_Ahri",
      "carry": "DA_18_Ahri",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
      "difficulty": null,
      "emblems": [],
-     "levelling": "Fast 8",
      "stats": {
       "games": 251891,
       "share": 0.022,
@@ -8854,11 +8684,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:18",
-     "originalName": "Blossom Ahri",
      "listed": true,
      "carry": "DA_18_Ahri",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -8913,7 +8741,6 @@
     {
      "source": "tactics-tags",
      "sourceId": "paste-extras-2026-11-13.txt:18",
-     "originalName": "Blossom Ahri & Zyra",
      "listed": true,
      "carry": "DA_18_Ahri",
      "partial": true,
@@ -8921,7 +8748,6 @@
       "DA_18_Blossom"
      ],
      "style": {
-      "raw": "Fast Level 8+",
       "kind": "fast-level",
       "level": 8
      },
@@ -9042,11 +8868,9 @@
     {
      "source": "tftacademy",
      "sourceId": "9pb3hm3rsvrwybi",
-     "originalName": "Solar Kayle",
      "listed": true,
      "carry": "DA_18_Kayle",
      "style": {
-      "raw": "2-Cost Reroll",
       "kind": "reroll",
       "carryCost": 2
      },
@@ -9114,12 +8938,10 @@
     {
      "source": "mobalytics",
      "sourceId": "mobalytics-2026-11-13.txt:32",
-     "originalName": "Rise and Vine",
      "listed": true,
      "carry": "DA_18_Kayle",
      "carryInferred": true,
      "style": {
-      "raw": "Level 6 Slow Roll",
       "kind": "reroll",
       "level": 6
      },
@@ -9176,10 +8998,8 @@
     {
      "source": "metatft",
      "sourceId": "426031",
-     "originalName": "DA_18_Elderwood, DA_18_Kayle",
      "carry": "DA_18_Xayah",
      "style": {
-      "raw": "lvl 5",
       "kind": "reroll",
       "level": 5
      },
@@ -9190,7 +9010,7 @@
        "share": 0.2
       }
      ],
-     "levelling": "lvl 5",
+     "rerollLevel": 5,
      "stats": {
       "games": 248013,
       "share": 0.0217,
@@ -9326,11 +9146,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:17",
-     "originalName": "Rapidfire Xayah",
      "listed": true,
      "carry": "DA_18_Xayah",
      "style": {
-      "raw": "lvl 5",
       "kind": "reroll",
       "level": 5
      },
@@ -9372,7 +9190,6 @@
     {
      "source": "tactics-tags",
      "sourceId": "paste-extras-2026-11-13.txt:20",
-     "originalName": "Solar Xayah & Kayle",
      "listed": true,
      "carry": "DA_18_Xayah",
      "partial": true,
@@ -9380,7 +9197,6 @@
       "DA_18_Solar"
      ],
      "style": {
-      "raw": "Level 5 Reroll",
       "kind": "reroll",
       "level": 5
      },
@@ -9512,11 +9328,9 @@
     {
      "source": "tftacademy",
      "sourceId": "co894qqvzicxeyv",
-     "originalName": "Ahri Zyra",
      "listed": true,
      "carry": "DA_18_Ahri",
      "style": {
-      "raw": "4-Cost Fast 8",
       "kind": "fast-level",
       "level": 8,
       "carryCost": 4
@@ -9583,12 +9397,10 @@
     {
      "source": "mobalytics",
      "sourceId": "mobalytics-2026-11-13.txt:8",
-     "originalName": "B4L Power",
      "listed": true,
      "carry": "DA_18_Ahri",
      "carryInferred": true,
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -9646,16 +9458,13 @@
     {
      "source": "metatft",
      "sourceId": "426020",
-     "originalName": "DA_18_Blossom, DA_18_Zyra",
      "carry": "DA_18_Ahri",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
      "difficulty": null,
      "emblems": [],
-     "levelling": "Fast 8",
      "stats": {
       "games": 229220,
       "share": 0.0201,
@@ -9820,11 +9629,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:20",
-     "originalName": "Blossom Ahri Zyra",
      "listed": true,
      "carry": "DA_18_Ahri",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -9968,11 +9775,9 @@
     {
      "source": "tftacademy",
      "sourceId": "2cpmv9lish14x6n",
-     "originalName": "Primal Sivir",
      "listed": true,
      "carry": "DA_18_Sivir",
      "style": {
-      "raw": "4-Cost Fast 8",
       "kind": "fast-level",
       "level": 8,
       "carryCost": 4
@@ -10034,16 +9839,13 @@
     {
      "source": "metatft",
      "sourceId": "426045",
-     "originalName": "DA_Juggernaut18, DA_Nidalee18_AP",
      "carry": "DA_Nidalee18_AP",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
      "difficulty": null,
      "emblems": [],
-     "levelling": "Fast 8",
      "stats": {
       "games": 130785,
       "share": 0.0114,
@@ -10214,10 +10016,8 @@
     {
      "source": "metatft",
      "sourceId": "426041",
-     "originalName": "DA_18_Invoker, DA_Nidalee18_AP",
      "carry": "DA_Nidalee18_AP",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -10228,7 +10028,6 @@
        "share": 0.18
       }
      ],
-     "levelling": "Fast 8",
      "stats": {
       "games": 67296,
       "share": 0.0059,
@@ -10359,11 +10158,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:26",
-     "originalName": "Primal Nidalee",
      "listed": true,
      "carry": "DA_Nidalee18_AP",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -10409,11 +10206,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:40",
-     "originalName": "Invoker Nidalee",
      "listed": true,
      "carry": "DA_Nidalee18_AP",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -10459,7 +10254,6 @@
     {
      "source": "tactics-tags",
      "sourceId": "paste-extras-2026-11-13.txt:12",
-     "originalName": "Fae Sivir & Lillia",
      "listed": true,
      "carry": "DA_18_Sivir",
      "partial": true,
@@ -10467,7 +10261,6 @@
       "DA_18_Fae"
      ],
      "style": {
-      "raw": "Fast Level 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -10590,11 +10383,9 @@
     {
      "source": "tftacademy",
      "sourceId": "nka7oiom5y8dpqi",
-     "originalName": "Adaptor Reroll",
      "listed": true,
      "carry": "DA_18_MasterYi_AD",
      "style": {
-      "raw": "3-Cost Reroll",
       "kind": "reroll",
       "carryCost": 3
      },
@@ -10654,10 +10445,8 @@
     {
      "source": "metatft",
      "sourceId": "426029",
-     "originalName": "DA_18_Adaptor, DA_18_MasterYi_AD",
      "carry": "DA_18_MasterYi_AD",
      "style": {
-      "raw": "lvl 7",
       "kind": "reroll",
       "level": 7
      },
@@ -10668,7 +10457,7 @@
        "share": 0.5
       }
      ],
-     "levelling": "lvl 7",
+     "rerollLevel": 7,
      "stats": {
       "games": 184616,
       "share": 0.0162,
@@ -10819,7 +10608,6 @@
     {
      "source": "tactics",
      "sourceId": "0243a40e40f4164244373e942841b42aTFTSet18",
-     "originalName": null,
      "listed": true,
      "carry": "DA_18_MasterYi_AD",
      "style": null,
@@ -10902,11 +10690,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:21",
-     "originalName": "Adaptor Master Yi",
      "listed": true,
      "carry": "DA_18_MasterYi_AD",
      "style": {
-      "raw": "lvl 7",
       "kind": "reroll",
       "level": 7
      },
@@ -11067,11 +10853,9 @@
     {
      "source": "tftacademy",
      "sourceId": "5e5ew38rzm7ai9v",
-     "originalName": "Tristana Rengar",
      "listed": true,
      "carry": "DA_18_Tristana",
      "style": {
-      "raw": "3-Cost Reroll",
       "kind": "reroll",
       "carryCost": 3
      },
@@ -11133,11 +10917,9 @@
     {
      "source": "tftacademy",
      "sourceId": "hl39j8m4hzxr7ly",
-     "originalName": "Fae Tristana",
      "listed": true,
      "carry": "DA_18_Tristana",
      "style": {
-      "raw": "3-Cost Reroll",
       "kind": "reroll",
       "carryCost": 3
      },
@@ -11194,12 +10976,10 @@
     {
      "source": "mobalytics",
      "sourceId": "mobalytics-2026-11-13.txt:26",
-     "originalName": "Fae and Furious",
      "listed": true,
      "carry": "DA_18_Sivir",
      "carryInferred": true,
      "style": {
-      "raw": "Level 7 Slow Roll",
       "kind": "reroll",
       "level": 7
      },
@@ -11259,10 +11039,8 @@
     {
      "source": "metatft",
      "sourceId": "426048",
-     "originalName": "DA_18_Fae, DA_18_Tristana",
      "carry": "DA_18_Tristana",
      "style": {
-      "raw": "lvl 7",
       "kind": "reroll",
       "level": 7
      },
@@ -11273,7 +11051,7 @@
        "share": 0.58
       }
      ],
-     "levelling": "lvl 7",
+     "rerollLevel": 7,
      "stats": {
       "games": 187440,
       "share": 0.0164,
@@ -11416,11 +11194,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:22",
-     "originalName": "Fae Tristana Sivir",
      "listed": true,
      "carry": "DA_18_Tristana",
      "style": {
-      "raw": "lvl 7",
       "kind": "reroll",
       "level": 7
      },
@@ -11471,7 +11247,6 @@
     {
      "source": "tactics-tags",
      "sourceId": "paste-extras-2026-11-13.txt:19",
-     "originalName": "Fae Tristana & Rammus",
      "listed": true,
      "carry": "DA_18_Tristana",
      "partial": true,
@@ -11479,7 +11254,6 @@
       "DA_18_Fae"
      ],
      "style": {
-      "raw": "Level 7 Reroll",
       "kind": "reroll",
       "level": 7
      },
@@ -11602,11 +11376,9 @@
     {
      "source": "tftacademy",
      "sourceId": "ad2av3oyw5nh8ra",
-     "originalName": "Malphite AP Flex",
      "listed": true,
      "carry": "DA_18_Malphite",
      "style": {
-      "raw": "4-Cost Fast 8",
       "kind": "fast-level",
       "level": 8,
       "carryCost": 4
@@ -11665,12 +11437,10 @@
     {
      "source": "mobalytics",
      "sourceId": "mobalytics-2026-11-13.txt:24",
-     "originalName": "AP 8-4",
      "listed": true,
      "carry": "DA_18_Soraka",
      "carryInferred": true,
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -11732,10 +11502,8 @@
     {
      "source": "metatft",
      "sourceId": "426028",
-     "originalName": "DA_18_Executioner, DA_18_Malphite",
      "carry": "DA_18_Malphite",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -11746,7 +11514,6 @@
        "share": 0.34
       }
      ],
-     "levelling": "Fast 8",
      "stats": {
       "games": 184895,
       "share": 0.0162,
@@ -11895,11 +11662,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:23",
-     "originalName": "Executioner Malphite",
      "listed": true,
      "carry": "DA_18_Malphite",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -11945,7 +11710,6 @@
     {
      "source": "tactics-tags",
      "sourceId": "paste-extras-2026-11-13.txt:16",
-     "originalName": "Summoner Malphite & Soraka",
      "listed": true,
      "carry": "DA_18_Malphite",
      "partial": true,
@@ -11953,7 +11717,6 @@
       "DA_18_Summoner"
      ],
      "style": {
-      "raw": "Fast Level 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -12080,11 +11843,9 @@
     {
      "source": "tftacademy",
      "sourceId": "xuw8bjxg94fg12i",
-     "originalName": "Solar Melee",
      "listed": true,
      "carry": "DA_18_Akali_AD",
      "style": {
-      "raw": "1-Cost Reroll",
       "kind": "reroll",
       "carryCost": 1
      },
@@ -12147,12 +11908,10 @@
     {
      "source": "mobalytics",
      "sourceId": "mobalytics-2026-11-13.txt:29",
-     "originalName": "Solar Flare",
      "listed": true,
      "carry": "DA_18_Akali_AD",
      "carryInferred": true,
      "style": {
-      "raw": "Level 5 Slow Roll",
       "kind": "reroll",
       "level": 5
      },
@@ -12213,16 +11972,14 @@
     {
      "source": "metatft",
      "sourceId": "426025",
-     "originalName": "DA_18_Inferno, DA_18_Akali_AD",
      "carry": "DA_18_Akali_AD",
      "style": {
-      "raw": "lvl 5",
       "kind": "reroll",
       "level": 5
      },
      "difficulty": null,
      "emblems": [],
-     "levelling": "lvl 5",
+     "rerollLevel": 5,
      "stats": {
       "games": 166651,
       "share": 0.0146,
@@ -12377,11 +12134,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:24",
-     "originalName": "Inferno Akali",
      "listed": true,
      "carry": "DA_18_Akali_AD",
      "style": {
-      "raw": "lvl 5",
       "kind": "reroll",
       "level": 5
      },
@@ -12423,7 +12178,6 @@
     {
      "source": "tactics-tags",
      "sourceId": "paste-extras-2026-11-13.txt:17",
-     "originalName": "Solar Akali & Camille",
      "listed": true,
      "carry": "DA_18_Akali_AD",
      "partial": true,
@@ -12431,7 +12185,6 @@
       "DA_18_Solar"
      ],
      "style": {
-      "raw": "Level 5 Reroll",
       "kind": "reroll",
       "level": 5
      },
@@ -12555,11 +12308,9 @@
     {
      "source": "tftacademy",
      "sourceId": "xyl2tqxirk27vaa",
-     "originalName": "Defender Cassio",
      "listed": true,
      "carry": "DA_18_Cassiopeia",
      "style": {
-      "raw": "3-Cost Reroll",
       "kind": "reroll",
       "carryCost": 3
      },
@@ -12619,12 +12370,10 @@
     {
      "source": "mobalytics",
      "sourceId": "mobalytics-2026-11-13.txt:22",
-     "originalName": "Defenders of the DoT",
      "listed": true,
      "carry": "DA_18_Cassiopeia",
      "carryInferred": true,
      "style": {
-      "raw": "Level 7 Slow Roll",
       "kind": "reroll",
       "level": 7
      },
@@ -12681,16 +12430,14 @@
     {
      "source": "metatft",
      "sourceId": "426018",
-     "originalName": "DA_18_Defender, DA_18_Cassiopeia",
      "carry": "DA_18_Cassiopeia",
      "style": {
-      "raw": "lvl 7",
       "kind": "reroll",
       "level": 7
      },
      "difficulty": null,
      "emblems": [],
-     "levelling": "lvl 7",
+     "rerollLevel": 7,
      "stats": {
       "games": 156706,
       "share": 0.0137,
@@ -12825,11 +12572,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:25",
-     "originalName": "Defender Cassiopeia",
      "listed": true,
      "carry": "DA_18_Cassiopeia",
      "style": {
-      "raw": "lvl 7",
       "kind": "reroll",
       "level": 7
      },
@@ -12871,7 +12616,6 @@
     {
      "source": "tactics-tags",
      "sourceId": "paste-extras-2026-11-13.txt:10",
-     "originalName": "Defender Cassiopeia & Rammus",
      "listed": true,
      "carry": "DA_18_Cassiopeia",
      "partial": true,
@@ -12879,7 +12623,6 @@
       "DA_18_Defender"
      ],
      "style": {
-      "raw": "Level 7 Reroll",
       "kind": "reroll",
       "level": 7
      },
@@ -13002,11 +12745,9 @@
     {
      "source": "tftacademy",
      "sourceId": "qqgynd68hkpkcqq",
-     "originalName": "Ezreal Ahri",
      "listed": true,
      "carry": "DA_18_Ezreal",
      "style": {
-      "raw": "4-Cost Fast 8",
       "kind": "fast-level",
       "level": 8,
       "carryCost": 4
@@ -13073,12 +12814,10 @@
     {
      "source": "mobalytics",
      "sourceId": "mobalytics-2026-11-13.txt:23",
-     "originalName": "Blossom.Exe",
      "listed": true,
      "carry": "DA_18_Ahri",
      "carryInferred": true,
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -13138,10 +12877,8 @@
     {
      "source": "metatft",
      "sourceId": "426005",
-     "originalName": "DA_18_Executioner, DA_18_Sett",
      "carry": "DA_18_Sett",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -13152,7 +12889,6 @@
        "share": 0.39
       }
      ],
-     "levelling": "Fast 8",
      "stats": {
       "games": 115481,
       "share": 0.0101,
@@ -13301,11 +13037,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:27",
-     "originalName": "Executioner Sett",
      "listed": true,
      "carry": "DA_18_Sett",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -13351,7 +13085,6 @@
     {
      "source": "tactics-tags",
      "sourceId": "paste-extras-2026-11-13.txt:11",
-     "originalName": "Blossom Sett & Ezreal",
      "listed": true,
      "carry": "DA_18_Sett",
      "partial": true,
@@ -13359,7 +13092,6 @@
       "DA_18_Blossom"
      ],
      "style": {
-      "raw": "Fast Level 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -13479,11 +13211,9 @@
     {
      "source": "tftacademy",
      "sourceId": "ggxzd3j3w9knl0e",
-     "originalName": "Primal Jungle",
      "listed": true,
      "carry": "DA_18_Sivir",
      "style": {
-      "raw": "4-Cost Fast 8",
       "kind": "fast-level",
       "level": 8,
       "carryCost": 4
@@ -13542,16 +13272,13 @@
     {
      "source": "metatft",
      "sourceId": "426016",
-     "originalName": "DA_18_Hunter, DA_18_Malphite",
      "carry": "DA_18_Sivir",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
      "difficulty": null,
      "emblems": [],
-     "levelling": "Fast 8",
      "stats": {
       "games": 112302,
       "share": 0.0098,
@@ -13722,11 +13449,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:29",
-     "originalName": "Hunter Sivir",
      "listed": true,
      "carry": "DA_18_Sivir",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -13868,11 +13593,9 @@
     {
      "source": "tftacademy",
      "sourceId": "s2co8lsczo7eyg1",
-     "originalName": "Mamawood",
      "listed": true,
      "carry": "DA_CrimsonRaptor18",
      "style": {
-      "raw": "3-Cost Reroll",
       "kind": "reroll",
       "carryCost": 3
      },
@@ -13936,12 +13659,10 @@
     {
      "source": "mobalytics",
      "sourceId": "mobalytics-2026-11-13.txt:27",
-     "originalName": "Beak Performance",
      "listed": true,
      "carry": "DA_18_Zyra",
      "carryInferred": true,
      "style": {
-      "raw": "Level 7 Slow Roll",
       "kind": "reroll",
       "level": 7
      },
@@ -14002,16 +13723,14 @@
     {
      "source": "metatft",
      "sourceId": "426033",
-     "originalName": "DA_18_Vanguard, DA_18_Hecarim",
      "carry": "DA_CrimsonRaptor18",
      "style": {
-      "raw": "lvl 7",
       "kind": "reroll",
       "level": 7
      },
      "difficulty": null,
      "emblems": [],
-     "levelling": "lvl 7",
+     "rerollLevel": 7,
      "stats": {
       "games": 97465,
       "share": 0.0085,
@@ -14162,7 +13881,6 @@
     {
      "source": "tactics",
      "sourceId": "024393eb3f140340f4223ed42843cTFTSet18",
-     "originalName": null,
      "listed": true,
      "carry": "DA_CrimsonRaptor18",
      "style": null,
@@ -14243,11 +13961,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:30",
-     "originalName": "Rapidfire Mama Beak",
      "listed": true,
      "carry": "DA_CrimsonRaptor18",
      "style": {
-      "raw": "lvl 7",
       "kind": "reroll",
       "level": 7
      },
@@ -14289,7 +14005,6 @@
     {
      "source": "tactics-tags",
      "sourceId": "paste-extras-2026-11-13.txt:4",
-     "originalName": "Riftbeast Mama Beak & Hecarim",
      "listed": true,
      "carry": "DA_CrimsonRaptor18",
      "partial": true,
@@ -14297,7 +14012,6 @@
       "DA_Riftbeast18"
      ],
      "style": {
-      "raw": "Level 7 Reroll",
       "kind": "reroll",
       "level": 7
      },
@@ -14437,11 +14151,9 @@
     {
      "source": "tftacademy",
      "sourceId": "k4p57bifqqj3aup",
-     "originalName": "Warwick Ravager",
      "listed": true,
      "carry": "DA_18_Warwick",
      "style": {
-      "raw": "2-Cost Reroll",
       "kind": "reroll",
       "carryCost": 2
      },
@@ -14504,12 +14216,10 @@
     {
      "source": "mobalytics",
      "sourceId": "mobalytics-2026-11-13.txt:31",
-     "originalName": "Warwick's Wolf Pack",
      "listed": true,
      "carry": "DA_Brambleback18",
      "carryInferred": true,
      "style": {
-      "raw": "Level 6 Slow Roll",
       "kind": "reroll",
       "level": 6
      },
@@ -14571,10 +14281,8 @@
     {
      "source": "metatft",
      "sourceId": "426023",
-     "originalName": "DA_18_Slayer, DA_18_Warwick",
      "carry": "DA_18_Warwick",
      "style": {
-      "raw": "lvl 6",
       "kind": "reroll",
       "level": 6
      },
@@ -14585,7 +14293,7 @@
        "share": 0.25
       }
      ],
-     "levelling": "lvl 6",
+     "rerollLevel": 6,
      "stats": {
       "games": 101781,
       "share": 0.0089,
@@ -14730,11 +14438,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:28",
-     "originalName": "Ravager Warwick",
      "listed": true,
      "carry": "DA_18_Warwick",
      "style": {
-      "raw": "lvl 6",
       "kind": "reroll",
       "level": 6
      },
@@ -14882,12 +14588,10 @@
     {
      "source": "mobalytics",
      "sourceId": "mobalytics-2026-11-13.txt:25",
-     "originalName": "Juggernaut Flex",
      "listed": true,
      "carry": "DA_18_Ashe",
      "carryInferred": true,
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -14951,16 +14655,13 @@
     {
      "source": "metatft",
      "sourceId": "426032",
-     "originalName": "DA_Juggernaut18, DA_18_Zyra, DA_18_Sejuani",
      "carry": "DA_18_Zyra",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
      "difficulty": null,
      "emblems": [],
-     "levelling": "Fast 8",
      "stats": {
       "games": 100612,
       "share": 0.0088,
@@ -15109,11 +14810,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:31",
-     "originalName": "Juggernaut Zyra Amumu",
      "listed": true,
      "carry": "DA_18_Zyra",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -15261,11 +14960,9 @@
     {
      "source": "tftacademy",
      "sourceId": "h67mfu31g8x3mw1",
-     "originalName": "Sprykin Veigar",
      "listed": true,
      "carry": "DA_18_Veigar",
      "style": {
-      "raw": "1-Cost Reroll",
       "kind": "reroll",
       "carryCost": 1
      },
@@ -15325,10 +15022,8 @@
     {
      "source": "metatft",
      "sourceId": "426044",
-     "originalName": "DA_18_Sprykin, DA_18_Veigar",
      "carry": "DA_18_Veigar",
      "style": {
-      "raw": "lvl 5",
       "kind": "reroll",
       "level": 5
      },
@@ -15347,7 +15042,7 @@
        "share": 0.06
       }
      ],
-     "levelling": "lvl 5",
+     "rerollLevel": 5,
      "stats": {
       "games": 95475,
       "share": 0.0084,
@@ -15475,11 +15170,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:32",
-     "originalName": "Sprykin Veigar",
      "listed": true,
      "carry": "DA_18_Veigar",
      "style": {
-      "raw": "lvl 5",
       "kind": "reroll",
       "level": 5
      },
@@ -15620,11 +15313,9 @@
     {
      "source": "tftacademy",
      "sourceId": "d5xejfzkia4w1c2",
-     "originalName": "Caitlyn Hunters",
      "listed": true,
      "carry": "DA_18_Caitlyn",
      "style": {
-      "raw": "2-Cost Reroll",
       "kind": "reroll",
       "carryCost": 2
      },
@@ -15681,16 +15372,14 @@
     {
      "source": "metatft",
      "sourceId": "426039",
-     "originalName": "DA_Juggernaut18, DA_18_Caitlyn",
      "carry": "DA_18_Caitlyn",
      "style": {
-      "raw": "lvl 6",
       "kind": "reroll",
       "level": 6
      },
      "difficulty": null,
      "emblems": [],
-     "levelling": "lvl 6",
+     "rerollLevel": 6,
      "stats": {
       "games": 89776,
       "share": 0.0079,
@@ -15845,11 +15534,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:33",
-     "originalName": "Juggernaut Caitlyn",
      "listed": true,
      "carry": "DA_18_Caitlyn",
      "style": {
-      "raw": "lvl 6",
       "kind": "reroll",
       "level": 6
      },
@@ -15895,7 +15582,6 @@
     {
      "source": "tactics-tags",
      "sourceId": "paste-extras-2026-11-13.txt:9",
-     "originalName": "Juggernaut Caitlyn & Sivir",
      "listed": true,
      "carry": "DA_18_Caitlyn",
      "partial": true,
@@ -15903,7 +15589,6 @@
       "DA_Juggernaut18"
      ],
      "style": {
-      "raw": "Level 6 Reroll",
       "kind": "reroll",
       "level": 6
      },
@@ -16026,12 +15711,10 @@
     {
      "source": "mobalytics",
      "sourceId": "mobalytics-2026-11-13.txt:20",
-     "originalName": "Fae Cat",
      "listed": true,
      "carry": "DA_18_Rengar",
      "carryInferred": true,
      "style": {
-      "raw": "Level 7 Slow Roll",
       "kind": "reroll",
       "level": 7
      },
@@ -16092,10 +15775,8 @@
     {
      "source": "metatft",
      "sourceId": "426042",
-     "originalName": "DA_18_Fae, DA_18_Rengar",
      "carry": "DA_18_Tristana",
      "style": {
-      "raw": "lvl 7",
       "kind": "reroll",
       "level": 7
      },
@@ -16110,7 +15791,7 @@
        "share": 0.18
       }
      ],
-     "levelling": "lvl 7",
+     "rerollLevel": 7,
      "stats": {
       "games": 86678,
       "share": 0.0076,
@@ -16257,11 +15938,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:35",
-     "originalName": "Fae Tristana",
      "listed": true,
      "carry": "DA_18_Tristana",
      "style": {
-      "raw": "lvl 7",
       "kind": "reroll",
       "level": 7
      },
@@ -16412,11 +16091,9 @@
     {
      "source": "tftacademy",
      "sourceId": "uqypgdyijf2m8jp",
-     "originalName": "Zyra Juggernaut",
      "listed": true,
      "carry": "DA_18_Zyra",
      "style": {
-      "raw": "4-Cost Fast 8",
       "kind": "fast-level",
       "level": 8,
       "carryCost": 4
@@ -16482,16 +16159,13 @@
     {
      "source": "metatft",
      "sourceId": "426015",
-     "originalName": "DA_Juggernaut18, DA_18_Zyra, DA_Nidalee18_AP",
      "carry": "DA_18_Zyra",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
      "difficulty": null,
      "emblems": [],
-     "levelling": "Fast 8",
      "stats": {
       "games": 85943,
       "share": 0.0075,
@@ -16626,11 +16300,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:34",
-     "originalName": "Juggernaut Zyra",
      "listed": true,
      "carry": "DA_18_Zyra",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -16676,7 +16348,6 @@
     {
      "source": "tactics-tags",
      "sourceId": "paste-extras-2026-11-13.txt:8",
-     "originalName": "Juggernaut Zyra & Amumu",
      "listed": true,
      "carry": "DA_18_Zyra",
      "partial": true,
@@ -16684,7 +16355,6 @@
       "DA_Juggernaut18"
      ],
      "style": {
-      "raw": "Fast Level 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -16807,10 +16477,8 @@
     {
      "source": "metatft",
      "sourceId": "426053",
-     "originalName": "DA_18_Lunar, DA_18_Aphelios, DA_18_Vanguard",
      "carry": "DA_18_Aphelios",
      "style": {
-      "raw": "Fast 9",
       "kind": "fast-level",
       "level": 9
      },
@@ -16821,7 +16489,6 @@
        "share": 0.09
       }
      ],
-     "levelling": "Fast 9",
      "stats": {
       "games": 80993,
       "share": 0.0071,
@@ -16943,11 +16610,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:36",
-     "originalName": "Lunar Aphelios",
      "listed": true,
      "carry": "DA_18_Aphelios",
      "style": {
-      "raw": "Fast 9",
       "kind": "fast-level",
       "level": 9
      },
@@ -17089,16 +16754,14 @@
     {
      "source": "metatft",
      "sourceId": "426012",
-     "originalName": "DA_18_Elderwood, DA_18_KhaZix",
      "carry": "DA_18_Hecarim",
      "style": {
-      "raw": "lvl 7",
       "kind": "reroll",
       "level": 7
      },
      "difficulty": null,
      "emblems": [],
-     "levelling": "lvl 7",
+     "rerollLevel": 7,
      "stats": {
       "games": 80135,
       "share": 0.007,
@@ -17222,11 +16885,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:38",
-     "originalName": "Executioner Hecarim",
      "listed": true,
      "carry": "DA_18_Hecarim",
      "style": {
-      "raw": "lvl 7",
       "kind": "reroll",
       "level": 7
      },
@@ -17369,10 +17030,8 @@
     {
      "source": "metatft",
      "sourceId": "426026",
-     "originalName": "DA_18_Elderwood, DA_18_Lillia",
      "carry": "DA_18_Lillia",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -17383,7 +17042,6 @@
        "share": 0.19
       }
      ],
-     "levelling": "Fast 8",
      "stats": {
       "games": 76503,
       "share": 0.0067,
@@ -17511,11 +17169,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:37",
-     "originalName": "Lunar Lillia",
      "listed": true,
      "carry": "DA_18_Lillia",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -17659,11 +17315,9 @@
     {
      "source": "tftacademy",
      "sourceId": "aqgxioqdlyuamd3",
-     "originalName": "Unrivaled Reroll",
      "listed": true,
      "carry": "DA_18_KhaZix",
      "style": {
-      "raw": "3-Cost Reroll",
       "kind": "reroll",
       "carryCost": 3
      },
@@ -17731,16 +17385,14 @@
     {
      "source": "metatft",
      "sourceId": "426024",
-     "originalName": "DA_18_Elderwood, DA_18_Rengar",
      "carry": "DA_18_KhaZix",
      "style": {
-      "raw": "lvl 7",
       "kind": "reroll",
       "level": 7
      },
      "difficulty": null,
      "emblems": [],
-     "levelling": "lvl 7",
+     "rerollLevel": 7,
      "stats": {
       "games": 73698,
       "share": 0.0065,
@@ -17867,11 +17519,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:39",
-     "originalName": "Rival Kha'Zix",
      "listed": true,
      "carry": "DA_18_KhaZix",
      "style": {
-      "raw": "lvl 7",
       "kind": "reroll",
       "level": 7
      },
@@ -18012,11 +17662,9 @@
     {
      "source": "tftacademy",
      "sourceId": "vz81ruankglv606",
-     "originalName": "Aphelios Vanguards",
      "listed": true,
      "carry": "DA_18_Aphelios",
      "style": {
-      "raw": "4-Cost Fast 8",
       "kind": "fast-level",
       "level": 8,
       "carryCost": 4
@@ -18077,12 +17725,10 @@
     {
      "source": "mobalytics",
      "sourceId": "mobalytics-2026-11-13.txt:33",
-     "originalName": "Apheliguards",
      "listed": true,
      "carry": "DA_18_Ivern",
      "carryInferred": true,
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -18147,10 +17793,8 @@
     {
      "source": "metatft",
      "sourceId": "426017",
-     "originalName": "DA_18_Vanguard, DA_18_Aphelios",
      "carry": "DA_18_Aphelios",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -18161,7 +17805,6 @@
        "share": 0.38
       }
      ],
-     "levelling": "Fast 8",
      "stats": {
       "games": 65106,
       "share": 0.0057,
@@ -18307,11 +17950,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:41",
-     "originalName": "Vanguard Aphelios",
      "listed": true,
      "carry": "DA_18_Aphelios",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -18460,11 +18101,9 @@
     {
      "source": "tftacademy",
      "sourceId": "8a3hlpgr3vzi344",
-     "originalName": "Invoker Morgana",
      "listed": true,
      "carry": "DA_18_Morgana",
      "style": {
-      "raw": "Lose Streak",
       "kind": "other"
      },
      "difficulty": "HARD",
@@ -18527,12 +18166,10 @@
     {
      "source": "mobalytics",
      "sourceId": "mobalytics-2026-11-13.txt:28",
-     "originalName": "Mana Go Brrr",
      "listed": true,
      "carry": "DA_18_Alune",
      "carryInferred": true,
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -18597,10 +18234,8 @@
     {
      "source": "metatft",
      "sourceId": "426009",
-     "originalName": "DA_18_Invoker, DA_18_Morgana",
      "carry": "DA_Sentinel18",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -18615,7 +18250,6 @@
        "share": 0.14
       }
      ],
-     "levelling": "Fast 8",
      "stats": {
       "games": 63112,
       "share": 0.0055,
@@ -18753,11 +18387,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:43",
-     "originalName": "Invoker Sentinel",
      "listed": true,
      "carry": "DA_Sentinel18",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -18905,16 +18537,14 @@
     {
      "source": "metatft",
      "sourceId": "426047",
-     "originalName": "DA_18_Sprykin, DA_18_Tristana",
      "carry": "DA_18_Rammus",
      "style": {
-      "raw": "lvl 7",
       "kind": "reroll",
       "level": 7
      },
      "difficulty": null,
      "emblems": [],
-     "levelling": "lvl 7",
+     "rerollLevel": 7,
      "stats": {
       "games": 62717,
       "share": 0.0055,
@@ -19030,11 +18660,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:42",
-     "originalName": "Sprykin Rammus",
      "listed": true,
      "carry": "DA_18_Rammus",
      "style": {
-      "raw": "lvl 7",
       "kind": "reroll",
       "level": 7
      },
@@ -19177,10 +18805,8 @@
     {
      "source": "metatft",
      "sourceId": "426058",
-     "originalName": "DA_18_Fae, DA_18_Xayah",
      "carry": "DA_18_Xayah",
      "style": {
-      "raw": "lvl 5",
       "kind": "reroll",
       "level": 5
      },
@@ -19191,7 +18817,7 @@
        "share": 0.27
       }
      ],
-     "levelling": "lvl 5",
+     "rerollLevel": 5,
      "stats": {
       "games": 58371,
       "share": 0.0051,
@@ -19309,11 +18935,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:44",
-     "originalName": "Fae Xayah",
      "listed": true,
      "carry": "DA_18_Xayah",
      "style": {
-      "raw": "lvl 5",
       "kind": "reroll",
       "level": 5
      },
@@ -19456,11 +19080,9 @@
     {
      "source": "tftacademy",
      "sourceId": "wwd42jgqhee5ad8",
-     "originalName": "Spellweaver Ahri",
      "listed": true,
      "carry": "DA_18_Ahri",
      "style": {
-      "raw": "4-Cost Fast 8",
       "kind": "fast-level",
       "level": 8,
       "carryCost": 4
@@ -19521,10 +19143,8 @@
     {
      "source": "metatft",
      "sourceId": "426052",
-     "originalName": "DA_18_Spellweaver, DA_18_Ahri",
      "carry": "DA_18_Ahri",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -19535,7 +19155,6 @@
        "share": 0.59
       }
      ],
-     "levelling": "Fast 8",
      "stats": {
       "games": 51739,
       "share": 0.0045,
@@ -19669,11 +19288,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:45",
-     "originalName": "Spellweaver Ahri",
      "listed": true,
      "carry": "DA_18_Ahri",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -19816,10 +19433,8 @@
     {
      "source": "metatft",
      "sourceId": "426000",
-     "originalName": "DA_18_Defender, DA_18_Rengar",
      "carry": "DA_18_Rengar",
      "style": {
-      "raw": "lvl 7",
       "kind": "reroll",
       "level": 7
      },
@@ -19830,7 +19445,7 @@
        "share": 0.98
       }
      ],
-     "levelling": "lvl 7",
+     "rerollLevel": 7,
      "stats": {
       "games": 49370,
       "share": 0.0043,
@@ -19993,11 +19608,9 @@
     {
      "source": "metatft-page",
      "sourceId": "paste-extras-2026-11-13.txt:46",
-     "originalName": "Defender Rengar",
      "listed": true,
      "carry": "DA_18_Rengar",
      "style": {
-      "raw": "lvl 7",
       "kind": "reroll",
       "level": 7
      },
@@ -20141,16 +19754,13 @@
     {
      "source": "metatft",
      "sourceId": "426055",
-     "originalName": "DA_18_Inferno, DA_Amumu18",
      "carry": "DA_Amumu18",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
      "difficulty": null,
      "emblems": [],
-     "levelling": "Fast 8",
      "stats": {
       "games": 45231,
       "share": 0.004,
@@ -20354,11 +19964,9 @@
     {
      "source": "tftacademy",
      "sourceId": "wz0a5dwezzb5rbh",
-     "originalName": "Riftbeast Reroll",
      "listed": true,
      "carry": "DA_18_Sentry",
      "style": {
-      "raw": "1-Cost Reroll",
       "kind": "reroll",
       "carryCost": 1
      },
@@ -20422,16 +20030,14 @@
     {
      "source": "metatft",
      "sourceId": "426051",
-     "originalName": "DA_Riftbeast18, DA_Gromp18_AP",
      "carry": "DA_Scuttlecrab18",
      "style": {
-      "raw": "lvl 6",
       "kind": "reroll",
       "level": 6
      },
      "difficulty": null,
      "emblems": [],
-     "levelling": "lvl 6",
+     "rerollLevel": 6,
      "stats": {
       "games": 42411,
       "share": 0.0037,
@@ -20658,10 +20264,8 @@
     {
      "source": "metatft",
      "sourceId": "426050",
-     "originalName": "DA_18_Executioner, DA_18_Soraka",
      "carry": "DA_18_Soraka",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -20672,7 +20276,6 @@
        "share": 0.09
       }
      ],
-     "levelling": "Fast 8",
      "stats": {
       "games": 41813,
       "share": 0.0037,
@@ -20886,10 +20489,8 @@
     {
      "source": "metatft",
      "sourceId": "426056",
-     "originalName": "DA_18_Blackthorn, DA_18_Azir",
      "carry": "DA_18_Azir",
      "style": {
-      "raw": "lvl 7",
       "kind": "reroll",
       "level": 7
      },
@@ -20904,7 +20505,7 @@
        "share": 0.07
       }
      ],
-     "levelling": "lvl 7",
+     "rerollLevel": 7,
      "stats": {
       "games": 41106,
       "share": 0.0036,
@@ -21106,16 +20707,14 @@
     {
      "source": "metatft",
      "sourceId": "426013",
-     "originalName": "DA_18_Invoker, DA_18_Teemo",
      "carry": "DA_18_Teemo",
      "style": {
-      "raw": "lvl 6",
       "kind": "reroll",
       "level": 6
      },
      "difficulty": null,
      "emblems": [],
-     "levelling": "lvl 6",
+     "rerollLevel": 6,
      "stats": {
       "games": 38889,
       "share": 0.0034,
@@ -21333,10 +20932,8 @@
     {
      "source": "metatft",
      "sourceId": "426046",
-     "originalName": "DA_18_Blossom, DA_18_Sett",
      "carry": "DA_18_Sett",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -21347,7 +20944,6 @@
        "share": 0.07
       }
      ],
-     "levelling": "Fast 8",
      "stats": {
       "games": 38858,
       "share": 0.0034,
@@ -21566,11 +21162,9 @@
     {
      "source": "tftacademy",
      "sourceId": "5cfl815ifyb2qbx",
-     "originalName": "Aphelios Rapidfire",
      "listed": true,
      "carry": "DA_18_Aphelios",
      "style": {
-      "raw": "4-Cost Fast 8",
       "kind": "fast-level",
       "level": 8,
       "carryCost": 4
@@ -21633,10 +21227,8 @@
     {
      "source": "metatft",
      "sourceId": "426001",
-     "originalName": "DA_18_Rapidfire, DA_18_Aphelios",
      "carry": "DA_18_Aphelios",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -21647,7 +21239,6 @@
        "share": 0.77
       }
      ],
-     "levelling": "Fast 8",
      "stats": {
       "games": 36636,
       "share": 0.0032,
@@ -21890,10 +21481,8 @@
     {
      "source": "metatft",
      "sourceId": "426043",
-     "originalName": "DA_Juggernaut18, DA_18_Azir",
      "carry": "DA_18_Zyra",
      "style": {
-      "raw": "Fast 8",
       "kind": "fast-level",
       "level": 8
      },
@@ -21904,7 +21493,6 @@
        "share": 0.27
       }
      ],
-     "levelling": "Fast 8",
      "stats": {
       "games": 32829,
       "share": 0.0029,
@@ -22110,16 +21698,14 @@
     {
      "source": "metatft",
      "sourceId": "426049",
-     "originalName": "DA_18_Blackthorn, DA_18_Veigar",
      "carry": "DA_18_Veigar",
      "style": {
-      "raw": "lvl 5",
       "kind": "reroll",
       "level": 5
      },
      "difficulty": null,
      "emblems": [],
-     "levelling": "lvl 5",
+     "rerollLevel": 5,
      "stats": {
       "games": 32654,
       "share": 0.0029,
@@ -22308,12 +21894,10 @@
     {
      "source": "metatft",
      "sourceId": "426037",
-     "originalName": "DA_18_Slayer, DA_Brambleback18",
      "carry": "DA_Brambleback18",
      "style": null,
      "difficulty": null,
      "emblems": [],
-     "levelling": "Standard",
      "stats": {
       "games": 32410,
       "share": 0.0028,
@@ -22512,11 +22096,9 @@
     {
      "source": "tftacademy",
      "sourceId": "gl6aeweqxikso1q",
-     "originalName": "Azir Reroll",
      "listed": true,
      "carry": "DA_18_Azir",
      "style": {
-      "raw": "3-Cost Reroll",
       "kind": "reroll",
       "carryCost": 3
      },
@@ -22571,16 +22153,14 @@
     {
      "source": "metatft",
      "sourceId": "426034",
-     "originalName": "DA_18_Executioner, DA_18_Azir",
      "carry": "DA_18_Azir",
      "style": {
-      "raw": "lvl 7",
       "kind": "reroll",
       "level": 7
      },
      "difficulty": null,
      "emblems": [],
-     "levelling": "lvl 7",
+     "rerollLevel": 7,
      "stats": {
       "games": 30180,
       "share": 0.0026,
@@ -22797,11 +22377,9 @@
     {
      "source": "tftacademy",
      "sourceId": "3s628k9w9qsh8mw",
-     "originalName": "Moo-nara",
      "listed": true,
      "carry": "DA_18_Yunara",
      "style": {
-      "raw": "2-Cost Reroll",
       "kind": "reroll",
       "carryCost": 2
      },
@@ -22859,12 +22437,10 @@
     {
      "source": "mobalytics",
      "sourceId": "mobalytics-2026-11-13.txt:30",
-     "originalName": "Yunalistar",
      "listed": true,
      "carry": "DA_18_Warwick",
      "carryInferred": true,
      "style": {
-      "raw": "Level 6 Slow Roll",
       "kind": "reroll",
       "level": 6
      },
@@ -22922,10 +22498,8 @@
     {
      "source": "metatft",
      "sourceId": "426019",
-     "originalName": "DA_18_Blackthorn, DA_18_Yunara",
      "carry": "DA_18_Yunara",
      "style": {
-      "raw": "lvl 6",
       "kind": "reroll",
       "level": 6
      },
@@ -22936,7 +22510,7 @@
        "share": 0.91
       }
      ],
-     "levelling": "lvl 6",
+     "rerollLevel": 6,
      "stats": {
       "games": 15860,
       "share": 0.0014,
@@ -23148,16 +22722,14 @@
     {
      "source": "metatft",
      "sourceId": "426057",
-     "originalName": "DA_18_Executioner, DA_18_KhaZix",
      "carry": "DA_18_KhaZix",
      "style": {
-      "raw": "lvl 7",
       "kind": "reroll",
       "level": 7
      },
      "difficulty": null,
      "emblems": [],
-     "levelling": "lvl 7",
+     "rerollLevel": 7,
      "stats": {
       "games": 12664,
       "share": 0.0011,
@@ -23321,7 +22893,6 @@
     {
      "source": "tactics",
      "sourceId": "0241f4393eb4104004034283ff42e413TFTSet18",
-     "originalName": null,
      "listed": true,
      "carry": "DA_18_Ezreal",
      "style": null,
@@ -23470,7 +23041,6 @@
     {
      "source": "tactics",
      "sourceId": "024393eb40340f42242442843cTFTSet18",
-     "originalName": null,
      "listed": true,
      "carry": "DA_CrimsonRaptor18",
      "style": null,
@@ -23616,11 +23186,9 @@
     {
      "source": "tftacademy",
      "sourceId": "9yuoxdm56pdxkho",
-     "originalName": "Afaelios",
      "listed": true,
      "carry": "DA_18_Aphelios",
      "style": {
-      "raw": "4-Cost Fast 8",
       "kind": "fast-level",
       "level": 8,
       "carryCost": 4
@@ -23753,11 +23321,9 @@
     {
      "source": "tftacademy",
      "sourceId": "2qyttne74cmvtn0",
-     "originalName": "Solar Eclipse",
      "listed": true,
      "carry": "DA_18_Aphelios",
      "style": {
-      "raw": "4-Cost Fast 8",
       "kind": "fast-level",
       "level": 8,
       "carryCost": 4
@@ -23892,11 +23458,9 @@
     {
      "source": "tftacademy",
      "sourceId": "5h907plrevg86ak",
-     "originalName": "Ashe Fast 9 ",
      "listed": true,
      "carry": "DA_18_Ashe",
      "style": {
-      "raw": "Fast 9",
       "kind": "fast-level",
       "level": 9
      },
@@ -24037,12 +23601,10 @@
     {
      "source": "mobalytics",
      "sourceId": "mobalytics-2026-11-13.txt:19",
-     "originalName": "Riftbeast Reroll",
      "listed": true,
      "carry": "DA_18_ElderDragon",
      "carryInferred": true,
      "style": {
-      "raw": "Level 5 Slow Roll",
       "kind": "reroll",
       "level": 5
      },
@@ -24192,11 +23754,9 @@
     {
      "source": "tftacademy",
      "sourceId": "mttbzj0vu4ebnvf",
-     "originalName": "Elderwood Executioners",
      "listed": true,
      "carry": "DA_18_Ezreal",
      "style": {
-      "raw": "4-Cost Fast 8",
       "kind": "fast-level",
       "level": 8,
       "carryCost": 4
@@ -24358,11 +23918,9 @@
     {
      "source": "tftacademy",
      "sourceId": "ykyoharf9kefr12",
-     "originalName": "Fae Ezreal",
      "listed": true,
      "carry": "DA_18_Ezreal",
      "style": {
-      "raw": "4-Cost Fast 8",
       "kind": "fast-level",
       "level": 8,
       "carryCost": 4
@@ -24517,11 +24075,9 @@
     {
      "source": "tftacademy",
      "sourceId": "9flrvt5murgn9cl",
-     "originalName": "Lunarwood Kha'zix",
      "listed": true,
      "carry": "DA_18_KhaZix",
      "style": {
-      "raw": "3-Cost Reroll",
       "kind": "reroll",
       "carryCost": 3
      },
@@ -24681,11 +24237,9 @@
     {
      "source": "tftacademy",
      "sourceId": "uhdgmvo3stvkgt3",
-     "originalName": "Blackthorn Malphite",
      "listed": true,
      "carry": "DA_18_Malphite",
      "style": {
-      "raw": "4-Cost Fast 8",
       "kind": "fast-level",
       "level": 8,
       "carryCost": 4
@@ -24827,11 +24381,9 @@
     {
      "source": "tftacademy",
      "sourceId": "43bmmt7sdohwf0d",
-     "originalName": "Ravager Rengar",
      "listed": true,
      "carry": "DA_18_Rengar",
      "style": {
-      "raw": "3-Cost Reroll",
       "kind": "reroll",
       "carryCost": 3
      },
@@ -24969,11 +24521,9 @@
     {
      "source": "tftacademy",
      "sourceId": "32ck7w12n2zqknv",
-     "originalName": "Primal Flex",
      "listed": true,
      "carry": "DA_18_Sivir",
      "style": {
-      "raw": "4-Cost Fast 8",
       "kind": "fast-level",
       "level": 8,
       "carryCost": 4
@@ -25108,11 +24658,9 @@
     {
      "source": "tftacademy",
      "sourceId": "32tqzqboq6ap171",
-     "originalName": "Sprykin Teemo",
      "listed": true,
      "carry": "DA_18_Teemo",
      "style": {
-      "raw": "2-Cost Reroll",
       "kind": "reroll",
       "carryCost": 2
      },
@@ -25256,11 +24804,9 @@
     {
      "source": "tftacademy",
      "sourceId": "9w4cunuyqlbu4fa",
-     "originalName": "Solar Xayah",
      "listed": true,
      "carry": "DA_18_Xayah",
      "style": {
-      "raw": "1-Cost Reroll",
       "kind": "reroll",
       "carryCost": 1
      },
@@ -25425,11 +24971,9 @@
     {
      "source": "tftacademy",
      "sourceId": "0r6d7771fy8zjze",
-     "originalName": "10 Riftbeast",
      "listed": true,
      "carry": "DA_Brambleback18",
      "style": {
-      "raw": "Fast 9",
       "kind": "fast-level",
       "level": 9
      },
@@ -25579,11 +25123,9 @@
     {
      "source": "tftacademy",
      "sourceId": "6jr8iecsadj6h67",
-     "originalName": "Solar Mama",
      "listed": true,
      "carry": "DA_CrimsonRaptor18",
      "style": {
-      "raw": "3-Cost Reroll",
       "kind": "reroll",
       "carryCost": 3
      },
@@ -25721,11 +25263,9 @@
     {
      "source": "tftacademy",
      "sourceId": "3fe2gl5odii6mp6",
-     "originalName": "Mama Faek",
      "listed": true,
      "carry": "DA_CrimsonRaptor18",
      "style": {
-      "raw": "3-Cost Reroll",
       "kind": "reroll",
       "carryCost": 3
      },
@@ -25885,11 +25425,9 @@
     {
      "source": "tftacademy",
      "sourceId": "lskq0yo5kvzfrfj",
-     "originalName": "Inferno Fast 9",
      "listed": true,
      "carry": "DA_Lux18_Base",
      "style": {
-      "raw": "4-Cost Fast 8",
       "kind": "fast-level",
       "level": 8,
       "carryCost": 4

@@ -3,7 +3,8 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { matchComps } from "../scripts/lib/comp-match.mjs";
 import { fromTftAcademy, mergeBoards } from "../scripts/lib/meta-boards.mjs";
-import { styleOfLevelling } from "../scripts/lib/sources/record.mjs";
+import { readMetaTft } from "../scripts/lib/sources/fetched.mjs";
+import { parseStyle, styleOfLevelling } from "../scripts/lib/sources/record.mjs";
 
 /*
  * No board position is ever imported or saved (owner, 2026-11-16): where
@@ -67,14 +68,62 @@ describe("the fetch path never writes board positions", () => {
   });
 });
 
-describe("no data file holds a board position", () => {
+/*
+ * Stored-only copies of another site's words are not kept either (Phase 3
+ * cleanup, docs/audits/provenance.md): a site's comp name or guide title
+ * (`originalName`), a source's style words (a string `raw` beside the parsed
+ * `kind`, `guideStyle`) and MetaTFT's levelling text (`levelling`, now the
+ * number `rerollLevel`). Numeric `raw` values (game-file numbers in
+ * set-details.json and item-effects.json) are ours and allowed.
+ */
+function copiedText(value: unknown, at = "$"): string[] {
+  if (Array.isArray(value)) return value.flatMap((v, i) => copiedText(v, `${at}[${i}]`));
+  if (value && typeof value === "object") {
+    const o = value as Record<string, unknown>;
+    const own = [
+      ...("originalName" in o ? [`${at}.originalName`] : []),
+      ...("guideStyle" in o ? [`${at}.guideStyle`] : []),
+      ...(typeof o.levelling === "string" ? [`${at}.levelling`] : []),
+      ...(typeof o.raw === "string" && "kind" in o ? [`${at}.raw`] : []),
+    ];
+    return [...own, ...Object.entries(o).flatMap(([k, v]) => copiedText(v, `${at}.${k}`))];
+  }
+  return [];
+}
+
+describe("the fetch path never keeps a site's names or style words", () => {
+  it("the MetaTFT reader keeps the reroll level as a number, not the cluster's name or levelling words", () => {
+    const json = {
+      results: {
+        data: {
+          tft_set: "TFTSet18",
+          cluster_details: { "7": { Cluster: 7, units_string: "U1, U2", name_string: "Their Comp Name", levelling: "lvl 7", overall: { count: 10, avg: 4 }, builds: [{ unit: "U2", buildName: ["I1"] }] } },
+        },
+      },
+    };
+    const result = readMetaTft(json, { results: [] });
+    expect(result.records[0]).toMatchObject({ rerollLevel: 7, style: { kind: "reroll", level: 7 } });
+    expect(copiedText(result)).toEqual([]);
+    expect(JSON.stringify(result)).not.toContain("Their Comp Name");
+    expect(JSON.stringify(result)).not.toContain("lvl 7");
+  });
+
+  it("parsed styles keep the facts only", () => {
+    expect(parseStyle("4-Cost Fast 8")).toEqual({ kind: "fast-level", level: 8, carryCost: 4 });
+    expect(styleOfLevelling("Level 7 Slow Roll")).toEqual({ kind: "reroll", level: 7 });
+  });
+});
+
+describe("no data file holds a board position or a copied name or style string", () => {
   const root = path.join(process.cwd(), "data");
   const files = readdirSync(root, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".json"));
 
   it("checks every JSON data file", () => {
     expect(files.length).toBeGreaterThan(0);
     for (const f of files) {
-      expect(positionKeys(JSON.parse(readFileSync(path.join(root, f), "utf8"))), f).toEqual([]);
+      const data = JSON.parse(readFileSync(path.join(root, f), "utf8"));
+      expect(positionKeys(data), f).toEqual([]);
+      expect(copiedText(data), f).toEqual([]);
     }
   });
 });

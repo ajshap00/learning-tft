@@ -25,10 +25,10 @@ Headlines:
 
 ### MetaTFT (fetched)
 
-- What: every cluster of its clustering run (`cluster_id` 426): the unit list (`units_string`), the most played build per unit (`builds`, the first build's unit is its lead carry), its levelling tag (`lvl 7`, `Fast 8`), how often each emblem is used (`build_items`), its own name (`name_string`, kept in the data only) and, from `comps_stats`, its placements 1st to 8th over the whole patch.
+- What: every cluster of its clustering run (`cluster_id` 426): the unit list (`units_string`), the most played build per unit (`builds`, the first build's unit is its lead carry), its levelling tag (`lvl 7`, `Fast 8`; read into the parsed style and, for `lvl N`, the number `rerollLevel`; the tag's words are not kept), how often each emblem is used (`build_items`) and, from `comps_stats`, its placements 1st to 8th over the whole patch.
 - Window and sample: whole patch from 2026-11-06, Platinum to Challenger, 11,424,728 games. `comps_data`'s own counts cover only a few days and are used only to tell which clusters its page lists (1% share or more).
 - Gaps: no board positions; no difficulty word (its numeric `difficulty` score is not the page's word and is not read). Some comps are split into two clusters by items (Elise reroll: one cluster per item build); the matcher keeps such twins together.
-- Not used: the site's tier letters (none are in the API), its comp names in the UI.
+- Not used: the site's tier letters (none are in the API) and its comp names (`name_string`, not read since 2026-11-16).
 
 ### tactics.tools (fetched)
 
@@ -41,7 +41,7 @@ Headlines:
 
 - What: 55 public guides, each with a final board (units, stars, items; the guide's board spaces are never read, owner 2026-11-16: positioning is our own, `lib/boards/positioning.ts`), main carry, play style ("4-Cost Fast 8", "3-Cost Reroll"), difficulty word, early board, late upgrades, carousel and augment kinds.
 - Window: patch 18.6.
-- Gaps: no numbers. Guides are ordered by the site's tier letter; that order is used only by the older card selection (`scripts/lib/meta-boards.mjs`) and is never saved in the database, shown or used to rank.
+- Gaps: no numbers. Guides are ordered by the site's own display position (`displayIndex`), never by its tier letter (since 2026-11-16); that order is used only by the older card selection (`scripts/lib/meta-boards.mjs`) and is never saved in the database, shown or used to rank. Guide titles are not read.
 
 ### Mobalytics (owner's paste)
 

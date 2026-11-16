@@ -6,9 +6,10 @@
  * A source board: { units: [{ unit, stars?, items }], carry, order }.
  * `unit`, `carry` and item ids are the game's api names, the same ids the
  * set catalogue (data/sets/<set>) uses. Only facts are read: which units,
- * which items on which unit. No positions (owner, 2026-11-16: where units
- * stand is worked out by our own rules, lib/boards/positioning), and no
- * text, names or tier labels.
+ * which items on which unit, the parsed play style and reroll level. No
+ * positions (owner, 2026-11-16: where units stand is worked out by our own
+ * rules, lib/boards/positioning), and no text, names, style words or tier
+ * labels.
  */
 
 import { readMetaTft, readTacticsTools, readTftAcademy, METATFT_MIN_SHARE } from "./sources/fetched.mjs";
@@ -18,8 +19,8 @@ export { METATFT_MIN_SHARE, parseStyle, rerollLevelOf };
 
 /** @typedef {{ unit: string, stars?: number, items: string[] }} SourceUnit */
 /**
- * A guide's structured facts (TFT Academy only), raw as the source gives them:
- * style string, difficulty word, early units (with the items they hold),
+ * A guide's structured facts (TFT Academy only), as the source gives them (read in memory; only
+ * `resolveGuide`'s parsed result is saved): style string, difficulty word, early units (with the items they hold),
  * late upgrades (unit and what it replaces), carousel items, augment kinds, example augments (api ids, the main one first).
  * @typedef {{ style: string, difficulty: string, early: { unit: string, holdsItems: boolean, items?: string[] }[], late: { unit: string, predecessors: string[] }[], carousel: string[], augmentKinds: string[], augments?: string[] }} RawGuide
  */
@@ -32,7 +33,8 @@ export { METATFT_MIN_SHARE, parseStyle, rerollLevelOf };
  * `comp`: the site's own id for the comp (MetaTFT cluster, tactics.tools group code), saved with its numbers;
  * `within`: the comp whose games include this one's (a tactics.tools sub-group's group; a group's first
  * sub-group can carry the group's own code, so `comp` alone does not always tell them apart).
- * @typedef {{ order: number, carry: string, units: SourceUnit[], guide?: RawGuide, levelling?: string, stats?: SourceStats, comp?: string, within?: string }} SourceBoard
+ * `rerollLevel`: the level a stats site says the comp rerolls at (MetaTFT's "lvl 7" as 7).
+ * @typedef {{ order: number, carry: string, units: SourceUnit[], guide?: RawGuide, rerollLevel?: number, stats?: SourceStats, comp?: string, within?: string }} SourceBoard
  */
 /**
  * `boards`: the comps the site lists (they decide which boards are kept); `comps`: every comp with
@@ -40,7 +42,7 @@ export { METATFT_MIN_SHARE, parseStyle, rerollLevelOf };
  * `since`: the first day the site's numbers cover; `ranks`: the rank filter they use, as the site names it.
  * @typedef {{ sets: (string | number)[], patch: string | null, boards: SourceBoard[], comps?: SourceBoard[], totalGames?: number, since?: string | null, ranks?: string | null }} SourceRead
  */
-/** @typedef {{ raw: string, kind: "fast-level" | "reroll" | "slow-roll" | "other", level?: number, carryCost?: number }} ParsedStyle */
+/** @typedef {{ kind: "fast-level" | "reroll" | "slow-roll" | "other", level?: number, carryCost?: number }} ParsedStyle */
 /**
  * A kept board's guide facts, every unit and item resolved in the catalogue.
  * @typedef {{ from: string, style: ParsedStyle | null, difficulty: "EASY" | "MEDIUM" | "HARD" | null, early: { unit: string, holdsItems?: true, items?: string[] }[], lateUpgrades: ({ unit: string, replaces: string } | { unit: string, atLevel: number })[], carousel: string[], augmentKinds: string[], augments?: string[], leftOut: string[] }} SavedGuide
@@ -111,7 +113,7 @@ const toBoard = (r, keys) => Object.fromEntries(keys.filter((k) => r[k] !== unde
 export const TO_SOURCE_READ = {
   tftacademy: (read) => ({ sets: read.sets, patch: read.patch, boards: read.records.map((r) => toBoard(r, ["order", "sourceId", "carry", "units", "guide"])) }),
   metatft: (read) => {
-    const keys = ["comp", "carry", "units", "levelling", "stats"];
+    const keys = ["comp", "carry", "units", "rerollLevel", "stats"];
     const asBoard = (r, order) => ({ order, ...toBoard({ ...r, comp: r.sourceId }, keys) });
     const byCluster = (a, b) => (/^\d+$/.test(a.sourceId) && /^\d+$/.test(b.sourceId) ? Number(a.sourceId) - Number(b.sourceId) : 0);
     return {
@@ -368,7 +370,7 @@ export function mergeBoards(
       ...source,
       units: source.units.filter((u) => catalog.unit(u.unit)).map((u) => ({ ...u, items: u.items.filter((id) => catalog.item(id)) })),
     };
-    const tagged = group.versions.map((v) => ({ source: v.source, level: rerollLevelOf(v.board.levelling) })).find((v) => v.level !== null);
+    const tagged = group.versions.map((v) => ({ source: v.source, level: v.board.rerollLevel ?? null })).find((v) => v.level !== null);
     // A heavily played comp's version with no guide takes the comp's voted play style.
     const voted = !board.guide && playedComp?.style ? votedStyle(playedComp.style, catalog.unit(board.carry)?.cost) : null;
     const style = board.guide ? parseStyle(board.guide.style) : voted;
@@ -480,14 +482,14 @@ function playedGroup(sources, entry, keyOf) {
 
 /**
  * A comp's voted play style (meta database `style`) in the parsed guide-style shape, the way the fetch script
- * writes a tactic guide's replacement style: "Fast 9", or "Reroll" with the carry's cost.
+ * writes a tactic guide's replacement style: fast-level with the voted level, or reroll with the carry's cost.
  * @param {{ family: "fast" | "reroll", level?: number }} style
  * @param {number | undefined} carryCost
  * @returns {ParsedStyle}
  */
 function votedStyle(style, carryCost) {
-  if (style.family === "fast") return { raw: style.level ? `Fast ${style.level}` : "Fast", kind: "fast-level", ...(style.level ? { level: style.level } : {}) };
-  return { raw: "Reroll", kind: "reroll", ...(carryCost ? { carryCost } : {}) };
+  if (style.family === "fast") return { kind: "fast-level", ...(style.level ? { level: style.level } : {}) };
+  return { kind: "reroll", ...(carryCost ? { carryCost } : {}) };
 }
 
 /**

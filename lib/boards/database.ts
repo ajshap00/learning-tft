@@ -102,7 +102,7 @@ export function toMasterRecords(file: MetaCompsFile, lookup: SetLookup, boards: 
     const style =
       view?.style ??
       styleGroup(
-        comp.style?.family === "fast" ? { raw: "", kind: "fast-level", level: comp.style.level } : comp.style?.family === "reroll" ? { raw: "", kind: "reroll", carryCost: carry.cost } : null,
+        comp.style?.family === "fast" ? { kind: "fast-level", level: comp.style.level } : comp.style?.family === "reroll" ? { kind: "reroll", carryCost: carry.cost } : null,
         comp.style?.family === "reroll" ? (comp.style.level ?? null) : null,
         // A comp with no card has no plan: its carry's big roll level (a 5-cost carry rolls at 9) names it, as a card's plan would.
         comp.style?.family === "fast" ? (bigRollLevel({ shopOdds: lookup.shopOdds() }, carry.cost, levelling.normal.map((r) => r.level)) ?? undefined) : undefined,

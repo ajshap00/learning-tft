@@ -4,6 +4,8 @@ Written 2026-11-16 for the owner's rule of the same day: nothing on the site may
 
 **Status (2026-11-16, part 2):** A1, A2 and A3 are gone. Positions were stripped from `meta-boards.json`, `meta-comps.json` and `advanced-quiz.json`; the script paths in "Script code that would write group a fields again" (A1 and A2) no longer read or write them; `positioning-notes.json` and its lone-front note were deleted; every consumer below now draws `lib/boards/positioning.ts` layouts. In `comp-match.mjs`, `spacesOfRec` was replaced by the number of units on a record as the tie-break after source preference.
 
+**Status (2026-11-16, part 3):** A4, A6 and A9 are gone from the data and the scripts; see "Phase 3 cleanup" at the end.
+
 Nothing in the app was changed for this inventory. Nothing was fetched from the web. Raw copies already on disk (`.cache/`, gitignored) were read only to compare them with the saved data.
 
 **How items are counted.** One row in the tables below is one item: one file and field group with one origin. A file can appear in more than one row (for example `meta-boards.json` has copied positions in group a and imported lineups in group b).
@@ -196,3 +198,16 @@ The narrowed rule keeps general TFT knowledge and removes only text or plans tha
   - Spend-or-save replay r3, check 2: it now states level 7, level 8 due and the gold for it.
   - Your-opening replay r2: the best option now includes the level 5 that is due, and the picture shows two 2-stars for "some upgrades".
   - Decisions 06 explanation: "through 4-1 and your stage 4 level-ups".
+
+## Phase 3 cleanup (2026-11-16)
+
+Stored-only copies that nobody saw are gone. Kept: the parsed style (`kind`, `level`, `carryCost`), the difficulty, the popularity order and every stat.
+
+- **A4, raw style labels.** `style.raw` is gone from `meta-boards.json` (guides) and `meta-comps.json` (records), and `guide.guideStyle` from the one board that had it. `parseStyle`, `styleOfLevelling`, `votedStyle` and the fetch script's tactic-style swap return the parsed facts only; the script log prints the parsed kind and level. TFT Academy's style string is still read in memory as the input to `parseStyle` and is never saved.
+- **MetaTFT levelling text.** The reader now turns the `levelling` tag into a number (`rerollLevel`, via `rerollLevelOf`), and `mergeBoards` reads that number for the reroll level. `meta-comps.json` records carry `rerollLevel` (60 records had `levelling`; the "lvl N" ones became the number, the rest dropped).
+- **A6, site names and titles.** `originalName` is gone from every record and from `unplaced`. No reader sets it any more (TFT Academy titles and MetaTFT's `name_string` are not read); the tactics.tools tags reader still reads the comp name to find its units, and `strip` in `comp-match.mjs` drops the field in case an old record has it.
+- **A9, tier letters.** `TIER_ORDER` and `tierIndex` are gone from `fetched.mjs`. TFT Academy's guides are now ordered by the site's own display position (`displayIndex`), then their place in the page's answer.
+- **Lib and tests.** `StyleFacts`, `CompRecord` and `lib/boards/database.ts` no longer carry `raw`, `originalName` or `levelling`. `tests/no-imported-positions.test.ts` now also fails if any data file holds `originalName`, `guideStyle`, a string `levelling` or a string `raw` beside a style `kind` (numeric `raw` values in `set-details.json` and `item-effects.json` are game-file numbers and stay).
+- **How the data was changed, and proof.** The saved files were not refetched. The new script code, run from the saved 18.6 copies (`--cache-patch=18.6`) with the old tier sort put back for that one run, writes `meta-boards.json` and `meta-comps.json` byte for byte the same as the saved files with the copied fields deleted, so the script change is field-only. The rendered /boards order (saved boards, page boards, main boards, tiles, consensus records, example boards) is unchanged.
+- **Next fetch.** Without the tier letters, a rebuild from the same 18.6 copies keeps the same 42 boards, but `popularity` (the order of saved boards) moves for five of them: Malphite and Akali up one, Zyra from 18 to 20, and Ashe and Sivir's variant swap. Example boards for lessons follow that order; each keeps the same reasons. In `meta-comps.json`, two Aphelios fast 8 comps with no card (`aphelios-fast-8-5` and `-6`) swap their standing boards, and with them their difficulty (Medium and Hard). The rendered /boards page (cards, tiles, tiers, order) stays the same. The saved 18.6 files keep their order, so they no longer match a `--cache-patch=18.6` rebuild exactly; the next patch's fetch uses the display order.
+

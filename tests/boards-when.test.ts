@@ -36,7 +36,7 @@ const fastStages = (): Record<StageKey, NoteStep[]> => ({
 const tipInput = (over: Partial<TipInput> = {}): TipInput => ({
   board: [A, C, E, G],
   carryId: "E",
-  style: { raw: "4-Cost Fast 8", kind: "fast-level", level: 8, carryCost: 4 },
+  style: { kind: "fast-level", level: 8, carryCost: 4 },
   rollLevel: null,
   early: [{ ...A, holdsItems: true }, u("H", 1)],
   upgrades: [],
@@ -63,7 +63,7 @@ const ctx = (over: Partial<WhenContext> = {}, input: Partial<TipInput> = {}): Wh
 const reroll: Partial<TipInput> = {
   board: [A, D, E, G],
   carryId: "D",
-  style: { raw: "3-Cost Reroll", kind: "reroll", carryCost: 3 },
+  style: { kind: "reroll", carryCost: 3 },
   rollLevel: 7,
   early: [{ ...D, stars: 1, holdsItems: true }],
   notes: { pattern: "reroll-3", stages: { "1-2": [], "3": [], "4": [{ do: "roll", level: 7, at: "4-1", for: [{ unit: "D", stars: 3 }] }], "5+": [] }, holders: [], units: [] },
@@ -75,7 +75,7 @@ const texts = (c: WhenContext) => {
 
 describe("whenBox", () => {
   it("writes the owner's fast 9 lines: plan, opener; health and gold, items that don't fit", () => {
-    const nine = ctx({}, { style: { raw: "Fast 9", kind: "fast-level", level: 9 }, carryId: "G", notes: undefined });
+    const nine = ctx({}, { style: { kind: "fast-level", level: 9 }, carryId: "G", notes: undefined });
     const nineHeld = { ...nine, heldItems: [{ item: "staff", holder: "G" }, { item: "wand", holder: "G" }] };
     expect(texts(nineHeld)).toEqual({
       play: ["You can safely reach level 9 with gold left to spend.", "You have a strong AP opener that turns into this board easily."],

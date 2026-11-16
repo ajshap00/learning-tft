@@ -4,7 +4,9 @@
  * site shows only on its page. Each turns its file into the common record
  * shape (./record.mjs). Names are resolved through the set catalogue
  * (`makeResolver`); a name that does not resolve is reported, never guessed.
- * Tier letters and a site's own descriptive tags are never read.
+ * Tier letters and a site's own descriptive tags are never read, and a
+ * site's comp name is never kept (the tactics.tools tags reader reads it
+ * only to find the units it names).
  */
 import { dataLines, difficultyOf, styleOfLevelling, unique } from "./record.mjs";
 
@@ -21,7 +23,7 @@ function unitWithItems(text) {
 /**
  * Mobalytics comps, pasted (one comp a line):
  * `name | patch | style | difficulty | tier letter | units`, units as
- * `Unit[item-slug, item-slug]; Unit; ...`. The tier letter is skipped. Style
+ * `Unit[item-slug, item-slug]; Unit; ...`. The name and tier letter are skipped. Style
  * "Fast 8" / "Level 7 Slow Roll" (a reroll at 7: `styleOfLevelling`). The
  * paste does not mark the carry: it is the first listed unit holding two or
  * more items that is not a tank (`isTank`), else the first unit with items,
@@ -40,7 +42,7 @@ export function readMobalyticsPaste(text, { resolver, patch, isTank, file = "pas
       skipped.push(`${file} line ${number}: not six cells`);
       continue;
     }
-    const [name, rowPatch, style, difficulty, , unitList] = cells;
+    const [, rowPatch, style, difficulty, , unitList] = cells;
     if (patch && rowPatch !== patch) {
       skipped.push(`${file} line ${number}: patch ${rowPatch}, not ${patch}`);
       continue;
@@ -60,7 +62,6 @@ export function readMobalyticsPaste(text, { resolver, patch, isTank, file = "pas
     records.push({
       source: "mobalytics",
       sourceId: `${file}:${number}`,
-      originalName: name || null,
       order: records.length,
       listed: true,
       carry: carry.unit,
@@ -92,7 +93,7 @@ function section(text, heading) {
  * MetaTFT's comps page, pasted (section "MetaTFT comps page"): per comp
  * `name | style | difficulty | emblem flag | units`, units listed carries
  * first, "Unit (holds X Emblem)" where the page shows the emblem's holder.
- * Kept: the difficulty word, the "X Emblem required" flag (`required`), the
+ * The name is skipped. Kept: the difficulty word, the "X Emblem required" flag (`required`), the
  * style and the units, so the comp can be matched to its MetaTFT cluster by
  * units. The page's numbers cover only its last few days and are not read
  * (the fetch saves the whole patch's). Carry: the first unit.
@@ -109,7 +110,7 @@ export function readMetaTftPagePaste(text, { resolver, file = "paste" }) {
       skipped.push(`${file} MetaTFT line ${number}: not five cells`);
       continue;
     }
-    const [name, style, difficulty, flag, unitList] = cells;
+    const [, style, difficulty, flag, unitList] = cells;
     const units = [];
     const emblems = [];
     for (const part of unitList.split(",").map((s) => s.trim()).filter(Boolean)) {
@@ -126,7 +127,6 @@ export function readMetaTftPagePaste(text, { resolver, file = "paste" }) {
     records.push({
       source: "metatft-page",
       sourceId: `${file}:${number}`,
-      originalName: name || null,
       order: records.length,
       listed: true,
       carry: units[0].unit,
@@ -178,7 +178,7 @@ export function namesInTitle(name, resolver) {
  * Only the dependency tags are facts we keep ("Items Dependent", "Emblems
  * Dependent"); the other tags are the site's own descriptions and are never
  * read. The row has no unit list, so its units are the unit names in its
- * comp name (`namesInTitle`) and the record is `partial`: it is matched to a
+ * comp name (`namesInTitle`; the name itself is not kept) and the record is `partial`: it is matched to a
  * comp by those units, its trait and its style, a weaker match than by full
  * boards. Carry: the first named unit.
  * @param {string} text
@@ -204,7 +204,6 @@ export function readTacticsTagsPaste(text, { resolver, file = "paste" }) {
     records.push({
       source: "tactics-tags",
       sourceId: `${file}:${number}`,
-      originalName: name,
       order: records.length,
       listed: true,
       carry: units[0],

@@ -50,7 +50,6 @@ function rec(source: string, carry: string, units: string[], style: string | nul
   return {
     source,
     sourceId: `${source}-${seq++}`,
-    originalName: `Their name ${seq}`,
     order: seq,
     listed: true,
     carry,
@@ -115,7 +114,9 @@ describe("source readers", () => {
     expect(out.records).toHaveLength(1);
     const row = out.records[0];
     // The tank with two items is passed over; the first non-tank with two or more items is the carry, marked as guessed.
-    expect(row).toMatchObject({ carry: "Draven", carryInferred: true, difficulty: "HARD", style: { kind: "fast-level", level: 9 }, originalName: "Their Name" });
+    expect(row).toMatchObject({ carry: "Draven", carryInferred: true, difficulty: "HARD", style: { kind: "fast-level", level: 9 } });
+    // The site's comp name is never kept.
+    expect(row).not.toHaveProperty("originalName");
     expect(row.units.map((u: { unit: string }) => u.unit)).toEqual(["Maokai", "Draven", "Dragon"]);
     // Two items share a name: the one the fetched sites use wins.
     expect(row.units[1].items).toEqual(["NEW_Rageblade", "Warmog"]);
@@ -125,7 +126,7 @@ describe("source readers", () => {
   });
 
   it("reads Mobalytics' 'Level 7 Slow Roll' as a reroll at 7, and the stats sites' tags the same way", () => {
-    expect(styleOfLevelling("Level 7 Slow Roll")).toEqual({ raw: "Level 7 Slow Roll", kind: "reroll", level: 7 });
+    expect(styleOfLevelling("Level 7 Slow Roll")).toEqual({ kind: "reroll", level: 7 });
     expect(styleOfLevelling("lvl 6")).toMatchObject({ kind: "reroll", level: 6 });
     expect(styleOfLevelling("Level 5 Reroll")).toMatchObject({ kind: "reroll", level: 5 });
     expect(styleOfLevelling("Fast Level 8+")).toMatchObject({ kind: "fast-level", level: 8 });
@@ -242,7 +243,7 @@ const SOURCES: MetaCompsFile["sources"] = [
 
 function comp(id: string, opts: { stats?: [number, number, number, number][]; statsB?: [number, number, number, number]; guide?: boolean; records?: Partial<CompRecord>[] }): MetaComp {
   const records: CompRecord[] = [];
-  const base = { originalName: null, listed: true, carry: "X", units: [], style: null, difficulty: null, emblems: [], matchedBy: "units" as const };
+  const base = { listed: true, carry: "X", units: [], style: null, difficulty: null, emblems: [], matchedBy: "units" as const };
   if (opts.guide) records.push({ ...base, source: "guideA", sourceId: `${id}-g` });
   for (const [i, [games, avgPlace, winRate, top4Rate]] of (opts.stats ?? []).entries()) records.push({ ...base, source: "stats", sourceId: `${id}-s${i}`, stats: { games, avgPlace, winRate, top4Rate } });
   if (opts.statsB) {
@@ -332,7 +333,7 @@ describe("consensus", () => {
 
   it("reads emblem dependency: required by flag or tag, optional by share or a guide's board, else none; and an emblem need lowers accessibility", () => {
     const isEmblem = (id: string) => /Emblem/.test(id);
-    const base = { originalName: null, listed: true, carry: "X", style: null, difficulty: null, matchedBy: "units" as const, source: "x", sourceId: "x" };
+    const base = { listed: true, carry: "X", style: null, difficulty: null, matchedBy: "units" as const, source: "x", sourceId: "x" };
     expect(emblemNeed([{ ...base, units: [], emblems: [{ item: "E_Emblem", required: true }] }], isEmblem)).toEqual({ need: "required", items: ["E_Emblem"] });
     expect(emblemNeed([{ ...base, units: [], emblems: [], tags: { emblemsDependent: true } }], isEmblem).need).toBe("required");
     expect(emblemNeed([{ ...base, units: [], emblems: [{ item: "E_Emblem", share: BOARD_CONSENSUS.optionalEmblemShare }] }], isEmblem).need).toBe("optional");

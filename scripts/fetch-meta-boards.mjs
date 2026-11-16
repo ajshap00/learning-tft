@@ -19,14 +19,17 @@
  * tactics.tools), using the data each page itself loads, and keeps only
  * facts: which units, which items on which unit, patch (no board
  * positions: where units stand is worked out by our own rules,
- * lib/boards/positioning, owner 2026-11-16), and for a TFT Academy board the guide's structured fields (style,
- * difficulty, early units with the items the guide gives them, late upgrades, carousel items, augment kinds,
- * up to five example augments that resolve in the set data)
- * plus MetaTFT's reroll level, and each board's play numbers over the whole
+ * lib/boards/positioning, owner 2026-11-16), and for a TFT Academy board the guide's structured fields (play
+ * style parsed into kind, level and carry cost; difficulty; early units with the items the guide gives them,
+ * late upgrades, carousel items, augment kinds, up to five example augments that resolve in the set data)
+ * plus MetaTFT's reroll level as a number, and each board's play numbers over the whole
  * current patch where MetaTFT and tactics.tools give them (games, share of
  * games, average place, 1st-place and top-4 rates; which patch, from which
  * day and which ranks they cover is saved with each source). No
- * text (tips, titles, guide names), pictures or tier labels are copied.
+ * text is copied: no tips, comp names, guide titles or style words (only
+ * the parsed style is kept), no pictures, no tier labels, and tier letters
+ * are not used to order anything. TFT Academy's guides keep the site's own
+ * display order.
  * Every board shown on at least two of the three sites is kept, thin play
  * styles are filled with boards one site lists, comps the meta database shows
  * wide agreement on and comps it shows heavily played (config/boards.ts
@@ -130,6 +133,8 @@ if (CACHE_PATCH !== null && !/^\d+\.\d+$/.test(CACHE_PATCH)) {
 }
 const REFRESH = process.argv.includes("--refresh");
 const today = () => new Date().toISOString().slice(0, 10);
+/** A parsed play style for the log: kind, level and carry cost ("fast-level 8", "reroll 3-cost"); "none" when absent. */
+const styleText = (style) => (style ? [style.kind, style.level, style.carryCost ? `${style.carryCost}-cost` : null].filter(Boolean).join(" ") : "none");
 /**
  * The `_verified` block each saved file carries (scripts/lib/content-review.mjs): fetched for this patch,
  * so `npm run review-content` lists the file once the site moves to a newer patch.
@@ -449,25 +454,24 @@ async function main() {
     if (lifts.length) board.lifts = lifts.map((l) => ({ ...l, from: "MetaTFT", comp: cluster.sourceId, ...(cluster.conditional.from ? { window: `${cluster.conditional.from}..${cluster.conditional.to}` } : {}) }));
     else delete board.lifts;
     // A guide whose style is a tactic, not a levelling plan ("Lose Streak"), takes the play style the comp's
-    // other sources agree on (the comp's vote), saying which sites gave it; the guide's own word is kept.
+    // other sources agree on (the comp's vote), saying which sites gave it. The guide's own word is not kept.
     const own = board.guide?.style;
     if (board.guide && comp?.style && own?.kind !== "fast-level" && own?.kind !== "reroll") {
       const sites = [...new Set(comp.records.filter((r) => familyOfStyle(r.style) === comp.style.family && (!comp.style.level || r.style?.level === comp.style.level)).map((r) => readerById(r.source)?.site ?? r.source))];
       const carryCost = catalog.unit(board.carry)?.cost;
       board.guide.style =
         comp.style.family === "fast"
-          ? { raw: `Fast ${comp.style.level}`, kind: "fast-level", ...(comp.style.level ? { level: comp.style.level } : {}) }
-          : { raw: "Reroll", kind: "reroll", ...(carryCost ? { carryCost } : {}) };
+          ? { kind: "fast-level", ...(comp.style.level ? { level: comp.style.level } : {}) }
+          : { kind: "reroll", ...(carryCost ? { carryCost } : {}) };
       if (comp.style.family === "reroll" && comp.style.level && !board.rollLevel) board.rollLevel = { level: comp.style.level, from: sites.join(", ") };
       board.guide.styleFrom = sites;
-      if (own?.raw) board.guide.guideStyle = own.raw;
-      console.log(`  ${board.id}: the guide's style "${own?.raw ?? ""}" is no levelling plan; using ${board.guide.style.raw} from ${sites.join(", ")}`);
+      console.log(`  ${board.id}: the guide's style (${styleText(own)}) is no levelling plan; using ${styleText(board.guide.style)} from ${sites.join(", ")}`);
     }
   }
   console.log(`  play numbers: ${boards.filter((b) => b.stats).length} of ${boards.length} boards have some; none for ${boards.filter((b) => !b.stats).map((b) => b.id).join(", ") || "none"}`);
   for (const b of boards) {
     const g = b.guide;
-    console.log(`  ${b.id}: ${g ? `guide from ${g.from}, style "${g.style?.raw ?? ""}", ${g.difficulty ?? "no difficulty"}${g.leftOut.length ? `, left out ${g.leftOut.join(", ")}` : ""}` : "no guide"}${b.rollLevel ? `, reroll level ${b.rollLevel.level} (${b.rollLevel.from})` : ""}${b.variantOf ? `, variant of ${b.variantOf}` : ""}${b.stats ? `, ${b.stats.map((x) => `${x.from} ${(x.share * 100).toFixed(1)}% avg ${x.avgPlace}${x.winRate !== undefined ? ` 1st ${(x.winRate * 100).toFixed(1)}%` : ""}`).join(", ")}` : ""}`);
+    console.log(`  ${b.id}: ${g ? `guide from ${g.from}, style ${styleText(g.style)}, ${g.difficulty ?? "no difficulty"}${g.leftOut.length ? `, left out ${g.leftOut.join(", ")}` : ""}` : "no guide"}${b.rollLevel ? `, reroll level ${b.rollLevel.level} (${b.rollLevel.from})` : ""}${b.variantOf ? `, variant of ${b.variantOf}` : ""}${b.stats ? `, ${b.stats.map((x) => `${x.from} ${(x.share * 100).toFixed(1)}% avg ${x.avgPlace}${x.winRate !== undefined ? ` 1st ${(x.winRate * 100).toFixed(1)}%` : ""}`).join(", ")}` : ""}`);
   }
 
   // `patch` is the set-style patch ("18.6"); the game client's own number ("16.22", which tactics.tools and

@@ -314,7 +314,7 @@
           "id": "healthy-late-card",
           "title": "High health and a nearly finished core",
           "setup": [
-            "It's 4-2, your third augment round, and you're playing a reroll board. Your 3-cost carry is 2-star and you're slow rolling for the 3-stars. Your main tank is 2-star too, and both hold three items.",
+            "It's 4-2, your third augment round, and you're playing a reroll board. Your 3-cost carry is 2-star, and you'll slow roll for the 3-stars once you're back above {{maxInterestGold}} gold. Your main tank is 2-star too, and both hold three items.",
             "Your health is high and you've won most of your fights, so the economy card is tempting.",
             "You're offered an economy card, a combat card that suits your carry and a trait card for a trait your board doesn't use."
           ],

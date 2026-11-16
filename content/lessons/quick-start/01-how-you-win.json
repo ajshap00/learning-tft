@@ -114,6 +114,10 @@
         }
       ],
       "correctOptionId": "a",
+      "optionNotes": {
+        "b": "1st is the aim, but you don't need it for a good game: 3rd means only two players outlasted you.",
+        "c": "Your place depends only on when you're knocked out, not on how many fights you won along the way."
+      },
       "explanation": "Yes. Anything in the top {{topPlacementCutoff}} counts as a good game, so finishing 3rd is a solid result: only two players outlasted you."
     },
     {
@@ -133,6 +137,10 @@
         }
       ],
       "correctOptionId": "a",
+      "optionNotes": {
+        "b": "A fight that runs out of time isn't a draw that spares you: it counts as {{timeOutResult}}.",
+        "c": "Having more units standing doesn't win a fight that runs out of time, because neither team was wiped out."
+      },
       "explanation": "A fight that runs out of time counts as a loss for both players, so both of you lose health."
     },
     {
@@ -148,11 +156,15 @@
         },
         {
           "id": "c",
-          "text": "Buy new units right away, because early losses cost the most health"
+          "text": "Sell your team and start again, so the losses stop now"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "A stage 2 loss costs {{damageStage2}} plus {{playerDamagePerUnit}} for each enemy unit left, a small part of your {{startingHealth}} health. Keep building a strong team for later, when losses cost much more."
+      "optionNotes": {
+        "b": "A stage 2 loss with 2 enemy units left costs only {{lossStage2With2Units}} of your {{startingHealth}} health, so the later stages decide your place.",
+        "c": "A fresh team is weaker, so you'd lose by more, while these early losses cost only a little health."
+      },
+      "explanation": "A stage 2 loss costs {{damageStage2}} plus {{playerDamagePerUnit}} for each enemy unit left, a small part of your {{startingHealth}} health. Keep building a strong team for later, when losses cost much more, rather than starting over with a weaker one."
     }
   ]
 }

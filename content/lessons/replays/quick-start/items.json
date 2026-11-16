@@ -60,6 +60,10 @@
             { "id": "c", "text": "They join at the start of the next fight" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Components given to the same unit combine right away, so it never holds the two as separate pieces.",
+            "c": "Combining happens the moment you hand over the second component, so the item is ready before the next fight starts."
+          },
           "explanation": "{{componentsPerItem}} components combine into one finished item when you give both to the same unit."
         },
         {
@@ -70,6 +74,10 @@
             { "id": "c", "text": "They're lost" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Upgrading keeps items on the unit, and only selling it sends them back to your bench.",
+            "c": "Upgrading never destroys items, so the 2-star unit still holds both."
+          },
           "explanation": "A unit keeps its items when it upgrades to 2 or 3 stars, so items you give an early copy aren't wasted."
         },
         {
@@ -80,6 +88,10 @@
             { "id": "c", "text": "A stronger normal item, which adds more stats" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "That item takes two special components together, and here only one of the two is special.",
+            "c": "Special components don't make bigger normal items: paired with a normal component, they make a different kind of item."
+          },
           "explanation": "A special component with a normal component makes an emblem, which gives the unit holding it an extra trait. Two special components together make the item that lets one more unit fight."
         }
       ],
@@ -145,6 +157,10 @@
             { "id": "c", "text": "Yes, once it upgrades to 2 stars" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "A component needs a free slot too, so a unit already holding {{itemsPerUnit}} finished items has no room for one.",
+            "c": "Upgrading doesn't add slots, so a 2-star or 3-star unit still holds {{itemsPerUnit}} items at most."
+          },
           "explanation": "A unit can hold {{itemsPerUnit}} items, so the next item goes to your next most important unit, usually your main tank."
         },
         {
@@ -152,20 +168,28 @@
           "options": [
             { "id": "a", "text": "An item that lets one more unit fight on your board" },
             { "id": "b", "text": "An emblem, which gives its holder an extra trait" },
-            { "id": "c", "text": "A stronger emblem with two extra traits" }
+            { "id": "c", "text": "An item for your tank with health and armor" }
           ],
           "correctOptionId": "a",
-          "explanation": "Two special components together make an item that lets one more unit fight on your board."
+          "optionNotes": {
+            "b": "An emblem takes one special component and one normal component, not two special ones.",
+            "c": "Health and armor come from normal components, and special components give no stats of their own."
+          },
+          "explanation": "Two special components together make an item that lets one more unit fight on your board. Health and armor come from normal components."
         },
         {
-          "question": "It's stage 3 and you've finished a strong item. Who usually gets it?",
+          "question": "It's stage 3 and you finish an item made from two ability power components. Your carry is an Attack carry, and a Magic unit also fights on your board. Who usually gets the item?",
           "options": [
-            { "id": "a", "text": "Your carry, the unit that deals most of your damage" },
-            { "id": "b", "text": "Whichever unit has no items yet, to spread them out" },
-            { "id": "c", "text": "Your cheapest unit, since it needs the most help" }
+            { "id": "a", "text": "The Magic unit, which uses ability power" },
+            { "id": "b", "text": "Your Attack carry, since your carry gets items first" },
+            { "id": "c", "text": "Your main tank, which gets items next" }
           ],
           "correctOptionId": "a",
-          "explanation": "Items work best stacked, so give them to your carry first and your main tank next. By stage 3 or 4, pick your carry and give it your best items."
+          "optionNotes": {
+            "b": "Your carry gets items first only when they suit it, and an Attack carry makes little use of ability power.",
+            "c": "Your main tank wants health, armor and magic resist, so ability power does little on the unit taking hits."
+          },
+          "explanation": "Match each item to the unit that uses it. An item built from ability power suits a Magic unit, while your Attack carry waits for attack damage items and your main tank for health, armor and magic resist."
         }
       ],
       "figures": {
@@ -226,9 +250,13 @@
           "options": [
             { "id": "a", "text": "They go back to your bench" },
             { "id": "b", "text": "They're sold along with the unit" },
-            { "id": "c", "text": "They move to your carry by themselves" }
+            { "id": "c", "text": "They break back into their components" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Selling a unit pays for the unit alone, and its items stay yours to give to another unit.",
+            "c": "Finished items stay whole when their unit is sold, so you never have to combine the components again."
+          },
           "explanation": "Selling a unit puts its items back on your bench, ready to give to another unit."
         },
         {
@@ -239,6 +267,10 @@
             { "id": "c", "text": "Keep the components until your carry arrives" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Waiting several rounds means fighting several times with two components that do nothing, which usually costs more than an imperfect item.",
+            "c": "Selling the holder later gives the item back, so building now doesn't keep it from your carry."
+          },
           "explanation": "An item you make now helps in every fight until you get a better one, while components on the bench do nothing."
         },
         {
@@ -246,9 +278,13 @@
           "options": [
             { "id": "a", "text": "Point at the component" },
             { "id": "b", "text": "Combine it and see" },
-            { "id": "c", "text": "Look in the shop" }
+            { "id": "c", "text": "Look it up on the cheat sheet after the game" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Combining uses up the component on whatever item it makes, so you learn the answer only after it's too late to choose.",
+            "c": "The cheat sheet helps you learn recipes between games, but this choice is in front of you now."
+          },
           "explanation": "Point at a component in the game to see what it makes. The cheat sheet on this site shows every pair too."
         }
       ],

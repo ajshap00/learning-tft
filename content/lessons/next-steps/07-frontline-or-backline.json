@@ -106,6 +106,10 @@
         }
       ],
       "correctOptionId": "a",
+      "optionNotes": {
+        "b": "While the front falls fast, your back line never gets time to work, so more damage there goes unused.",
+        "c": "Saving won't stop the losses, because your front keeps giving way and your damage dealers fall before they work."
+      },
       "explanation": "When the front falls fast, your damage dealers never get time to work. So strengthen the front first."
     },
     {
@@ -125,6 +129,10 @@
         }
       ],
       "correctOptionId": "a",
+      "optionNotes": {
+        "b": "Your tanks already last the whole fight, so more front line only drags out a fight you can't finish.",
+        "c": "Your front already holds, so gold spent there is gold your damage side, the side that's short, doesn't get."
+      },
       "explanation": "Your front is doing its job, so what you need is more damage to finish the fight. Upgrade your back line."
     },
     {
@@ -140,11 +148,15 @@
         },
         {
           "id": "c",
-          "text": "Neither: save gold until your tanks are 3-star"
+          "text": "Neither: save the gold for interest"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Tanks buy time, and damage dealers use that time to win, so each side needs the other. Your front already holds, so another tank adds time you can't use. Saving for 3-star tanks makes the gap worse."
+      "optionNotes": {
+        "b": "Your front already holds to the end, so another tank adds time your weak back line can't use.",
+        "c": "Saving leaves the gap open, so your tanks keep buying time that your back line can't turn into wins."
+      },
+      "explanation": "Tanks buy time, and damage dealers use that time to win, so each side needs the other. Your front already holds, so another tank adds time you can't use. Saving leaves that gap open."
     }
   ]
 }

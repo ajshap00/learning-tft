@@ -19,7 +19,8 @@
       "lines": [
         "Bigger raw numbers, like more health or more attack damage, win fights more often than smaller ones.",
         "But multipliers, things that make what you already have count for more, often decide a close fight.",
-        "A strong team ticks most boxes on two checklists: one for dealing damage and one for staying alive."
+        "A strong team ticks most boxes on two checklists: one for dealing damage and one for staying alive.",
+        "Aim to tick most boxes by the mid game, and every box that applies to your board by the late game."
       ],
       "figure": {
         "kind": "items",
@@ -63,32 +64,6 @@
       "focus": "tank-checklist"
     },
     {
-      "heading": "Yes-or-no and scale",
-      "lines": [
-        "Some boxes are yes or no: you either have anti-heal or you don't.",
-        "Others are a scale, because you can always add a bit more attack damage or health.",
-        "Aim to tick most boxes by the mid game, and every box that applies to your board by the late game."
-      ],
-      "figure": {
-        "kind": "checklist",
-        "title": "A mid-game check",
-        "items": [
-          "Anti-heal: you have it or you don't",
-          "Range, or protection for your carry: yes or no",
-          "Health on the front line: a scale",
-          "A damage stat on your carry: a scale",
-          "Attack speed or mana: a scale"
-        ],
-        "ticked": [
-          1,
-          2,
-          3,
-          4
-        ]
-      },
-      "focus": "checklists"
-    },
-    {
       "heading": "Find the missing box",
       "lines": [
         "Say you lose a fight in stage 4 and your carry died early, before it got many hits in.",
@@ -106,10 +81,9 @@
     {
       "heading": "Don't stack one stat",
       "lines": [
-        "As Who gets the item? showed, a tank wants a mix: armor cuts only attack damage, magic resist only magic damage, and health counts against both.",
-        "The mix wins because these stats multiply each other, so the next item usually adds most where you have least. Damage works the same way: a damage stat with attack speed beats a pile of one.",
-        "Late in the game, the rule bends. When scouting shows the boards left deal mostly one kind of damage, the resistance against that kind adds the most.",
-        "So stack one resistance only when the boards you'll meet call for it."
+        "As Who gets the item? showed, a tank wants a mix: armor, magic resist and health multiply each other, so the next item adds most where you have least.",
+        "Damage works the same way: a damage stat with attack speed beats a pile of one.",
+        "Late in the game, the rule bends. When scouting shows the boards left deal mostly one kind of damage, stack the resistance against that kind."
       ],
       "figure": {
         "kind": "items",
@@ -184,7 +158,11 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Armor cuts attack damage, and that's nearly all these boards deal, so a second armor item adds the most here. Magic resist would block almost nothing against them. Health suits a tank that doesn't know which damage is coming."
+      "explanation": "Armor cuts attack damage, and that's nearly all these boards deal, so a second armor item adds the most here. Magic resist would block almost nothing against them. Health suits a tank that doesn't know which damage is coming.",
+      "optionNotes": {
+        "b": "Magic resist cuts only magic damage, and these two boards deal almost none, so rounding out the mix blocks little here.",
+        "c": "Health suits a tank facing both kinds of damage; once scouting shows only attack damage is left, armor cuts more of it."
+      }
     },
     {
       "question": "It's stage 5. Your carry holds two damage items and hits hard, but the enemy carry heals back most of what it takes. Which item do you build next?",
@@ -203,7 +181,11 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Anti-heal is a yes-or-no box: one source switches it on, and your board has none while the enemy heals. More damage is a scale you already have plenty of. A longer fight only gives the enemy more time to heal."
+      "explanation": "Anti-heal is a yes-or-no box: one source switches it on, and your board has none while the enemy heals. More damage is a scale you already have plenty of. A longer fight only gives the enemy more time to heal.",
+      "optionNotes": {
+        "b": "Your carry already hits hard, so more damage mostly gets healed back while the anti-heal box stays empty.",
+        "c": "A tougher tank stretches the fight, which only gives the enemy carry more time to heal back your damage."
+      }
     },
     {
       "question": "It's stage 5 with one slot open, and your front line already holds well. You can add a 3-cost unit that raises your carry's trait a step, or a pricier front-line unit that shares no trait with your board. Which goes in?",
@@ -222,7 +204,11 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Your front line already holds, so the pricier unit adds a job you've covered and no trait. Raising your carry's trait makes your main damage stronger. An open slot adds nothing while you wait."
+      "explanation": "Your front line already holds, so the pricier unit adds a job you've covered and no trait. Raising your carry's trait makes your main damage stronger. An open slot adds nothing while you wait.",
+      "optionNotes": {
+        "b": "Your front line already holds, so the pricier unit covers a job that's done and adds no trait, whatever its stats.",
+        "c": "An open slot fights for nobody in stage 5, where every round counts, while the trait step strengthens your carry right away."
+      }
     }
   ]
 }

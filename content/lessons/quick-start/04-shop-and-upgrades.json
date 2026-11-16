@@ -124,6 +124,10 @@
         }
       ],
       "correctOptionId": "c",
+      "optionNotes": {
+        "a": "{{copiesToUpgrade}} copies make only a 2-star, and a 3-star combines {{copiesToUpgrade}} of those 2-stars.",
+        "b": "A 3-star needs {{copiesToUpgrade}} 2-stars, not two, and each 2-star took {{copiesToUpgrade}} copies of its own."
+      },
       "explanation": "A 3-star is made from {{copiesToUpgrade}} copies at 2 stars. Each 2-star took {{copiesToUpgrade}} copies, so that's {{copiesForThreeStar}} copies in total."
     },
     {
@@ -139,11 +143,15 @@
         },
         {
           "id": "c",
-          "text": "Your other two copies are sold"
+          "text": "They combine once all three are on your board"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "{{copiesToUpgrade}} copies of the same unit combine into a 2-star, which is much stronger than a single copy."
+      "optionNotes": {
+        "b": "Matching copies don't stay apart: as soon as you own {{copiesToUpgrade}} of the same unit, they combine.",
+        "c": "Copies combine on the bench too, so you don't need to place them on your board first."
+      },
+      "explanation": "{{copiesToUpgrade}} copies of the same unit combine into a 2-star straight away, even on your bench, and it's much stronger than a single copy."
     },
     {
       "question": "Your bench holds one copy each of many different units. What helps most?",
@@ -162,6 +170,10 @@
         }
       ],
       "correctOptionId": "a",
+      "optionNotes": {
+        "b": "Waiting on many singles spreads your bench slots thin, so few of them ever reach the {{copiesToUpgrade}} copies an upgrade needs.",
+        "c": "More single copies fill your {{benchSize}} bench slots faster, and none of them moves closer to an upgrade."
+      },
       "explanation": "Upgrades need {{copiesToUpgrade}} copies of the same unit, so pick a few to collect and sell the rest for gold."
     }
   ]

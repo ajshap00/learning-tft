@@ -60,9 +60,13 @@
           "options": [
             { "id": "a", "text": "4 gold" },
             { "id": "b", "text": "5 gold" },
-            { "id": "c", "text": "47 gold" }
+            { "id": "c", "text": "3 gold" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "+{{maxInterest}} takes a full {{maxInterestGold}} gold, and 47 is still three coins short of it.",
+            "c": "Every full {{interestPerGold}} inside 47 pays, the first one included, and 47 holds one more full step than {{interestStep3Gold}} does."
+          },
           "explanation": "Interest pays +{{interestPerStep}} gold for each full {{interestPerGold}} gold. 47 gold holds four full steps, so you earn 4. Three more gold would reach {{maxInterestGold}} and the most interest, +{{maxInterest}} gold a round."
         },
         {
@@ -73,6 +77,10 @@
             { "id": "c", "text": "19 gold" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "30 completes a third full step of {{interestPerGold}}, so it pays one gold more than 20 does.",
+            "c": "19 is one coin short of a second full step of {{interestPerGold}}, so it pays one gold less than 20 does."
+          },
           "explanation": "Only full steps of {{interestPerGold}} count, so anything from 20 to 29 pays +2 gold. At 30 you reach the next step, and at 19 you drop back to +{{interestPerStep}} gold."
         },
         {
@@ -80,10 +88,14 @@
           "options": [
             { "id": "a", "text": "The one holding {{maxInterestGold}}, by {{maxInterest}} gold a round" },
             { "id": "b", "text": "Both earn the same amount" },
-            { "id": "c", "text": "The one spending, because spending raises your income" }
+            { "id": "c", "text": "The one spending, since winning fights pays gold too" }
           ],
           "correctOptionId": "a",
-          "explanation": "Holding {{maxInterestGold}} gold pays +{{maxInterest}} interest every round on top of income, so over five rounds that's 25 extra gold the spender never gets."
+          "optionNotes": {
+            "b": "Base income is the same for both, but only the player holding gold earns interest on top of it, every round.",
+            "c": "A win pays only +{{pvpWinGold}} gold, and even a long streak adds at most +{{maxStreakGold}}, still less than the +{{maxInterest}} interest the saver gets."
+          },
+          "explanation": "Holding {{maxInterestGold}} gold pays +{{maxInterest}} interest every round on top of income, so over five rounds that's 25 extra gold the spender never gets. Winning fights pays too, but only +{{pvpWinGold}} a win, and streak gold tops out at +{{maxStreakGold}}."
         }
       ],
       "figures": {
@@ -149,6 +161,10 @@
             { "id": "c", "text": "Nothing" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Staying above 60 earns nothing extra, because interest tops out at +{{maxInterest}} once you hold {{maxInterestGold}} gold.",
+            "c": "Spending lowers interest only when it takes you below a full step, and the top step is {{maxInterestGold}}, well under 63."
+          },
           "explanation": "Interest stops growing at {{maxInterestGold}} gold, so you could spend up to 13 and still earn the full +{{maxInterest}}. That doesn't make it spare: on a board that levels, gold above {{maxInterestGold}} pays for leveling on pace and the big roll later."
         },
         {
@@ -159,17 +175,25 @@
             { "id": "c", "text": "{{pvpWinGold}} for the win and {{maxInterest}} gold of interest" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Beating another player in a fight pays +{{pvpWinGold}} gold of its own, on top of income and interest.",
+            "c": "+{{maxInterest}} interest takes a full {{maxInterestGold}} gold, and 20 gold holds only two full steps of {{interestPerGold}}."
+          },
           "explanation": "20 gold holds two full steps of {{interestPerGold}}, so you earn +2 interest, and winning a fight against a player pays +{{pvpWinGold}} gold more."
         },
         {
-          "question": "You're about to be knocked out and still hold 30 gold. What is that gold worth if you keep it?",
+          "question": "It's 5-3, your health is high, and you hold 46 gold. Upgrades would make your board stronger, and no level is due next round. What do you do with the gold?",
           "options": [
-            { "id": "a", "text": "Nothing, so spend it now" },
-            { "id": "b", "text": "Interest that keeps paying after you're out" },
-            { "id": "c", "text": "A better finishing place" }
+            { "id": "a", "text": "Spend it on upgrades that make your board stronger now" },
+            { "id": "b", "text": "Keep saving, since your high health can pay for a loss" },
+            { "id": "c", "text": "Roll only the 6 gold above 40, to keep your interest" }
           ],
           "correctOptionId": "a",
-          "explanation": "Gold you still hold when you're knocked out is wasted, so near the end, spend it on making your team stronger."
+          "optionNotes": {
+            "b": "Saving pays in stages 2 and 3, when interest has many rounds to pay back, but in stage 5 few rounds are left and each loss costs more.",
+            "c": "Keeping a step of interest pays in stage 3, but in stage 5 few rounds are left for it to pay, and upgrades help every fight now."
+          },
+          "explanation": "In stage 5, few rounds are left for interest to pay you back, and each loss costs more health, so spend on what makes your board stronger now. Keep gold only when you're saving for a level you'll buy next round."
         }
       ],
       "figures": {
@@ -232,20 +256,28 @@
           "question": "In stage 3 you spend every coin and end the round on 0 gold. What do you still get next round, before any streak or win gold?",
           "options": [
             { "id": "a", "text": "{{baseIncome}} gold of income" },
-            { "id": "b", "text": "Nothing, because you need gold saved to earn income" },
-            { "id": "c", "text": "+{{maxInterest}} interest" }
+            { "id": "b", "text": "{{incomeWithOneInterestStep}} gold: income plus {{interestPerStep}} interest" },
+            { "id": "c", "text": "Less than {{baseIncome}}, as in the first rounds" }
           ],
           "correctOptionId": "a",
-          "explanation": "Most rounds pay the base {{baseIncome}} gold, whatever you hold. But with 0 gold you earn no interest on top, which is why spending every coin costs you."
+          "optionNotes": {
+            "b": "Interest pays only for each full {{interestPerGold}} gold you hold, and on 0 gold you hold no full step.",
+            "c": "Only stage 1 and the first round of stage 2 pay below the base, so by stage 3 every round pays the full amount."
+          },
+          "explanation": "After the first few rounds of the game, every round pays the base {{baseIncome}} gold, whatever you hold. But with 0 gold you earn no interest on top, which is why spending every coin costs you."
         },
         {
           "question": "You hold 41 gold and reroll once. What happens to your interest?",
           "options": [
             { "id": "a", "text": "It drops from 4 gold to 3" },
             { "id": "b", "text": "It stays at 4 gold, since you held 41" },
-            { "id": "c", "text": "It drops to 0 gold" }
+            { "id": "c", "text": "It stays at 4 gold, since 39 rounds up to 40" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Interest counts the gold you hold when the round ends, and after the reroll that's 39, not 41.",
+            "c": "Interest never rounds up: only full steps of {{interestPerGold}} count, and 39 is one coin short of the fourth."
+          },
           "explanation": "A reroll costs {{rerollCost}} gold, which leaves you on 39, below 40. Interest counts only full steps of {{interestPerGold}}, so you'd earn one less."
         },
         {
@@ -256,6 +288,10 @@
             { "id": "c", "text": "Interest pays a higher rate early in the game" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "A unit's price never changes during the game, so a coin buys the same unit in stage 2 as in stage 5.",
+            "c": "Interest pays the same +{{interestPerStep}} for every full {{interestPerGold}} all game long, in stage 5 as in stage 2."
+          },
           "explanation": "Saved gold earns interest every round, so a coin saved early keeps earning for longer. That's why saving pays most early on."
         }
       ],

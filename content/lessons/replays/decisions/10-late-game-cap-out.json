@@ -99,7 +99,11 @@
             }
           ],
           "correctOptionId": "c",
-          "explanation": "The board stands or falls on its core units, so the main tank's upgrade comes first. A flex-slot unit may be replaced anyway. Leveling helps once the core is upgraded."
+          "explanation": "The board stands or falls on its core units, so the main tank's upgrade comes first. A flex-slot unit may be replaced anyway. Leveling helps once the core is upgraded.",
+          "optionNotes": {
+            "a": "It's cheaper to finish, but a flex-slot unit may be replaced anyway, while the main tank holds the front line the whole board depends on.",
+            "b": "Level {{maxLevel}} pays off once the core is upgraded, and here your main tank is one copy short of 2-star."
+          }
         },
         {
           "question": "Four players are left. The player just below you has as much health as you and beats you sometimes. Do you sell units for a risky roll?",
@@ -118,7 +122,11 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "When the player below you could still pass you, a failed gamble could cost you a place. Keep the board that beats them and spend only on safe upgrades."
+          "explanation": "When the player below you could still pass you, a failed gamble could cost you a place. Keep the board that beats them and spend only on safe upgrades.",
+          "optionNotes": {
+            "a": "A bold move fits when your place is nearly secure, but a rival with equal health who beats you sometimes could pass you if it fails.",
+            "c": "Keeping the board is right, but holding gold isn't: few rounds are left, and safe upgrades make the board that beats them stronger."
+          }
         },
         {
           "question": "Four players are left and you'll meet the same opponent again. What do you position against?",
@@ -137,7 +145,11 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "With few players left you know who you'll meet, so position against their board, not against boards in general."
+          "explanation": "With few players left you know who you'll meet, so position against their board, not against boards in general.",
+          "optionNotes": {
+            "b": "The strongest board might not be your next opponent, and with few players left you know who you'll meet, so place against them.",
+            "c": "A layout that won one fight wasn't built for this board; check where this opponent's damage and jumpers went and place against that."
+          }
         }
       ]
     },
@@ -233,7 +245,11 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Once you're capped, positioning matters more than gold. Look at where the leader's damage comes from and where its units landed, and place your carry and tank to meet it."
+          "explanation": "Once you're capped, positioning matters more than gold. Look at where the leader's damage comes from and where its units landed, and place your carry and tank to meet it.",
+          "optionNotes": {
+            "b": "A capped board is one the shop can barely improve, so a few more rolls add little next to placing against the leader.",
+            "c": "Your board is capped and the leader is next, so the edge comes from placement, and held gold has few rounds left to earn anything."
+          }
         },
         {
           "question": "Three players are left. Your health is high, but the 3rd player has almost as much, and your board beats them only sometimes. Do you sell units for a bold roll that might beat the leader?",
@@ -252,7 +268,11 @@
             }
           ],
           "correctOptionId": "c",
-          "explanation": "Your own high health isn't the measure: the player below could still pass you, so a failed roll could cost you a place. Keep the board and spend on safe upgrades. Half a gamble still weakens a board that only sometimes wins."
+          "explanation": "Your own high health isn't the measure: the player below could still pass you, so a failed roll could cost you a place. Keep the board and spend on safe upgrades. Half a gamble still weakens a board that only sometimes wins.",
+          "optionNotes": {
+            "a": "High health cushions a loss, but the third player sits just behind you and sometimes wins, so a failed roll could drop you a place.",
+            "b": "Spending half still means selling units, which weakens the board that keeps the close third player behind you."
+          }
         },
         {
           "question": "Your final board's carry is still missing an item. Where should your late gold and items go first?",
@@ -271,7 +291,11 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "A final board needs a carry with its full set of items and a front line that holds. Whatever's missing is where late gold goes first."
+          "explanation": "A final board needs a carry with its full set of items and a front line that holds. Whatever's missing is where late gold goes first.",
+          "optionNotes": {
+            "a": "Flex slots matter less than the core, and a carry missing its last item can't do its full job, whatever the flex units cost.",
+            "c": "One more unit helps once the core is done, but a carry still missing an item is the gap that costs fights now."
+          }
         }
       ]
     },
@@ -364,7 +388,11 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Level {{maxLevel}} takes {{xpToLevel10}} experience, a huge spend, while your board still stands on a 1-star carry. Rolling upgrades the unit the board depends on. Leveling comes once the core is upgraded, and late interest barely pays back."
+          "explanation": "Level {{maxLevel}} takes {{xpToLevel10}} experience, a huge spend, while your board still stands on a 1-star carry. Rolling upgrades the unit the board depends on. Leveling comes once the core is upgraded, and late interest barely pays back.",
+          "optionNotes": {
+            "b": "Level {{maxLevel}} is a huge spend, and it adds a unit around a 1-star carry instead of upgrading the unit the board depends on.",
+            "c": "At 5-5 your board still leans on a 1-star carry, and interest held now pays back too slowly to fix that before the game ends."
+          }
         },
         {
           "question": "Four players are left. The two below you are both low and losing most fights, so your 2nd place is nearly safe. A risky roll could find the upgrade that beats the leader. What do you do?",
@@ -383,7 +411,11 @@
             }
           ],
           "correctOptionId": "c",
-          "explanation": "With nobody below likely to pass you, a roll that misses costs little, and a hit could win 1st place. Safe upgrades protect a place no one is taking. Interest has few rounds left to pay you back."
+          "explanation": "With nobody below likely to pass you, a roll that misses costs little, and a hit could win 1st place. Safe upgrades protect a place no one is taking. Interest has few rounds left to pay you back.",
+          "optionNotes": {
+            "a": "Safe upgrades fit when someone below could pass you, but both players below are low and losing, so they guard a place nobody is taking.",
+            "b": "With both players below low and losing, your place is safe enough to spend, and interest saved now barely arrives before the fights that decide 1st."
+          }
         },
         {
           "question": "With three players left, you'll face a different opponent next round from last round. Do you keep last round's layout?",
@@ -402,7 +434,11 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "With few players left you know who you'll meet, so position against that board. The right layout depends on who you meet."
+          "explanation": "With few players left you know who you'll meet, so position against that board. The right layout depends on who you meet.",
+          "optionNotes": {
+            "a": "A layout that beat last round's board may lose to this one, since each opponent's damage and jumpers come from different spots.",
+            "c": "The far corner isn't safe against every board; units that jump to the back corner would find your carry waiting there."
+          }
         }
       ]
     }

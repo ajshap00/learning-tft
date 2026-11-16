@@ -80,23 +80,27 @@
       ],
       "checks": [
         {
-          "question": "You've built three damage items. Which way of handing them out usually wins more fights?",
+          "question": "It's 3-1, and your 4-cost carry won't come until stage 4. You've built two damage items. How do you hand them out?",
           "options": [
             {
               "id": "a",
-              "text": "All three on your carry"
+              "text": "Both on an early unit with your carry's job"
             },
             {
               "id": "b",
-              "text": "One each on three different units"
+              "text": "One each on two damage dealers, so both hit harder"
             },
             {
               "id": "c",
-              "text": "Two on your carry and one on your tank"
+              "text": "One on that early unit and one on your main tank"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Items add up. Giving one carry {{itemsPerUnit}} good items beats giving one each to {{itemsPerUnit}} units. A damage item on a tank also does little, because its job is taking hits."
+          "optionNotes": {
+            "b": "Items add up best on one unit, so one each on two damage dealers wins fewer fights than a stacked one.",
+            "c": "A damage item does little for a tank, whose job is taking hits rather than dealing damage."
+          },
+          "explanation": "Items add up, so two on one unit make it a far bigger threat than one each on two. An early unit with your carry's job suits them until the carry arrives. A damage item does little on a tank, because its job is taking hits."
         },
         {
           "question": "Your carry's card says Magic. Which kind of damage item suits it best?",
@@ -111,11 +115,15 @@
             },
             {
               "id": "c",
-              "text": "Any item, because the role doesn't matter"
+              "text": "Whichever damage item you can build first"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "A damage item works best when it matches the carry's role: ability power for Magic units, attack damage for Attack units."
+          "optionNotes": {
+            "b": "Attack damage makes Attack units stronger, so on a Magic carry it does much less.",
+            "c": "Building what you can is fine for tempo, but some damage items barely help a Magic unit, so the stat it grows with matters."
+          },
+          "explanation": "A damage item works best when it matches the carry's role: ability power for Magic units, attack damage for Attack units. Building what you can is fine for tempo, but not every damage item suits a Magic carry."
         },
         {
           "question": "Two units could use the same finished item: your carry kept safe behind your tanks, or a front unit that falls in the first seconds. Who gets it?",
@@ -134,6 +142,10 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "A unit that falls in the first seconds of a fight gets little from any item before it goes down.",
+            "c": "A finished item on the bench helps in no fights, so leaving it there wastes it every round."
+          },
           "explanation": "Ask which unit stays alive and fighting the longest. A unit that falls in the first seconds gets little from any item. A carry kept safe uses it all fight."
         }
       ],
@@ -202,7 +214,7 @@
           "changes": [
             {
               "if": "If a 2-star unit with the same job appeared",
-              "then": "Sell the holder and give its items to the 2-star, because selling puts the items back on your bench."
+              "then": "Sell the holder and give its items to the 2-star."
             },
             {
               "if": "Once your carry is on the board",
@@ -225,7 +237,7 @@
           "options": [
             {
               "id": "a",
-              "text": "Your two cheapest units"
+              "text": "Your two highest-cost units"
             },
             {
               "id": "b",
@@ -233,10 +245,14 @@
             },
             {
               "id": "c",
-              "text": "Whichever two units you bought last"
+              "text": "Your two back-row damage dealers"
             }
           ],
           "correctOptionId": "b",
+          "optionNotes": {
+            "a": "A pricey unit earns items first only if it deals your main damage or takes the most hits, and cost alone doesn't say that.",
+            "c": "Giving every item to the back row leaves your front falling fast, so your damage dealers get reached before they can use them."
+          },
           "explanation": "Your carry is your main damage dealer. Your main tank is the front unit that takes the most hits. So these two get items first."
         },
         {
@@ -256,6 +272,10 @@
             }
           ],
           "correctOptionId": "c",
+          "optionNotes": {
+            "a": "An item on the bench helps in no fights, and your carry doesn't need this one anyway.",
+            "b": "Your main tank's slots are for items that keep it standing, and it doesn't need this support item."
+          },
           "explanation": "Damage items go on your carry, and defensive items on your main tank. Leftover or support items go on your other units, where they still help in every fight."
         },
         {
@@ -275,6 +295,10 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "A damage item does little for a tank, whose job is taking hits, so it would mostly go to waste there.",
+            "c": "An item on the bench helps in no fights, and it can still reach your carry later from another unit."
+          },
           "explanation": "Give the damage item to a holder with the same job and move it later. It helps in every fight meanwhile. An item on the bench helps in none."
         }
       ]
@@ -371,6 +395,10 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Your board already has plenty of armor from the trait, so more of it adds less than a stat it lacks.",
+            "c": "A damage item does little for a tank, whose job is taking hits rather than dealing damage."
+          },
           "explanation": "If a trait already gives plenty of one stat, items that add something else help more. Build what the board lacks."
         },
         {
@@ -390,6 +418,10 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "More damage does little on a carry that falls before it gets to use it.",
+            "c": "Mana and ability power help a carry cast more, but this one falls before it gets the chance."
+          },
           "explanation": "A melee carry fights up close, so it needs something that keeps it alive and hitting. Damage does little on a carry that falls before it can use it."
         },
         {
@@ -405,17 +437,21 @@
             },
             {
               "id": "c",
-              "text": "Defensive on the carry, damage on the main tank"
+              "text": "Damage on the carry, defensive on the support unit"
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Stacking pays with damage items, while a defensive item does most for the unit taking the most hits.",
+            "c": "Your support unit isn't the front unit taking the most hits, so a defensive item does less there."
+          },
           "explanation": "Your carry and main tank get items before anyone else. Damage items go on the carry, defensive items on the main tank, and leftovers on other units."
         }
       ],
       "figures": {
-        "Hand out two items": {
-          "kind": "recipe",
-          "item": "carry"
+        "Match item and unit": {
+          "kind": "units",
+          "pick": "roles"
         }
       }
     }

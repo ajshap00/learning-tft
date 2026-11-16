@@ -130,6 +130,10 @@
         }
       ],
       "correctOptionId": "a",
+      "optionNotes": {
+        "b": "A board you've never played means guessing its buys, items and positions, which costs more than it looks to gain on paper.",
+        "c": "Switching every game starts you from zero each time, so you never build the quick choices that piloting one board gives you."
+      },
       "explanation": "Piloting means knowing what a board needs at each point: what to buy, its items, where units stand and when it's strong. A board you've never played loses that edge, however strong it looks. Changing every game never builds it."
     },
     {
@@ -149,6 +153,10 @@
         }
       ],
       "correctOptionId": "a",
+      "optionNotes": {
+        "b": "Three games is too few to judge a board, and both losses point to one clear fix: your carry falling early.",
+        "c": "Changing several things at once hides which change helped, so next game you still won't know the fix."
+      },
       "explanation": "Each game on the same board makes its choices faster, and one fix at a time shows you what helped. Switching starts you from zero again. Changing several things at once hides which one worked."
     },
     {
@@ -168,6 +176,10 @@
         }
       ],
       "correctOptionId": "a",
+      "optionNotes": {
+        "b": "Items that do a similar job are usually enough, so dropping a board you know throws away what you've learned about piloting it.",
+        "c": "Components on the bench help in no fight, and the perfect items may never come together."
+      },
       "explanation": "You rarely need a board's perfect items, because items that do a similar job are usually enough. So the board still works, and there's no reason to give it up or wait."
     }
   ]

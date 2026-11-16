@@ -11,7 +11,9 @@ import type { GeneratedKind, QuizQuestion } from "@/lib/quizzes/types";
 /**
  * Gold and economy questions read as one situation, one tradeoff, one
  * decision (owner, 2026-11-15): at most two short sentences of situation, then
- * one direct question, and no stat tiles; the facts that matter are in the words.
+ * one direct question. No stat tiles, except spend-or-save, whose six facts
+ * read as a lookup table in one sentence (audit Q-7): its facts are tiles, as
+ * in the advanced scenarios, and the stem keeps one sentence for the board.
  */
 
 const kit = getQuizKit()!;
@@ -24,7 +26,7 @@ function situationSentences(prompt: string, context = ""): number {
   return sentences(prompt).length - 1 + (context ? sentences(context).length : 0);
 }
 
-const ECONOMY_KINDS: GeneratedKind[] = ["level-or-roll", "spend-or-save", "keep-interest", "streak-gold", "streak-steps"];
+const ECONOMY_KINDS: GeneratedKind[] = ["level-or-roll", "spend-or-save", "keep-interest", "round-income", "interest-cap", "streak-gold", "streak-steps"];
 
 function economyQuestions(): QuizQuestion[] {
   const out = new Map<string, QuizQuestion>();
@@ -88,13 +90,14 @@ describe("economy questions", () => {
     expect(new Set(qs.map((q) => q.kind))).toEqual(new Set(ECONOMY_KINDS));
   });
 
-  it("have at most two situation sentences, one closing question and no stat tiles", () => {
+  it("have at most two situation sentences, one closing question and no stat tiles but spend-or-save's", () => {
     for (const q of qs) {
       expect(situationSentences(q.prompt, q.context), q.key).toBeLessThanOrEqual(2);
       expect(q.prompt.trim().endsWith("?"), q.key).toBe(true);
       expect(sentences(q.prompt).filter((s) => s.endsWith("?")), q.key).toHaveLength(1);
-      // Only the streak row (the point of a streak question) may be pictured.
-      expect(q.picture === undefined || q.picture.type === "streak", q.key).toBe(true);
+      // Only the streak row (the point of a streak question) may be pictured, and spend-or-save's facts.
+      if (q.kind === "spend-or-save") expect(q.picture?.type, q.key).toBe("facts");
+      else expect(q.picture === undefined || q.picture.type === "streak", q.key).toBe(true);
     }
   });
 
@@ -106,19 +109,27 @@ describe("economy questions", () => {
   });
 
   it("spend-or-save states every fact that could change the move", () => {
-    // Read the facts back from the words; every moment that fits them must give the keyed move.
+    // Read the facts back from the tiles and the stem; every moment that fits them must give the keyed move.
     for (const q of qs.filter((x) => x.kind === "spend-or-save")) {
       const p = q.prompt;
-      const health = /health is high/i.test(p) ? "high" : /health is medium/i.test(p) ? "medium" : /low on health/i.test(p) ? "low" : null;
+      if (q.picture?.type !== "facts") throw new Error(`${q.key}: facts expected`);
+      const tile = new Map(q.picture.facts.map((f) => [f.label, f.value]));
+      const health = ({ High: "high", Medium: "medium", Low: "low" } as const)[tile.get("Health") as "High"] ?? null;
       expect(health, q.key).not.toBeNull();
-      // The "no" wording is checked first: "several pairs but no strong unit" names a strong unit only to deny it.
-      const said = <T,>(no: RegExp, yes: RegExp, a: T, b: T): T[] => (no.test(p) ? [b] : yes.test(p) ? [a] : [a, b]);
-      const gold = said(/\d+ gold or less/, /more than \d+ gold/, "lot" as const, "little" as const);
-      const winStreak = said(/not on a win streak/, /on a long win streak/, true, false);
-      const pairs = said(/no pairs/, /several pairs/, true, false);
-      const unitReady = said(/no strong unit/, /strong unit/, true, false);
+      const said = <T,>(label: string, yes: RegExp, no: RegExp, a: T, b: T): T[] => {
+        const v = tile.get(label);
+        return v === undefined ? [a, b] : yes.test(v) ? [a] : no.test(v) ? [b] : [];
+      };
+      // The gold tile matches the reasons' wording: "50 gold or less" and "more than 50 gold".
+      const gold = said("Gold", /^More than \d+$/, /^\d+ or less$/, "lot" as const, "little" as const);
+      const winStreak = said("Win streak", /^Long$/, /^None$/, true, false);
+      const pairs = said("Bench pairs", /^Several$/, /^None$/, true, false);
+      const unitReady = said("Strong unit waiting", /^Yes$/, /^No$/, true, false);
+      for (const facts of [gold, pairs, unitReady]) expect(facts, q.key).toHaveLength(1);
       // The board type, in the maker's words (BOARD_WORDS): a board that levels up, or one that stays low on purpose.
-      const reroll = said(/board that levels up/, /board stays at on purpose/, true, false);
+      const reroll = /board that levels up/.test(p) ? [false] : /board stays at on purpose/.test(p) ? [true] : [true, false];
+      // Pairs come with what they are worth, so the key is clear-cut (docs/rules/spending.md: early rolls need valuable pairs).
+      if (pairs[0]) expect(p, q.key).toMatch(/Your bench pairs are /);
       const fits: Situation[] = allSituations().filter(
         (s) =>
           s.health === health &&

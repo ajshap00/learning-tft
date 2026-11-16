@@ -103,6 +103,10 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Their gold can't tell you why your board lost this fight or which part of it to fix.",
+            "c": "Their upgrades explain why they're strong, but not which part of your own board needs fixing."
+          },
           "explanation": "Watch the fight from start to end rather than only the result. The side that gives way first tells you what to fix."
         },
         {
@@ -122,26 +126,34 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Every enemy unit still standing adds {{playerDamagePerUnit}} more, so a heavy loss costs more than a close one.",
+            "c": "There's also a base amount for the stage, which grows later in the game, so even a close loss costs health."
+          },
           "explanation": "A loss costs a base amount for the stage, plus {{playerDamagePerUnit}} for each enemy unit still standing. So every enemy unit you take down is health you keep."
         },
         {
-          "question": "Your board has two tanks, a fighter, two casters and a marksman. In your last loss, the tanks and fighter fell within seconds, and the enemy then reached the other three before they did much. Which units get your next upgrades?",
+          "question": "You lost with five enemy units left. Watching the fight, your carry dealt lots of damage until your tanks fell, then went down fast. What gets your next upgrade?",
           "options": [
             {
               "id": "a",
-              "text": "The tanks and the fighter"
+              "text": "Your front line, since it gave way first"
             },
             {
               "id": "b",
-              "text": "The casters and the marksman, since they dealt little damage"
+              "text": "Your carry, since five enemies were left standing"
             },
             {
               "id": "c",
-              "text": "All six equally"
+              "text": "Neither: switch to a whole new board plan"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "The tanks and fighter are your front line, and they gave way fast, so your back line never got time to work. Strengthen the side that breaks first. Spreading upgrades over everyone fixes neither side."
+          "optionNotes": {
+            "b": "Five enemies were left because your carry lost its cover, and it was dealing plenty of damage until your tanks fell.",
+            "c": "One side gave way first, and fixing that side costs far less than giving up a board plan that's otherwise working."
+          },
+          "explanation": "The side that gives way first tells you what to fix. Your carry was doing its job until the tanks fell, so the front needs the upgrade. Then your carry gets more time, and fewer enemies are left standing."
         }
       ],
       "figures": {
@@ -239,7 +251,7 @@
             },
             {
               "id": "b",
-              "text": "You earn gold for every enemy unit taken down"
+              "text": "It keeps your loss streak going for streak gold"
             },
             {
               "id": "c",
@@ -247,6 +259,10 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "A loss streak counts any loss, close or heavy, so taking enemy units down adds nothing to it.",
+            "c": "Losses aren't all the same, because each enemy unit still standing adds {{playerDamagePerUnit}} more damage."
+          },
           "explanation": "A loss costs a base amount for the stage, plus {{playerDamagePerUnit}} health for each enemy unit still standing. So a close loss costs less than a heavy one."
         },
         {
@@ -266,6 +282,10 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "A melee carry has to walk up to enemies to hit them, so away from your tanks it takes the first hits alone.",
+            "c": "In front of your tanks, the carry gets reached and hit first, which is what's already knocking it out."
+          },
           "explanation": "A melee carry fights up close, so the fix may be cover rather than damage. A tank beside it gets reached and hit first, or an item keeps the carry alive longer."
         },
         {
@@ -285,6 +305,10 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Armor only cuts attack damage, so a tank with three armor items still falls fast to magic damage.",
+            "c": "Health helps against everything, but with no armor or magic resist, every hit lands in full."
+          },
           "explanation": "Armor only cuts attack damage, and magic resist only cuts magic damage. So a mix of health, armor and magic resist holds out against both."
         }
       ],
@@ -380,14 +404,18 @@
             },
             {
               "id": "b",
-              "text": "Tanks deal most of the damage, and damage dealers protect them"
+              "text": "Tanks keep enemies away, so more tanks always means more wins"
             },
             {
               "id": "c",
-              "text": "Tanks win the fight, and damage dealers guard the back row"
+              "text": "Damage dealers win fights, so tanks are only filler"
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Extra tanks only add time, and without enough damage to use it, the enemy still doesn't fall.",
+            "c": "Without a real front line, enemies reach your damage dealers at once, and they fall before doing much."
+          },
           "explanation": "Tanks keep the enemy busy, and damage dealers win the fight while they do. That's why each side needs the other."
         },
         {
@@ -407,26 +435,34 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "More health helps, but this tank has nothing that cuts magic damage, so each hit still lands in full.",
+            "c": "Armor only cuts attack damage, so against a magic damage board it does nothing for this tank."
+          },
           "explanation": "Magic resist cuts magic damage, and armor only cuts attack damage. A tank with a mix of health, armor and magic resist holds out longest. This one has no magic resist at all."
         },
         {
-          "question": "Your board has five tanks and only one damage dealer. What usually happens in its fights?",
+          "question": "Your board has five damage dealers and only one tank. What usually happens in its fights?",
           "options": [
             {
               "id": "a",
-              "text": "The front lasts, but the enemy rarely falls"
+              "text": "The tank falls fast, and enemies reach your damage dealers"
             },
             {
               "id": "b",
-              "text": "It wins, because the enemy can't break through"
+              "text": "It wins fast, since five damage dealers end fights quickly"
             },
             {
               "id": "c",
-              "text": "The tanks fall quickly, leaving the carry alone"
+              "text": "It holds up fine, as long as the tank has three items"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Putting everything into one side leaves the other short. Five tanks buy plenty of time, but one damage dealer can't use it all."
+          "optionNotes": {
+            "b": "Damage only wins if it has time to work, and one tank falls fast, so enemies reach your damage dealers early.",
+            "c": "Three items make one tank sturdier, but one unit can't stop every enemy from reaching your back row."
+          },
+          "explanation": "Putting everything into one side leaves the other short. One tank can't hold the enemy off for long, so your damage dealers get reached before they can use their damage."
         }
       ],
       "figures": {

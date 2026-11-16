@@ -30,6 +30,8 @@ export type FinalQuestion = {
   options: { id: string; text: string }[];
   correctOptionId: string;
   explanation: string;
+  /** "Why not" notes on wrong options (option id to one sentence), shown after a wrong pick; absent on questions without them. */
+  optionNotes?: Record<string, string>;
 };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -151,6 +153,7 @@ function isFinalQuestion(q: unknown): q is FinalQuestion {
   if (!Array.isArray(q.options) || q.options.length < 2) return false;
   const ids = q.options.map((o) => (isRecord(o) && text(o.id) && text(o.text) ? o.id : null));
   if (ids.includes(null) || new Set(ids).size !== ids.length) return false;
+  if (q.optionNotes !== undefined && (!isRecord(q.optionNotes) || !Object.values(q.optionNotes).every(text))) return false;
   return ids.includes(q.correctOptionId as string);
 }
 

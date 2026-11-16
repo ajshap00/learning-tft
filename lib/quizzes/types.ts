@@ -1,6 +1,7 @@
 import type { AugmentKind, Fit, Objective, Rule, Tier } from "@/lib/lessons/augment-choice";
 import type { TrackId } from "@/lib/lessons/types";
 import type { ItemView, UnitView } from "@/lib/sets/catalog";
+import type { RoleJob } from "@/lib/sets/roles";
 
 /**
  * Gradebook subjects, in the order the gradebook lists them: the
@@ -38,13 +39,13 @@ export const QUIZ_SUBJECTS: ReadonlyArray<{ id: QuizSubject; section: QuizSectio
   { id: "positioning", section: "fundamentals", name: "Positioning", blurb: "Where each kind of unit stands." },
   { id: "shop", section: "fundamentals", name: "Shop and upgrades", blurb: "Copies for stars, and selling." },
   { id: "levelling", section: "fundamentals", name: "Leveling", blurb: "Buy experience, reroll or hold." },
-  { id: "gold", section: "fundamentals", name: "Gold", blurb: "Interest and streak gold." },
+  { id: "gold", section: "fundamentals", name: "Gold", blurb: "Income, interest and streak gold." },
   // The id stays "decisions" (stored grades use it); the name keeps it apart from the Advanced "decisions" lesson track.
   // It once held spend-or-save too, which moved to "game-decisions" with its Advanced lesson; old answers stay here.
   { id: "decisions", section: "fundamentals", name: "Health and losses", blurb: "How much health a lost fight costs." },
   { id: "boards", section: "fundamentals", name: "Boards", blurb: "Who holds which item, and carries on real boards." },
-  { id: "streaks", section: "fundamentals", name: "Streaks", blurb: "Streak gold, step by step." },
-  { id: "roles", section: "fundamentals", name: "Unit roles", blurb: "Where tanks, marksmen and casters stand." },
+  { id: "streaks", section: "fundamentals", name: "Streaks", blurb: "What a streak pays after it breaks." },
+  { id: "roles", section: "fundamentals", name: "Unit roles", blurb: "What a unit's role says about its stats and mana." },
   { id: "shop-odds", section: "fundamentals", name: "Shop odds", blurb: "Which unit costs your shop shows at each level." },
   { id: "augments", section: "advanced", name: "Augments", blurb: "Which augment fits this moment of your game." },
   { id: "item-decisions", section: "advanced", name: "Item decisions", blurb: "Slam or wait, which item from your components and who holds it." },
@@ -106,6 +107,8 @@ export type GeneratedKind =
   | "sell-back"
   | "level-or-roll"
   | "keep-interest"
+  | "round-income"
+  | "interest-cap"
   | "streak-gold"
   | "streak-steps"
   | "spend-or-save"
@@ -151,6 +154,8 @@ export const KIND_SUBJECT: Record<QuizKind, QuizSubject> = {
   "sell-back": "shop",
   "level-or-roll": "levelling",
   "keep-interest": "gold",
+  "round-income": "gold",
+  "interest-cap": "gold",
   "streak-gold": "gold",
   "streak-steps": "streaks",
   "spend-or-save": "game-decisions",
@@ -189,6 +194,8 @@ export const KIND_LESSON: Record<GeneratedKind, { track: TrackId; id: string }> 
   "sell-back": { track: "quick-start", id: "shop-and-upgrades" },
   "level-or-roll": { track: "quick-start", id: "level-or-reroll" },
   "keep-interest": { track: "quick-start", id: "gold" },
+  "round-income": { track: "quick-start", id: "gold" },
+  "interest-cap": { track: "quick-start", id: "gold" },
   "streak-gold": { track: "quick-start", id: "gold" },
   "streak-steps": { track: "next-steps", id: "streaks" },
   "spend-or-save": { track: "decisions", id: "spend-or-save" },
@@ -286,6 +293,8 @@ export type QuizPicture =
   | { type: "facts"; facts: { label: string; value: string }[] }
   /** One unit and the four rows of your half of the board. */
   | { type: "rows"; unit: QuizUnit; role: string }
+  /** One unit's card: its picture, name and role. */
+  | { type: "card"; unit: QuizUnit; role: string }
   /** A board as a picture: `label` describes it for screen readers. */
   | { type: "board"; board: QuizPiece[]; label: string; caption: string; focus?: { unit: QuizUnit; words: string } }
   /** Copies of one unit, each group at its star level. */
@@ -337,7 +346,7 @@ export type QuizScenarioData = {
 };
 
 /** Every picture type, for checking a saved attempt (lib/quizzes/attempt.ts). */
-export const PICTURE_TYPES = ["parts", "holder", "trait", "facts", "rows", "board", "copies", "streak", "moment", "scenario"] as const satisfies readonly QuizPicture["type"][];
+export const PICTURE_TYPES = ["parts", "holder", "trait", "facts", "rows", "card", "board", "copies", "streak", "moment", "scenario"] as const satisfies readonly QuizPicture["type"][];
 
 /**
  * One question. Saved whole in an unfinished attempt (lib/quizzes/attempt.ts):
@@ -434,6 +443,10 @@ export type QuizRules = {
   playerDamageBaseByStage: number[];
   playerDamagePerUnit: number;
   startingHealth: number;
+  /** Gold every round pays from stage 2 on (the first rounds pay less). */
+  baseIncome: number;
+  /** Gold for winning a fight against another player. */
+  pvpWinGold: number;
 };
 
 /** Everything the question makers need, as plain values safe to send to the browser. */
@@ -460,6 +473,8 @@ export type QuizKit = {
   extraItems: ItemView[];
   /** The lesson behind each generated kind, when it exists. */
   lessons: Partial<Record<GeneratedKind, QuizLesson>>;
+  /** Each job's built-in rule lines from the game files (mana, then extra effect; lib/sets/roles jobRules), for the role questions. */
+  jobRules?: Partial<Record<RoleJob, string[]>>;
   /**
    * The page's kit leaves the advanced section's authored banks out (they
    * grow, and most visits never open them): these are the kinds they hold,

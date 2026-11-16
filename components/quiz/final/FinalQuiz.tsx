@@ -140,6 +140,7 @@ function shown(q: FinalQuestion, byId: Map<string, FinalLesson>): ShownQuestion 
     options: q.options,
     correctOptionId: q.correctOptionId,
     explanation: q.explanation,
+    ...(q.optionNotes ? { optionNotes: q.optionNotes } : {}),
     ...(lesson ? { lesson: { title: lesson.title, href: lesson.href } } : {}),
   };
 }

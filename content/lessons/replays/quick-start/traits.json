@@ -60,6 +60,10 @@
             { "id": "c", "text": "Yes, as long as the copy also stands on the board" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "The copy is the same unit as one already counted, so you have 2 different units of the 3 the trait needs.",
+            "c": "Even on the board, a second copy of a unit counts only once, so standing there doesn't change the count."
+          },
           "explanation": "Two copies of the same unit count only once, so you have 2 of 3. You need a different unit with that trait to turn it on."
         },
         {
@@ -67,19 +71,27 @@
           "options": [
             { "id": "a", "text": "Point at the trait in the trait list" },
             { "id": "b", "text": "Wait for the fight and watch" },
-            { "id": "c", "text": "Look at the units on the carousel" }
+            { "id": "c", "text": "Read the number next to it in the trait list" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "A fight moves fast and mixes many effects, so watching it won't show you the bonus's exact numbers or its later steps.",
+            "c": "That number tells you how many units you have toward each step, not what the bonus does."
+          },
           "explanation": "Point at a trait in the trait list on the game screen to read its bonus and each of its steps."
         },
         {
           "question": "One of your traits changes color from bronze to silver. What happened?",
           "options": [
             { "id": "a", "text": "You reached its next step with more units that have it" },
-            { "id": "b", "text": "You won enough fights with that trait on" },
+            { "id": "b", "text": "You put a second copy of one of its units on the board" },
             { "id": "c", "text": "One of its units upgraded, which raises the trait" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "A second copy counts only once toward a trait, so it can't push the count to the next step or change the color.",
+            "c": "A 2-star unit still counts as one unit, so an upgrade doesn't change the trait's count or its color."
+          },
           "explanation": "A trait's color shows how far along it is, from bronze to silver to gold, and it moves up when you add enough different units with that trait."
         }
       ],
@@ -145,16 +157,24 @@
             { "id": "c", "text": "A bigger 2-unit bonus, because each unit adds a little" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "A trait gives nothing between its steps, so the third unit adds no part of the 4-unit bonus until a fourth arrives.",
+            "c": "Each step's bonus is fixed, so a third unit doesn't make the 2-unit bonus any bigger."
+          },
           "explanation": "Bonuses grow one step at a time, so with 3 units you still have the 2-unit bonus. A fourth unit with the trait reaches the next step."
         },
         {
           "question": "Your first few units share one trait. What's a good plan?",
           "options": [
             { "id": "a", "text": "Build toward it with more units that have it" },
-            { "id": "b", "text": "Avoid it and spread across new traits" },
+            { "id": "b", "text": "Buy the strongest unit each shop offers, whatever its traits" },
             { "id": "c", "text": "Sell them and buy pricier units instead" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Strong units with unrelated traits spread you thin, so few traits turn on, while your shared trait is already started.",
+            "c": "Selling them throws away a trait you've already started, and pricier units alone don't turn any bonus on."
+          },
           "explanation": "Look at the traits your first units share, pick one or two to build toward, and buy units with those traits when the shop offers them."
         },
         {
@@ -165,6 +185,10 @@
             { "id": "c", "text": "They drop once the round ends" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Only units on the board count, so a unit on the bench drops out of every trait it was counting toward.",
+            "c": "The count changes the moment the unit leaves the board, not when the round ends."
+          },
           "explanation": "Only units on the board count toward traits, so moving one to the bench takes it out of every trait it was counting for."
         }
       ],
@@ -228,6 +252,10 @@
             { "id": "c", "text": "Your traits will turn on once your units upgrade" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "None of these six traits is on, so together they add no bonus at all, which is spread thin rather than balanced.",
+            "c": "An upgraded unit still counts as one, so 2-stars won't lift any of those traits to their first step."
+          },
           "explanation": "Spread your units across many traits and few of them turn on, so your team gets few bonuses. Pick one or two traits and build toward them instead."
         },
         {
@@ -238,16 +266,24 @@
             { "id": "c", "text": "Whichever unit has the most traits" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "A second copy counts only once, so it leaves the trait at 3 of 4.",
+            "c": "Extra traits don't help here, because only a unit with this trait moves the count from 3 to 4."
+          },
           "explanation": "The trait list shows how many units the next step needs, and only a different unit with that trait adds to the count."
         },
         {
           "question": "A few strong teams use very few traits on purpose. What do they rely on instead?",
           "options": [
             { "id": "a", "text": "A handful of very strong units" },
-            { "id": "b", "text": "Holding lots of gold for interest" },
-            { "id": "c", "text": "Picking first at the carousels" }
+            { "id": "b", "text": "A high level with many 1-star units" },
+            { "id": "c", "text": "Items spread out so every unit holds one" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Without trait bonuses, 1-star units are usually weak fighters, so a team with few traits rarely wins with many of them.",
+            "c": "Items work best stacked on one unit, so spreading them leaves every unit a bit stronger but usually none strong enough to win fights."
+          },
           "explanation": "Those teams rely on a handful of very strong units instead of trait bonuses, but learning traits comes first."
         }
       ],

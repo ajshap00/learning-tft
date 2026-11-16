@@ -40,7 +40,7 @@ function allText(lesson: Lesson): string[] {
     ...lesson.inGame,
     lesson.mistake ?? "",
     ...(lesson.recap ?? []),
-    ...lesson.checks.flatMap((c) => [c.question, ...c.options.map((o) => o.text), c.explanation]),
+    ...lesson.checks.flatMap((c) => [c.question, ...c.options.map((o) => o.text), c.explanation, ...Object.values(c.optionNotes ?? {})]),
     ...(lesson.scenarios ?? []).flatMap(scenarioText),
   ];
 }

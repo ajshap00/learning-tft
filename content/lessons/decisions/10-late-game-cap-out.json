@@ -64,7 +64,7 @@
       "lines": [
         "A capped board is one the shop can barely improve. Every unit is upgraded as far as you can reasonably get it, and you're at your final level.",
         "Once you're capped, gold matters less and positioning matters more. The remaining fights come down to matchups: who you meet and how you place against them.",
-        "Until then, gold you still hold at the end is wasted, so spend it on the upgrades that remain."
+        "Until then, gold you still hold at the end is wasted, so spend it on the upgrades that remain. Keep it only when you're a few gold short of a level you'll buy next round."
       ],
       "figure": {
         "kind": "level",
@@ -137,7 +137,11 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "The board stands or falls on its carry and tank, so upgrading them comes before a bigger board. This late, few rounds are left for interest to pay you back."
+      "explanation": "The board stands or falls on its carry and tank, so upgrading them comes before a bigger board. This late, few rounds are left for interest to pay you back.",
+      "optionNotes": {
+        "b": "Level {{maxLevel}} takes {{xpToLevel10}} experience, and one more unit adds less than upgrading the 1-star carry and tank the board stands on.",
+        "c": "Interest needs rounds to pay back and stage 5 has few left, while your 1-star carry and tank need upgrades now."
+      }
     },
     {
       "question": "Three players are left. You're second in health and the third player is nearly knocked out. Your board loses to the leader. What do you do?",
@@ -156,26 +160,34 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "With 2nd place nearly secured, a bold move costs little if it fails and could win 1st place, so it's worth taking. Safe upgrades only protect a place nobody below can take, and gold held to the end is wasted."
+      "explanation": "With 2nd place nearly secured, a bold move costs little if it fails and could win 1st place, so it's worth taking. Safe upgrades only protect a place nobody below can take, and gold held to the end is wasted.",
+      "optionNotes": {
+        "b": "With three players left and 2nd nearly safe, held gold buys nothing, while spending it could be what beats the leader.",
+        "c": "Safe play fits when someone below could pass you, but the third player is nearly knocked out, so safe upgrades guard a place nobody is taking."
+      }
     },
     {
-      "question": "Two players are left and your board is capped. Last fight, the other player's units jumped straight to your carry in the back corner. What do you change before the next fight?",
+      "question": "It's 5-2 and you're level 8 with medium health. Your carry and main tank are 2-star, a 5-cost unit for your board waits on your bench, and you have no pairs. Your gold is a few short of level 9, and next round's income covers it. What do you do?",
       "options": [
         {
           "id": "a",
-          "text": "Move your carry out of that corner, along the back row to a sturdy unit"
+          "text": "Roll it all now, since gold held this late is wasted"
         },
         {
           "id": "b",
-          "text": "Roll your gold for any upgrades the shop still has"
+          "text": "Buy experience now with all of it, then roll next round"
         },
         {
           "id": "c",
-          "text": "Nothing: the layout beat most boards all game"
+          "text": "Hold this round, then buy level 9 next round"
         }
       ],
-      "correctOptionId": "a",
-      "explanation": "A capped board gains little from the shop, so the fight comes down to how you place against this one player. Its units went for your carry, so keep it in the back row next to a sturdy unit. Your other units can then turn on the jumpers before they finish it. If they go for whatever stands furthest back, put a sturdy unit there instead. A layout that beat other boards hasn't beaten this one."
+      "correctOptionId": "c",
+      "explanation": "Late in the game you spend freely, except on gold for a level you'll buy next round, and that's this gold. Level 9 puts the 5-cost unit on your board, which adds more than rolls with no pairs to finish. Buying part of the level now adds nothing to this fight and gives up the interest that helps pay for it.",
+      "optionNotes": {
+        "a": "Gold held late is wasted unless it buys a level next round, and level 9 here adds a 5-cost unit while rolls have no pairs to finish.",
+        "b": "Buying part of level 9 now adds nothing to this fight, and the interest you'd give up helps pay for the level next round."
+      }
     }
   ],
   "scenarios": [

@@ -61,6 +61,10 @@
             { "id": "c", "text": "2" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Only upgraded units give back {{upgradedSellLoss}} gold less than their copies cost, and this one is still 1-star.",
+            "c": "Nothing is lost when you sell a 1-star, so there's no half-price cut on a single copy."
+          },
           "explanation": "Selling a 1-star unit gives back all the gold you paid, so a 4-cost unit returns 4."
         },
         {
@@ -71,17 +75,25 @@
             { "id": "c", "text": "No, the same units stay until you buy one" }
           ],
           "correctOptionId": "b",
+          "optionNotes": {
+            "a": "A reroll buys an extra look during the round, while the start of each round brings fresh offers at no cost.",
+            "c": "Offers don't wait for you to buy: each new round replaces them, whether you bought anything or not."
+          },
           "explanation": "At the start of every round the shop fills with new offers for free, so you see fresh units even without paying for a reroll."
         },
         {
-          "question": "It's early in the game, and you could field a 2-star 1-cost unit or a 1-star 3-cost unit. Which is often stronger?",
+          "question": "Your bench is full, and you need one free slot. Which unit do you sell?",
           "options": [
-            { "id": "a", "text": "Often the 2-star 1-cost unit" },
-            { "id": "b", "text": "Often the 1-star 3-cost unit" },
-            { "id": "c", "text": "They're usually about equal" }
+            { "id": "a", "text": "A single 1-cost copy you're not collecting" },
+            { "id": "b", "text": "A 4-cost unit you'll play after leveling up" },
+            { "id": "c", "text": "One copy of a pair you're upgrading" }
           ],
           "correctOptionId": "a",
-          "explanation": "A cheap 2-star is often stronger than a pricier 1-star, and both cost the same {{copiesToUpgrade}} gold. Right-click each to compare their health."
+          "optionNotes": {
+            "b": "A pricier unit your team will play after leveling is worth its slot, since another copy may not show up when you need it.",
+            "c": "A pair is one copy from a 2-star, the quickest upgrade you can finish, and selling half of it starts that over."
+          },
+          "explanation": "Sell the single copies you're not collecting, since a 1-star gives back everything you paid. Keep pairs, which are one copy from a 2-star, and a pricier unit your team will play once you level up."
         }
       ]
     },
@@ -141,30 +153,42 @@
           "options": [
             { "id": "a", "text": "Yes, because the copies join straight away" },
             { "id": "b", "text": "No, because a full bench can't take one more unit" },
-            { "id": "c", "text": "No, because the shop locks while your bench is full" }
+            { "id": "c", "text": "Only after you sell a unit to make room" }
           ],
           "correctOptionId": "a",
-          "explanation": "A full bench never blocks an upgrade: the copy that finishes it combines with the other two at once, so it needs no space of its own."
+          "optionNotes": {
+            "b": "A full bench blocks new single units, but this copy combines with your pair the moment you buy it.",
+            "c": "Selling to make room is for other buys, since a copy that finishes an upgrade joins its pair at once and needs no slot."
+          },
+          "explanation": "A full bench never blocks an upgrade: the copy that finishes it combines with the other two at once, so it needs no space of its own. You only sell to make room for other buys."
         },
         {
           "question": "A strong unit sits on your bench when the fight starts. Does it help in the fight?",
           "options": [
             { "id": "a", "text": "Yes, it joins in when a unit on your board falls" },
-            { "id": "b", "text": "Yes, it adds its health to your team" },
+            { "id": "b", "text": "Yes, it still counts toward your traits" },
             { "id": "c", "text": "No, only the units on your board fight" }
           ],
           "correctOptionId": "c",
-          "explanation": "Your board is where your team fights, while spare units sit on your bench and don't fight, so your strongest units belong on the board."
+          "optionNotes": {
+            "a": "Bench units don't step in when a board unit falls: once the fight starts, the team on your board fights it out alone.",
+            "b": "Traits count only the units on your board, so a benched unit adds nothing to them."
+          },
+          "explanation": "Your board is where your team fights, while spare units sit on your bench, where they don't fight or count toward traits, so your strongest units belong on the board."
         },
         {
           "question": "Two other players are collecting the same 4-cost unit as you. Why is its 3-star hard to finish?",
           "options": [
             { "id": "a", "text": "Only {{poolCopiesCost4}} copies exist, and a 3-star needs {{copiesForThreeStar}}" },
             { "id": "b", "text": "4-cost units can't reach 3 stars" },
-            { "id": "c", "text": "The shop stops showing contested units" }
+            { "id": "c", "text": "The pool holds {{poolCopiesCost4}} copies for each player" }
           ],
           "correctOptionId": "a",
-          "explanation": "The shared pool holds only {{poolCopiesCost4}} copies of each 4-cost unit, so when others buy them too, the {{copiesForThreeStar}} you need run out fast."
+          "optionNotes": {
+            "b": "4-cost units reach 3 stars like any other unit with {{copiesForThreeStar}} copies; the trouble is how few copies there are to share.",
+            "c": "All {{players}} players share one pool, so every copy a rival holds is one your shop can't show."
+          },
+          "explanation": "The pool all {{players}} players share holds only {{poolCopiesCost4}} copies of each 4-cost unit, so when others buy them too, the {{copiesForThreeStar}} you need run out fast."
         }
       ]
     },
@@ -225,6 +249,10 @@
             { "id": "c", "text": "1" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Upgraded units usually give back {{upgradedSellLoss}} gold less than their copies cost, but {{fullSellBackCost}}-cost units are the exception.",
+            "c": "A 2-star holds {{copiesToUpgrade}} copies, and selling it pays you back for those copies, not for one."
+          },
           "explanation": "{{fullSellBackCost}}-cost units always give back everything their copies cost, so three copies return all 3 gold."
         },
         {
@@ -235,6 +263,10 @@
             { "id": "c", "text": "Slightly stronger, with a little more health" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Strength doesn't grow with the number of copies: a 2-star is much stronger than one copy, but well short of three times.",
+            "c": "Combining three copies is a big jump, not a small one: a 2-star gains a lot of health and attack damage."
+          },
           "explanation": "A 2-star has about {{healthMultiplier2Star}} times the health and {{attackDamageMultiplier2Star}} times the attack damage of one copy, which is why upgrading is worth so much."
         },
         {
@@ -242,10 +274,14 @@
           "options": [
             { "id": "a", "text": "They go back into the pool, so you can find them" },
             { "id": "b", "text": "They leave the game, so fewer copies remain" },
-            { "id": "c", "text": "They go to your bench, since you're collecting that unit" }
+            { "id": "c", "text": "Only 1-star copies go back; upgraded ones are lost" }
           ],
           "correctOptionId": "a",
-          "explanation": "Selling a unit puts its copies back in the shared pool, so any player, you included, can find them again."
+          "optionNotes": {
+            "b": "Selling never removes copies from the game: they return to the shared pool for any player to find.",
+            "c": "An upgraded unit can sell for {{upgradedSellLoss}} gold less, but every copy inside it still goes back to the pool."
+          },
+          "explanation": "Selling a unit puts all its copies back in the shared pool, upgraded or not, so any player, you included, can find them again."
         }
       ],
       "figures": {

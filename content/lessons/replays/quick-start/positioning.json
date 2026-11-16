@@ -56,31 +56,43 @@
           "question": "Which units usually stand in your back rows?",
           "options": [
             { "id": "a", "text": "Marksmen and casters, which work from range" },
-            { "id": "b", "text": "Your toughest tanks, which guard from behind" },
+            { "id": "b", "text": "Your most expensive units, to keep them safe" },
             { "id": "c", "text": "Melee units, which are safest at the back" }
           ],
           "correctOptionId": "a",
-          "explanation": "Marksmen hit again and again from range, and casters win fights with their ability, so both do their job from the back rows."
+          "optionNotes": {
+            "b": "Cost doesn't decide the row: an expensive tank belongs in front taking hits, and the back row is for units that work from range.",
+            "c": "A melee unit has to walk up close to hit, so from the back row it spends the start of the fight walking instead of attacking."
+          },
+          "explanation": "Marksmen hit again and again from range, and casters win fights with their ability, so both do their job from the back rows. A unit's row depends on its job, not its cost."
         },
         {
           "question": "Why do tanks in the front rows protect your back row?",
           "options": [
             { "id": "a", "text": "Units mostly attack the nearest enemy" },
-            { "id": "b", "text": "Tanks heal the units behind them" },
+            { "id": "b", "text": "Every tank forces enemies to attack it" },
             { "id": "c", "text": "Enemies can't walk past a tank while it stands" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Being a tank doesn't make enemies target it; a tank takes the first hits because it stands nearest, so a tank in the back gets little attention.",
+            "c": "Tanks don't wall off the board; enemies stop at them because they're the nearest units when the fight begins."
+          },
           "explanation": "Because units mostly attack the nearest enemy, tanks standing in front take the first hits while your damage dealers work behind them."
         },
         {
           "question": "You want to move your units around between fights. How much does it cost?",
           "options": [
-            { "id": "a", "text": "Nothing: it's free" },
+            { "id": "a", "text": "Nothing, as often as you like" },
             { "id": "b", "text": "{{rerollCost}} gold for each move" },
-            { "id": "c", "text": "One component" }
+            { "id": "c", "text": "Nothing, but only once per round" }
           ],
           "correctOptionId": "a",
-          "explanation": "Moving units between fights is free, so it's worth adjusting your layout every round."
+          "optionNotes": {
+            "b": "Gold pays for units, rerolls and experience, but moving units around your board between fights costs nothing.",
+            "c": "There's no limit between fights, so you can try a layout, look at the enemy again and move units as many times as you want."
+          },
+          "explanation": "Moving units between fights is free, as often as you like, so it's worth adjusting your layout every round."
         }
       ],
       "figures": {
@@ -143,6 +155,10 @@
             { "id": "c", "text": "Leaving it alone in a corner" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "In the front row your carry becomes the nearest target for the whole enemy team, which is worse than one unit jumping in.",
+            "c": "Alone in a corner, your carry has no tank beside it, so nothing else is there to take the hits when that unit jumps in."
+          },
           "explanation": "Some enemy units jump straight to your back row, and a tank next to your carry gets hit by them first."
         },
         {
@@ -153,17 +169,25 @@
             { "id": "c", "text": "You can't see other boards" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Waiting means you meet their board blind, when you could check where their strongest units stand before the fight.",
+            "c": "You can look at any player's board between rounds, which is how you find where their strongest units stand."
+          },
           "explanation": "Between rounds, click a player in the player list to see their board and where their strongest units stand."
         },
         {
           "question": "Your board has no tanks in the front rows. What happens when the fight starts?",
           "options": [
             { "id": "a", "text": "Enemies reach your damage dealers at once" },
-            { "id": "b", "text": "Your damage dealers step back to stay safe" },
+            { "id": "b", "text": "Nothing changes, since enemies target your carry anyway" },
             { "id": "c", "text": "Your damage dealers stay safe at range" }
           ],
           "correctOptionId": "a",
-          "explanation": "Without tanks in front, nothing stands between the enemy and your damage dealers, so they're hit straight away."
+          "optionNotes": {
+            "b": "Units mostly attack the nearest enemy, not your carry, so with no tanks in front your damage dealers become the nearest units.",
+            "c": "Range lets your damage dealers hit from afar, but enemies still walk up to the nearest units, and with no tanks that's them."
+          },
+          "explanation": "Without tanks in front, nothing stands between the enemy and your damage dealers, so they're hit straight away. Enemies don't seek out your carry: units mostly attack the nearest enemy."
         }
       ],
       "figures": {
@@ -230,17 +254,25 @@
             { "id": "c", "text": "Neither, because units spread out once the fight starts" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "The weak side is the one with fewer or weaker units, and five units make the right side the stronger one.",
+            "c": "Units do move once the fight starts, but where they stand at the start decides which part of your team they reach first."
+          },
           "explanation": "The weak side is the side of a board with fewer or weaker units, so it puts up the least fight. Your carry is safest on the side that faces it."
         },
         {
-          "question": "Your next opponent's strongest units all stand on one side of their board. Where does your carry go?",
+          "question": "You scout your next opponent, and their strongest units stand on the left of their board. Which side of your board will they face in the fight?",
           "options": [
-            { "id": "a", "text": "In the back row, on the side their strongest units won't attack" },
-            { "id": "b", "text": "In the back row, on the side their strongest units will attack" },
-            { "id": "c", "text": "In the front row, ahead of your tanks" }
+            { "id": "a", "text": "Your right side" },
+            { "id": "b", "text": "Your left side" },
+            { "id": "c", "text": "Whichever side your carry stands on" }
           ],
           "correctOptionId": "a",
-          "explanation": "By default, put your carry in the back row on the side their strongest units won't attack, so it lasts longer behind your tanks. When you scout, their board is shown from their side, flipped: in the fight, units on their left face your right. Watching which of your units get hit first shows you the side for sure."
+          "optionNotes": {
+            "b": "Scouting shows their board from their own side, so it's flipped, and their left doesn't line up with your left in the fight.",
+            "c": "Units mostly attack the nearest enemy, so where they start decides which side they reach, not where your carry stands."
+          },
+          "explanation": "When you scout, their board is shown from their side, so it's flipped: in the fight, units on their left face your right. So keep your carry on your left, away from them. Watching which of your units get hit first shows you the side for sure."
         },
         {
           "question": "You have a melee unit and a ranged unit, and room for one in the back row. Which can do its job from there?",
@@ -250,6 +282,10 @@
             { "id": "c", "text": "Both equally" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "A melee unit has to cross the board before it can hit, so from the back row it loses the opening seconds of the fight.",
+            "c": "Range is the difference: a ranged unit attacks from where it stands, while a melee unit must walk up to its target first."
+          },
           "explanation": "Melee units have to walk up close to hit, while ranged units can hit from far away, so a ranged unit can work from the back."
         }
       ],

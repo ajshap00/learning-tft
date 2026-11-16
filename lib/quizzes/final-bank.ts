@@ -5,7 +5,8 @@
 // questions (lib/quizzes/final-load.ts).
 import { FINAL_QUIZ } from "@/config/quiz";
 import { seededRng } from "@/lib/game/sandbox";
-import { resolvePlaceholders } from "@/lib/lessons";
+import { resolvePlaceholders, wordCount } from "@/lib/lessons";
+import { LESSON_LIMITS } from "@/lib/lessons/types";
 import type { TrackId } from "@/lib/lessons/types";
 import { verifiedProblems } from "@/lib/sets/verified";
 import { FINAL_KINDS, selectFinalQuestions, type FinalKind, type FinalQuestion } from "./final";
@@ -16,7 +17,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 const text = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
 
-const QUESTION_KEYS = new Set(["id", "lessons", "kind", "group", "question", "options", "correctOptionId", "explanation"]);
+const QUESTION_KEYS = new Set(["id", "lessons", "kind", "group", "question", "options", "correctOptionId", "explanation", "optionNotes"]);
 const BANK_KEYS = new Set(["_verified", "track", "questions"]);
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -103,6 +104,26 @@ export function finalBankProblems(raw: unknown, track: TrackId, check: FinalBank
       const optionTexts = q.options.map((o: unknown) => (isRecord(o) && typeof o.text === "string" ? o.text.trim().toLowerCase() : ""));
       if (new Set(optionTexts).size !== optionTexts.length) fail("two options say the same thing");
       if (!optionIds.includes(q.correctOptionId as string)) fail('"correctOptionId" must name one of the options');
+      // "Why not" notes, the lesson checks' rules: wrong option ids only, one sentence each, within the sentence word limit once filled.
+      if (q.optionNotes !== undefined) {
+        if (!isRecord(q.optionNotes) || Object.keys(q.optionNotes).length === 0) fail('"optionNotes" must be an object of option id to note when present');
+        else
+          for (const [id, note] of Object.entries(q.optionNotes)) {
+            const field = `optionNotes.${id}`;
+            if (!optionIds.includes(id)) fail(`"${field}" names an option that is not in the question`);
+            if (id === q.correctOptionId) fail(`"${field}" is the right answer; notes are for wrong options`);
+            if (!text(note)) continue;
+            let filled = note;
+            try {
+              filled = resolvePlaceholders(note, check.values);
+            } catch {
+              // Reported with the other texts below.
+            }
+            if (filled.trim().split(/(?<=[.?!])\s+/).length !== 1 || !/[.?!]$/.test(filled.trim())) fail(`"${field}" must be one sentence`);
+            if (wordCount(filled) > LESSON_LIMITS.sentenceWords) fail(`"${field}" is over ${LESSON_LIMITS.sentenceWords} words`);
+          }
+        if (isRecord(q.optionNotes)) for (const [id, note] of Object.entries(q.optionNotes)) texts.push([`optionNotes.${id}`, note]);
+      }
     }
     for (const [field, value] of texts) {
       if (!text(value)) {
@@ -149,5 +170,6 @@ export function resolveFinalBank(raw: unknown, values: Record<string, unknown>):
     options: (q.options as { id: string; text: string }[]).map((o) => ({ id: o.id, text: fill(o.text) })),
     correctOptionId: String(q.correctOptionId),
     explanation: fill(q.explanation),
+    ...(isRecord(q.optionNotes) ? { optionNotes: Object.fromEntries(Object.entries(q.optionNotes).map(([id, note]) => [id, fill(note)])) } : {}),
   }));
 }

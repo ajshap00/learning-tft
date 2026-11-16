@@ -64,7 +64,7 @@
       "heading": "How to pivot safely",
       "lines": [
         "Collect the new units on your bench first, then swap them in one or two at a time.",
-        "Sell the old item holder to get its items back for the new unit. Keep units with the same job, so your items still fit.",
+        "Sell the old item holder and move its items to the new unit. Keep units with the same job, so your items still fit.",
         "It's easier with a fallback in mind, which is a second board you know. Then when a plan fails, you switch to it rather than forcing the first one."
       ],
       "figure": {"kind": "items", "show": "holder"},
@@ -121,14 +121,18 @@
         },
         {
           "id": "c",
-          "text": "Roll down, because a long streak pays more each round"
+          "text": "Roll a little each round, keeping {{maxInterestGold}} gold"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Boards that level to 8 first usually get strong at the start of stage 4, so the streak will probably end however much you spend. Gold spent protecting it is gone, while gold you save earns interest and pays for your own level 8 and big roll. A long streak pays only while it lasts, so rolling down for it loses both."
+      "optionNotes": {
+        "b": "The boards you'll meet usually get strong as stage 4 starts, so gold spent protecting the streak is likely gone for nothing.",
+        "c": "Slow rolling suits a board that stays at a low level, and yours levels to 8, where its gold buys the units it needs."
+      },
+      "explanation": "Boards that level to 8 first usually get strong at the start of stage 4, so the streak will probably end however much you spend. Gold spent protecting it is gone, while gold you save earns interest and pays for your own level 8 and big roll. Slow rolling suits a board that stays at one level, not one that levels to 8."
     },
     {
-      "question": "Two other players collect your units, and you can't find upgrades. What does the lesson suggest?",
+      "question": "Two other players collect your units, and for several rounds you haven't found upgrades. What fits?",
       "options": [
         {
           "id": "a",
@@ -140,11 +144,15 @@
         },
         {
           "id": "c",
-          "text": "Stop scouting, so you can focus on your board"
+          "text": "Give it a few more rounds, as after one unlucky shop"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Other players collecting your units and upgrades that don't come are both good reasons to pivot, because fewer copies are left for you. Rolling harder or looking away won't bring those copies back."
+      "optionNotes": {
+        "b": "With two players taking copies from the same pool, fewer are left, so harder rolling mostly buys shops without them.",
+        "c": "Waiting fits one unlucky shop, but two rivals and several rounds without upgrades mean the copies are scarce, not unlucky."
+      },
+      "explanation": "Other players collecting your units and upgrades that don't come are both good reasons to pivot, because fewer copies are left for you. Rolling harder or waiting longer won't bring those copies back."
     },
     {
       "question": "You decide to pivot. What is the safe way?",
@@ -163,6 +171,10 @@
         }
       ],
       "correctOptionId": "a",
+      "optionNotes": {
+        "b": "Selling the whole board at once leaves you weak while you rebuild, and each lost fight costs health.",
+        "c": "Items on the bench help in no fight, so they belong on the new units that took over the job."
+      },
       "explanation": "Collecting the new units first and swapping one or two at a time keeps your board strong while it changes. Items left on the bench help in no fights, so move them to the new units."
     }
   ]

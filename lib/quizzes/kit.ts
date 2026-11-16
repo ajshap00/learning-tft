@@ -6,6 +6,7 @@ import type { AugmentCardView, AugmentChoiceView } from "@/lib/lessons/augment-c
 import { abilityScales } from "@/lib/game/item-fit";
 import { healthProblem } from "@/lib/game/player-damage";
 import type { Catalog, ItemView, UnitView } from "@/lib/sets/catalog";
+import { jobRules, type RoleRule } from "@/lib/sets/roles";
 import { availableKinds } from "./bank";
 import { KIND_SUBJECT, sectionOf, type LevelOrRollScenario, type QuizAdvancedPart, type QuizAugment, type QuizAugmentMoment, type QuizBoardData, type QuizKit, type QuizRules, type QuizScenarioData, type QuizUnit } from "./types";
 
@@ -212,6 +213,8 @@ export function quizRules(rules: typeof rulesFile): QuizRules {
     playerDamageBaseByStage: [...rules.playerDamageBaseByStage],
     playerDamagePerUnit: rules.playerDamagePerUnit,
     startingHealth: rules.startingHealth,
+    baseIncome: rules.baseIncome,
+    pvpWinGold: rules.pvpWinGold,
   };
 }
 
@@ -246,12 +249,14 @@ export type KitExtras = {
   augments?: AugmentChoiceView | null;
   boards?: readonly BoardView[];
   lessons?: QuizKit["lessons"];
+  /** The set's saved role rules (lib/sets/lookup roleRules), keyed by raw role value. */
+  roleRules?: Record<string, RoleRule>;
 };
 
 /**
  * The quiz kit from the set's catalogue, the scenarios, the rules and the
  * extras (shop odds, augment moments, advanced scenarios, saved boards,
- * lesson links). Only
+ * lesson links, role rules). Only
  * pictured things are used, cut down to what the questions need, so the
  * page stays small. Missing extras leave their kinds unavailable.
  */
@@ -280,5 +285,6 @@ export function toQuizKit(catalog: Catalog, scenarios: LevelOrRollScenario[], ru
     extraUnits: extra([...saved.units, ...augments.units, ...(extras.advanced?.units ?? [])], new Set(units.map((u) => u.id))).map(quizUnit),
     extraItems: extra([...saved.items, ...(extras.advanced?.items ?? [])], new Set([...recipes, ...components].map((i) => i.id))).map(quizItem),
     lessons: extras.lessons ?? {},
+    ...(extras.roleRules ? { jobRules: jobRules(extras.roleRules) } : {}),
   };
 }

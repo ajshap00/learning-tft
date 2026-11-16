@@ -61,6 +61,10 @@
             { "id": "c", "text": "Your first few units, and decide the rest as you go" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Switching plans every game means you never learn one well, so each game you're guessing which units and items to keep.",
+            "c": "Without a target, you can't tell which units, pairs and components are worth keeping, so your early rounds lose their purpose."
+          },
           "explanation": "Picking one team plan before you start, from the Boards page, a guide or a player you've watched, gives every round a purpose."
         },
         {
@@ -71,16 +75,24 @@
             { "id": "c", "text": "Pick a new team plan, since this one didn't work" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Jumping straight in skips the minute of looking back, so the same mistake is likely to happen again next game.",
+            "c": "One 8th place is too little to judge a plan, and one fix from looking back usually helps more than starting over."
+          },
           "explanation": "Every game teaches you something, even an 8th place. A minute looking back, then one thing to try, helps more than dropping your plan after one game."
         },
         {
           "question": "It's 5-1, your board is solid, and you hold 60 gold. What does the plan say about that gold?",
           "options": [
-            { "id": "a", "text": "Spend it: level toward 9 or upgrade your carry and main tank, whichever makes the board stronger" },
-            { "id": "b", "text": "Keep saving it so the interest keeps coming" },
+            { "id": "a", "text": "Spend it on a level or upgrades, whichever helps the board more" },
+            { "id": "b", "text": "Keep saving it so the interest keeps coming each round" },
             { "id": "c", "text": "Keep it until you're about to be knocked out" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "At 5-1 few rounds are left for interest to pay you back, so held gold does more as a level or upgrades now.",
+            "c": "Stage 5 losses cost a lot of health, so waiting until you're nearly out means fighting those rounds with a weaker board than you could have."
+          },
           "explanation": "From stage 5, few rounds are left for saved gold to earn interest, so spend it on whatever makes your board stronger now. Level 9 pays off when a 5-cost unit or an extra trait piece is ready to add. 2-starring your carry or main tank beats a level that only adds a weak unit."
         }
       ],
@@ -143,9 +155,13 @@
           "options": [
             { "id": "a", "text": "The cheap 2-star" },
             { "id": "b", "text": "The pricier 1-star" },
-            { "id": "c", "text": "Neither, because you should save the gold" }
+            { "id": "c", "text": "Neither: save the gold instead" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "A 2-star has {{healthMultiplier2Star}} times its 1-star health, which usually outweighs the step up in cost early on.",
+            "c": "Early saving still leaves room for copies of units you'll keep, bought with the gold above your last full {{interestPerGold}}."
+          },
           "explanation": "A cheap 2-star is often stronger than a pricier 1-star, so early pairs of cheap units pay off."
         },
         {
@@ -156,6 +172,10 @@
             { "id": "c", "text": "Once you've finished in the top {{topPlacementCutoff}}" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Adapting means knowing what each plan needs and when to switch, which is hard before you've played even one plan through a few times.",
+            "c": "One top {{topPlacementCutoff}} can come from a lucky shop or a good augment, so it says little about how well you know your plan."
+          },
           "explanation": "Learn one or two plans well first, then branch out once they feel easy."
         },
         {
@@ -163,9 +183,13 @@
           "options": [
             { "id": "a", "text": "Your carry and main tank" },
             { "id": "b", "text": "Your cheapest units" },
-            { "id": "c", "text": "Whichever units you bought last" }
+            { "id": "c", "text": "Whichever units you hold the most copies of" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Late in the game your cheap units rarely hold your best items, so their upgrades change fights less than upgrades to the units that do.",
+            "c": "Finishing your biggest pair is easy, but if that unit holds no key items, the upgrade changes fights less than one to an item holder."
+          },
           "explanation": "Your carry and main tank come first, because they hold your best items and your team relies on them most."
         }
       ],
@@ -232,27 +256,39 @@
             { "id": "c", "text": "Sell your pairs and buy pricier units instead" }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Stage 2 losses cost only a little health, and three fights are too few to judge a plan that hasn't come together yet.",
+            "c": "Selling pairs throws away units on their way to 2-stars, and early on a cheap 2-star often beats a pricier 1-star."
+          },
           "explanation": "Losing a few fights in stage 2 is fine, because early losses cost only a little health. Keep pairing units, combining items and playing your strongest board."
         },
         {
           "question": "In stages 2 and 3, how fast should you level?",
           "options": [
             { "id": "a", "text": "At a steady pace, such as level 6 around {{level6Round}}" },
-            { "id": "b", "text": "Slowly, holding off leveling until stage 5" },
+            { "id": "b", "text": "Slowly, only once you've saved {{maxInterestGold}} gold" },
             { "id": "c", "text": "As fast as you can, buying experience each round" }
           ],
           "correctOptionId": "a",
-          "explanation": "Level up at a steady pace while you save toward {{maxInterestGold}}, so your board keeps growing. A common pace is level 6 around {{level6Round}}, level 7 around {{level7Round}} and level 8 around {{level8Round}}."
+          "optionNotes": {
+            "b": "Waiting for {{maxInterestGold}} before each level leaves you a board slot short for rounds, and that costs more than the coin or two of interest you'd keep.",
+            "c": "Buying experience every round drains the gold that earns interest and pays for the big roll at level 8, long before the extra slots pay off."
+          },
+          "explanation": "Level up at a steady pace while you save toward {{maxInterestGold}}, even when a level takes you below it, so your board keeps growing. A common pace is level 6 around {{level6Round}}, level 7 around {{level7Round}} and level 8 around {{level8Round}}."
         },
         {
           "question": "Looking back after a game, you see you still held 30 gold when you were knocked out. What's one thing to try next game?",
           "options": [
-            { "id": "a", "text": "Spend everything once you're about to be knocked out" },
-            { "id": "b", "text": "Save even more, so more gold is left at the end" },
-            { "id": "c", "text": "Stop leveling, so you have more gold to hold" }
+            { "id": "a", "text": "Spend it in stage 5, on levels and upgrades for your board" },
+            { "id": "b", "text": "Roll more in stages 2 and 3, so less gold piles up" },
+            { "id": "c", "text": "Keep a reserve in stage 5, in case a later round goes badly" }
           ],
           "correctOptionId": "a",
-          "explanation": "Gold you still hold when you're knocked out is wasted. Picking one fix like this after each game is how every game teaches you something."
+          "optionNotes": {
+            "b": "Early rolls cost interest while you save, and the 30 gold piled up late in the game, so the fix belongs there.",
+            "c": "A reserve is exactly what got wasted, because gold you still hold when you're knocked out buys nothing."
+          },
+          "explanation": "Gold you still hold when you're knocked out is wasted, so the fix belongs in stage 5, not in stages 2 and 3, where saving earns interest. Spent on levels and upgrades, that gold makes your stage 5 board stronger. Picking one fix like this after each game is how every game teaches you something."
         }
       ],
       "figures": {

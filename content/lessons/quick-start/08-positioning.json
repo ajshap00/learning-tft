@@ -104,11 +104,15 @@
         },
         {
           "id": "c",
-          "text": "On the bench"
+          "text": "Front row, beside a tank"
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Units mostly attack the nearest enemy, so in the back row, behind your tanks, a fragile ranged unit gets hit later, while it can still attack from range."
+      "optionNotes": {
+        "a": "Units mostly attack the nearest enemy, so a fragile carry in front takes the first hits and can fall before it does much damage.",
+        "c": "A tank beside your carry is how you guard a melee carry, but a ranged one up front is still among the enemy's first targets."
+      },
+      "explanation": "Units mostly attack the nearest enemy, so in the back row, behind your tanks, a fragile ranged unit gets hit later, while it can still attack from range. A tank right beside the carry is what a melee carry needs, because it has to stand close."
     },
     {
       "question": "Your carry is a melee unit. What helps it keep hitting?",
@@ -127,6 +131,10 @@
         }
       ],
       "correctOptionId": "a",
+      "optionNotes": {
+        "b": "Alone, your melee carry has no tank beside it to draw hits, so every enemy that reaches it hits the carry itself.",
+        "c": "A melee unit has to walk up close to hit, so from behind your marksmen it starts hitting late."
+      },
       "explanation": "Melee units fight up close, so a tank beside your melee carry takes the first hits while the carry deals damage. Alone in a corner, the carry takes those hits itself. In the back row, a melee carry has to walk past everyone to reach a target, so it starts hitting late."
     },
     {
@@ -146,6 +154,10 @@
         }
       ],
       "correctOptionId": "a",
+      "optionNotes": {
+        "b": "Your tanks there help, but the enemy's strongest units still come in on the left, so your carry stands right where the attack lands.",
+        "c": "In the front row your carry is the nearest target, so the enemy's strongest units hit it before anyone else."
+      },
       "explanation": "Keep your carry away from the side the enemy attacks, so their strongest units must get through the rest of your team first. Behind your tanks on the left, it still stands right where they attack. Moving units between fights is free."
     }
   ]

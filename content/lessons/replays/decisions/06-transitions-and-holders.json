@@ -96,11 +96,15 @@
             },
             {
               "id": "c",
-              "text": "Never: build the carry new items instead"
+              "text": "Next round, once the holder has won one more fight"
             }
           ],
           "correctOptionId": "b",
-          "explanation": "The items do far more on the carry than on a unit you'll sell, even at 1-star. Waiting for 2-star wastes fights the carry could already win. Building new items takes rounds that moving these skips."
+          "explanation": "The items do far more on the carry than on a unit you'll sell, even at 1-star. Waiting for 2-star wastes fights the carry could already win. Waiting even one more round leaves the carry fighting without them.",
+          "optionNotes": {
+            "a": "The holder may hit harder today, but the carry uses those items far better even at 1-star, and waiting wastes fights it could win.",
+            "c": "Waiting a round gains nothing, because a carry's items move as soon as it's on the board, even at 1-star."
+          }
         },
         {
           "question": "It's 3-5. A 1-star unit for your final board just arrived. It would replace a 2-star early unit that keeps a trait on. What do you do?",
@@ -119,7 +123,11 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "A transition done well never weakens the board, and swapping in a 1-star that switches a trait off would. Collect it on the bench until it's upgraded or its trait partners arrive. Selling the early unit now loses fights while you rebuild."
+          "explanation": "A transition done well never weakens the board, and swapping in a 1-star that switches a trait off would. Collect it on the bench until it's upgraded or its trait partners arrive. Selling the early unit now loses fights while you rebuild.",
+          "optionNotes": {
+            "b": "Swapping a 1-star in for a 2-star that keeps a trait on makes the board weaker right now, and a good transition avoids that.",
+            "c": "That early unit is on your board keeping a trait on, so selling it weakens the board and loses fights while you rebuild."
+          }
         },
         {
           "question": "It's 4-2. Two final-board units sit on your bench. Either one alone would switch off a trait your board uses, but together they switch on a stronger one. How do you swap them in?",
@@ -138,7 +146,11 @@
             }
           ],
           "correctOptionId": "c",
-          "explanation": "Swapping one at a time usually keeps the board strong, but here the first swap alone would weaken it. Putting the pair in together goes straight to the stronger trait. Waiting leaves a better board sitting on the bench."
+          "explanation": "Swapping one at a time usually keeps the board strong, but here the first swap alone would weaken it. Putting the pair in together goes straight to the stronger trait. Waiting leaves a better board sitting on the bench.",
+          "optionNotes": {
+            "a": "One at a time usually keeps the board strong, but here the first swap alone switches a trait off, so the board drops for a round.",
+            "b": "Waiting for 2-stars leaves a stronger trait sitting on the bench, when the pair already beats what's on the board together."
+          }
         }
       ]
     },
@@ -235,7 +247,11 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "Committing too late costs you too. By stage 4 you need the pieces of one board, not a bench full of maybes."
+          "explanation": "Committing too late costs you too. By stage 4 you need the pieces of one board, not a bench full of maybes.",
+          "optionNotes": {
+            "a": "Contests are a reason to keep a backup in mind, but by stage 4 a bench split three ways can't finish any one board.",
+            "c": "By stage 4 you need one board's pieces for the big level-ups and rolls, so putting the choice off to stage 5 leaves those rolls without a target."
+          }
         },
         {
           "question": "Your bench is full and a unit you want shows up. Which units do you sell first?",
@@ -254,7 +270,11 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Your bench holds only {{benchSize}} units, so keep the pieces you'll use and sell the rest."
+          "explanation": "Your bench holds only {{benchSize}} units, so keep the pieces you'll use and sell the rest.",
+          "optionNotes": {
+            "b": "Cheap units are easy to buy back, but a cheap unit your final board uses is still worth keeping over a pricier one it doesn't.",
+            "c": "A 1-star unit your final board uses is a step toward its upgrade, so star level alone doesn't say what to sell."
+          }
         },
         {
           "question": "It's 4-1 and you're about to roll. One early unit is two copies from 3-star, but you'll replace it soon. Your final main tank is 1-star with a pair on the bench. Which upgrade is the roll for?",
@@ -273,7 +293,11 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "Big rolls belong to the units that stay: your carry, your main tank and the units that keep your main traits on. A 3-star of a unit you'll sell soon throws gold away. Saving for level 9 is a different board's plan."
+          "explanation": "Big rolls belong to the units that stay: your carry, your main tank and the units that keep your main traits on. A 3-star of a unit you'll sell soon throws gold away. Saving for level 9 is a different board's plan.",
+          "optionNotes": {
+            "a": "Closer doesn't mean better: a 3-star of a unit you'll replace soon throws gold away, while the main tank stays to the end.",
+            "c": "Saving for level 9 is the plan for boards built on a 5-cost carry; at 4-1 this roll should upgrade a unit that stays."
+          }
         }
       ]
     },
@@ -358,7 +382,7 @@
             },
             {
               "id": "b",
-              "text": "You swapped in units that were too cheap"
+              "text": "You should have rolled more to upgrade the new units"
             },
             {
               "id": "c",
@@ -366,7 +390,11 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "A transition done badly sells too early, loses fights during the rebuild and pays in health. Swap units in one or two at a time instead."
+          "explanation": "A transition done badly sells too early, loses fights during the rebuild and pays in health. Swap units in one or two at a time instead.",
+          "optionNotes": {
+            "b": "More rolls wouldn't have filled the gaps in time, because selling three units at once is what left the board weaker for two fights.",
+            "c": "A good transition keeps the board as strong as before, so two losses right after selling three units point to swapping too much too soon."
+          }
         },
         {
           "question": "A 2-star of an early unit would save you health now, but you'll replace that unit in stage 4. Do you buy the third copy?",
@@ -385,7 +413,11 @@
             }
           ],
           "correctOptionId": "c",
-          "explanation": "A 2-star early unit is worth finding if it saves health now. Rolling for the 3-star of a unit you'll sell soon throws gold away."
+          "explanation": "A 2-star early unit is worth finding if it saves health now. Rolling for the 3-star of a unit you'll sell soon throws gold away.",
+          "optionNotes": {
+            "a": "A 2-star that saves health now is worth one more copy's gold, because health is what keeps you in the game until your final board arrives.",
+            "b": "The 2-star is worth it, but rolling for the 3-star of a unit you'll sell in stage 4 throws gold away, however cheap it looks."
+          }
         },
         {
           "question": "It's 2-5 and you've built two magic items for the caster carry you plan to play later. Your choices to hold them now are a 2-star Attack Fighter or a 1-star Magic unit. Who holds them?",
@@ -404,7 +436,11 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "A holder is only as good as its use of the items, and magic items do little on an Attack unit. On the Magic unit they win fights now and move to the carry later. On the bench they win nothing."
+          "explanation": "A holder is only as good as its use of the items, and magic items do little on an Attack unit. On the Magic unit they win fights now and move to the carry later. On the bench they win nothing.",
+          "optionNotes": {
+            "b": "Magic items do little on an Attack unit, so the Fighter's extra star doesn't make those items win fights.",
+            "c": "Items on the bench win nothing, while the Magic unit can use them now and pass them to the carry later."
+          }
         }
       ]
     }

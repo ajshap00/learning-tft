@@ -95,27 +95,32 @@
         "gold"
       ],
       "kind": "mistake",
-      "question": "At 2-5 a player has lost three fights and is on 88 health. To stop losing, they spend every coin each round. What's the flaw in that plan?",
+      "question": "At 2-5 a level 5 player on 88 health, on a board that levels up, has lost three fights in a row. They've been spending every coin each round to end the streak. What's the better plan from here?",
       "options": [
         {
           "id": "a",
-          "text": "Those losses cost little, and spending every coin earns no interest"
+          "text": "Keep spending until they win a fight"
         },
         {
           "id": "b",
-          "text": "Spending can't help, since gold you hold makes your units stronger"
+          "text": "Save, and hold off on levels until stage 4"
         },
         {
           "id": "c",
-          "text": "Spending on units is wasted, since only a bigger board stops losses"
+          "text": "Save toward {{maxInterestGold}} gold over the next rounds"
         },
         {
           "id": "d",
-          "text": "Spending is pointless now, since three losses mean the game is lost"
+          "text": "Slow roll the gold above {{maxInterestGold}} for pairs"
         }
       ],
-      "correctOptionId": "a",
-      "explanation": "A stage 2 loss costs only {{damageStage2}} plus {{playerDamagePerUnit}} for each enemy unit left, while ending rounds on a few gold gives up interest that adds up fast. Early gold is worth more than late gold, because it can earn interest in every round still to come."
+      "correctOptionId": "c",
+      "explanation": "At 88 health a stage 2 loss costs only {{damageStage2}} plus {{playerDamagePerUnit}} for each enemy unit left, while ending rounds on a few gold gives up interest that adds up fast, and the loss streak pays bonus gold of its own. So save toward {{maxInterestGold}} while health allows, still leveling on pace (6 around {{level6Round}}). Spending every coin to end the streak is the low-health move, holding off on levels until stage 4 leaves the board a unit short, and slow rolling above {{maxInterestGold}} belongs to a reroll board at its level.",
+      "optionNotes": {
+        "a": "At 88 health a stage 2 loss costs only {{damageStage2}} plus {{playerDamagePerUnit}} per enemy unit left, so spending everything trades interest for little; that's the low-health move.",
+        "b": "Saving is right, but level 6 comes around {{level6Round}} and level 7 around {{level7Round}}; skipping them leaves the board a unit short through stage 3.",
+        "d": "Slow rolling above {{maxInterestGold}} is for a reroll board at its level; this board levels up, so in stage 2 its gold builds toward {{maxInterestGold}}."
+      }
     },
     {
       "id": "qs-stage-3-item-rounds",
@@ -124,27 +129,27 @@
         "items"
       ],
       "kind": "decision",
-      "question": "It's 3-5, the stage's carousel is behind you, and your carry is one component short of its best item. Which round left in stage 3 can still bring you a component?",
+      "question": "The fight at 3-{{monsterRound}} has just ended, and your carry is still one component short of its best item. Which round left in stage 3 can still bring you one?",
       "options": [
         {
           "id": "a",
-          "text": "The carousel at 3-6"
-        },
-        {
-          "id": "b",
           "text": "The monster round at 3-{{monsterRound}}"
         },
         {
-          "id": "c",
-          "text": "None, since the stage's carousel has passed"
+          "id": "b",
+          "text": "None; stage 3 is over"
         },
         {
-          "id": "d",
+          "id": "c",
           "text": "The next player fight you win"
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Round {{carouselRound}} of every stage from 2 on is the carousel, so 3-{{carouselRound}} has already passed and there's no second one at 3-6. Round {{monsterRound}} is a monster round, which drops gold and items, so it can still bring the component. A player fight you win pays +{{pvpWinGold}} gold, not a component."
+      "explanation": "Round {{monsterRound}} of each stage is its monster round and its last round, so once the fight at 3-{{monsterRound}} ends, stage 3 is over. The next monster round comes at 4-{{monsterRound}}. Earlier in the stage, 3-{{monsterRound}} would have been the answer. A player fight you win pays +{{pvpWinGold}} gold, not a component.",
+      "optionNotes": {
+        "a": "The fight that just ended was 3-{{monsterRound}}, the stage's monster round, so it's behind you.",
+        "c": "A player fight you win pays +{{pvpWinGold}} gold, not a component, and stage 3 has no rounds left anyway."
+      }
     },
     {
       "id": "qs-carousel-pick-group",
@@ -181,27 +186,27 @@
         "items"
       ],
       "kind": "decision",
-      "question": "At the carousel you took a unit you'll never play, because it holds the component your carry needs. How do you get that component to your carry?",
+      "question": "You picked up a unit you'll never play because it holds a component, and your carry holds the matching component. What do you do with that unit?",
       "options": [
         {
           "id": "a",
-          "text": "Wait for the round to end, when the item moves over by itself"
+          "text": "Play it on your board while it holds the component"
         },
         {
           "id": "b",
-          "text": "Put the unit next to your carry, so they share its item"
+          "text": "Sell it and keep the component on the bench for later"
         },
         {
           "id": "c",
-          "text": "Keep the unit on your bench, since bench units pass on items"
-        },
-        {
-          "id": "d",
-          "text": "Sell the unit, then give its item to your carry"
+          "text": "Sell it and give the component to your carry"
         }
       ],
-      "correctOptionId": "d",
-      "explanation": "Selling a unit puts its items back on your bench, ready to give to your carry, so the pick wasn't wasted: the item mattered more than the unit. Items never move between units by themselves, standing close shares nothing, and a unit on the bench does nothing with its item."
+      "correctOptionId": "c",
+      "explanation": "Selling a unit puts its items back on your bench, and your carry holds the matching component, so giving it the new one finishes the item in time for the next fight. Keeping the component on the bench fits only when nobody can use it yet, and playing a unit you'll never keep wastes a board space and the component.",
+      "optionNotes": {
+        "a": "You'll never play this unit, so it would take a board space from one you will, and the component would sit on the wrong unit.",
+        "b": "Your carry holds the matching component, so giving it now finishes the item for the next fight; on the bench it does nothing."
+      }
     },
     {
       "id": "qs-stage-2-first-special-round",
@@ -238,19 +243,28 @@
       "options": [
         {
           "id": "a",
-          "text": "Spend the 10 gold, since early losses add up faster than interest"
+          "text": "Spend the 10 gold on rerolls now"
         },
         {
           "id": "b",
-          "text": "Spend it all on experience, since a bigger board wins most early fights"
+          "text": "Keep the 30 gold and skip rerolls"
         },
         {
           "id": "c",
-          "text": "Keep the 30, since early losses cost little and it earns interest"
+          "text": "Buy experience toward level 6"
+        },
+        {
+          "id": "d",
+          "text": "Keep the 30, then buy level 6 next round"
         }
       ],
-      "correctOptionId": "c",
-      "explanation": "At 90 health in stage 2 a loss costs only a little, while 30 gold pays 3 gold of interest every round you keep it. Rolls this early need a purpose, like pairs to finish, and with none they drop you to 20 gold and 2 interest for very little. Level 5 is already on pace here, so spending it all on experience reaches 6 early and leaves nothing saved."
+      "correctOptionId": "b",
+      "explanation": "At 90 health in stage 2 a loss costs only a little, while 30 gold pays 3 gold of interest every round you keep it. Rolls this early need a purpose, like pairs to finish, and with none they drop you to 20 gold and 2 interest for very little. Level 5 is already on pace here and level 6 comes around {{level6Round}}, so buying it now or next round spends savings early.",
+      "optionNotes": {
+        "a": "At 90 health a stage 2 loss costs little, and with nothing to pair the rolls have no purpose: they cost you an interest step for very little.",
+        "c": "Level 5 at 2-6 is on pace, so experience now spends the savings early for little.",
+        "d": "Level 6 comes around {{level6Round}}, and nothing says it's one buy away or that a strong unit waits, so buying it next round is still early."
+      }
     },
     {
       "id": "qs-gold-after-a-lost-round",
@@ -290,23 +304,28 @@
       "options": [
         {
           "id": "a",
-          "text": "{{maxInterest}} gold, counted on the 50 you started with"
+          "text": "{{maxInterest}} gold"
         },
         {
           "id": "b",
-          "text": "3 gold, counted on the 30 you end the round with"
+          "text": "2 gold"
         },
         {
           "id": "c",
-          "text": "4 gold, counted on the average of the two amounts"
+          "text": "4 gold"
         },
         {
           "id": "d",
-          "text": "No gold, because you rerolled during the round"
+          "text": "3 gold"
         }
       ],
-      "correctOptionId": "b",
-      "explanation": "Interest is counted on the gold you hold when the round ends, so 30 gold pays 3. The 50 you held earlier doesn't count once it's spent, and rerolling doesn't cancel interest on what's left."
+      "correctOptionId": "d",
+      "explanation": "Interest is counted on the gold you hold when the round ends, so 30 gold pays 3. The 50 you held earlier doesn't count once it's spent, and the 20 you spent earns nothing.",
+      "optionNotes": {
+        "a": "Interest is counted when the round ends, and by then 20 of the 50 is spent.",
+        "b": "2 gold would be interest on the 20 you spent; interest counts what you still hold at the end of the round, 30.",
+        "c": "Interest is {{interestPerStep}} gold for each full {{interestPerGold}} you hold when the round ends, and 30 gold makes 3, not 4."
+      }
     },
     {
       "id": "qs-medium-health-spare-gold",
@@ -343,27 +362,32 @@
         "gold"
       ],
       "kind": "mechanic",
-      "question": "You've won {{streakStep3Length}} fights in a row, so your streak pays +{{maxStreakGold}} gold a round. Then you lose a fight. What happens to that streak bonus?",
+      "question": "You've won {{streakStep3Length}} fights in a row, so your streak pays +{{maxStreakGold}} gold a round. Then you lose a fight. How much streak gold does your next round pay?",
       "options": [
         {
           "id": "a",
-          "text": "It keeps paying until the stage ends"
+          "text": "{{streakStep1Gold}} gold"
         },
         {
           "id": "b",
-          "text": "It turns straight into a loss streak bonus"
+          "text": "0 gold"
         },
         {
           "id": "c",
-          "text": "It keeps paying, since one loss doesn't break a streak"
+          "text": "{{maxStreakGold}} gold"
         },
         {
           "id": "d",
-          "text": "The win streak ends, so that bonus stops"
+          "text": "{{streakStep2Gold}} gold"
         }
       ],
-      "correctOptionId": "d",
-      "explanation": "A streak is several wins or several losses in a row, so one loss ends the win streak and its bonus with it. Loss streak gold starts only after {{streakStep1Length}} losses in a row, so it doesn't begin straight away."
+      "correctOptionId": "b",
+      "explanation": "A streak is several wins or several losses in a row, so one loss ends the win streak and its bonus with it. Loss streak gold starts only after {{streakStep1Length}} losses in a row, so nothing replaces it yet.",
+      "optionNotes": {
+        "a": "{{streakStep1Gold}} gold starts at {{streakStep1Length}} in a row, and one loss is a streak of 1.",
+        "c": "One loss ends the win streak, so its +{{maxStreakGold}} stops.",
+        "d": "{{streakStep2Gold}} gold is for a streak of {{streakStep2Length}}, and after the loss you have no win streak at all."
+      }
     },
     {
       "id": "qs-which-sale-covers-it",
@@ -404,23 +428,23 @@
       "options": [
         {
           "id": "a",
-          "text": "Yes, because the shop makes new copies each time you reroll"
+          "text": "Not unless others sell: {{poolLeftCost3With16Taken}} left, {{toThreeStarWith4Held}} needed"
         },
         {
           "id": "b",
-          "text": "Not unless others sell copies, because only {{poolLeftCost3With16Taken}} are left and you need {{toThreeStarWith4Held}}"
+          "text": "Yes: {{poolLeftCost3With10Taken}} left, {{toThreeStarWith4Held}} needed"
         },
         {
           "id": "c",
-          "text": "Yes, because two more copies turn your 2-star into a 3-star"
-        },
-        {
-          "id": "d",
-          "text": "No, because copies other players hold leave the pool for good"
+          "text": "Not unless others sell: {{poolLeftCost3With16Taken}} left, {{toThreeStarWith2Held}} needed"
         }
       ],
-      "correctOptionId": "b",
-      "explanation": "There are {{poolCopiesCost3}} copies of each 3-cost unit and a 3-star needs {{copiesForThreeStar}}: you hold 4 and others hold 12, so {{poolLeftCost3With16Taken}} are left while you need {{toThreeStarWith4Held}} more. Selling puts copies back in the pool, so it isn't out of reach for good, but the shop can't make new ones."
+      "correctOptionId": "a",
+      "explanation": "There are {{poolCopiesCost3}} copies of each 3-cost unit and a 3-star needs {{copiesForThreeStar}}. A 2-star is 3 copies, so with the extra one you hold 4, and others hold 12: {{poolLeftCost3With16Taken}} are left while you need {{toThreeStarWith4Held}} more. Selling puts copies back in the pool, so it isn't out of reach for good, but the shop can't make new ones.",
+      "optionNotes": {
+        "b": "With 4 yours and 12 elsewhere, 16 of the {{poolCopiesCost3}} are taken, so {{poolLeftCost3With16Taken}} are left, not {{poolLeftCost3With10Taken}}.",
+        "c": "A 2-star plus one copy is 4 copies, so you need {{toThreeStarWith4Held}} more, not {{toThreeStarWith2Held}}."
+      }
     },
     {
       "id": "qs-full-bench-copy-and-new-unit",
@@ -432,15 +456,15 @@
       "options": [
         {
           "id": "a",
-          "text": "Buy the copy now, then sell a spare unit to make room for the other"
+          "text": "Buy the copy, then sell a spare to fit the new unit"
         },
         {
           "id": "b",
-          "text": "Buy neither until you sell a unit, since the bench is full"
+          "text": "Buy neither until you sell a unit"
         },
         {
           "id": "c",
-          "text": "Buy the copy and the new unit now, since the board makes room"
+          "text": "Buy the copy and the new unit now"
         },
         {
           "id": "d",
@@ -448,7 +472,12 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "A copy that finishes an upgrade joins its pair straight away, so a full bench never blocks it. Anything else needs a free bench space, so the new unit has to wait until you sell a spare unit."
+      "explanation": "A copy that finishes an upgrade joins its pair straight away, so a full bench never blocks it. Anything else needs a free bench space, so the new unit has to wait until you sell a spare unit.",
+      "optionNotes": {
+        "b": "A copy that finishes an upgrade joins its pair straight away, so the full bench doesn't block it.",
+        "c": "The copy merges, but the new unit still needs a free bench space, so a spare has to go first.",
+        "d": "The new unit needs a free bench space, and the copy can be bought now because it joins its pair straight away."
+      }
     },
     {
       "id": "qs-keeping-a-spare-1-star",
@@ -462,23 +491,23 @@
       "options": [
         {
           "id": "a",
-          "text": "A unit on the bench slowly gains value, so it sells for more later"
+          "text": "An upgraded unit sells for {{upgradedSellLoss}} gold less than it cost"
         },
         {
           "id": "b",
-          "text": "A unit on the bench still adds to your traits, so it earns its space"
+          "text": "A sold unit goes back into the shared pool"
         },
         {
           "id": "c",
-          "text": "Selling it would remove its copies from the game for good"
-        },
-        {
-          "id": "d",
-          "text": "They'd get back every coin they paid for it"
+          "text": "A 1-star unit sells for exactly what it cost"
         }
       ],
-      "correctOptionId": "d",
-      "explanation": "Selling a 1-star unit gives back everything you paid, so letting it go costs nothing and frees a bench space. Only upgraded units give back {{upgradedSellLoss}} gold less, and bench units do nothing for your traits."
+      "correctOptionId": "c",
+      "explanation": "Selling a 1-star unit gives back everything you paid, so letting it go costs nothing and frees a bench space. Only upgraded units give back {{upgradedSellLoss}} gold less, and the sold copy going back to the pool is true but has nothing to do with their gold.",
+      "optionNotes": {
+        "a": "True of upgraded units, but this one is 1-star, and a 1-star sells for its full price.",
+        "b": "True, but it doesn't answer their worry about gold: a 1-star sells for its full price."
+      }
     },
     {
       "id": "qs-sell-an-unused-2-star",
@@ -487,27 +516,27 @@
       ],
       "kind": "decision",
       "group": "selling-spares",
-      "question": "A 2-star 3-cost unit no longer fits your plan and sits on your bench, and you'd like gold for rerolls. What do you do with it?",
+      "question": "A 2-star 3-cost unit no longer fits your plan and sits on your crowded bench. Your board is full of units for your plan, each at least as strong, and you want gold to reroll this round. What do you do with it?",
       "options": [
         {
           "id": "a",
-          "text": "Keep it, since an upgraded unit loses most of its value when sold"
+          "text": "Sell it and reroll with the gold"
         },
         {
           "id": "b",
-          "text": "Keep it on the bench, since it still adds to your traits there"
+          "text": "Keep it on the bench as a backup plan"
         },
         {
           "id": "c",
-          "text": "Sell it now: you get back all but {{upgradedSellLoss}} gold, and a bench space"
-        },
-        {
-          "id": "d",
-          "text": "Sell it after the round ends, since sales during a round give back less"
+          "text": "Play it in place of a weaker board unit"
         }
       ],
-      "correctOptionId": "c",
-      "explanation": "An upgraded unit gives back {{upgradedSellLoss}} gold less than its copies cost, so this one returns 8 of its 9 gold and frees a bench space for a unit you'll use. On the bench it adds nothing to your traits, because only units on the board count."
+      "correctOptionId": "a",
+      "explanation": "An upgraded unit gives back {{upgradedSellLoss}} gold less than its copies cost, so this one returns 8 of its 9 gold now, when you want it for rerolls, and frees a bench space. A backup suits a roomy bench when the gold isn't needed, and playing it suits a board with a weaker unit to replace; here neither holds.",
+      "optionNotes": {
+        "b": "Your bench is crowded and you want the gold this round; a backup adds nothing on the bench, not even to your traits.",
+        "c": "Every board unit is at least as strong and fits your plan, so the swap makes the board no stronger."
+      }
     },
     {
       "id": "qs-trait-count-after-merge",
@@ -516,27 +545,27 @@
         "shop-and-upgrades"
       ],
       "kind": "decision",
-      "question": "Two copies of one unit stand on your board, and one of their traits sits at 2 of 4. You buy the third copy, and they combine into a 2-star. What do you do next?",
+      "question": "One copy of a unit stands on your board and one on your bench, and a strong unit also waits on the bench. You buy the third copy and they combine into a 2-star on your board, which is still full. You hold 58 gold and the next level is one buy away, so what do you do?",
       "options": [
         {
           "id": "a",
-          "text": "Leave the board as it is, since the 2-star raised that trait to 3"
+          "text": "Leave the board as it is"
         },
         {
           "id": "b",
-          "text": "Leave the space empty, since a 2-star fights for two units"
+          "text": "Buy a level for the bench unit"
         },
         {
           "id": "c",
-          "text": "Wait a round, since traits switch off after a merge"
-        },
-        {
-          "id": "d",
-          "text": "Put another unit in the space the merge freed up"
+          "text": "Add the bench unit to the board"
         }
       ],
-      "correctOptionId": "d",
-      "explanation": "Copies of the same unit count only once toward a trait, so the two copies already counted as one and the 2-star still counts as one: the trait stays at 2 of 4. The merge gives you a free board space, and a different unit there adds to your team and can raise a trait. A 2-star is stronger but still one unit, and traits don't switch off after a merge."
+      "correctOptionId": "b",
+      "explanation": "A merge frees a board space only when two copies stood on the board. Here one copy came from the bench, so the board stays full, and the 2-star still counts once toward its traits. With a strong unit waiting, the next level one buy away and gold above {{maxInterestGold}}, leveling a round early lets it join now.",
+      "optionNotes": {
+        "a": "A strong unit waits, the next level is one buy away and you hold gold above {{maxInterestGold}}, so the level adds it now.",
+        "c": "Only one copy stood on the board, so the merge freed a bench space, not a board space; the board is still full."
+      }
     },
     {
       "id": "qs-emblem-for-a-trait",
@@ -545,23 +574,27 @@
         "items"
       ],
       "kind": "decision",
-      "question": "A trait on your board is at 3 of 4, and you hold the two components that make an emblem for that trait. What helps that trait most?",
+      "question": "A trait on your board is at 3 of 4, and your carry is one of the 3. You hold the two components that make an emblem for that trait, and no unit with that trait waits on your bench. What helps that trait most?",
       "options": [
         {
           "id": "a",
-          "text": "Make it and give it to a unit on your bench"
+          "text": "Make the emblem and give it to your carry"
         },
         {
           "id": "b",
-          "text": "Make it and give it to a board unit without the trait"
+          "text": "Make the emblem and give it to a board unit outside the trait"
         },
         {
           "id": "c",
-          "text": "Keep the two components, since components count toward traits"
+          "text": "Keep the components and add a unit with the trait from your bench"
         }
       ],
       "correctOptionId": "b",
-      "explanation": "An emblem gives the unit holding it an extra trait, and only units on the board count, so on a board unit without the trait it becomes the fourth and the next step switches on. On the bench it adds nothing, because bench units do nothing for your traits, and unbuilt components give no trait at all."
+      "explanation": "An emblem gives the unit holding it an extra trait, and only units on the board count, so on a board unit without the trait it becomes the fourth and the next step switches on. Your carry already has the trait, so the emblem would add nothing there, and with no unit of that trait on your bench the components can't help by waiting.",
+      "optionNotes": {
+        "a": "Your carry is already one of the 3, and a unit counts once per trait, so the emblem adds nothing there.",
+        "c": "No unit with that trait waits on your bench, so the emblem is the only way to reach 4 of 4 now."
+      }
     },
     {
       "id": "qs-last-board-space-trait-step",
@@ -573,23 +606,23 @@
       "options": [
         {
           "id": "a",
-          "text": "The second, because it moves two traits at once"
+          "text": "The first unit"
         },
         {
           "id": "b",
-          "text": "Neither, because only gold steps give a bonus"
+          "text": "The second unit"
         },
         {
           "id": "c",
-          "text": "Either, because each adds one to the trait list"
-        },
-        {
-          "id": "d",
-          "text": "The first, because it switches a new bonus on"
+          "text": "Either one helps the same"
         }
       ],
-      "correctOptionId": "d",
-      "explanation": "A trait's bonus switches on and grows only at its steps, so reaching 2 of 2 adds a bonus now, while 3 of 4 keeps the same bonus as 2 of 4. The second unit moves two traits closer, but neither reaches its next step yet."
+      "correctOptionId": "a",
+      "explanation": "A trait's bonus switches on and grows only at its steps, so reaching 2 of 2 adds a bonus now, while 3 of 4 keeps the same bonus as 2 of 4. The second unit moves two traits closer, but neither reaches its next step yet. If its traits had sat at 3 of 4, it would have switched on two steps and been the better pick.",
+      "optionNotes": {
+        "b": "Neither of its traits reaches 4 of 4, and 3 of 4 keeps the same bonus as 2 of 4.",
+        "c": "Only the first unit reaches a step (2 of 2), so only it adds a bonus now."
+      }
     },
     {
       "id": "qs-trait-after-moving-rows",
@@ -598,27 +631,27 @@
         "positioning"
       ],
       "kind": "decision",
-      "question": "You want to move a ranged unit from your front row to your back row, but it's one of the two units switching on a trait at 2 of 2. What do you do?",
+      "question": "Your front row already holds two tanks, and a ranged unit stands beside them. It's one of the two units switching on a trait at 2 of 2. What do you do with it?",
       "options": [
         {
           "id": "a",
-          "text": "Move it, since every board space counts for traits"
+          "text": "Keep it in front beside your tanks"
         },
         {
           "id": "b",
-          "text": "Keep it in front, since only front-row units count for traits"
+          "text": "Bench it and play another tank in front"
         },
         {
           "id": "c",
-          "text": "Move it, and expect the trait to switch back on next round"
-        },
-        {
-          "id": "d",
-          "text": "Move a different unit back instead, so the trait stays on"
+          "text": "Move it to the back row"
         }
       ],
-      "correctOptionId": "a",
-      "explanation": "For traits, only being on the board matters, so every space on your board counts the same and the trait stays on. Traits don't wait a round after a move, so there's no need to keep the ranged unit in front or move another unit in its place: put it where it's safe."
+      "correctOptionId": "c",
+      "explanation": "For traits, only being on the board matters, so every space on your board counts the same and the trait stays on after the move. With two tanks already in front, the ranged unit does its work safely from the back. Benching it would switch the trait off, because bench units don't count.",
+      "optionNotes": {
+        "a": "Two tanks already hold the front, so the ranged unit only takes hits there; any board space keeps the trait on.",
+        "b": "On the bench it stops counting, so the trait drops to 1 of 2 and switches off."
+      }
     },
     {
       "id": "qs-third-item-from-parts",
@@ -626,27 +659,27 @@
         "items"
       ],
       "kind": "mechanic",
-      "question": "Your carry holds two finished items and one component. You give it another component. What happens?",
+      "question": "Your carry holds two finished items and one component. You give it another component. What does it hold now?",
       "options": [
         {
           "id": "a",
-          "text": "The new component goes back to the bench, since the carry is full"
+          "text": "Two finished items and one component"
         },
         {
           "id": "b",
-          "text": "The two components join into its third finished item"
+          "text": "Three finished items, no components"
         },
         {
           "id": "c",
-          "text": "The new component replaces one of its finished items"
-        },
-        {
-          "id": "d",
-          "text": "The components stay apart, since components combine on the bench"
+          "text": "Its old items, with the new component left on the bench"
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Two components given to the same unit join into a finished item, and a unit can hold {{itemsPerUnit}} items, so the carry ends up with three. Nothing is replaced: the finished items it already holds stay where they are."
+      "explanation": "Two components given to the same unit join into a finished item, and a unit can hold {{itemsPerUnit}} items, so the carry ends up with three. A unit that already holds {{itemsPerUnit}} finished items can't take another, but this one had room, and nothing it held is replaced.",
+      "optionNotes": {
+        "a": "It already held one component, so the new one joins it into a finished item.",
+        "c": "It held two finished items and a component, which leaves room: the two components join into a third item."
+      }
     },
     {
       "id": "qs-special-item-board-size",
@@ -659,23 +692,28 @@
       "options": [
         {
           "id": "a",
-          "text": "Hold the item until you have a better unit for the space"
+          "text": "Swap the bench unit in for your weakest board unit"
         },
         {
           "id": "b",
-          "text": "Give it to a board unit and add the bench unit"
+          "text": "Hold the item until a stronger unit turns up"
         },
         {
           "id": "c",
-          "text": "Hold the item on the bench until you reach level 8"
+          "text": "Buy experience toward level 8 and add the unit then"
         },
         {
           "id": "d",
-          "text": "Swap the bench unit in for your weakest board unit"
+          "text": "Use the item now and add the bench unit"
         }
       ],
-      "correctOptionId": "b",
-      "explanation": "Your level sets how many units can fight, so level 7 means 7, and with the item on a board unit an 8th can join. The strong bench unit is the better unit for that space now, an item held on the bench does nothing, and a swap leaves you at 7 units when you could field 8."
+      "correctOptionId": "d",
+      "explanation": "Your level sets how many units can fight, so level 7 means 7, and with the item on a board unit an 8th can join now. The strong bench unit is a good unit for that space, an item held on the bench does nothing, a swap leaves you at 7 units when you could field 8, and a level costs gold the item saves you.",
+      "optionNotes": {
+        "a": "The item lets an 8th unit fight, so a swap leaves you at 7 when you could field 8.",
+        "b": "A strong unit already waits on your bench, and a held item does nothing in the meantime.",
+        "c": "The item gives the extra space now for free; waiting on a level spends gold and fights a unit short in the meantime."
+      }
     },
     {
       "id": "qs-parts-before-your-carry",
@@ -685,23 +723,27 @@
       ],
       "kind": "scenario",
       "group": "parts-same-unit",
-      "question": "It's 2-5. The stage 1 monsters and the first carousel have left two components on your bench, but you haven't found your carry yet. Your strongest unit is a 2-star front-line unit on your board, and your two components make an item it can use. What do you do with the components?",
+      "question": "It's 2-5. The stage 1 monsters have left two components on your bench, but you haven't found your carry yet. Your strongest unit is a 2-star front-line unit on your board, and your two components make a tank item. What do you do with the components?",
       "options": [
         {
           "id": "a",
-          "text": "Combine them now on your strongest unit"
-        },
-        {
-          "id": "b",
           "text": "Keep the components until you find your carry"
         },
         {
+          "id": "b",
+          "text": "Build the item now on your strongest back-row unit"
+        },
+        {
           "id": "c",
-          "text": "Give one component each to two different units"
+          "text": "Build the item now on your strongest front-line unit"
         }
       ],
-      "correctOptionId": "a",
-      "explanation": "Components on the bench do nothing, while a finished item on a unit that can use it helps in every fight from now on, and selling its holder later puts the item back on your bench for your carry. Split across two units, the components never join into a finished item at all."
+      "correctOptionId": "c",
+      "explanation": "Components on the bench do nothing, while a finished item on a unit that can use it helps in every fight from now on, and if a better tank turns up later, selling the holder puts the item back on your bench. Waiting for your carry gains nothing, since it wouldn't use a tank item. A tank item belongs on the front-line unit that takes the first hits, not on a back-row unit.",
+      "optionNotes": {
+        "a": "At 2-5 components on the bench help in no fights, and these make a tank item your carry wouldn't use anyway.",
+        "b": "The components make a tank item, which does most on a front-line unit that takes the hits."
+      }
     },
     {
       "id": "qs-tank-items-help-carry",
@@ -711,27 +753,27 @@
       ],
       "kind": "decision",
       "group": "items-dont-draw-hits",
-      "question": "Your ranged carry stands in the back row holding all {{itemsPerUnit}} of its damage items, and you've just finished an item that makes a unit much tougher. Where does it help your carry most?",
+      "question": "Your ranged carry stands in the back row holding all {{itemsPerUnit}} of its damage items. Your main tank in front of it already holds {{itemsPerUnit}} items, and a second front-line unit beside it holds none. You've just finished an item that makes a unit much tougher. Who should hold it?",
       "options": [
         {
           "id": "a",
-          "text": "On your main tank in front, so it lasts while your carry keeps hitting"
+          "text": "Your second front-line unit"
         },
         {
           "id": "b",
-          "text": "On the bench, until your carry has room for it"
+          "text": "Your main tank"
         },
         {
           "id": "c",
-          "text": "On a unit at the back, since enemies aim for whoever holds the most items"
-        },
-        {
-          "id": "d",
-          "text": "On any unit, since items raise the whole team's stats"
+          "text": "Keep it for a better tank later"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Units mostly attack the nearest enemy, so a tough main tank in front takes the first hits, and the longer it stands, the longer your carry works behind it. Your carry has no room left and isn't the unit taking those first hits, an item on the bench does nothing, enemies don't pick targets by items, and an item only helps the unit holding it."
+      "explanation": "A unit can hold {{itemsPerUnit}} items, so your main tank is full. Units mostly attack the nearest enemy, and a tougher second front-line unit keeps your front standing longer, so your carry keeps working behind it. An item held on the bench does nothing in the meantime.",
+      "optionNotes": {
+        "b": "Your main tank already holds {{itemsPerUnit}} items, the most a unit can hold.",
+        "c": "Your second front-line unit can use it now, and an item on the bench does nothing."
+      }
     },
     {
       "id": "qs-parts-on-two-units",
@@ -740,27 +782,32 @@
       ],
       "kind": "mistake",
       "group": "parts-same-unit",
-      "question": "A player puts one component on their carry and the other on their main tank, expecting the two to make a finished item. What's the problem?",
+      "question": "A player holds two components, and neither their carry nor their main tank holds any items. They give one component to each. What do they end up with?",
       "options": [
         {
           "id": "a",
-          "text": "They have to wait a round, since components combine at the next fight"
+          "text": "A finished item on their carry"
         },
         {
           "id": "b",
-          "text": "The components join only when they go on the same unit"
+          "text": "A finished item on their main tank"
         },
         {
           "id": "c",
-          "text": "They should keep the components on the bench, since components join there"
+          "text": "A finished item on each unit"
         },
         {
           "id": "d",
-          "text": "Their tank can't hold components, since only a carry combines items"
+          "text": "One component on each unit"
         }
       ],
-      "correctOptionId": "b",
-      "explanation": "You make a finished item by giving the two components to the same unit, where they join. Spread across two units, each component stays half an item and never combines."
+      "correctOptionId": "d",
+      "explanation": "You make a finished item by giving two components to the same unit, where they join. Spread across two empty units, each component stays half an item and never combines. Each unit would finish an item only if it already held a component.",
+      "optionNotes": {
+        "a": "The components were split, so the carry holds only one, and one component alone isn't an item.",
+        "b": "The components were split, so the tank holds only one, and one component alone isn't an item.",
+        "c": "Neither unit held a component before, so each now holds one component, not a finished item."
+      }
     },
     {
       "id": "qs-pricey-plan-rolled-low",
@@ -769,27 +816,27 @@
       ],
       "kind": "mistake",
       "group": "odds-by-level",
-      "question": "A player whose plan is built on 4-cost units rolls 40 gold at level 5 in stage 3 and finds almost none. What went wrong?",
+      "question": "A player whose plan is built on 4-cost units that nobody else plays rolls 40 gold at level 5 in stage 3 and finds almost none. What went wrong?",
       "options": [
         {
           "id": "a",
-          "text": "At level 5, the shop shows very few 4-cost units"
+          "text": "Shop odds for each cost depend on level"
         },
         {
           "id": "b",
-          "text": "Rerolls keep showing the units you already own"
+          "text": "Copies other players hold leave the pool"
         },
         {
           "id": "c",
-          "text": "Each reroll costs more gold than the one before it"
-        },
-        {
-          "id": "d",
-          "text": "4-cost units don't show up until the last carousel"
+          "text": "Each reroll costs {{rerollCost}} gold"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Your level sets the shop's odds, and 4-cost units show up more often only as you level up, which is why plans built on pricier units level first and roll later. Every reroll costs the same {{rerollCost}} gold, so the price wasn't the problem."
+      "explanation": "Your level sets the shop's odds, and 4-cost units show up more often only as you level up, which is why plans built on pricier units level first and roll later. Nobody else plays these units, so contest wasn't the problem, and the reroll price was the same as always.",
+      "optionNotes": {
+        "b": "True, but nobody else plays those units, so the copies were all in the pool.",
+        "c": "True, but 40 gold buys plenty of shops; the shop at level 5 rarely shows 4-cost units, whatever you spend."
+      }
     },
     {
       "id": "qs-pricey-plan-save-and-level",
@@ -799,27 +846,32 @@
       ],
       "kind": "scenario",
       "group": "healthy-save-midgame",
-      "question": "It's 3-1, you're on 78 health and level 5 with 28 gold. Your plan is built on 4-cost units, and you hold no pairs. How do you spend this stretch of the game?",
+      "question": "It's {{level6Round}}, you're on 78 health with no streak, level 5 and 54 gold. Your plan is built on 4-cost units, and you hold no pairs. What do you do this round?",
       "options": [
         {
           "id": "a",
-          "text": "Roll down now to start looking for your 4-cost units"
+          "text": "Buy experience to reach level 6 now"
         },
         {
           "id": "b",
-          "text": "Save your gold and keep leveling up"
+          "text": "Hold the gold and level in stage 4"
         },
         {
           "id": "c",
-          "text": "Stay at level 5 and roll a little every round"
+          "text": "Stay at 5 and roll the gold above {{maxInterestGold}}"
         },
         {
           "id": "d",
-          "text": "Roll for cheap 2-stars to win fights until then"
+          "text": "Roll down now to find upgrades"
         }
       ],
-      "correctOptionId": "b",
-      "explanation": "At level 5, 4-cost units show up rarely, so rolling now finds little, while saved gold earns interest. Leveling on pace, 6 around {{level6Round}} and 7 around {{level7Round}}, takes you to level 8, where they show up often enough for the big roll around {{level8Round}}. Rolling a little every round at 5 drains those savings on the worst odds for your plan, and at 78 health you don't need cheap 2-stars to stop losses yet."
+      "correctOptionId": "a",
+      "explanation": "Level 6 usually comes around {{level6Round}}, and a 4-cost plan needs its levels, since those units show up often only from level 8, with the big roll around {{level8Round}}. Leveling on pace can take you below {{maxInterestGold}}, and that's fine: tempo matters more than one round of interest. Holding until stage 4 leaves you a unit short, and rolling at 5 hunts units the shop rarely shows there.",
+      "optionNotes": {
+        "b": "Level 6 is due around {{level6Round}}, now; holding off leaves you a unit short through stage 3 and crowds the levels into stage 4.",
+        "c": "Slow rolling at 5 is how a 1-cost reroll board plays; at level 5, 4-cost units rarely show up.",
+        "d": "At 78 health there's no need to roll down, and at level 5, 4-cost units rarely show up."
+      }
     },
     {
       "id": "qs-staying-low-backfires",
@@ -859,23 +911,28 @@
       "options": [
         {
           "id": "a",
-          "text": "Save it for a few rounds to reach {{maxInterestGold}} for full interest"
+          "text": "Save toward {{maxInterestGold}} for full interest"
         },
         {
           "id": "b",
-          "text": "Buy experience, since it still raises your shop odds"
+          "text": "Roll the gold above {{maxInterestGold}}"
         },
         {
           "id": "c",
-          "text": "Roll for copies to upgrade your carry and team"
+          "text": "Buy experience for the next level"
         },
         {
           "id": "d",
-          "text": "Hold it for the last fight, then spend it all"
+          "text": "Roll it for upgrades now"
         }
       ],
-      "correctOptionId": "c",
-      "explanation": "Level {{maxLevel}} is the highest, so experience has nothing left to buy, and this late few rounds are left for interest to add up. Rolling for upgrades is where the gold goes now. Holding it for a last fight risks being knocked out first, and gold you hold when you're knocked out is wasted."
+      "correctOptionId": "d",
+      "explanation": "Level {{maxLevel}} is the highest, so experience has nothing left to buy, and this late few rounds are left for interest to add up. Rolling for upgrades is where the gold goes now. Saving toward {{maxInterestGold}} or rolling only what's above it fits the middle of the game, and gold you hold when you're knocked out is wasted.",
+      "optionNotes": {
+        "a": "In stage 6 few rounds are left for interest to add up, and gold you hold when you're knocked out is wasted.",
+        "b": "With 40 gold that rolls nothing, and this late the gold does more as upgrades now.",
+        "c": "Level {{maxLevel}} is the highest, so experience has nothing left to buy."
+      }
     },
     {
       "id": "qs-cheap-plan-leveled-high",
@@ -908,27 +965,27 @@
         "positioning"
       ],
       "kind": "decision",
-      "question": "Your two tanks stand in the front row on the left, and your carry stands in the back row on the right with nothing in front of it. What's the fix?",
+      "question": "Your two tanks stand together in the front row on the left, and neither lasts long alone. Your ranged carry stands alone in the back row on the right, with nothing in front of it. What's the fix?",
       "options": [
         {
           "id": "a",
-          "text": "Leave it, since the carry is already in the back row"
+          "text": "Move your carry behind your tanks"
         },
         {
           "id": "b",
-          "text": "Move your carry to the front row so it attacks first"
+          "text": "Move one tank across in front of your carry"
         },
         {
           "id": "c",
-          "text": "Move your tanks to the back row next to your carry"
-        },
-        {
-          "id": "d",
-          "text": "Move your carry so it stands behind your tanks"
+          "text": "Leave your carry where it is"
         }
       ],
-      "correctOptionId": "d",
-      "explanation": "Units mostly attack the nearest enemy, so with nothing in front of your carry, the enemies on that side reach it first. Behind your tanks it lets them take the first hits, while the back row on its own doesn't protect it."
+      "correctOptionId": "a",
+      "explanation": "Units mostly attack the nearest enemy, so with nothing in front of your carry, the enemies on that side reach it first. Moving one tank across can work when each tank holds up alone, but these two need each other, so move the carry behind them instead.",
+      "optionNotes": {
+        "b": "Neither tank lasts long alone, so splitting them leaves two weak spots instead of one strong front.",
+        "c": "With nothing in front of it, the enemies on the right reach your carry first; the back row alone doesn't protect it."
+      }
     },
     {
       "id": "qs-carry-dies-at-the-start",
@@ -938,23 +995,27 @@
       ],
       "kind": "mistake",
       "group": "items-dont-draw-hits",
-      "question": "Your carry holds your best items, but it keeps going down at the very start of each fight. What's the most likely cause?",
+      "question": "Your carry stands in the back row behind two tanks and holds your best items, but it keeps going down in the first seconds of each fight. Two of your opponents play units that jump straight to your back row. What's the most likely cause?",
       "options": [
         {
           "id": "a",
-          "text": "It stands in the front row, where it takes the first hits"
+          "text": "Enemy units jump onto it at the start"
         },
         {
           "id": "b",
-          "text": "It holds so many items that enemies target it first"
+          "text": "It stands where enemies reach it first"
         },
         {
           "id": "c",
-          "text": "Its traits aren't switched on, so it starts each fight weaker"
+          "text": "Its traits aren't switched on, so it's weaker"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Units mostly attack the nearest enemy, so a carry in the front row is the first unit they hit. Enemies don't seek out the unit with the most items, so move the carry to the back rows behind your tanks, which is free between fights."
+      "explanation": "Most units attack the nearest enemy, so behind two tanks your carry should be safe at the start. Units that jump straight to your back row skip the tanks, which is why it falls so fast. Scout where those jumpers land, and keep a tank next to your carry or move it away from them.",
+      "optionNotes": {
+        "b": "It stands behind two tanks, so enemies that walk reach the tanks first; only units that jump get to it that fast.",
+        "c": "Traits change how strong it is, not who reaches it; going down in the first seconds behind two tanks points to the jumpers."
+      }
     },
     {
       "id": "qs-aim-at-the-weak-side",
@@ -962,23 +1023,27 @@
         "positioning"
       ],
       "kind": "decision",
-      "question": "Your next opponent has stacked their tanks and strongest units on one side, leaving only two cheap 1-star units on the other. Where should your carry stand?",
+      "question": "In your next fight, the enemy's tanks and strongest units will face your left side, and only two cheap 1-star units will face your right side. Where should your ranged carry stand?",
       "options": [
         {
           "id": "a",
-          "text": "In the back row, on the side their strongest units will attack"
+          "text": "Back row, left side"
         },
         {
           "id": "b",
-          "text": "In the back row, on the side facing only the two cheap units"
+          "text": "Back row, right side"
         },
         {
           "id": "c",
-          "text": "In the front row, so it attacks first"
+          "text": "Front row, right side"
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Put your carry on the side their strongest units won't attack, so they have to get through the rest of your team first. Two cheap 1-star units won't reach it quickly. When you scout, remember their board is shown from their side, flipped compared with the fight."
+      "explanation": "Put your carry on the side their strongest units won't attack, so they have to get through the rest of your team first. Two cheap 1-star units won't reach it quickly. When you scout, remember their board is shown from their side, flipped compared with the fight, so work out which of your sides each group will face.",
+      "optionNotes": {
+        "a": "Their strongest units will face your left side, so a carry there is the first thing they reach.",
+        "c": "A ranged carry does its work from the back row; in front it takes hits from the first enemies to arrive."
+      }
     },
     {
       "id": "qs-tank-moved-to-the-back",
@@ -986,27 +1051,27 @@
         "positioning"
       ],
       "kind": "mistake",
-      "question": "A player moves their main tank to the back row so it survives longer. What goes wrong when the fight starts?",
+      "question": "A player swaps their main tank into the back row and their carry into the front row. When the fight starts, which of the two do enemies hit first?",
       "options": [
         {
           "id": "a",
-          "text": "Enemies reach the damage dealers first, because the front is left open"
+          "text": "Their carry"
         },
         {
           "id": "b",
-          "text": "The tank's traits switch off, because traits count only in the front rows"
+          "text": "Their main tank"
         },
         {
           "id": "c",
-          "text": "The tank stops attacking, because tanks can fight only from the front"
-        },
-        {
-          "id": "d",
-          "text": "Nothing changes, because enemies go for the toughest unit first"
+          "text": "The one holding more items"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Units mostly attack the nearest enemy, so with the tank moved back, your damage dealers become the nearest targets and take the first hits. Enemies don't seek out the toughest unit: the tank protects your team by standing in front, where it takes those hits."
+      "explanation": "Units mostly attack the nearest enemy, so with the swap, the carry in front becomes the nearest target and takes the first hits. Enemies don't seek out the toughest unit or the one with the most items: the tank protects your team by standing in front, where it takes those hits.",
+      "optionNotes": {
+        "b": "Units mostly attack the nearest enemy, and the tank now stands behind the carry.",
+        "c": "Enemies don't pick targets by items; they mostly attack the nearest enemy."
+      }
     },
     {
       "id": "qs-switching-plans-every-round",
@@ -1014,27 +1079,27 @@
         "first-game-plan"
       ],
       "kind": "mistake",
-      "question": "In one game a player switches to a new team plan at 2-3, 3-1, 3-5 and 4-2, each time a strong unit shows up in the shop. What's the problem?",
+      "question": "In one game a player switches to a new team plan at 2-3, 3-1, 3-5 and 4-2. Each time, a strong unit nobody else plays shows up and fits the items they hold. What's the problem?",
       "options": [
         {
           "id": "a",
-          "text": "They switch too rarely, since plans should change every round"
+          "text": "Contested units are hard to collect"
         },
         {
           "id": "b",
-          "text": "They switch on the wrong rounds, since only carousel units are free"
+          "text": "A plan needs rounds to come together"
         },
         {
           "id": "c",
-          "text": "They switch without copying the strongest board in the lobby"
-        },
-        {
-          "id": "d",
-          "text": "They never stay with one plan long enough to build it"
+          "text": "A new plan should fit your items"
         }
       ],
-      "correctOptionId": "d",
-      "explanation": "Changing plans every time something new shows up leaves you with no real plan, because the pairs, traits and items you collected for one plan never come together. Stick with one plan unless the game clearly offers something better."
+      "correctOptionId": "b",
+      "explanation": "Changing plans every time something new shows up leaves you with no real plan, because the pairs and traits you collected for one plan never come together. Contest and items are the usual reasons a switch goes wrong, but here the units are open and the items fit. Stick with one plan unless the game clearly offers something better.",
+      "optionNotes": {
+        "a": "True, but nobody else plays the units they switch to, so contest isn't the problem.",
+        "c": "True, but each new plan fits the items they hold, so items aren't the problem."
+      }
     },
     {
       "id": "qs-rivals-want-your-units",
@@ -1043,23 +1108,27 @@
         "shop-and-upgrades"
       ],
       "kind": "decision",
-      "question": "At 3-2 you look at the other boards and see three players collecting the same units your plan needs. What's worth doing?",
+      "question": "At 3-2 your plan needs 3-stars of cheap units, and three other players are collecting the same units. You hold no more copies than any of them. What's worth doing?",
       "options": [
         {
           "id": "a",
-          "text": "Buy every copy you see, since more players means more copies"
+          "text": "Roll now to grab copies before they do"
         },
         {
           "id": "b",
-          "text": "Consider another plan, since you'll find fewer of those copies"
+          "text": "Keep to your plan and roll at your usual time"
         },
         {
           "id": "c",
-          "text": "Ignore it, since other boards don't change what your shop offers"
+          "text": "Move to another plan that shares your units"
         }
       ],
-      "correctOptionId": "b",
-      "explanation": "All players buy from one shared pool with a fixed number of copies, so units several players want are contested and run out fast. Other boards do affect you: every copy they hold is one your shop can't offer."
+      "correctOptionId": "c",
+      "explanation": "All players buy from one shared pool with a fixed number of copies, so units several players want run out fast, and a 3-star needs many copies. With three rivals and no lead in copies, move early to a plan that shares your units. Racing pays only with clearly more copies than the others, and rolling at your usual time works when nobody, or only one player, wants them.",
+      "optionNotes": {
+        "a": "Racing pays only when you hold clearly more copies than the others; with three rivals and no lead, the copies run out first.",
+        "b": "Staying the course works when one rival or none wants your units; three players collecting them leave too few copies for 3-stars."
+      }
     },
     {
       "id": "qs-why-spend-from-stage-5",
@@ -1069,27 +1138,32 @@
         "how-you-win"
       ],
       "kind": "scenario",
-      "question": "It's 5-1 and you're level 8 on 40 health with 62 gold, your big roll in stage 4 done. Your carry and main tank are still 1-star. What do you do with the gold?",
+      "question": "It's 5-1 and you're level 8 on 40 health with 62 gold, your big roll in stage 4 done. Your 4-cost carry and main tank are still 1-star, and you lost your last two fights. What do you do with the gold?",
       "options": [
         {
           "id": "a",
-          "text": "Roll it to upgrade your carry and main tank"
+          "text": "Roll it now for upgrades"
         },
         {
           "id": "b",
-          "text": "Keep {{maxInterestGold}} so the interest keeps paying"
+          "text": "Keep {{maxInterestGold}} for interest"
         },
         {
           "id": "c",
-          "text": "Roll only the gold above {{maxInterestGold}} each round"
+          "text": "Roll the gold above {{maxInterestGold}}"
         },
         {
           "id": "d",
-          "text": "Save it all to buy level 9, then roll there"
+          "text": "Save it to buy level 9"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "From stage 5 few rounds are left for interest to add up, and each loss costs {{damageStage5}} plus {{playerDamagePerUnit}} for each enemy unit left, so gold does more as upgrades now. Holding {{maxInterestGold}} pays interest you may not live to spend, and rolling only the spare finds copies too slowly while your carry and tank are 1-star. Level 9 would take most of the gold while those two stay weak."
+      "explanation": "From stage 5 few rounds are left for interest to add up, and each loss costs {{damageStage5}} plus {{playerDamagePerUnit}} for each enemy unit left, so gold does more as upgrades now. Holding {{maxInterestGold}} pays interest you may not live to spend, rolling only the spare is for a board that already wins, and level 9 would take most of the gold while your carry and tank stay weak.",
+      "optionNotes": {
+        "b": "In stage 5 few rounds are left for interest to add up, and each loss costs {{damageStage5}} plus {{playerDamagePerUnit}} for each enemy unit left.",
+        "c": "Rolling only the spare suits a board that already wins; you've lost two in a row with a 1-star carry and tank, so it finds copies too slowly.",
+        "d": "Level 9 suits 5-cost boards or extra trait pieces that are ready; here it takes most of the gold while your 4-cost carry and tank stay 1-star."
+      }
     },
     {
       "id": "qs-healthy-midgame-pairs",
@@ -1100,27 +1174,32 @@
       ],
       "kind": "scenario",
       "group": "healthy-save-midgame",
-      "question": "It's 3-3 and you're level 6 on 74 health with 41 gold, on a board that levels up to 8 for its big roll. One of your units has a second copy on the bench, and level 7 usually comes around {{level7Round}}. What do you do with your gold?",
+      "question": "It's 3-3 and you're level 6 on 74 health with 41 gold, on a board that levels up to 8 for its big roll. One of your units has a second copy on the bench, no strong unit waits, and level 7 usually comes around {{level7Round}}. What do you do with your gold?",
       "options": [
         {
           "id": "a",
-          "text": "Roll down now for that pair, since a 2-star is worth the gold"
+          "text": "Roll down now for the pair"
         },
         {
           "id": "b",
-          "text": "Buy experience with all of it to reach level 7 now"
+          "text": "Buy experience to reach level 7 now"
         },
         {
           "id": "c",
-          "text": "Hold the gold, and buy level 7 in a round or two"
+          "text": "Hold the gold and stay at 6 until stage 4"
         },
         {
           "id": "d",
-          "text": "Roll a few times each round until the copy shows up"
+          "text": "Hold, and level to 7 around {{level7Round}}"
         }
       ],
-      "correctOptionId": "c",
-      "explanation": "With high health on a board that levels up, stage 3 is for building toward {{maxInterestGold}} gold while you level on pace, so the level 8 roll has gold behind it. Rolling down for one pair spends those savings on a small upgrade, a few rolls every round drains them more slowly but as surely, and buying experience with all of it reaches 7 early and leaves you far from {{maxInterestGold}}. The free shop each round can still bring the copy."
+      "correctOptionId": "d",
+      "explanation": "With high health on a board that levels up, stage 3 is for building toward {{maxInterestGold}} gold while you level on pace, so the level 8 roll has gold behind it. Rolling down for one pair spends those savings on a small upgrade, buying experience now reaches 7 early with no strong unit to add, and staying at 6 into stage 4 leaves you a unit short. The free shop each round can still bring the copy.",
+      "optionNotes": {
+        "a": "At 74 health one pair isn't worth the savings the level 8 roll needs.",
+        "b": "Level 7 comes around {{level7Round}} and no strong unit waits, so leveling now spends gold early and leaves you far from {{maxInterestGold}}.",
+        "c": "Saving is right, but level 7 is due around {{level7Round}}; staying at 6 longer leaves you a unit short as losses start to cost more."
+      }
     }
   ]
 }

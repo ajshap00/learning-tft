@@ -166,6 +166,7 @@ export function getQuizKit(): QuizKit | null {
     boards: getRecommendedBoards(setNumber)?.boards ?? [],
     advanced: advancedExtras(setNumber, lookup),
     lessons: quizLessons(),
+    roleRules: lookup.roleRules(),
   });
 }
 

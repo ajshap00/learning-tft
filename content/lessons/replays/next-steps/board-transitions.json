@@ -96,6 +96,10 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Cost alone misses the trait, and losing a trait's bonus can weaken every unit that shares it more than the new unit adds.",
+            "c": "Even a 2-star can leave the board weaker if the swap switches off a trait the other units count on."
+          },
           "explanation": "A new unit can be stronger while the whole board gets weaker. A trait that switches off takes its bonus from every unit sharing it. Wait until you hold the unit that keeps it on."
         },
         {
@@ -115,26 +119,34 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Early on, a 1-star pricey unit often loses to a cheap 2-star, so a board of them is usually weaker in stage 2.",
+            "c": "Final-board units at 1 star, without their traits on, usually lose stage 2 fights to cheap 2-stars that have them."
+          },
           "explanation": "In stage 2, you play the strongest board the shop gives you. Cheap 2-star units with a trait or two switched on are usually that board."
         },
         {
-          "question": "It's stage 3 and you've collected three units for your planned board. How do you add them?",
+          "question": "Two units for your planned board sit on your bench. Swapping in one keeps your traits on, but swapping in both would switch one off. What do you do?",
           "options": [
             {
               "id": "a",
-              "text": "One or two at a time, replacing your weakest units"
+              "text": "Swap in one now, and the other once the trait can stay on"
             },
             {
               "id": "b",
-              "text": "Together in one round, replacing your stage 2 units"
+              "text": "Swap in both now, since they're the units you'll end with"
             },
             {
               "id": "c",
-              "text": "Hold them on the bench until stage 4 begins"
+              "text": "Keep both on the bench and swap them in together later"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Swapping one or two units at a time keeps your board strong while it changes. So you don't lose fights in the middle of a rebuild."
+          "optionNotes": {
+            "b": "Your trait would switch off, so the board loses that bonus now even though both units are ones you'll keep.",
+            "c": "A stronger unit on the bench adds nothing to fights, so holding both back leaves your board weaker than it could be this round."
+          },
+          "explanation": "Swapping one or two units at a time keeps your board strong while it changes. Swap in the one that keeps your traits on now, and add the other once you hold a unit that keeps that trait on."
         }
       ],
       "figures": {
@@ -221,23 +233,27 @@
       ],
       "checks": [
         {
-          "question": "It's 5-1 and your health is medium. You hold well over {{maxInterestGold}} gold, and two units on your board have pairs on the bench. What do you do with the gold?",
+          "question": "It's 5-1, your health is high and your board wins most fights. You hold well over {{maxInterestGold}} gold. What do you do with it?",
           "options": [
             {
               "id": "a",
-              "text": "Spend it on upgrades until the board can win"
+              "text": "Level or roll, whichever makes the board stronger now"
             },
             {
               "id": "b",
-              "text": "Hold it, because interest keeps adding up"
+              "text": "Hold it, since your board already wins and interest adds up"
             },
             {
               "id": "c",
-              "text": "Keep {{maxInterestGold}} and spend only what's above it"
+              "text": "Roll it all for 3-star upgrades of your 4-cost units"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "By stage 5, there are few rounds left for interest to pay you back, so gold is worth what it buys. Turn it into upgrades that win fights, or a level if that adds more. Holding, or keeping {{maxInterestGold}} back, protects income you'll barely use while medium health pays for the losses."
+          "optionNotes": {
+            "b": "Stage 5 leaves few rounds for interest to pay you back, so gold sitting idle does less than a stronger board would.",
+            "c": "A 3-star 4-cost unit needs {{copiesForThreeStar}} copies from a small pool, so rolling everything for it usually comes up short."
+          },
+          "explanation": "By stage 5, there are few rounds left for interest to pay you back, so gold is worth what it buys, even when you're winning. Choose the level or the rolls by which one makes the board stronger now. Rolling everything for 3-star 4-cost units usually comes up short, because each one needs {{copiesForThreeStar}} copies."
         },
         {
           "question": "Your final board's expensive units arrive in stage 4. What happens to the early units that were holding your items?",
@@ -248,7 +264,7 @@
             },
             {
               "id": "b",
-              "text": "They stay on the board, because items can't move"
+              "text": "They stay on the board next to the new units, keeping their items"
             },
             {
               "id": "c",
@@ -256,6 +272,10 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Each early unit takes a space your stronger units need, and its items do more on your final carry and tank.",
+            "c": "Items on a benched unit do nothing in fights, so your new carry and tank fight without them."
+          },
           "explanation": "The expensive units that finish your board take the places of the early units. The items those early units held go to your final carry and tank."
         },
         {
@@ -275,6 +295,10 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "That edge belongs to the early game, and here the 4-cost is already clearly stronger than your 2-star.",
+            "c": "A 4-cost unit on the bench adds nothing to fights, and its 2-star may take many rounds to find."
+          },
           "explanation": "You keep a 2-star only until the new unit is clearly stronger. Once it is, and no trait switches off, make the swap."
         }
       ],
@@ -379,26 +403,34 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Selling the holder before the carry is on the board leaves this round's fight without those items.",
+            "c": "Your carry may never reach 3 stars, and its items do more on it than on the holder as soon as it fights."
+          },
           "explanation": "Until the new carry is on the board, the holder's items keep winning you fights. Move them only once the carry is ready to use them."
         },
         {
-          "question": "Your new carry is now on the board. How do you get the holder's items onto it?",
+          "question": "Your new carry is now on the board, and the old holder still has the items you built for your carry. What do you do with them?",
           "options": [
             {
               "id": "a",
-              "text": "Sell the holder, then give its items to the carry"
+              "text": "Sell the holder and give its items to the new carry"
             },
             {
               "id": "b",
-              "text": "Wait, because items move to the strongest unit by themselves"
+              "text": "Leave them on the holder, since it still wins fights"
             },
             {
               "id": "c",
-              "text": "Buy another copy of the holder to pass them along"
+              "text": "Sell the holder and give its items to your main tank"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Selling the old holder puts its items back on your bench. From there, you give them to the new carry."
+          "optionNotes": {
+            "b": "Your new carry is the unit the board is built around, so the items do more on it than on a unit you'll replace.",
+            "c": "These items were built for your carry, and a tank's job is soaking damage, so they'd do little there."
+          },
+          "explanation": "Once the new carry is on the board, sell the old holder and give its items to the new carry. They were built for the carry, so they do the most on the unit that finishes your board."
         },
         {
           "question": "It's 3-5. Your final board needs four more units that you haven't found yet. You could sell your current board for gold to roll for them. What do you do?",
@@ -417,6 +449,10 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Selling the board leaves you nothing to fight with, so you lose health every round until the new units turn up.",
+            "c": "Half a board still loses fights, so you pay health before any of the new units has arrived."
+          },
           "explanation": "A half-built board loses fights, and every loss costs health. Keeping your board fighting while you collect the new units on the bench avoids that. Selling half still weakens the board before anything better arrives."
         }
       ],

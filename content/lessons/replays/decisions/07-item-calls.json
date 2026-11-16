@@ -88,11 +88,15 @@
             },
             {
               "id": "c",
-              "text": "Build around your strongest unit instead of the item"
+              "text": "Ignore it and stick to the board you planned before the game"
             }
           ],
           "correctOptionId": "b",
-          "explanation": "Early in the game, a finished item that suits one kind of carry is a signal. Following it is often the easiest plan, because the item is already working."
+          "explanation": "Early in the game, a finished item that suits one kind of carry is a signal. Following it is often the easiest plan, because the item is already working.",
+          "optionNotes": {
+            "a": "Waiting for stage 4 wastes the moment it helps most: early, your plan is still open, and following an item that already works is often easiest.",
+            "c": "A plan made before the game can't see your shops, and early on, an item that already works is often the easiest plan to follow."
+          }
         },
         {
           "question": "It's 4-5. You gave your main tank its second item last stage, and now your front line holds to the end, but the enemy outlasts your carry. You can build another tank item or your carry's third damage item. Which?",
@@ -111,7 +115,11 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Once the front line holds, the side giving way is your damage, so the carry's item wins more fights now. Another tank item fixes a problem you've already fixed. Components on the bench win nothing meanwhile."
+          "explanation": "Once the front line holds, the side giving way is your damage, so the carry's item wins more fights now. Another tank item fixes a problem you've already fixed. Components on the bench win nothing meanwhile.",
+          "optionNotes": {
+            "b": "Tank items fixed the front line, and it now holds to the end, so another one adds to a side already doing its job.",
+            "c": "Holding components wins nothing at 4-5, and the side losing fights right now is your carry's damage."
+          }
         },
         {
           "question": "It's 3-2. Your Magic Caster carry holds one of its recommended items, and the others need components you don't have. You can build an ability power item that isn't on its list. What do you do?",
@@ -130,7 +138,11 @@
             }
           ],
           "correctOptionId": "c",
-          "explanation": "Recommended items are a unit's best fits, not its only ones. An ability power item suits a Magic Caster's damage type, so it wins fights now. Holding wins nothing, and an Attack unit gets little from ability power."
+          "explanation": "Recommended items are a unit's best fits, not its only ones. An ability power item suits a Magic Caster's damage type, so it wins fights now. Holding wins nothing, and an Attack unit gets little from ability power.",
+          "optionNotes": {
+            "a": "Waiting can pay when a key item is one component away, but here the recommended ones need components you don't have, so the carry fights short meanwhile.",
+            "b": "An Attack unit gets little from ability power, so the item would sit on a holder whose damage type can't use it well."
+          }
         }
       ]
     },
@@ -226,7 +238,11 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "Waiting pays only with high health and the key item close. With health falling, an item in the next fight is worth more than a better one later. Holding to stage 4 means more losses with nothing to show for it."
+          "explanation": "Waiting pays only with high health and the key item close. With health falling, an item in the next fight is worth more than a better one later. Holding to stage 4 means more losses with nothing to show for it.",
+          "optionNotes": {
+            "a": "Waiting fits with high health, but yours is medium and falling, so each fight without the item costs health you can't spare.",
+            "c": "Holding until stage 4 means more losses at medium health, and stage 4 losses cost more than stage 3 ones."
+          }
         },
         {
           "question": "It's stage 3, and your carry is one component from its key item. You're offered a choice: that component, or a finished item that suits a different kind of carry. Which do you take?",
@@ -245,7 +261,11 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "A finished item is only as good as its holder, and this one suits nobody you're building around. The component becomes your carry's key item at once. Switching carries for one item in stage 3 throws away the plan you've built."
+          "explanation": "A finished item is only as good as its holder, and this one suits nobody you're building around. The component becomes your carry's key item at once. Switching carries for one item in stage 3 throws away the plan you've built.",
+          "optionNotes": {
+            "b": "A whole item is worth more only on a unit that can use it, and this one suits nobody you're building around.",
+            "c": "That could work on a board with no direction yet, but you're one component from your carry's key item, so switching wastes the plan you've built."
+          }
         },
         {
           "question": "Your components make a specific item, but no unit on your board can use it well. What fits?",
@@ -264,7 +284,11 @@
             }
           ],
           "correctOptionId": "c",
-          "explanation": "A finished item can't be split, and it's only as good as its holder. If no one on your board fits, hold the components or build a flexible item."
+          "explanation": "A finished item can't be split, and it's only as good as its holder. If no one on your board fits, hold the components or build a flexible item.",
+          "optionNotes": {
+            "a": "A finished item can't be split, so if that carry doesn't show, both components stay locked in an item nobody uses well.",
+            "b": "A specific item does little on a unit whose job its stats don't suit, and sturdiness alone doesn't make it fit."
+          }
         }
       ]
     },
@@ -348,7 +372,7 @@
             },
             {
               "id": "b",
-              "text": "Hold the components, since the perfect item wins more fights"
+              "text": "Build the strongest-looking item, even for a unit that can't use it"
             },
             {
               "id": "c",
@@ -356,7 +380,11 @@
             }
           ],
           "correctOptionId": "c",
-          "explanation": "Components on the bench help in no fights. At low health, an item in the next fight beats a better one later."
+          "explanation": "Components on the bench help in no fights. At low health, an item in the next fight beats a better one later.",
+          "optionNotes": {
+            "a": "Waiting for the perfect item fits at high health, but at low health one more loss could be the one that knocks you out.",
+            "b": "An item on a unit that can't use it does little, and at low health you need the item that helps your board win now."
+          }
         },
         {
           "question": "A new attack item could go on your attack carry or on a Magic Caster beside it. Who gets it?",
@@ -375,7 +403,11 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "An item is only as good as the unit holding it. Attack items belong on a unit that deals attack damage."
+          "explanation": "An item is only as good as the unit holding it. Attack items belong on a unit that deals attack damage.",
+          "optionNotes": {
+            "b": "A Magic Caster gets little from an attack item, since most of its damage comes from its ability rather than its attacks.",
+            "c": "Fit matters more than star level here: an attack item does most on the unit that deals attack damage, 2-star or not."
+          }
         },
         {
           "question": "It's 5-4 and your board is mostly built. You've just made an emblem, but your board has only one unit of its trait, and adding one more switches nothing on. What do you do with it?",
@@ -394,7 +426,11 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "Late in the game an emblem is worth a slot only if it switches a trait up a step, and this one doesn't. Early on it could point you at a trait, but tearing up a built board costs fights. On your carry it takes a slot from a real item."
+          "explanation": "Late in the game an emblem is worth a slot only if it switches a trait up a step, and this one doesn't. Early on it could point you at a trait, but tearing up a built board costs fights. On your carry it takes a slot from a real item.",
+          "optionNotes": {
+            "a": "Early on an emblem can point you at a trait, but at 5-4 a mostly built board loses fights while you chase new units.",
+            "c": "An emblem earns a slot by lifting a trait a step, and this one switches nothing on, so on your carry it pushes out a real item."
+          }
         }
       ]
     }

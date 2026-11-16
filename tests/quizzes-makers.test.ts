@@ -60,7 +60,7 @@ describe("quiz kit", () => {
   it("every generated question kind can be made from the current set", () => {
     const kinds = availableKinds(kit);
     for (const kind of Object.keys(MAKERS)) expect(kinds, kind).toContain(kind);
-    expect(Object.keys(MAKERS)).toHaveLength(18);
+    expect(Object.keys(MAKERS)).toHaveLength(20);
   });
 });
 
@@ -98,49 +98,66 @@ describe("who-holds-it", () => {
     for (const item of items) expect(item.category ?? "finished", item.name).toBe("finished");
   });
 
+  const holds = many((s) => makeWhoHoldsIt(kit, seededRng(s)), 120);
+  const placed = holds.filter((q) => q.correctOptionId !== "bench");
+  const benched = holds.filter((q) => q.correctOptionId === "bench");
+  const unitsOf = (q: QuizQuestion) => {
+    if (q.picture?.type !== "holder") throw new Error("holder picture expected");
+    return { item: q.picture.item, front: q.picture.board.find((p) => p.row === 0)!.unit, back: q.picture.board.find((p) => p.row === 3)!.unit };
+  };
+
   it("defensive items go to the melee front unit, offensive ones to the ranged back unit", () => {
-    const qs = many((s) => makeWhoHoldsIt(kit, seededRng(s)));
-    expect(qs.length).toBe(40);
-    for (const q of qs) {
+    expect(holds.length).toBe(120);
+    for (const q of placed) {
       wellFormed(q);
-      if (q.picture?.type !== "holder") throw new Error("holder picture expected");
-      const front = q.picture.board.find((p) => p.row === 0)!;
-      const back = q.picture.board.find((p) => p.row === 3)!;
-      expect(front.unit.ranged).toBe(false);
-      expect(back.unit.ranged).toBe(true);
-      expect(q.correctOptionId).toBe(q.picture.item.statKind === "defensive" ? "front" : "back");
+      const { item, front, back } = unitsOf(q);
+      expect(front.ranged).toBe(false);
+      expect(back.ranged).toBe(true);
+      expect(q.correctOptionId).toBe(item.statKind === "defensive" ? "front" : "back");
     }
   });
 
+  it("holding is sometimes the answer: a component the carry's most important item needs, healthy and winning, and neither unit uses the item", () => {
+    // Lesson "Build items now or later?": hold a component your carry's most important item needs when you're healthy and winning.
+    expect(benched.length).toBeGreaterThan(holds.length * 0.15);
+    expect(benched.length).toBeLessThan(holds.length * 0.5);
+    for (const q of benched) {
+      wellFormed(q);
+      const { item, front, back } = unitsOf(q);
+      expect(q.prompt, q.key).toMatch(/^Your health is high and you've won/);
+      expect(q.prompt, q.key).toMatch(/last piece of your carry's most important item/);
+      expect(item.statKind, q.key).toBe("offensive");
+      for (const u of [front, back]) expect(holderFit(item, u), `${q.key} ${u.name}`).toBe("poor");
+      expect(q.key).toMatch(/:bench$/);
+    }
+    // Healthy and winning opens placed questions too, so the phrase never marks the bench answer.
+    expect(placed.some((q) => q.prompt.startsWith("Your health is high and you've won"))).toBe(true);
+    // Every option shows the unit's role, so the fit can be read from the question.
+    for (const q of holds) for (const o of q.options.filter((x) => x.unit)) expect(o.detail, q.key).toMatch(/^(Attack|Magic|Hybrid) \w+ · (melee|ranged)$/);
+  });
+
   it("uses a tank in front and a back unit whose damage type suits an offensive item, so one answer is clear", () => {
-    const qs = many((s) => makeWhoHoldsIt(kit, seededRng(s)), 80);
-    for (const q of qs) {
-      if (q.picture?.type !== "holder") throw new Error("holder picture expected");
-      const front = q.picture.board.find((p) => p.row === 0)!.unit;
-      const back = q.picture.board.find((p) => p.row === 3)!.unit;
+    for (const q of placed) {
+      const { item, front, back } = unitsOf(q);
       expect(front.role?.job, q.key).toBe("tank");
       expect(["marksman", "caster"], q.key).toContain(back.role?.job);
-      if (q.picture.item.statKind === "offensive") expect(damageFit(q.picture.item, back), q.key).toBe("fits");
+      if (item.statKind === "offensive") expect(damageFit(item, back), q.key).toBe("fits");
     }
   });
 
   it("the unit it goes on uses its stats, and the other is a poor holder, never a good one shown as wrong", () => {
-    const qs = many((s) => makeWhoHoldsIt(kit, seededRng(s)), 80);
-    for (const q of qs) {
-      if (q.picture?.type !== "holder") throw new Error("holder picture expected");
-      const front = q.picture.board.find((p) => p.row === 0)!.unit;
-      const back = q.picture.board.find((p) => p.row === 3)!.unit;
+    for (const q of placed) {
+      const { item, front, back } = unitsOf(q);
       const [right, other] = q.correctOptionId === "front" ? [front, back] : [back, front];
-      expect(holderFit(q.picture.item, right), `${q.key} ${right.name}`).toBe("good");
-      expect(holderFit(q.picture.item, other), `${q.key} ${other.name}`).toBe("poor");
+      expect(holderFit(item, right), `${q.key} ${right.name}`).toBe("good");
+      expect(holderFit(item, other), `${q.key} ${other.name}`).toBe("poor");
     }
   });
 
   it("the right unit fits by the plain rule the lessons teach, not only by a usual-items list", () => {
-    for (const q of many((s) => makeWhoHoldsIt(kit, seededRng(s)), 80)) {
-      if (q.picture?.type !== "holder") throw new Error("holder picture expected");
-      const right = q.picture.board.find((p) => p.row === (q.correctOptionId === "front" ? 0 : 3))!.unit;
-      expect(statFit(q.picture.item, right), `${q.key} ${right.name}`).toBe("good");
+    for (const q of placed) {
+      const { item, front, back } = unitsOf(q);
+      expect(statFit(item, q.correctOptionId === "front" ? front : back), q.key).toBe("good");
     }
   });
 
@@ -157,10 +174,13 @@ describe("who-holds-it", () => {
   });
 
   it("explains from what the holder needs for its job, never from popularity or leftover components", () => {
-    const qs = [...many((s) => makeWhoHoldsIt(kit, seededRng(s)), 80), ...many((s) => makeCarryItem(kit, seededRng(s)), 80)];
+    const qs = [...placed, ...benched, ...many((s) => makeCarryItem(kit, seededRng(s)), 80)];
     for (const q of qs) {
-      expect(q.explanation, q.key).toMatch(/ is an? (Attack|Magic|Hybrid) \w+: .*needs /);
-      expect(q.explanation, q.key).toMatch(/ gives \S.* so /);
+      if (q.correctOptionId === "bench") expect(q.explanation, q.key).toMatch(/ is an? (Attack|Magic|Hybrid) \w+ and needs /);
+      else {
+        expect(q.explanation, q.key).toMatch(/ is an? (Attack|Magic|Hybrid) \w+: .*needs /);
+        expect(q.explanation, q.key).toMatch(/ gives \S.* so /);
+      }
       for (const text of [q.explanation, q.takeaway, ...Object.values(q.optionNotes ?? {})]) expect(text, q.key).not.toMatch(/usual|popular|most units|left over|leftover/i);
     }
   });
@@ -220,8 +240,8 @@ describe("spend-or-save", () => {
     for (const q of qs) {
       wellFormed(q);
       expect(q.subject).toBe("game-decisions");
-      // The situation in words, no stat tiles, a note on each other move.
-      expect(q.picture).toBeUndefined();
+      // The facts as tiles (the advanced scenarios' facts row), the board type and timing in one sentence, a note on each other move.
+      expect(q.picture?.type, q.key).toBe("facts");
       expect(q.prompt).toMatch(/no augment round next\./);
       expect(Object.keys(q.optionNotes ?? {}).sort()).toEqual(q.options.map((o) => o.id).filter((id) => id !== q.correctOptionId).sort());
       expect(q.options.map((o) => o.text).sort()).toEqual(["Hold", "Level and roll", "Level up", "Roll"]);

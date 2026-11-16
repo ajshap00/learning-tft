@@ -100,7 +100,11 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "By the third augment round your board is mostly built, so a card that asks for a new board rarely pays for the rounds and health the switch costs."
+          "explanation": "By the third augment round your board is mostly built, so a card that asks for a new board rarely pays for the rounds and health the switch costs.",
+          "optionNotes": {
+            "a": "A new trait can add power early, but at the third augment round your board is mostly built and the switch costs rounds and health.",
+            "c": "The strongest-sounding card helps only if it fits this board, and a card that asks for a new board this late rarely does."
+          }
         },
         {
           "question": "The same card was your best pick last game and a poor one this game. How can that be?",
@@ -111,7 +115,7 @@
             },
             {
               "id": "b",
-              "text": "Its strength depends on how many players take it"
+              "text": "It's a strong card, so this game was bad luck"
             },
             {
               "id": "c",
@@ -119,7 +123,11 @@
             }
           ],
           "correctOptionId": "c",
-          "explanation": "An augment has no fixed value. Read each card and ask what it does for this board at this moment, rather than how strong it sounds."
+          "explanation": "An augment has no fixed value. Read each card and ask what it does for this board at this moment, rather than how strong it sounds.",
+          "optionNotes": {
+            "a": "Even played perfectly, a card that fit last game's board can do little for this one, since its value comes from the board around it.",
+            "b": "Luck can matter, but the bigger reason is that this game's board, health and round gave the same card less to work with."
+          }
         },
         {
           "question": "Your health is low at an augment round. Which kind of card is usually the weakest pick for you?",
@@ -138,7 +146,11 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "An economy card at low health is the common case of a card that's strong, but not for you: it pays later, and you need fights won now."
+          "explanation": "An economy card at low health is the common case of a card that's strong, but not for you: it pays later, and you need fights won now.",
+          "optionNotes": {
+            "b": "A combat card that suits your carry adds power to the fights you need to win now, which is what low health calls for.",
+            "c": "Filling your board's gap helps you win now, so at low health it's one of the better picks, not the weakest."
+          }
         }
       ]
     },
@@ -240,7 +252,11 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Ask what your board is missing, using the damage and tank checklists, and prefer the card that fills that gap."
+          "explanation": "Ask what your board is missing, using the damage and tank checklists, and prefer the card that fills that gap.",
+          "optionNotes": {
+            "b": "A general boost helps a little everywhere, but against boards that heal a lot, missing anti-heal can lose fights a boost can't win back.",
+            "c": "Both add power, but a card that fills a real gap fixes the fights you're losing, while a general boost spreads thinner."
+          }
         },
         {
           "question": "At 4-2, the last augment round, what should decide which kind of card you take?",
@@ -259,7 +275,11 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "By 4-2 you should have a team plan, and it decides the card. A level 9 plan for 5-cost units takes economy, a reroll or level 8 board takes combat, and missing key items call for an item card."
+          "explanation": "By 4-2 you should have a team plan, and it decides the card. A level 9 plan for 5-cost units takes economy, a reroll or level 8 board takes combat, and missing key items call for an item card.",
+          "optionNotes": {
+            "a": "Health guides the earlier rounds, but at 4-2 your plan decides: a level 9 plan takes economy and a reroll board takes combat even when healthy.",
+            "c": "Not every late plan wants power now: a level 9 plan for 5-cost units still takes economy at 4-2, since reaching and rolling there costs gold."
+          }
         },
         {
           "question": "Why can a card that points one way set your whole plan at the first augment round?",
@@ -274,11 +294,15 @@
             },
             {
               "id": "c",
-              "text": "Later cards are weaker, so the first one matters most"
+              "text": "Your health is high then, so a wrong card costs nothing"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "At the first augment round your board is small and open, so following a card that points one way costs little."
+          "explanation": "At the first augment round your board is small and open, so following a card that points one way costs little.",
+          "optionNotes": {
+            "b": "Early boards are small, not strong; following the card is cheap because few units are committed yet, not because your board can carry anything.",
+            "c": "High health helps, but a wrong card still costs; the real reason is that few of your units are committed yet, so following the card is cheap."
+          }
         }
       ]
     },
@@ -370,7 +394,11 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "If a card only works after you change your board, count the rounds and health the change would cost. Early, with few units, that cost is small."
+          "explanation": "If a card only works after you change your board, count the rounds and health the change would cost. Early, with few units, that cost is small.",
+          "optionNotes": {
+            "b": "A finished board has little room left, and rebuilding it for one card costs the rounds and health you need to keep your place.",
+            "c": "Gold doesn't pay for the switch; the cost is the rounds and health spent rebuilding, and by mid game there are more units to replace."
+          }
         },
         {
           "question": "Your carry attacks rather than casts. Which combat card helps it more?",
@@ -389,7 +417,11 @@
             }
           ],
           "correctOptionId": "c",
-          "explanation": "A combat card that boosts attack speed helps a carry built on attacks far more than a carry that waits to cast."
+          "explanation": "A combat card that boosts attack speed helps a carry built on attacks far more than a carry that waits to cast.",
+          "optionNotes": {
+            "a": "Ability power makes casts hit harder, which suits a caster carry, but an attacker mostly gains from swinging faster.",
+            "b": "They don't: a carry built on attacks gets far more from attack speed than from ability power, which mainly boosts casts."
+          }
         },
         {
           "question": "Before choosing an augment, which question helps most?",
@@ -404,11 +436,15 @@
             },
             {
               "id": "c",
-              "text": "Which card did I take last game?"
+              "text": "Which card pays the most gold?"
             }
           ],
           "correctOptionId": "b",
-          "explanation": "Your units, traits, items and augments add up to one board, so prefer the card that fills what your board is missing."
+          "explanation": "Your units, traits, items and augments add up to one board, so prefer the card that fills what your board is missing.",
+          "optionNotes": {
+            "a": "How strong a card sounds says little about whether it fits, and a bonus your board can't use does almost nothing.",
+            "c": "Gold pays off only when your health and plan can wait for it, so ask first what this board is missing."
+          }
         }
       ]
     }

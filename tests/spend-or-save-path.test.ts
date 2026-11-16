@@ -77,17 +77,19 @@ const rr = { ...lv, reroll: true } as const;
  * same way in tests/lessons-replays.test.ts (TABLE).
  *
  * Left out, because the picture doesn't ask the fact that decides them: the
- * big roll itself (lesson 04 checks[0], replay 03 r3 checks[1]: level to 8
- * and roll), stage 5 (lesson 04 checks[2], replay 04 r1 checks[1], r2
+ * big roll itself (lesson 04 checks[1]: how far to roll at level 8), the
+ * stage 2 level on a win streak (replay 03 r3 checks[1]), a reroll board
+ * leaving its level (replay 04 r3 checks[0]), stage 5 (lesson 04 checks[2], replay 04 r1 checks[1], r2
  * checks[0], r3 checks[2]), moments after the big roll (lesson 05 checks[2],
- * replay 04 r1 checks[2], replay 05 r3 checks[2]), where the big roll happens
- * (replay 04 r1 checks[0]), contests (replay 04 r2 checks[1]) and scouting
+ * replay 04 r1 checks[2], replay 05 r3 checks[2]), where a 5-cost board's big
+ * roll happens (replay 04 r1 checks[0]), contests (replay 04 r2 checks[1]) and scouting
  * (lesson 05 checks[0], replay 05 r1 checks[2] and r3 checks[0]).
  */
 const KEYS: Array<{ at: string; item: Keyed; pick: string; s: Inputs; move: Move }> = [
   { at: "decisions/01 checks[0]", item: lesson01.checks[0], pick: "a", s: { ...lv, health: "low", pairs: true, gold: "little" }, move: "roll" },
   { at: "decisions/01 checks[1]", item: lesson01.checks[1], pick: "b", s: { ...lv, health: "medium", pairs: true, gold: "lot" }, move: "level" },
-  { at: "decisions/01 checks[2]", item: lesson01.checks[2], pick: "a", s: { ...rr, health: "high", pairs: true, gold: "lot" }, move: "roll" },
+  // Waiting for the augment round is not one of the picture's questions; with no pairs, no unit ready and little gold the picture holds too.
+  { at: "decisions/01 checks[2]", item: lesson01.checks[2], pick: "c", s: { ...lv, health: "medium", gold: "little" }, move: "hold" },
   { at: "replays/01 r1 checks[0]", item: replay01.replays[0].checks[0], pick: "b", s: { ...lv, health: "low", unitReady: true, gold: "little" }, move: "level" },
   { at: "replays/01 r1 checks[1]", item: replay01.replays[0].checks[1], pick: "c", s: { ...lv, health: "medium", gold: "little" }, move: "hold" },
   { at: "replays/01 r1 checks[2]", item: replay01.replays[0].checks[2], pick: "a", s: { ...lv, health: "low", pairs: true, gold: "lot" }, move: "roll" },
@@ -97,9 +99,9 @@ const KEYS: Array<{ at: string; item: Keyed; pick: string; s: Inputs; move: Move
   { at: "replays/01 r3 checks[0]", item: replay01.replays[2].checks[0], pick: "b", s: { ...lv, health: "low", unitReady: true, gold: "lot" }, move: "level-roll" },
   { at: "replays/01 r3 checks[1]", item: replay01.replays[2].checks[1], pick: "a", s: { ...lv, health: "medium", unitReady: true, gold: "either" }, move: "level" },
   { at: "replays/01 r3 checks[2]", item: replay01.replays[2].checks[2], pick: "c", s: { ...lv, health: "low", gold: "lot" }, move: "level-roll" },
-  { at: "decisions/04 checks[1]", item: lesson04.checks[1], pick: "a", s: { ...rr, health: "high", pairs: true, gold: "lot" }, move: "roll" },
-  { at: "replays/04 r2 checks[2]", item: replay04.replays[1].checks[2], pick: "b", s: { ...rr, health: "high", gold: "lot" }, move: "roll" },
-  { at: "replays/04 r3 checks[0]", item: replay04.replays[2].checks[0], pick: "a", s: { ...rr, health: "high", gold: "little" }, move: "hold" },
+  // A 3-cost reroll board at its level 7 rolls for the 2-star carry.
+  { at: "decisions/04 checks[0]", item: lesson04.checks[0], pick: "b", s: { ...rr, health: "medium", pairs: true, gold: "lot" }, move: "roll" },
+  { at: "replays/04 r2 checks[2]", item: replay04.replays[1].checks[2], pick: "c", s: { ...rr, health: "medium", gold: "lot" }, move: "roll" },
   { at: "replays/04 r3 checks[1]", item: replay04.replays[2].checks[1], pick: "b", s: { ...lv, health: "medium", gold: "lot" }, move: "level" },
   { at: "decisions/05 protect-streak", item: lesson05.scenarios[0], pick: "roll-some", s: { ...rr, health: "high", pairs: true, winStreak: true, gold: "little" }, move: "roll" },
   { at: "decisions/05 cash-in", item: lesson05.scenarios[1], pick: "level-roll", s: { ...lv, health: "low", gold: "lot" }, move: "level-roll" },

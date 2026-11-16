@@ -94,45 +94,57 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "A 5-cost carry is rare in the shop below level 9, and many traits give you more to track while you're still learning.",
+            "c": "One win says little about how easy a board is to pilot, and its carry may be hard for you to find."
+          },
           "explanation": "A carry you can find reliably, like a 4-cost carry you roll for at level 8 or a cheap carry few others play, is easier to upgrade. Fewer traits leave less to keep track of. So you can focus on learning to play the board well."
         },
         {
-          "question": "It's stage 2, your carry hasn't shown up and you've made its first item. Where does the item go?",
+          "question": "It's 2-3, and you've just made your main tank's first item, but the tank hasn't shown up yet. Where does the item go?",
           "options": [
             {
               "id": "a",
-              "text": "On an early unit that holds it until the carry arrives"
+              "text": "On a sturdy front-line unit that holds it until the tank arrives"
             },
             {
               "id": "b",
-              "text": "On the bench, so it's ready when the carry arrives"
+              "text": "On the bench, so it's ready the moment the tank arrives"
             },
             {
               "id": "c",
-              "text": "On whichever unit on your board cost the least"
+              "text": "On your strongest back-line unit, since it deals the most damage"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "An item holder keeps the item working in every fight. When the carry arrives, you move the item across, so nothing is wasted while you wait."
+          "optionNotes": {
+            "b": "An item on the bench does nothing in fights, so you'd play these stage 2 rounds weaker while you wait.",
+            "c": "A tank item helps a unit survive at the front, so a back-line unit that rarely gets hit gets much less from it."
+          },
+          "explanation": "An item holder keeps the item working in every fight. A sturdy front-line unit uses a tank item the way your main tank will. When the tank arrives, you move the item across."
         },
         {
           "question": "Your board has four core units, and the rest can change. What does that mean when you play it?",
           "options": [
             {
               "id": "a",
-              "text": "Always look for the core units, and fill other spaces with what the shop offers"
+              "text": "Look for the core units, and fill the other spaces with what the shop offers"
             },
             {
               "id": "b",
-              "text": "Every unit must be exactly the one listed, or the board fails"
+              "text": "Buy only units the board lists, even when the shop offers stronger ones"
             },
             {
               "id": "c",
-              "text": "The core units matter least, so skip them if they're slow to come"
+              "text": "Roll in stage 2 until every core unit has shown up"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "A board always needs its core units. The other spaces can change with what the shop gives you. That keeps the plan steady without needing perfect shops."
+          "optionNotes": {
+            "b": "The spaces outside the core can change, so passing on stronger units leaves your board weaker in fights you could win.",
+            "c": "Rolling in stage 2 spends gold your interest and levels need, while the open spaces can hold whatever the shop offers meanwhile."
+          },
+          "explanation": "A board needs its core units, so look for those first. The other spaces can change with what the shop gives you. That keeps the plan steady without needing perfect shops or early rolls."
         }
       ]
     },
@@ -221,23 +233,27 @@
       ],
       "checks": [
         {
-          "question": "Your notes say your tank fell first, your carry had weak items and two units were in odd spots. What do you try next game?",
+          "question": "Last game you tried one fix: a tank right beside your carry. Your carry lasted longer, but the board still fell late. What do you try next game?",
           "options": [
             {
               "id": "a",
-              "text": "One fix, so you can tell whether it helped"
+              "text": "Keep the tank there and try one fix for the next problem"
             },
             {
               "id": "b",
-              "text": "All three fixes at once, so you improve faster"
+              "text": "Go back to your old setup, since you still lost"
             },
             {
               "id": "c",
-              "text": "A new board, since this one has too many problems"
+              "text": "Keep the tank there and change your items and two units too"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Changing one thing per game shows you whether that change helped. Fix the biggest problem first, then try the next one in a later game."
+          "optionNotes": {
+            "b": "Your carry lasted longer, so the fix worked, and dropping it throws away what last game taught you.",
+            "c": "Changing three things at once hides which one helped, so next game's notes can't tell you what worked."
+          },
+          "explanation": "Your carry lasted longer, so the fix worked: keep it. Then try one fix for the next biggest problem, so each game shows you whether that change helped."
         },
         {
           "question": "You're writing yourself a note after a game. Which note is most useful?",
@@ -256,6 +272,10 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Another player's board doesn't show what to fix in yours, so it gives you nothing to try next game.",
+            "c": "A win count shows how the game went but not why, so it doesn't point to a fix you can try."
+          },
           "explanation": "Notes about your own board, such as where it felt weak and which items worked, are what you can act on next game."
         },
         {
@@ -271,11 +291,15 @@
             },
             {
               "id": "c",
-              "text": "Your carry is the problem, so sell it now"
+              "text": "Roll your gold now to make the board stronger"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Piloting a board includes knowing when it's strong and when it's weak. A loss in a weak stretch you expected is no reason to give up the plan."
+          "optionNotes": {
+            "b": "Losses in a stretch you expected don't mean the board fails, and switching throws away the head start you've built.",
+            "c": "Stage 2 losses cost little health, so rolling your gold away now leaves less for levels when the strong stretch comes."
+          },
+          "explanation": "Piloting a board includes knowing when it's strong and when it's weak. A loss in a weak stretch you expected is no reason to give up the plan. Stage 2 losses cost little health, so there's no need to spend your gold in a hurry either."
         }
       ],
       "figures": {
@@ -384,10 +408,14 @@
             },
             {
               "id": "c",
-              "text": "Pick a different board each game, so you're harder to follow"
+              "text": "Pick a different board each game, so others rarely share yours"
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Rolling harder can't find copies other players already hold, so it spends more gold on a thinner shop.",
+            "c": "A new board every game means starting from zero each time, so you never build the head start practice gives."
+          },
           "explanation": "When other players often collect your units, fewer copies are left for you. A second board you know gives you somewhere to go in those games."
         },
         {
@@ -399,34 +427,42 @@
             },
             {
               "id": "b",
-              "text": "It's time to switch to a new board each game"
+              "text": "Drop it for a new board, since you've learned this one"
             },
             {
               "id": "c",
-              "text": "It's time to stop writing notes after games"
+              "text": "Keep playing only this board, since it's working"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Add a second board once the first feels easy. You keep the first one, and now you have a plan to switch to when a game calls for it."
+          "optionNotes": {
+            "b": "Your first board is now your strongest tool, so dropping it throws away all the practice you put in.",
+            "c": "When others crowd your units in a game, a single board leaves you nothing you know how to switch to."
+          },
+          "explanation": "Add a second board once the first feels easy. You keep the first one, and now you have a plan you already know to switch to when others crowd your units."
         },
         {
-          "question": "Why are units that others collect harder for you to find?",
+          "question": "In a game on your first board, you see another player collecting a carry and units your board doesn't use. What does that mean for you?",
           "options": [
             {
               "id": "a",
-              "text": "Their copies come out of the one pool every player shares"
+              "text": "Little changes, because they take copies of units you don't need"
             },
             {
               "id": "b",
-              "text": "The shop stops offering a unit once two players own it"
+              "text": "Switch to your second board to stay clear of them"
             },
             {
               "id": "c",
-              "text": "Units that others collect start costing you more gold"
+              "text": "Roll more now, so you finish your board before they do"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "All players share one pool of copies. Every copy another player holds is one you can't find, however often you reroll."
+          "optionNotes": {
+            "b": "They collect units you don't need, so they leave your copies in the pool, and switching gives up your main board.",
+            "c": "They aren't taking your units, so your carry is no harder to find, and rushing spends gold you'd rather save."
+          },
+          "explanation": "Every player buys from one shared pool, but only copies of your own units matter to you. A player collecting other units leaves yours in the pool, so stay on your board and play it as usual."
         }
       ],
       "figures": {

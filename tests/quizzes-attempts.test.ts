@@ -73,7 +73,7 @@ describe("selectQuestions", () => {
   });
 
   it("unseen questions outrank even spread, up to the kind cap: an uneven subject asks new ones first", () => {
-    // Shop: one kind used up, the other with plenty unseen. A run of 3 may take 2 of one kind (40%, rounded up).
+    // Shop: one kind used up, the other with plenty unseen. The kind cap (one each) gives way once no other kind is left.
     const small = bank("common-cost", 2);
     const big = bank("sell-back", 10);
     const seen = seenAfter([small.map((c) => c.question)]);
@@ -81,13 +81,20 @@ describe("selectQuestions", () => {
     expect(run.map((c) => c.kind).sort()).toEqual(["common-cost", "sell-back", "sell-back"]);
   });
 
-  it("caps one kind at 2 of 5 while another kind has questions: a returning player who has seen every scenario", () => {
+  it("caps one kind (one template) at 1 of 5 while another kind has questions: a returning player who has seen every scenario", () => {
     const scenarioKeys = kit.advanced.filter((s) => s.subject === "game-decisions").map((s) => `${s.kind}:${s.id}`);
     expect(scenarioKeys.length).toBeGreaterThan(5);
     for (const seed of [1, 2, 3, 4]) {
       const run = buildRun(kit, "game-decisions", { rng: seededRng(seed), seen: { "game-decisions": scenarioKeys } });
       expect(run).toHaveLength(QUIZ.questionsPerRun);
-      expect(run.filter((q) => q.kind === "spend-or-save").length, `seed ${seed}`).toBe(2);
+      expect(run.filter((q) => q.kind === "spend-or-save").length, `seed ${seed}`).toBe(1);
+      expect(new Set(run.map((q) => q.kind)).size, `seed ${seed}`).toBe(QUIZ.questionsPerRun);
+    }
+    // Gold has four templates: a run asks each once before any repeats (audit Q-2: three streak questions in one run).
+    for (const seed of [1, 2, 3, 4]) {
+      const run = buildRun(kit, "gold", { rng: seededRng(seed) });
+      expect(run).toHaveLength(QUIZ.questionsPerRun);
+      expect(new Set(run.map((q) => q.kind)).size, `gold seed ${seed}`).toBe(4);
     }
     // A subject with one kind still fills its run.
     expect(buildRun(kit, "traits", { rng: seededRng(1) })).toHaveLength(QUIZ.questionsPerRun);
@@ -105,8 +112,9 @@ describe("selectQuestions", () => {
     expect(a.filter((k) => b.includes(k))).toEqual([]);
     const unseen = keys(pool).filter((k) => !a.includes(k) && !b.includes(k));
     expect(unseen).toHaveLength(2);
-    expect(c.slice(0, 2).sort()).toEqual(unseen.sort());
-    expect(a).toContain(c[2]);
+    // The kind cap may ask the oldest one before the second new one.
+    expect(c.filter((k) => unseen.includes(k)).sort()).toEqual(unseen.sort());
+    expect(a).toContain(c.find((k) => !unseen.includes(k)));
   });
 
   it("a new attempt differs from the last when the pool allows it", () => {
@@ -185,7 +193,7 @@ describe("attempts on the real kit", () => {
   }
 
   it("consecutive attempts of each subject repeat a kind's question only once that kind's own pool is used", () => {
-    // The kind cap (2 of 5) can hold back a kind with many new questions, so a small kind may repeat;
+    // The kind cap (1 of 5) can hold back a kind with many new questions, so a small kind may repeat;
     // within each kind, new questions still come first.
     const kindOf = (key: string) => key.split(":")[0];
     for (const subject of subjects) {

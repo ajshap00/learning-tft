@@ -60,7 +60,7 @@
           "why": [
             "Moving to a carry with the same job keeps your items useful. That makes this the safest kind of pivot.",
             "Level to 6 and roll for the new carry's copies there. 2-cost units show up more often at 6, and a 2-cost board's rolling window closes at the end of stage 3. Your current carry keeps fighting meanwhile.",
-            "Once the new carry is 2-star, sell the old one. Its items go back to your bench, ready to move across."
+            "Once the new carry is 2-star, sell the old one and move its items across."
           ],
           "changes": [
             {
@@ -105,49 +105,61 @@
             },
             {
               "id": "c",
-              "text": "Open the Boards page during the planning time"
+              "text": "Read their health in the player list"
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "By the time you fight them it's too late to plan around their board, and you may not meet them for rounds.",
+            "c": "The health in the player list shows only how they're doing, not the units, bench and items on their board."
+          },
           "explanation": "Selecting a player in the player list shows their board, bench and items. Selecting your own row brings you back. Do it in the planning time between fights."
         },
         {
-          "question": "Scouting shows two other players collecting your carry. What does that mean for you?",
+          "question": "Your board rolls at level 6 for a 2-cost carry's 3-star. Scouting shows one player holding two copies of it, but their board is built around a different carry. What fits?",
           "options": [
             {
               "id": "a",
-              "text": "Your carry is contested, so fewer copies are left for you"
+              "text": "Count their copies as gone and keep rolling"
             },
             {
               "id": "b",
-              "text": "Your carry shows up more often, since it's popular"
+              "text": "Switch plans, since your carry is contested"
             },
             {
               "id": "c",
-              "text": "Not much, because each player has their own shop"
+              "text": "Wait for them to sell their copies first"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Units that others collect too are contested. Every copy they hold is one you can't find, so a big roll for it gets harder."
+          "optionNotes": {
+            "b": "Two copies on a board built for another carry don't make yours contested, because that player isn't looking for more.",
+            "c": "They have no reason to sell soon, and waiting uses up the rounds your 3-star window needs."
+          },
+          "explanation": "A player who holds a copy or two but plays a different carry isn't collecting it. Count their copies as gone from the shop, and keep going if enough are left."
         },
         {
-          "question": "Your carry is contested and you want your items to stay useful. Which new carry do you move to?",
+          "question": "Your carry is contested. Its card says Attack Marksman, and it holds attack damage items. Which new carry do you build toward?",
           "options": [
             {
               "id": "a",
-              "text": "One with the same job as your carry"
+              "text": "Another Attack Marksman you can find copies of"
             },
             {
               "id": "b",
-              "text": "The most expensive unit you can find"
+              "text": "A 2-star Magic Caster your shop keeps offering"
             },
             {
               "id": "c",
-              "text": "Any unit, then rebuild the items from scratch"
+              "text": "A 2-star tank that shares your carry's trait"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "A carry with the same job uses the same kind of items. So when you sell the old carry, its items move straight onto the new one."
+          "optionNotes": {
+            "b": "A Magic Caster wants magic items, so the attack damage items on your carry would do little on it.",
+            "c": "A tank soaks damage instead of dealing it, so your carry's damage items would be wasted in the front row."
+          },
+          "explanation": "A carry with the same job uses the same kind of items, so its items still fit when you move them across. A unit with a different job would waste them."
         }
       ],
       "figures": {
@@ -236,42 +248,50 @@
       ],
       "checks": [
         {
-          "question": "You've had one shop with nothing useful in it. Is that a reason to change your plan?",
+          "question": "It's 3-3 and your health is high. You've had one shop with nothing useful in it. What do you do?",
           "options": [
             {
               "id": "a",
-              "text": "No, give it a few rounds first"
+              "text": "Keep your plan and give it a few rounds"
             },
             {
               "id": "b",
-              "text": "Yes, change plan straight away"
+              "text": "Change plan straight away"
             },
             {
               "id": "c",
-              "text": "Yes, if the shop had none of your units"
+              "text": "Roll everything until your units show up"
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "One unlucky shop happens to everyone, so it isn't a clear reason to throw away the plan you've built.",
+            "c": "With high health in stage 3, one bad shop is no reason to spend your interest gold chasing copies."
+          },
           "explanation": "One unlucky shop happens to everyone. Give it a few rounds before you change anything, and pivot only for a clear reason."
         },
         {
-          "question": "It's 5-2 and your board isn't working. Your health is medium. You could sell most of it and start a new board, or keep it and upgrade what you have. What fits?",
+          "question": "It's 4-5, your health is medium, and your level 8 board's 4-cost carry is already 2-star. A player near you starts collecting the same carry. What fits?",
           "options": [
             {
               "id": "a",
-              "text": "Keep it and upgrade what you have"
+              "text": "Keep your board, since your carry is already 2-star"
             },
             {
               "id": "b",
-              "text": "Start the new board, since it may be stronger soon"
+              "text": "Pivot to a new carry before they take more copies"
             },
             {
               "id": "c",
-              "text": "Hold your gold until the new board's units appear"
+              "text": "Roll everything to 3-star your carry first"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Each stage 5 loss costs at least {{damageStage5}} health, plus the enemy units left, so a half-built board for a few rounds can end your game. A pivot is cheap early, not now. Holding gold while losing only adds damage."
+          "optionNotes": {
+            "b": "Your 2-star carry already does its job, and a new carry would start at 1 star while your health drops.",
+            "c": "A 3-star 4-cost unit needs most of its copies, and a rival collecting it puts that out of reach."
+          },
+          "explanation": "Your carry already did what the plan needed. A pivot now costs you a working board, and the 3-star was never the goal for a 4-cost carry."
         },
         {
           "question": "Your plan fails early in a game. What makes switching easier?",
@@ -286,10 +306,14 @@
             },
             {
               "id": "c",
-              "text": "Skipping scouting, so you aren't distracted"
+              "text": "Buying the most expensive units the shop shows"
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Spreading across many traits leaves every trait weak, so you have no board ready when the plan fails.",
+            "c": "Expensive units without a plan around them rarely fit together, so they don't add up to a board to switch to."
+          },
           "explanation": "A fallback is a second board you know. When a plan fails, you switch to it rather than forcing the first one."
         }
       ]
@@ -383,6 +407,10 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Looking after a loss helps, but by then the gold you rolled or your carousel pick is already spent.",
+            "c": "Boards change every round, so one look at the start tells you little about what players want later."
+          },
           "explanation": "Take a quick look every round or two. Always look before a big roll or the carousel, so you know what others want."
         },
         {
@@ -402,6 +430,10 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Cheap 3-star boards roll at a low level in stage 3, so they peak long before stage 5.",
+            "c": "Level 9 is where boards built on 5-cost units peak, while cheap 3-star boards stay at low levels."
+          },
           "explanation": "Boards built on cheap 3-stars often get strong early in stage 3. Boards that level to 8 first usually get strong at the start of stage 4."
         },
         {
@@ -417,10 +449,14 @@
             },
             {
               "id": "c",
-              "text": "No, items and shops change too often to follow"
+              "text": "Only once your health gets low"
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Forcing a plan the shop keeps missing wastes gold, while the units and items you're offered could build a board now.",
+            "c": "Waiting until health is low makes the switch harder, because a half-built board costs fights you can't afford."
+          },
           "explanation": "There are three good reasons. Other players collect your units. The shop and your items point elsewhere. Or you're not finding the upgrades you need."
         }
       ],

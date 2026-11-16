@@ -110,7 +110,24 @@ export function validateCheck(raw: unknown, at: string, fail: Fail, text: TextRe
     fail(`"${at}.correctOptionId" "${correctOptionId}" is not one of the options`);
   }
   const explanation = text(raw.explanation, `${at}.explanation`);
-  return { question, options, correctOptionId, explanation };
+  const optionNotes = raw.optionNotes === undefined ? undefined : validateOptionNotes(raw.optionNotes, at, seen, correctOptionId, fail, text);
+  return { question, options, correctOptionId, explanation, ...(optionNotes ? { optionNotes } : {}) };
+}
+
+/** A check's "why not" notes: keyed by wrong option ids only, each one sentence within LESSON_LIMITS.sentenceWords once filled. */
+function validateOptionNotes(raw: unknown, at: string, optionIds: Set<string>, correctOptionId: string, fail: Fail, text: TextReader): Record<string, string> {
+  if (!isRecord(raw) || Object.keys(raw).length === 0) return fail(`"${at}.optionNotes" must be an object of option id to note when present`);
+  const notes: Record<string, string> = {};
+  for (const [id, value] of Object.entries(raw)) {
+    const field = `${at}.optionNotes.${id}`;
+    if (!optionIds.has(id)) fail(`"${field}" names an option that is not in the check`);
+    if (id === correctOptionId) fail(`"${field}" is the right answer; notes are for wrong options`);
+    const note = text(value, field);
+    if (note.trim().split(/(?<=[.?!])\s+/).length !== 1 || !/[.?!]$/.test(note.trim())) fail(`"${field}" must be one sentence`);
+    if (wordCount(note) > LESSON_LIMITS.sentenceWords) fail(`"${field}" is over ${LESSON_LIMITS.sentenceWords} words`);
+    notes[id] = note;
+  }
+  return notes;
 }
 
 /**
@@ -382,7 +399,7 @@ function copyLesson(lesson: Lesson): Lesson {
     inGame: [...lesson.inGame],
     ...(lesson.recap ? { recap: [...lesson.recap] } : {}),
     ...(lesson.seeAlso ? { seeAlso: { ...lesson.seeAlso } } : {}),
-    checks: lesson.checks.map((check) => ({ ...check, options: check.options.map((o) => ({ ...o })) })),
+    checks: lesson.checks.map((check) => ({ ...check, options: check.options.map((o) => ({ ...o })), ...(check.optionNotes ? { optionNotes: { ...check.optionNotes } } : {}) })),
     ...(lesson.buildsOn ? { buildsOn: [...lesson.buildsOn] } : {}),
     ...(lesson.scenarios ? { scenarios: structuredClone(lesson.scenarios) } : {}),
   };

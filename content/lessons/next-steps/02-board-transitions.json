@@ -58,7 +58,7 @@
       "heading": "Moving your items",
       "lines": [
         "Wait until your new carry is on the board before you move any items.",
-        "Then sell the old holder. Its items go back on your bench, and you give them to the new carry.",
+        "Then sell the old holder and give its items to the new carry.",
         "Until then, the holder's items keep winning you fights. That's why you don't move them early."
       ],
       "figure": {"kind": "items", "show": "holder"}
@@ -101,23 +101,27 @@
   ],
   "checks": [
     {
-      "question": "It's stage 4 and you have gold for one upgrade. Which usually comes first?",
+      "question": "It's 4-2 and you're level 8. Your gold covers one buy: the copy that 2-stars your carry, or the copy that 2-stars a cheap unit you'll swap out soon. Which?",
       "options": [
         {
           "id": "a",
-          "text": "A core unit, such as your carry"
+          "text": "The copy for your carry"
         },
         {
           "id": "b",
-          "text": "A nice-to-have extra"
+          "text": "The cheap unit's copy, since it costs less"
         },
         {
           "id": "c",
-          "text": "A unit you plan to sell soon"
+          "text": "Neither, so your gold keeps earning interest"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Upgrade your core units before nice-to-have extras, because the board stands or falls on its core."
+      "optionNotes": {
+        "b": "The cheap unit leaves your board soon, while your carry's 2-star helps every fight to the end, so the few gold saved aren't worth it.",
+        "c": "Stage 4 losses cost far more than early ones, and a 2-star carry wins fights now, which is worth more than one round of interest."
+      },
+      "explanation": "Upgrade your core units first, because the board stands or falls on its core. The cheap unit leaves soon, and in stage 4 a stronger carry is worth more than a round of interest."
     },
     {
       "question": "You're in the mid game with a board planned. How do you move toward it?",
@@ -136,6 +140,10 @@
         }
       ],
       "correctOptionId": "a",
+      "optionNotes": {
+        "b": "Swapping most of the board in one round can switch traits off and drop 2-stars too soon, so you lose fights while it settles.",
+        "c": "A 3-star carry may never come, and stage 2 units fall behind the boards you meet in stage 3."
+      },
       "explanation": "Swapping your weakest unit for a stronger one that shares a trait makes the board better without switching a trait off. Swapping most of the board in one round risks switching traits off and dropping 2-stars too soon. Waiting for a 3-star carry leaves you on a stage 2 board."
     },
     {
@@ -155,6 +163,10 @@
         }
       ],
       "correctOptionId": "a",
+      "optionNotes": {
+        "b": "Early on, one star adds so much health and damage that a pricier 1-star usually loses to a cheap 2-star.",
+        "c": "A star is a big jump, so the 2-star usually has much more health and hits much harder."
+      },
       "explanation": "Each star adds a lot: a 2-star has much more health and hits much harder than the same unit at 1 star. That's why, early on, an upgraded cheap unit often beats a 1-star expensive one."
     }
   ]

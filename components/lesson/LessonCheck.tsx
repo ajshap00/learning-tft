@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { calm, play } from "@/components/game/motion";
 import { Button } from "@/components/ui/Button";
 import { Collapse } from "@/components/ui/Collapse";
+import { QuizFeedback } from "@/components/quiz/QuizFeedback";
 import { orderedOptions } from "@/lib/lessons/option-order";
 import type { LessonCheck as LessonCheckData } from "@/lib/lessons/types";
 import { CHOICE_BASE, CHOICE_LOOK, ChoiceMark, ChoiceTag, playChoice, type ChoiceState } from "./choice";
@@ -35,7 +36,8 @@ type Feedback = "none" | "retry" | "correct";
 /**
  * The quick check: one question at a time ("Question 1 of 3"). Pick an
  * option, press Check, see kind feedback. A "not quite" pick is marked as
- * tried and the player picks again; the answer is only shown once they find
+ * tried, says why it loses when the check has a note for it (optionNotes, in
+ * the quiz's "Why not your pick" line), and the player picks again; the answer is only shown once they find
  * it. After the last question the lesson is marked done (first try counts
  * only when every question was right the first time). With `cards`, a recap
  * of the lesson's cards sits beside the question (wide screens) or folds under
@@ -54,6 +56,7 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel, replayId, r
   const tileRefs = useRef<Record<string, HTMLLabelElement | null>>({});
   const actionRef = useRef<HTMLDivElement | null>(null);
   const questionRef = useRef<HTMLSpanElement | null>(null);
+  const feedbackRef = useRef<HTMLDivElement | null>(null);
   const [cardsOpen, setCardsOpen] = useState(false);
   // Opened from a "not quite" (then scrolled to): at once, so the scroll lands on the whole list.
   const [cardsJump, setCardsJump] = useState(false);
@@ -62,17 +65,25 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel, replayId, r
   const foldButtonRef = useRef<HTMLButtonElement | null>(null);
 
   const check = checks[index];
-  const { question, correctOptionId, explanation } = check;
+  const { question, correctOptionId, explanation, optionNotes } = check;
   // Shown in a fixed shuffled order (seeded from the question), so the answer is not always on top.
   const options = orderedOptions(check);
   const total = checks.length;
   const isLast = index === total - 1;
   const solved = feedback === "correct";
+  // The last wrong pick's "why not" note, if the check has one.
+  const lastTried = tried.at(-1);
+  const pickNote = lastTried ? optionNotes?.[lastTried] : undefined;
 
   // A right answer turns Check into the way on: the button settles in from a touch smaller (none under reduced motion).
   useEffect(() => {
     if (solved) play(actionRef.current, [{ transform: "scale(0.94)", opacity: 0.6 }, { transform: "none", opacity: 1 }], { speed: "base", id: "check-next" });
   }, [solved]);
+
+  // Phones: the result panel sits under the options, often below the fold or behind the sticky button, so bring it into view.
+  useEffect(() => {
+    if (feedback !== "none") feedbackRef.current?.scrollIntoView({ block: "nearest", behavior: calm() ? "auto" : "smooth" });
+  }, [feedback, tried.length]);
 
   useEffect(() => {
     router.prefetch(nextHref);
@@ -111,12 +122,15 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel, replayId, r
     setAllFirstTry(false);
     setSelected(null);
     setFeedback("retry");
+    const note = optionNotes?.[selected];
     setAnnouncement(
-      `Not quite. "${pickedText}" is marked as tried.${cards ? " Look back at the cards for help." : ""} Pick another answer, then press Check again.`,
+      note
+        ? `Not quite. "${pickedText}" is marked as tried. Why not your pick: ${note} Pick another answer, then press Check again.`
+        : `Not quite. "${pickedText}" is marked as tried.${cards ? " Look back at the cards for help." : ""} Pick another answer, then press Check again.`,
     );
     // The Check button is disabled again, so move focus back into the options.
     const firstOpen = options.find((o) => !nextTried.includes(o.id));
-    if (firstOpen) optionRefs.current[firstOpen.id]?.focus();
+    if (firstOpen) optionRefs.current[firstOpen.id]?.focus({ preventScroll: true });
   }
 
   /** From a "not quite": bring the cards recap into view (the aside beside the question, or the list under it, opened) and move focus to it. */
@@ -172,6 +186,8 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel, replayId, r
             </span>
           </span>
         </legend>
+        {/* Unlike the practice quiz (one try), a lesson check lets the learner pick again until they find it. */}
+        <p className="-mt-2 mb-4 text-base text-ink-muted">Keep trying until you get it.</p>
 
         <div className="grid gap-3">
           {options.map((option) => {
@@ -250,16 +266,29 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel, replayId, r
       {feedback === "retry" && (
         <div
           key={`retry-${tried.length}`}
-          className="mt-5 flex animate-rise items-start gap-3 rounded-control bg-retry-tint px-4 py-4 text-ink sm:px-5"
+          ref={feedbackRef}
+          className="mt-5 flex scroll-mb-28 animate-rise items-start gap-3 rounded-control bg-retry-tint px-4 py-4 text-ink sm:px-5"
         >
           <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-paper text-retry">
             <RetryIcon size={20} />
           </span>
           <div className="min-w-0 leading-snug">
-            <p className="m-0">
-              <strong className="block text-lg text-retry">Not quite</strong>
-              That one is marked as tried. {cards ? "Look back at the cards, then pick a different answer." : "Have another look and pick a different answer."}
-            </p>
+            {pickNote && lastTried ? (
+              <>
+                <strong className="block text-lg text-retry">Not quite</strong>
+                {/* The quiz's "Why not your pick" line, with only the picked option's note (the other notes would give the answer away). */}
+                <QuizFeedback
+                  question={{ prompt: question, options, correctOptionId, explanation, optionNotes: { [lastTried]: pickNote } }}
+                  picked={lastTried}
+                />
+                <p className="m-0 mt-1">Pick a different answer.</p>
+              </>
+            ) : (
+              <p className="m-0">
+                <strong className="block text-lg text-retry">Not quite</strong>
+                That one is marked as tried. {cards ? "Look back at the cards, then pick a different answer." : "Have another look and pick a different answer."}
+              </p>
+            )}
             {cards && (
               <button
                 type="button"
@@ -276,7 +305,7 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel, replayId, r
       )}
 
       {solved && (
-        <div className="mt-5 flex animate-rise items-start gap-3 rounded-control bg-correct-tint px-4 py-4 text-ink sm:px-5">
+        <div ref={feedbackRef} className="mt-5 flex scroll-mb-28 animate-rise items-start gap-3 rounded-control bg-correct-tint px-4 py-4 text-ink sm:px-5">
           <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-correct text-correct-tint">
             <CheckIcon size={20} />
           </span>

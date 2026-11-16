@@ -99,6 +99,12 @@ export function QuizPicture({ picture }: { picture: Picture }) {
           </div>
         </GamePicture>
       );
+    case "card":
+      return (
+        <GamePicture label="Picture: the unit's card">
+          <UnitTile unit={picture.unit} detail={picture.role} />
+        </GamePicture>
+      );
     case "copies": {
       const n = picture.stars.length;
       const words = picture.stars.map((s) => `${s}-star`).join(", ");
@@ -196,13 +202,14 @@ export function QuizPicture({ picture }: { picture: Picture }) {
 }
 
 function Facts({ facts }: { facts: { label: string; value: string }[] }) {
-  const cols = facts.length >= 6 ? "grid-cols-3 sm:grid-cols-6" : facts.length === 5 ? "grid-cols-3 sm:grid-cols-5" : facts.length === 1 ? "max-w-48 grid-cols-1" : "max-w-md grid-cols-2";
+  const cols = facts.length >= 6 ? "grid-cols-3 sm:grid-cols-6" : facts.length === 5 ? "grid-cols-2 sm:grid-cols-5" : facts.length === 1 ? "max-w-48 grid-cols-1" : "max-w-md grid-cols-2";
   return (
     <dl className={`m-0 grid gap-2 ${cols}`}>
       {facts.map((f) => (
         <div key={f.label} className="rounded-control bg-surface px-3 py-3 text-center shadow-card">
           <dt className="text-sm font-bold text-ink-muted">{f.label}</dt>
-          <dd className="m-0 font-display text-2xl text-accent tabular">{f.value}</dd>
+          {/* Numbers in the display face; word values (Medium, 50 or less) a size down so they fit three across on a phone. */}
+          <dd className={`m-0 font-display text-accent tabular ${/^[\d\s:/+-]+$/.test(f.value) || f.value.length <= 4 ? "text-2xl" : "text-lg leading-tight sm:text-xl"}`}>{f.value}</dd>
         </div>
       ))}
     </dl>

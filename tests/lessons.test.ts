@@ -4,6 +4,7 @@ import { rawLessons } from "@/content/lessons";
 import { LESSON_ICONS, LESSON_LIMITS, TRACK_SHAPE } from "@/lib/lessons/types";
 import { figureText } from "@/lib/lessons/figures";
 import { SITUATIONS_VISUAL } from "@/lib/lessons/scenarios";
+import { missingOptionNotes } from "./helpers/option-notes";
 import {
   getLesson,
   getLessons,
@@ -54,7 +55,7 @@ function allText(lesson: Lesson): string[] {
     ...lesson.inGame,
     ...(lesson.mistake ? [lesson.mistake] : []),
     ...(lesson.recap ?? []),
-    ...lesson.checks.flatMap((c) => [c.question, ...c.options.map((o) => o.text), c.explanation]),
+    ...lesson.checks.flatMap((c) => [c.question, ...c.options.map((o) => o.text), c.explanation, ...Object.values(c.optionNotes ?? {})]),
   ];
 }
 
@@ -203,7 +204,7 @@ describe("next-steps lessons", () => {
         ...lesson.sections.flatMap((s) => s.lines),
         ...lesson.inGame,
         lesson.mistake ?? "",
-        ...lesson.checks.flatMap((c) => [c.question, c.explanation]),
+        ...lesson.checks.flatMap((c) => [c.question, c.explanation, ...Object.values(c.optionNotes ?? {})]),
       ];
       for (const line of texts) {
         for (const sentence of line.split(/(?<=[.?!])\s+/)) {
@@ -322,6 +323,19 @@ describe("validator", () => {
   it("accepts a valid lesson and resolves its placeholders", () => {
     const lesson = validateLesson(validRawLesson(), rules);
     expect(lesson.sections[0].lines[0]).toBe(`Start with ${rules.startingHealth} health.`);
+    expect(lesson.checks[0].optionNotes).toBeUndefined();
+  });
+
+  // Not strict yet while the track content is filled in (the failure diff then lists every gap).
+  // To make it strict, replace the body with `expect(missingOptionNotes()).toEqual([]);`.
+  it("gives every Quick check wrong option a why-not note", () => {
+    expect(missingOptionNotes()).toEqual([]);
+  });
+
+  it("accepts a check's why-not notes and fills their placeholders", () => {
+    const raw = validRawLesson();
+    const lesson = validateLesson({ ...raw, checks: [{ ...raw.checks[0], optionNotes: { b: "B leaves you below {{startingHealth}} health." } }] }, rules);
+    expect(lesson.checks[0].optionNotes).toEqual({ b: `B leaves you below ${rules.startingHealth} health.` });
   });
 
   const broken: Array<[string, (raw: ReturnType<typeof validRawLesson>) => unknown]> = [
@@ -351,6 +365,14 @@ describe("validator", () => {
     ["empty terms", (r) => ({ ...r, terms: [] })],
     ["bad track", (r) => ({ ...r, track: "advanced" })],
     ["correctOptionId not in options", (r) => ({ ...r, checks: [{ ...r.checks[0], correctOptionId: "z" }] })],
+    ["a note on the right answer", (r) => ({ ...r, checks: [{ ...r.checks[0], optionNotes: { a: "A is right." } }] })],
+    ["a note on an unknown option", (r) => ({ ...r, checks: [{ ...r.checks[0], optionNotes: { z: "Z is not here." } }] })],
+    ["a two-sentence note", (r) => ({ ...r, checks: [{ ...r.checks[0], optionNotes: { b: "B is weaker. It waits too long." } }] })],
+    ["a note without an end mark", (r) => ({ ...r, checks: [{ ...r.checks[0], optionNotes: { b: "B is weaker" } }] })],
+    ["a note over the word limit", (r) => ({ ...r, checks: [{ ...r.checks[0], optionNotes: { b: Array.from({ length: LESSON_LIMITS.sentenceWords + 1 }, () => "word").join(" ") + "." } }] })],
+    ["a note that is not text", (r) => ({ ...r, checks: [{ ...r.checks[0], optionNotes: { b: 3 } }] })],
+    ["a note with an unknown placeholder", (r) => ({ ...r, checks: [{ ...r.checks[0], optionNotes: { b: "B needs {{notARule}} gold." } }] })],
+    ["empty optionNotes", (r) => ({ ...r, checks: [{ ...r.checks[0], optionNotes: {} }] })],
     [
       "duplicate option ids",
       (r) => ({ ...r, checks: [{ ...r.checks[0], options: [{ id: "a", text: "A" }, { id: "a", text: "B" }] }] }),

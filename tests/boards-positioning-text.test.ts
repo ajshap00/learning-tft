@@ -112,7 +112,7 @@ describe("build steps", () => {
       { id: "s", name: "Stony", job: "tank", cost: 1 },
       { id: "a", name: "Archie", job: "marksman", ranged: true, cost: 4, items: [DAMAGE, DAMAGE, DAMAGE] },
     ]).guide;
-    expect(lone.steps[0].line).toMatch(/^Rocky stands alone in the middle of the front row, so the enemy's first attacks and spells all land on it\. Its ability pays off when the enemy focuses it\. (Bulky and Stony|Stony and Bulky) wait one row back, off to its sides, and join the fight fresh\.$/);
+    expect(lone.steps[0].line).toMatch(/^Rocky stands alone in the middle of the front row, so the enemy's first attacks and spells all land on it\. Its ability pays off when the enemy focuses it\. (Bulky and Stony|Stony and Bulky) wait two rows back, behind it, so Rocky stays the nearest target, and join the fight fresh\.$/);
     const split = board([
       { id: "t", name: "Rocky", job: "tank", cost: 4, items: [DEFENSE, DEFENSE] },
       { id: "b", name: "Bulky", job: "tank", cost: 2 },

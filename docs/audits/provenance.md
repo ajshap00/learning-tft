@@ -6,6 +6,8 @@ Written 2026-11-16 for the owner's rule of the same day: nothing on the site may
 
 **Status (2026-11-16, part 3):** A4, A6 and A9 are gone from the data and the scripts; see "Phase 3 cleanup" at the end.
 
+**Status (2026-11-16, part 4):** For the positioning validation pass, the TFT Academy board spaces inside the saved comps page (`.cache/meta-boards/18-18.6/`, gitignored, the same data as the commit 83b0b65 snapshot) were read in a gitignored scratch folder for formation shape only, then deleted. Nothing from them is stored; `docs/audits/positioning-review.md` records what was learned in words.
+
 Nothing in the app was changed for this inventory. Nothing was fetched from the web. Raw copies already on disk (`.cache/`, gitignored) were read only to compare them with the saved data.
 
 **How items are counted.** One row in the tables below is one item: one file and field group with one origin. A file can appear in more than one row (for example `meta-boards.json` has copied positions in group a and imported lineups in group b).

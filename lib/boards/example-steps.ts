@@ -241,7 +241,7 @@ export function boardAt(board: WalkBoard, stage: number, level: number, { settle
 /**
  * A lone front held on a step before its anchor arrives (lib/boards/positioning, "lone" front): when the
  * final board has one unit alone in the front row and this step has nobody in front, the final board's
- * tank standing nearest that spot steps up onto it, so the front is never empty while the rest wait a row back.
+ * tank standing nearest that spot steps up onto it, so the front is never empty while the rest wait behind it.
  * Other steps come back as they are.
  */
 export function holdLoneFront(pieces: ExamplePiece[], final: readonly ExamplePiece[]): ExamplePiece[] {

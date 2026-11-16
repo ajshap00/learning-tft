@@ -340,9 +340,10 @@ describe("strategic review flags (they question a layout, never reject it)", () 
   const healer = unit({ unitId: "healer", job: "caster", ranged: true, ability: "Shield adjacent allies." });
   const moon = unit({ unitId: "moon", job: "caster", ranged: true, traitTexts: ["Moon champions and adjacent allies gain Attack Speed."] });
   const leaper = unit({ unitId: "leaper", job: "assassin", ability: "Leap to the farthest enemy nearby and strike." });
-  const units = [tank, tank2, tank3, fighter, archer, shorty, mage, mage2, healer, moon, leaper];
+  const mage3 = unit({ unitId: "mage3", job: "caster", ranged: true, range: 4 });
+  const units = [tank, tank2, tank3, fighter, archer, shorty, mage, mage2, mage3, healer, moon, leaper];
   const spots: Record<string, [number, number]> = {
-    tank: [0, 2], tank2: [3, 1], tank3: [1, 3], fighter: [3, 4], archer: [3, 0], shorty: [3, 2], mage: [3, 3], mage2: [2, 3], healer: [3, 6], moon: [0, 6], leaper: [1, 4],
+    tank: [0, 2], tank2: [3, 1], tank3: [1, 3], fighter: [2, 6], archer: [3, 0], shorty: [3, 2], mage: [3, 3], mage2: [2, 3], mage3: [2, 4], healer: [3, 4], moon: [0, 6], leaper: [1, 4],
   };
   const layout: Layout = {
     placements: units.map((u, index) => ({ index, unitId: u.unitId, row: spots[u.unitId][0], col: spots[u.unitId][1], hexes: [{ row: spots[u.unitId][0], col: spots[u.unitId][1] }], reason: "FILL", neighbor: null, step: "rest" })),
@@ -384,8 +385,11 @@ describe("every saved board, laid out by our rules", () => {
         const job = units[p.index].job;
         const full = (rows: number[]) => rows.every((r) => v.layout.placements.filter((q) => q.row === r).length >= 7);
         if (p.reason === "FRONT_TANK" && !full(jobRows("tank"))) expect(jobRows("tank"), `${v.id} ${p.unitId}`).toContain(p.row);
-        if (p.reason === "SECOND_FIGHTER" && job === "fighter" && !full(jobRows("fighter"))) expect(jobRows("fighter"), `${v.id} ${p.unitId}`).toContain(p.row);
-        if (p.reason === "BACK_RANGED" && (job === "marksman" || job === "caster") && !full(jobRows(job))) expect(jobRows(job), `${v.id} ${p.unitId}`).toContain(p.row);
+        // On a lone front the close-range units wait in the third row, behind the anchor (docs/rules/positioning.md, "Formation intents").
+        const fighterRows = v.layout.formation.front === "lone" ? [...jobRows("fighter"), LAYOUT_ROWS.third] : jobRows("fighter");
+        if (p.reason === "SECOND_FIGHTER" && job === "fighter" && !full(jobRows("fighter"))) expect(fighterRows, `${v.id} ${p.unitId}`).toContain(p.row);
+        // A spread back line uses the third row for its gaps.
+        if (p.reason === "BACK_RANGED" && (job === "marksman" || job === "caster") && !full(jobRows(job))) expect(v.layout.formation.backline === "spread" ? [...jobRows(job), LAYOUT_ROWS.third] : jobRows(job), `${v.id} ${p.unitId}`).toContain(p.row);
       }
     }
   });
@@ -473,6 +477,13 @@ describe("formation intents", () => {
       expect(front.map((p) => p.unitId), `${label}: only the anchor in front`).toEqual([f.anchorId]);
       expect(front[0].col, `${label}: the anchor in the middle`).toBe(middle);
       expect(touching(layout, f.anchorId!), `${label}: nobody touches the anchor`).toEqual([]);
+      // The second line waits in the third row behind the anchor (the second row only when the third is full), never beside a ranged carry.
+      const thirdFull = layout.placements.filter((p) => p.row === LAYOUT_ROWS.third).length >= 7;
+      const carryAt = layout.placements.find((p) => p.unitId === layout.carryId && p.reason === "CARRY_BACK_SIDE");
+      for (const p of layout.placements.filter((q) => q.reason === "SECOND_LINE")) {
+        expect(thirdFull ? [LAYOUT_ROWS.second, LAYOUT_ROWS.third] : [LAYOUT_ROWS.third], `${label}: ${p.unitId} in the third row`).toContain(p.row);
+        if (carryAt) expect(hexesTouch(p, carryAt), `${label}: ${p.unitId} not beside the carry`).toBe(false);
+      }
     } else if (f.front === "split") {
       const tankAt = at(layout, layout.tankId!);
       const near = front.filter((p) => (layout.side === "left" ? p.col <= 2 : p.col >= 4));
@@ -494,16 +505,28 @@ describe("formation intents", () => {
     }
   }
 
-  it("stands a tank whose ability pays off when hit alone in the middle, the other tanks one row back off its sides", () => {
+  it("stands a tank whose ability pays off when hit alone in the middle, the other tanks two rows back behind it", () => {
     const units = [archer, taunter, tank2, tank3, mage];
     const layout = generateLayout(units);
     expect(layout.formation).toMatchObject({ front: "lone", why: "rewards-hits", anchorId: "taunter" });
     expectShape(units, layout, "taunter");
-    for (const id of ["tank2", "tank3"]) expect(at(layout, id), id).toMatchObject({ row: 1, reason: "SECOND_LINE", step: "front" });
+    for (const id of ["tank2", "tank3"]) expect(at(layout, id), id).toMatchObject({ row: 2, reason: "SECOND_LINE", step: "front" });
+    // Behind the anchor: in the middle three columns, so the anchor stays the nearest target for the enemy.
+    for (const id of ["tank2", "tank3"]) expect(Math.abs(at(layout, id).col - middle), id).toBeLessThanOrEqual(1);
+    expect(reviewLayout(units, layout).map((f) => f.code)).not.toContain("LINE_IN_BACK");
     expect(reviewLayout(units, layout).map((f) => f.code)).not.toContain("THIN_FRONT");
     // Another front-line unit holding defensive items keeps the wall: the lone front is for the board's only item tank.
     const shared = [archer, taunter, unit({ unitId: "tank2", job: "tank", items: [defense] }), tank3, mage];
     expect(generateLayout(shared).formation.front).toBe("wall");
+  });
+
+  it("keeps a melee carry behind a lone front in the third row on the carry side, with the rest of the team", () => {
+    const blade = unit({ unitId: "blade", job: "fighter", cost: 4, items: [damage, damage, damage] });
+    const units = [blade, taunter, tank2, tank3, mage];
+    const layout = generateLayout(units, { intent: { front: "lone" } });
+    expect(layout.formation.front).toBe("lone");
+    expectShape(units, layout, "blade behind a lone front");
+    expect(at(layout, "blade")).toMatchObject({ row: 2, col: 0, reason: "SECOND_MELEE_CARRY" });
   });
 
   it("lets a carry that is a tank lead alone from the front", () => {

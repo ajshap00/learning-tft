@@ -6,7 +6,7 @@ The engine reads our own set data, plus, for some boards, a formation intent in 
 
 The site shows a **default** starting position, the same whoever the opponent is (owner, 2026-11-16):
 
-- carries stand in the back-line spots that suit them (a ranged carry in a back corner, a melee carry in the second row right behind a tank);
+- carries stand in the back-line spots that suit them (a ranged carry in a back corner, a melee carry in the second row right behind a tank, or, behind a lone tank, in the third row with the rest of the team);
 - the front line protects the carries simply by standing in front of them;
 - the front line takes the shape the board's units ask for (one wall, one tank alone in front, or a split front: "Formation intents" below);
 - a tank is never pulled back to stand beside a carry, and no unit is set beside the carry as a guard.
@@ -61,14 +61,15 @@ No single template fits every board (owner, 2026-11-16). Each board gets a **for
 | Shape | What it looks like | How the engine places it |
 | --- | --- | --- |
 | `wall` | The front line side by side in the front row. | The wall of Step 2 below (leaning to the carry side or centered, fighters in it or behind it, chosen by the score). |
-| `lone` | One unit (the anchor) alone in the middle of the front row; the rest of the front line one row back, off to its sides. | The anchor stands on the middle hex of the front row. No other unit stands in the front row or on a hex touching the anchor. The other front-line units take the second row, nearest the anchor first, then the carry side; the third row only when the second is full. |
+| `lone` | One unit (the anchor) alone in the middle of the front row; the rest of the front line two rows back, behind it. | The anchor stands on the middle hex of the front row. No other unit stands in the front row or on a hex touching the anchor. The other front-line units take the third row, nearest the middle first, then the carry side, never beside a ranged carry; the second row only when the third is full. The other close-range units (fighters, rushers, melee secondary carries) also take the third row first, and so does a melee carry (on the carry side's edge or a hex or two in). |
 | `split` | One tank in front of the carry's flank, the rest of the front line on the far side. | The main tank stands one hex in from the carry side's edge; the others fill the front row from the far edge inward. |
 
 Why each shape (mechanics, not anyone's picture):
 
-- **Lone.** Units attack the nearest enemy, and many abilities hit the target and whoever stands next to it. A tank standing alone in the middle is the nearest unit for most of the enemy team, so the opening attacks and spells land on it by itself. That is worth it when the tank gains from being hit (a taunt, damage blocked stored as power, a shield that bursts when it breaks, mana when it falls low, an item that grows with every enemy targeting it), or when the tank is the carry itself. The other front-line units wait one row back, out of reach of what lands on the anchor, and join fresh. A tank one row back is still one step from the fight.
+- **Lone.** Units attack the nearest enemy, and many abilities hit the target and whoever stands next to it. A tank standing alone in the middle is the nearest unit for most of the enemy team, so the opening attacks and spells land on it by itself. That is worth it when the tank gains from being hit (a taunt, damage blocked stored as power, a shield that bursts when it breaks, mana when it falls low, an item that grows with every enemy targeting it), or when the tank is the carry itself. The other front-line units wait two rows back, behind the anchor, and join fresh. Why two rows and not one: a second-row hex on the flank is nearer some enemies than the middle of the front row is, and tanks are more likely to be targeted (the set's tank role says so), so a tank waiting there would draw the opening hits the anchor is meant to take. From the third row, in the middle columns, the anchor is the nearest unit for every enemy, and the second line is still two or three steps from the fight. The same holds for fighters, rushers and a melee carry on a lone front (no tank stands in front of a second-row flank hex there), so they wait there too; a range-2 unit there walks one step before it hits, which is the price of keeping the enemy on the anchor.
 - **Split.** A range-1 carry wins by reaching enemies. One tank opens its lane on the flank while the rest of the front holds the far side, so the crowd, and the enemy's area spells, form away from the carry.
 - **Wall.** The default: every front-line unit takes hits at once and no one walks through a gap.
+- **When a lone front is not worth it.** A tank whose ability rewards hits but who holds no item that grows with the enemies targeting it (a Gargoyle Stoneplate), on a board with few bodies to protect a wide back line, gains little from standing alone; a wall keeps every tank taking hits. That is a board's call, so it is written as a board intent, not a rule.
 
 Read from the units (`formationOf` in the code), in this order:
 
@@ -81,7 +82,7 @@ A shape the board cannot form falls back to a wall (a lone front with no front-l
 
 **Carry spot.** `corner` (the back corner, else the edge of the third row) or `inner` (one or two hexes in from the corner, in the back row). Read from the units: `inner` for a caster whose spell lands on the spot where the most enemies stand (from a step in, more of the board is within its reach), else `corner`.
 
-**Back line.** `corner-pair` (the carry with a partner beside it: a secondary carry, or a support whose help reaches it), `spread` (no back-line unit beside another where it can be avoided), or left to the score (the default).
+**Back line.** `corner-pair` (the carry with a partner beside it: a secondary carry, or a support whose help reaches it), `spread` (no back-line unit beside another where it can be avoided: nobody beside the carry, and the third row counts the same as the back row, so a gap there beats a crowded back row), or left to the score (the default). "Back-line unit" means a ranged unit that works from the back rows; a lone front's second line in the third row is not part of it.
 
 **Board intents.** Where the general rules would build a different shape than a board wants, `data/sets/<set>/formation-intents.json` gives that board's intent: any of `front`, `carrySpot`, `backline`, plus a `reason` in our own words naming the mechanic (an ability, an item). It never holds a coordinate, row, column or ordering; a test checks the file is words only, and a file with any problem is not used. Pictures drawn from a saved board (the /boards page, lesson figures, board quizzes) use that board's intent; boards built only for practice, the guide's early board and the advanced quiz scenarios read it from their units.
 
@@ -93,7 +94,7 @@ Every candidate places the units in the same order with the same rules; only the
 
 1. **Fighters in the wall or behind it.** The front line (sturdiest first: tanks before soakers, then defensive items, then sturdiness) forms one wall in the front row. Melee fighters that are not secondary carries either join that wall or stand just behind it.
 2. **Where the wall starts.** Leaning: the main tank one hex in from the carry side's edge (in front of the carry and also covering the middle), then toward the middle, then the edge, then the far half. Centered: the main tank in the middle, spreading toward the carry side first.
-3. **Where the carry stands.** A ranged carry: the back corner, one or two hexes in, or the third row at the edge. A melee carry: the second row at the edge or one or two hexes in. A leaping carry: the edge of the second or third row. A rushing carry: the second row near the middle.
+3. **Where the carry stands.** A ranged carry: the back corner, one or two hexes in, or the third row at the edge. A melee carry: the second row at the edge or one or two hexes in (on a lone front, the third row). A leaping carry: the edge of the second or third row. A rushing carry: the second row near the middle.
 4. **Who stands beside a ranged carry.** A secondary carry (both behind the same front line), a support whose help reaches nearby allies, or nobody (in that order). Only for a carry whose own trait or item rewards adjacent allies may any other back-line unit stand there, for that bonus. Nobody stands there as a guard, and a tank is never pulled back to stand there: the front line is what protects the carry.
 5. **The far corner.** Whether one back-line unit (a support whose help reaches anywhere, else the one holding the fewest damage items) takes the back corner on the far side.
 
@@ -109,18 +110,18 @@ A candidate that breaks a hard rule (`checkLayout`, below) is dropped. The other
 | --- | --- | --- |
 | Front-row units, up to 3 | +10 each | The first hits land on them. Three bodies cover the carry side and the middle; more adds little, so a fourth tank never outweighs everything else. |
 | Share of the front line's sturdiness in the front row | +5 × share | The sturdiest units should take the hits, not stand behind. |
-| A front-line unit in the back rows | −15 each | It protects nobody there. (The engine never does this; the weight keeps it that way.) |
+| A front-line unit in the back rows | −15 each | It protects nobody there. (The engine never does this; the weight keeps it that way.) On a lone front only the back row counts: the third row is where the second line waits on purpose. |
 | Main tank in front of the carry's side | +3 | Units heading for the carry meet it first. |
 | Holes inside the front row | −2 each | Enemies walk through gaps. |
 | Ranged carry's row | +3 per row | Further back is further from the enemy. |
 | Hexes touching the ranged carry | −1 each | More open sides, more hexes enemies and splash can reach it from. This is why the corner usually wins and one hex in wins only when something else pays for it. |
 | Melee carry touching the main tank / any front-row unit | +4 / +2 | Enemies reach the tank first while the carry hits. |
-| Melee unit behind the second row | −4 per row | It walks while the fight is decided. |
+| Melee unit behind the second row | −4 per row | It walks while the fight is decided. On a lone front, counted from the back row only (the third row is the waiting row). |
 | A ranged damage dealer whose range falls short of the enemy front | −2 per hex | It walks before it hits. |
 | Near support within / out of reach of its target | +3 / −2 | Help that does not reach is wasted. |
 | Allies that really gain from an adjacency bonus (up to 3) | +2 each | Counts only allies that do not carry the same bonus. |
 | Unit that wants no neighbors but has one | −3 | Its bonus is off. |
-| Back-line neighbors beyond one | −2 each | A clump one blast can hit. |
+| Back-line neighbors beyond one | −2 each | A clump one blast can hit (back-line units only: ranged units working from the back rows). |
 | Secondary carry in the back row / within 2 hexes of the carry | +1 / +1 | Both stay behind the same front line. |
 | Leaper on the carry side's edge; rusher touching the front line | +2 | The leap starts from the flank; the rush starts where the crowd forms. |
 | Melee unit holding near-enemy items in the front row | +1 | Those items need enemies close. |
@@ -133,8 +134,8 @@ It runs on every board, example step, practice board and quiz picture (`tests/bo
 
 - every unit placed once, on one hex, on the board; no hex used twice;
 - team spaces within the level (a two-space unit counts 2);
-- the carry never in the front row (except a tank carry leading a lone front) and never on the far half (the middle column is allowed); a melee carry stands in the second row;
-- a lone front: the anchor is the only unit in the front row, and no unit touches it;
+- the carry never in the front row (except a tank carry leading a lone front) and never on the far half (the middle column is allowed); a melee carry stands in the second row (on a lone front, the third row);
+- a lone front: the anchor is the only unit in the front row, and no unit touches it (the tests also check its second line stands in the third row, never beside a ranged carry);
 - a ranged carry has no melee unit in a row behind it within one column;
 - at least one tank in the front row when the board has a tank besides the carry (a tank carry leading a lone front counts);
 - every unit whose trait or item rewards adjacent allies touches at least one ally;
@@ -144,7 +145,7 @@ It runs on every board, example step, practice board and quiz picture (`tests/bo
 
 Flags question a layout; they never reject one, because some are right for a board. The tests check that saved boards raise none of the first three; `docs/audits/positioning-review.md` says whether any flag is raised.
 
-- `LINE_IN_BACK`, `MELEE_FAR`, `TANK_BY_CARRY`: a front-line unit in the back rows, a melee fighter behind the second row, a tank beside a ranged carry in the back.
+- `LINE_IN_BACK`, `MELEE_FAR`, `TANK_BY_CARRY`: a front-line unit in the back rows, a melee fighter behind the second row (on a lone front, in the back row), a tank beside a ranged carry in the back.
 - `THIN_FRONT`: two or fewer units in the front row while more units could hold it (not raised for a lone front, which is thin on purpose).
 - `OUT_OF_RANGE`: the carry (or a secondary carry by 2 hexes or more) cannot reach the enemy front from its hex.
 - `ADJACENCY_UNUSED`: no neighbor gains from a unit's adjacency bonus.
@@ -161,7 +162,7 @@ Flags question a layout; they never reject one, because some are right for a boa
 
 ## The guided build's three steps
 
-1. **Build the frontline**: the units the engine put in the front wall, or a lone front's anchor and its second line.
+1. **Build the frontline**: the units the engine put in the front wall, or a lone front's anchor and its second line (two rows back, behind it).
 2. **Position and protect your carries**: the carry, any secondary carries, and a secondary carry or support placed beside the carry (never a guard).
 3. **Position the remaining units to maximize the composition**: everyone else.
 
@@ -176,4 +177,9 @@ The highlighted units in each step are exactly the engine's picks (reason codes 
 
 ## Where the ideas come from
 
-The mechanics above are general TFT knowledge. The formation intents (2026-11-16) were developed by studying how competitive guides (TFT Academy, MetaTFT, Mobalytics) position each saved board: their guide text, read through the owner's research workspace (none of their positioning pictures could be read), and a pre-removal snapshot of competitive starting positions from the git history, read locally to see each board's shape and deleted afterwards. From that study came the shape vocabulary and the reasons in our own words; the rules above, not the sources, decide every hex. Nothing from those sources is stored as a layout, coordinate or ordering. `docs/audits/positioning-review.md` lists, board by board, what the sources said, what we decided, and where we disagree.
+The mechanics above are general TFT knowledge. The formation intents (2026-11-16) were developed by studying how competitive guides (TFT Academy, MetaTFT, Mobalytics) position each saved board. Two passes:
+
+- First pass: guide text read through the owner's research workspace, and one site's competitive starting positions from the pre-removal git history, read for shape.
+- Second pass (same day): that site's current-patch (18.6) starting positions, saved on disk by the earlier import, were read for shape on the 36 boards they match exactly and 2 close variants. They are the only formation examples inspected: the other two sites' saved data has no positions, and their pages could not be read without working around blocks. Two shapes recurred across many boards and were checked against our own mechanics before anything changed: a lone front's other tanks standing well behind the anchor rather than beside it, and wide back lines left with gaps. Board-level disagreements were settled board by board.
+
+From that study came the shape vocabulary and the reasons in our own words; the rules above, not the sources, decide every hex. Nothing from those sources is stored as a layout, coordinate or ordering, and no rule or test uses one. `docs/audits/positioning-review.md` lists, board by board, what the sources showed, what we decided, the evidence level, and where we disagree.

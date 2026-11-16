@@ -132,11 +132,11 @@ describe("the stage walk", () => {
     const out = playSteps(reroll);
     expect(checkTips(reroll, out)).toEqual([]);
     expect(textOf(out, "Plan")).toBe("A reroll board: stay at a low level and roll there for 3-star key units.");
-    expect(textOf(out, "Stage 3")).toBe("Level to 6 around 3-2. If Unit C is still losing at 3-2, play a 4-cost carry instead. If you're winning, save gold for stage 4.");
+    expect(textOf(out, "Stage 3")).toBe("Level to 6 around 3-2. If your health is low at 3-2, play a 4-cost carry instead. Save gold toward 50 for stage 4.");
     // A 2-cost carry slow rolled from the start: when to roll down instead comes next (docs/rules/spending.md rule 3), ahead of the backup.
     expect(textOf(out, "Stage 4")).toBe("Slow roll at level 6 for 3-star Unit C. Roll down if health gets low. Add Unit D and Unit F as you find them.");
     expect(out.find((s) => s.label === "Stage 4")!.sentences[0].parts).toEqual([{ term: "slow roll", text: "Slow roll" }, " at level 6 for 3-star Unit C."]);
-    expect(textOf(out, "Stage 5 and later")).toMatch(/^With the 3-stars done, level to 7 and add Unit E and Unit G for 4 Wide\./);
+    expect(textOf(out, "Stage 5 and later")).toMatch(/^Once the 3-stars are done or you settle for 2-stars, level to 7\. Add Unit E and Unit G for 4 Wide\./);
   });
 });
 

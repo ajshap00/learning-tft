@@ -47,7 +47,7 @@
           ],
           "changes": [
             { "if": "If the new unit were a ranged caster", "then": "It would go in the back rows instead, where it can work from range behind your tanks." },
-            { "if": "If enemies jump to your back row", "then": "Keep a tank right beside your carry too, so the units that jump in hit the tank first." }
+            { "if": "If enemies jump to your back row", "then": "Keep your carry in the back row next to a sturdy unit. Watch what the jumpers target: if they go for the unit furthest back, put a sturdy unit there." }
           ]
         }
       ],
@@ -150,16 +150,16 @@
         {
           "question": "An enemy unit tends to jump straight to your back row. What helps your carry?",
           "options": [
-            { "id": "a", "text": "A tank right beside it" },
-            { "id": "b", "text": "Moving it to the front row" },
-            { "id": "c", "text": "Leaving it alone in a corner" }
+            { "id": "a", "text": "Keep it next to a sturdy unit" },
+            { "id": "b", "text": "Move it to the front row" },
+            { "id": "c", "text": "Leave it alone in a corner" }
           ],
           "correctOptionId": "a",
           "optionNotes": {
             "b": "In the front row your carry becomes the nearest target for the whole enemy team, which is worse than one unit jumping in.",
-            "c": "Alone in a corner, your carry has no tank beside it, so nothing else is there to take the hits when that unit jumps in."
+            "c": "Alone in a corner, your carry fights the unit that jumps in by itself, with no sturdy unit next to it to take it on."
           },
-          "explanation": "Some enemy units jump straight to your back row, and a tank next to your carry gets hit by them first."
+          "explanation": "Some enemy units jump straight to your back row. Keep your carry in the back row next to a sturdy unit rather than alone. Watch what the jumper targets: if it goes for the unit furthest back, put a sturdy unit there."
         },
         {
           "question": "How do you see another player's board between rounds?",
@@ -234,13 +234,13 @@
           ],
           "why": [
             "Moving your carry to the far corner makes the enemy's strongest units fight through more of your team before they reach it.",
-            "If you can, keep a tank right beside your carry in its new corner, so the unit that jumps in hits the tank first."
+            "If you can, keep a sturdy unit next to your carry in its new corner. Watch what the jumper targets: if it goes for the unit furthest back, put a sturdy unit there."
           ],
           "changes": [
             { "if": "If their strength faced your other side", "then": "Leave your carry where it is, because it's already away from the attack." },
             {
               "if": "If their strength were spread evenly",
-              "then": "Keep your carry in a back corner behind your tanks, with a tank beside it for the unit that jumps in."
+              "then": "Keep your carry in a back corner behind your tanks, next to a sturdy unit, and watch what the unit that jumps in targets."
             }
           ]
         }

@@ -69,7 +69,7 @@
             },
             {
               "if": "With low health",
-              "then": "Level, then roll most of what's left, because holding gold now only costs health."
+              "then": "Level, then roll until the board can win, because holding gold now only costs health."
             }
           ],
           "exception": "A board still hunting its 2-cost carry's 3-star stays at level 6, because 2-cost units get rarer above it. This carry is finished, so the level is free to help.",

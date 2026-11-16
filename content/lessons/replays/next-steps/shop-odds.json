@@ -53,7 +53,7 @@
           ],
           "bestOptionId": "roll5",
           "matters": [
-            "At low levels, the shop is mostly cheap units. From level 5 on, 1-cost units get rarer with every level you add.",
+            "At low levels, the shop is mostly cheap units. From level 3 on, 1-cost units get rarer with every level you add.",
             "You need {{toThreeStar}} more copies of your carry for its 3-star, and {{poolLeft}} of its {{pool}} are still in the pool.",
             "You hold {{spareGold}} gold above {{maxInterestGold}}, which buys a few rerolls without lowering your interest."
           ],

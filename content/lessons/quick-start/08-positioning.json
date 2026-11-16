@@ -34,7 +34,7 @@
       "lines": [
         "Keep your carry away from the side the enemy attacks.",
         "If your carry is melee, keep a tank right beside it, so enemies reach and hit the tank first.",
-        "Some enemy units jump straight to your back row, so a tank next to your carry helps there too."
+        "Some enemy units jump straight to your back row. Keep your carry there next to a sturdy unit, and watch what the jumpers target. If they go for the unit furthest back, put a sturdy unit there instead."
       ],
       "figure": {"kind": "board", "step": "final", "highlight": "melee-carry"}
     },

@@ -263,7 +263,7 @@ describe("situation words match their pictures", () => {
   }
   const CLAIMS: Record<string, (v: Seen) => boolean> = {
     "level-8-moment": (v) => v.carry === null && v.holderItems === 2,
-    "slow-roll-moment": (v) => v.carry?.cost === 2 && v.carry.stars === 1,
+    "settle-moment": (v) => v.carry?.cost === 3 && v.carry.stars === 2 && v.carry.items === 3,
     "spend-it-moment": (v) => v.carry?.cost === 4 && v.carry.stars === 1,
     "protect-streak": (v) => v.carry?.stars === 1 && v.carry.items === 2 && v.tank?.stars === 2 && v.tank.items === 1,
     "cash-in": (v) => v.carry === null && v.holderItems > 0,

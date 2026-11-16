@@ -8,6 +8,7 @@ import { BoardsBrowser, type BrowserTab } from "@/components/boards/BoardsBrowse
 import { versionChange, versionLabel, versionShort } from "@/components/boards/versions";
 import { getRecommendedBoards } from "@/lib/boards";
 import { boardsPage, getMetaDatabase } from "@/lib/boards/database";
+import { boardDetails } from "@/lib/boards/detail";
 import { STRENGTH_MEANING } from "@/lib/boards/tiers";
 import { getGlossary } from "@/lib/glossary";
 import { currentPatch } from "@/lib/sets";
@@ -26,7 +27,7 @@ export const metadata: Metadata = { title: "Recommended boards · Learning TFT" 
  * 2026-11-12): one set and patch line (lib/sets currentPatch), and a plain
  * pointer to the big stats sites at the bottom.
  * Fully static: the page carries the tiles only; a board's details load
- * when its panel opens (./data/[id]/route.ts, also static; audit B-17), and
+ * when its panel opens (./data/[version]/[id]/route.ts, also static; audit B-17), and
  * BoardsBrowser reads the search, filters and open board from the address in
  * the browser.
  */
@@ -77,6 +78,7 @@ export default function BoardsPage() {
             tiles={tiles}
             mains={mains}
             meanings={STRENGTH_MEANING}
+            dataVersion={boardDetails().version}
             tabs={Object.fromEntries(
               boards
                 .filter((board) => !board.variantOf)

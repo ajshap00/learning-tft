@@ -177,7 +177,7 @@
           "options": [
             {
               "id": "one-fix",
-              "text": "Put a tank right beside your carry and see if it lasts longer",
+              "text": "Put a tank in front of your carry and see if it lasts longer",
               "risk": "Moving a tank changes your layout, so the fix may not work. That's exactly what your next note will tell you."
             },
             {
@@ -199,7 +199,7 @@
           ],
           "why": [
             "Notes after each game turn a bad game into a plan. One fix per game shows you exactly what made the difference.",
-            "A tank right beside the carry is the fix your note points to. If the carry lasts longer, you've learned something you'll use every game.",
+            "A tank right in front of the carry is the fix your note points to. If the carry lasts longer, you've learned something you'll use every game.",
             "Dropping the board would throw away the head start you've built by playing it again and again."
           ],
           "changes": [
@@ -222,7 +222,7 @@
             "items": [
               "Carry fell before it did much damage",
               "Main tank stood far from the carry",
-              "Next game: a tank right beside the carry"
+              "Next game: a tank right in front of the carry"
             ],
             "ticked": [
               0,
@@ -233,7 +233,7 @@
       ],
       "checks": [
         {
-          "question": "Last game you tried one fix: a tank right beside your carry. Your carry lasted longer, but the board still fell late. What do you try next game?",
+          "question": "Last game you tried one fix: a tank right in front of your carry. Your carry lasted longer, but the board still fell late. What do you try next game?",
           "options": [
             {
               "id": "a",

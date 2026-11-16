@@ -54,7 +54,7 @@
     {
       "heading": "Before a big roll",
       "lines": [
-        "Say you're about to roll for your carry, and scouting shows two other players holding copies of it.",
+        "Say you're about to roll for your carry, and scouting shows two other players collecting it.",
         "Fewer copies are left for you. If your board only needs that carry at 2 stars, roll as planned, but pick a carry with the same job as a backup and switch if the roll misses. If it needs a 3-star, move to that carry now. Either way, your items still fit."
       ],
       "figure": {"kind": "units", "pick": "costs", "show": "pool"},

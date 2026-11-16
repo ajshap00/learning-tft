@@ -216,7 +216,7 @@
             },
             {
               "if": "If your carry were still 2-star",
-              "then": "With health to spare, roll at 7 for its 3-star first, because leveling makes 3-cost units rarer in your shop. At low health, as here, take level 8 first."
+              "then": "Still level to 8: a 3-cost board usually settles for the 2-star in stage 5, and at low health, as here, the eighth unit comes first."
             },
             {
               "if": "If a strong unit were ready on the bench",
@@ -362,7 +362,7 @@
           "changes": [
             {
               "if": "If the streak had just ended",
-              "then": "Hold instead: with high health and nothing to finish, your health can pay for a loss while the gold earns."
+              "then": "Hold and save toward level 9 instead: with no streak to protect, the tank's 2-star can wait, and high health can pay for a loss while the gold builds."
             },
             {
               "if": "If your health were low from earlier losses",

@@ -100,7 +100,7 @@ export const REPORT_TIPS: Record<AreaKey, string> = {
   upgrades: "Buy copies of units you'll keep. Three copies join into a 2-star, which is far stronger than three separate units.",
   items: "Combine components as soon as they make an item a unit on your team can use; hold one back only while you're healthy and winning. Give damage items to one strong unit until it holds three.",
   positioning: "After a lost fight, check which side gave way first. If your front line fell fast, strengthen it; if it held but the enemy never fell, add damage.",
-  scouting: "Early on, look at every other board once. If two players already hold the units you want, pick a different team before you commit.",
+  scouting: "Early on, look at every other board once. If two players are already collecting the units you want, pick a different team before you commit.",
 };
 
 /**

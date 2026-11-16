@@ -39,7 +39,7 @@ const PLAN: { stage: string; title: string; why: string; steps: string[] }[] = [
     why: "Why: your level decides how many units fight and which unit costs the shop offers you.",
     steps: [
       `Reach level 6 around ${AT.level6Round}, and 7 around ${AT.level7Round}.`,
-      "Keep saving, except for level ups on pace, or a roll or two for a long win streak or pairs your final board keeps. Health getting low? Spend to stop the losses.",
+      `Keep saving, except for level ups on pace, a unit you need bought with gold above your last full ${rules.interestPerGold}, or a roll or two for a long win streak or pairs your final board keeps. A board that stays at a low level rolls the gold above ${rules.maxInterestGold} there. Health getting low? Spend to stop the losses.`,
       "Choose your carry, and sell early holders to free their items for it.",
     ],
   },

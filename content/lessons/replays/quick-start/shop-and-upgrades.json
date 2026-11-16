@@ -131,7 +131,7 @@
           ],
           "bestOptionId": "keep",
           "matters": [
-            "Each 2-cost unit has {{pool}} copies in the shared pool, and you and the two other players already hold 15 of them.",
+            "Each 2-cost unit has {{pool}} copies in the shared pool, and you and the two other players already hold {{copiesHeld}} of them.",
             "A 3-star needs {{toThreeStar}} more copies, and at most {{poolLeft}} are left. Two other players are buying from the same few.",
             "Your 2-star is already a big step up from a single copy."
           ],

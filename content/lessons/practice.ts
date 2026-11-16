@@ -270,7 +270,8 @@ function gold(ctx: PracticeContext): PracticePlan | null {
     seed: 3,
     setup: {
       gold: start,
-      level: 3,
+      // Level 4 puts the round in stage 2 (stageForLevel), where saving toward the interest steps starts; stage 1 buys freely.
+      level: 4,
       shop: [a, b, copy, c, d],
       board: [at(t.melee), at(t.ranged), at(t.copy)],
     },
@@ -286,7 +287,7 @@ function gold(ctx: PracticeContext): PracticePlan | null {
         instruction: `Buy the ${copy.name} copy and still end on ${target} gold or more.`,
         why: `At the end of a round, you earn interest. Every ${target} gold you hold earns ${rules.interestPerStep} extra gold, up to ${rules.maxInterest} a round. You have one ${copy.name} on your board, so a second copy starts a pair. The number on a shop card is its cost in gold.`,
         hint: `You have ${start} gold, so you can spend ${copy.cost} and stay on ${target}. Find the card with the same picture as your ${copy.name} and press it.`,
-        praise: `Still on ${target} gold, and your ${copy.name} has a pair now. In a real game that earns interest at the end of the round. If you spend, spend only what's above your last full ${target}, on something your team uses, and keep saving toward ${rules.maxInterestGold}.`,
+        praise: `Still on ${target} gold, and your ${copy.name} has a pair now. In a real game that earns interest at the end of the round. If you spend, spend only what's above your last full ${target}, on something your team uses, and keep saving toward ${rules.maxInterestGold}, unless a level is due or your health is low.`,
         done: (s, _p, first) => boughtPieces(s, first).some((p) => p.unit.id === copy.id) && (s?.gold ?? 0) >= target,
         notQuite: (s, _p, first) => {
           if (!s) return null;

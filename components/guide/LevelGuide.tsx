@@ -129,7 +129,7 @@ export function LevelGuide({
             {levelling.reroll.map((plan) => (
               <li key={plan.cost} className="flex gap-3 rounded-control bg-surface p-3 shadow-card">
                 <span className="flex w-14 shrink-0 flex-col items-center justify-center rounded-control bg-sunken py-1">
-                  <span className="text-xs text-ink-muted">level</span>
+                  <span className="text-[0.8125rem] text-ink-muted">level</span>
                   <span className="font-display text-xl text-accent">{plan.stayAt}</span>
                 </span>
                 <span className="text-base">

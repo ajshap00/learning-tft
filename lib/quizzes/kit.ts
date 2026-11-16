@@ -19,7 +19,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 /**
  * Validate the authored "level or roll" scenarios and fill {{placeholders}}
- * from data/rules.json. Throws naming the scenario when anything is off.
+ * from `rules` (data/rules.json plus the lesson values such as the level
+ * timings, lib/quizzes/load.ts). Throws naming the scenario when anything is off.
  * Takes the file (`{ _verified, scenarios }`; `_verified` is the internal
  * last-checked block, lib/sets/verified.ts) or the scenarios array itself.
  */

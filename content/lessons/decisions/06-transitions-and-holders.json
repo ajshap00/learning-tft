@@ -283,13 +283,13 @@
       "bestOptionId": "move",
       "matters": [
         "The carry is the unit your items were built for, and it's ready now.",
-        "Level 8 costs {{levelGold}} gold from where you are, leaving {{goldAfterLevel}}, so you can level and still roll a little.",
+        "Level 8 costs {{levelGold}} gold from where you are, leaving {{goldAfterLevel}}, so level now and save the roll for around 4-5.",
         "Your health is medium, so stage 4 losses matter and the board needs to get stronger now."
       ],
       "why": [
         "This is the moment the holder was for. Once the carry is on the board, the items do far more on it than on a unit you'll sell.",
         "Selling the holder puts its items on your bench, so they go straight onto the carry in the same planning time.",
-        "Then roll a little with the {{goldAfterLevel}} left for the carry's second copy, and rebuild toward your next roll. With more gold, this is the moment to roll for the carry's 2-star."
+        "Then rebuild your gold and roll for the carry's second copy around 4-5. With gold for both the level and a roll, this is the moment to roll for the carry's 2-star."
       ],
       "changes": [
         {
@@ -302,7 +302,7 @@
         },
         {
           "if": "With low health",
-          "then": "Level, move the items and roll nearly everything, because the board needs every upgrade this round."
+          "then": "Level, move the items and roll until the board can win, because each loss now costs health you can't spare."
         }
       ],
       "exception": "A holder carrying the main tank's items is different. It stays in the front line until the final tank arrives, because moving those items early leaves the front line bare."

@@ -140,11 +140,11 @@
             },
             {
               "id": "c",
-              "text": "Save it: your board isn't strong next to theirs"
+              "text": "Save, and level only on pace"
             }
           ],
           "correctOptionId": "c",
-          "explanation": "A board is only strong next to the boards you'll meet, and these look stronger, so the streak probably won't hold. Spending to keep it would likely lose the gold too. High health doesn't need a roll-down yet.",
+          "explanation": "A board is only strong next to the boards you'll meet, and these look stronger, so the streak probably won't hold. Spending to keep it would likely lose the gold too. High health doesn't need a roll-down yet, so keep saving and level only when it's due.",
           "optionNotes": {
             "a": "Spending to keep a streak pays only when the boards ahead look weaker, and these have more 2-stars and items than yours.",
             "b": "A roll-down at 3-5 fits low health; with high health, catching up can wait for your own spike instead of draining the gold now."
@@ -380,7 +380,7 @@
           "options": [
             {
               "id": "a",
-              "text": "Save it, and expect the streak to end soon"
+              "text": "Save, level only on pace, and expect the streak to end"
             },
             {
               "id": "b",

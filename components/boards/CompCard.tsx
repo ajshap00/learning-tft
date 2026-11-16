@@ -57,8 +57,9 @@ export function CompCard({
   const [named, setNamed] = useState<string | null>(null);
   const requires = record.requires?.length ? record.requires : null;
   const faces = record.core.slice(0, MAX_FACES);
-  // The art: centred on the unit, its face (a zoomed entry) lifted to the top fifth, clear of even a two-line name with a badge on a phone.
-  const crop = focusStyle(artFocus(carry.id, "splash"), { imageAspect: 2, target: { x: 0.5, y: 0.2 }, fallback: "50% 12%" });
+  // The art: centred on the unit, its face (a zoomed entry) lifted to the top fifth, clear of a two-line name; a
+  // requirement badge adds a row of words, so on those tiles the face goes a little higher (audit B-11).
+  const crop = focusStyle(artFocus(carry.id, "splash"), { imageAspect: 2, target: { x: 0.5, y: requires ? 0.14 : 0.2 }, fallback: "50% 12%" });
   return (
     <div className="group/tile relative aspect-square w-full min-w-0 overflow-hidden rounded-card bg-surface shadow-card ring-1 ring-transparent transition-[translate,box-shadow,background-color] duration-fast ease-snap hover:-translate-y-0.5 hover:bg-raised hover:shadow-lift hover:ring-line-strong has-[a:active]:translate-y-0 has-[a:active]:shadow-card has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-focus motion-reduce:transition-none motion-reduce:hover:translate-y-0">
       {/* The art, framed inside the tile. */}

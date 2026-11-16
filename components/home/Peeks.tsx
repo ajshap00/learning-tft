@@ -22,7 +22,7 @@ import { letterFor } from "@/lib/rating/areas";
  * say what each one is.
  */
 
-const LABEL = "text-xs font-bold tracking-[0.12em] text-ink-muted uppercase";
+const LABEL = "text-[0.8125rem] font-bold tracking-[0.12em] text-ink-muted uppercase";
 
 function Caption({ children }: { children: React.ReactNode }) {
   return <figcaption className="mt-3 text-sm text-ink-muted">{children}</figcaption>;
@@ -204,7 +204,7 @@ export function LookupPeek({ recipe, byCost }: Pick<LandingPreview, "recipe" | "
                 <li key={unit.id} className="flex min-w-0 flex-col items-center gap-1.5 text-center">
                   <UnitPortrait unit={unit} edge sizes="128px" className="aspect-square w-full max-w-16 rounded-control" />
                   <span className="w-full truncate text-sm font-bold">{unit.name}</span>
-                  <span className="text-xs text-ink-muted">{unit.cost}-cost</span>
+                  <span className="text-[0.8125rem] text-ink-muted">{unit.cost}-cost</span>
                 </li>
               ))}
             </ul>

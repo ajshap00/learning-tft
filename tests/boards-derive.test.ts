@@ -176,12 +176,15 @@ describe("the saved boards for the current set", () => {
   // As the page builds them (lib/boards/index): the level guide gives each reroll level's round to roll at.
   const views = saved ? toBoardViews(saved, lookup, getCatalog(lookup), rules, notes, levelling.normal, levelling.reroll) : [];
 
-  it("never suggests a late swap that switches off a step, or a carry swap whose unit cannot use the carry's items (audit B-9, B-19)", () => {
+  it("never suggests a late swap or fallback that switches off a step, or a carry swap whose unit cannot use the carry's items (audit B-9, B-19)", () => {
     const text = (id: string) => views.find((v) => v.id === id)?.steps.map((s) => s.text).join(" ") ?? "";
     // The audit's cases: Defender 6 to 5, Fae and Vanguard 2 off, Blackthorn 2 off.
     expect(text("da-18-cassiopeia")).not.toMatch(/Rengar can replace Leona/);
     expect(text("da-18-ahri-2")).not.toMatch(/Shen can replace Rakan/);
     expect(text("da-18-sivir-2")).not.toMatch(/Taric can replace Rek'Sai/);
+    // Fallbacks too: Executioner 3 to 2 and Inferno 2 to 1; Brawler 2 to 1.
+    expect(text("da-18-malphite")).not.toMatch(/Lillia if you miss Kennen/);
+    expect(text("da-18-aphelios")).not.toMatch(/LeBlanc if you miss Gnar/);
     // A magic unit for a carry holding attack items.
     expect(text("da-draven18-2")).not.toMatch(/Morgana if you miss Draven/);
     for (const v of views) {
@@ -192,6 +195,17 @@ describe("the saved boards for the current set", () => {
         const uses = lookup.recommendedItems(up.unit.id).filter((id) => held.has(id)).length;
         expect(uses, `${v.id}: ${up.unit.name} for the carry`).toBeGreaterThanOrEqual(Math.min(BOARD_DECIDE.holderSharedItems, held.size));
       }
+    }
+  });
+
+  it("has every reroll board with 3-stars leave its level the same way in Stage 5 (docs/rules/spending.md rule 3)", () => {
+    for (const v of views) {
+      if (v.tipInput.style?.kind !== "reroll" || !v.tipInput.board.some((u) => u.stars >= 3)) continue;
+      const five = v.steps.find((s) => s.label === "Stage 5 and later")?.text ?? "";
+      expect(five, v.id).not.toMatch(/3-stars done/);
+      // A board that levels past its rolling level on the plan's own rounds ("Level to 8 around 5-2") needs no other cue.
+      const planRounds = v.steps.some((s) => [...s.text.matchAll(/\bLevel to (\d+) around/g)].some((m) => Number(m[1]) > (v.tipInput.rollLevel ?? 0)));
+      if (!planRounds) expect(five, v.id).toMatch(/^Once the 3-stars are done or you settle for 2-stars, level to \d+\./);
     }
   });
 
@@ -522,14 +536,14 @@ describe("the saved boards' cards stay short", () => {
       "DECIDE With two rivals on Master Yi, or one close in copies, stop and level: Nidalee uses two of its items.",
       // Not another reroll board (Mama Beak): a fast 9 board that uses two of the same items, with its condition.
       // Brambleback's plan finds it at level 8 (4-2), though that board goes on to level 9.
-      "DECIDE Long-term, if you're healthy with gold for level 8: pivot to Riftbeast Brambleback, keeping Guinsoo's Rageblade and Edge of Night.",
+      "DECIDE Long-term, if it's contested and you're healthy with gold for level 8: pivot to Riftbeast Brambleback, keeping two items.",
     ]);
     expect(lines(b.steps)).toEqual([
       "Plan: A reroll board: stay at a low level and roll there for 3-star key units.",
       "Stages 1-2: Play Karma, Yorick, Gromp and Master Yi early. | Level to 4 around 2-1, 5 around 2-5.",
-      "Stage 3: Level to 6 around 3-2. | If Master Yi is still losing at 3-2, play a 4-cost carry instead. | If you're winning, save gold for stage 4.",
+      "Stage 3: Level to 6 around 3-2. | If your health is low at 3-2, play a 4-cost carry instead. | Save gold toward 50 for stage 4.",
       "Stage 4: Level to 7 around 4-1 and roll for 2-star Master Yi. | Then slow roll at level 7 for 3-star Master Yi, Kog'Maw and Vi. | Add Krug, Nidalee and Sett; swap out Karma and Gromp.",
-      "Stage 5 and later: With the 3-stars done, level to 8 and bring Gromp back for 4 Adaptor.",
+      "Stage 5 and later: Once the 3-stars are done or you settle for 2-stars, level to 8. | Bring Gromp back for 4 Adaptor.",
     ]);
     expect(b.facts).toEqual(["Carousel, best first: Guinsoo's Rageblade, Edge of Night, Chain Vest, Recurve Bow.", "Augments, best first: item, then reroll, then economy, then combat."]);
   });
@@ -647,7 +661,7 @@ describe("commit and pivot lines on every saved board", () => {
       const to = boards.find((x) => x.id === signal.board)!;
       const rerolls = (x: (typeof boards)[number]) => x.when.decide.some((l) => l.signal.kind === "commit" && l.signal.unit !== undefined) || x.pieces.some((p) => p.unit.id === x.carry.unit.id && (p.stars ?? 1) >= 3);
       expect(rerolls(b) && rerolls(to), `${b.id} -> ${to.id}`).toBe(false);
-      if (signal.when === "later") expect(line.text, b.id).toMatch(/^Long-term, if you're healthy with gold for level \d+: pivot to /);
+      if (signal.when === "later") expect(line.text, b.id).toMatch(/^Long-term, if it's contested and you're healthy with gold for level \d+: pivot to /);
       else expect(line.text, b.id).toMatch(new RegExp(`^With (a rival|\\w+ rivals) on ${b.carry.unit.name}, pivot to `));
     }
   });

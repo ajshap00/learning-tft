@@ -6,7 +6,7 @@ import levelOrRoll from "@/content/quizzes/level-or-roll.json";
 import rules from "@/data/rules.json";
 import { getRecommendedBoards } from "@/lib/boards";
 import { unitEffects } from "@/lib/boards/derive";
-import { getLesson } from "@/lib/lessons";
+import { getLesson, lessonValues } from "@/lib/lessons";
 import type { TrackId } from "@/lib/lessons/types";
 import { augmentChoiceView } from "@/lib/lessons/augment-examples";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
@@ -17,6 +17,9 @@ import { offeredSubjects } from "./bank";
 import { reviewLessons, type ReviewLessons } from "./hub";
 import { toQuizKit, validateScenarios, type KitExtras } from "./kit";
 import { KIND_LESSON, type GeneratedKind, type QuizKit, type QuizScenarioData, type QuizSubject } from "./types";
+
+/** What a quiz text placeholder may name: data/rules.json plus the lesson values (level timings and the like, lib/lessons `lessonValues`). */
+const textValues = () => ({ ...lessonValues(), ...rules });
 
 /** Each kind's lesson title and link, for those whose lesson exists. */
 export function quizLessons(): QuizKit["lessons"] {
@@ -90,7 +93,7 @@ export function loadAdvancedQuiz(setNumber: number, lookup: SetLookup): { file: 
   if (!existsSync(where)) return { file: null, problems: [], cat };
   // Read fresh (like augment-examples.json), so an edit shows without restarting the dev server.
   const file = JSON.parse(readFileSync(where, "utf8")) as AdvancedQuizFile;
-  const problems = validateAdvancedQuiz(file, cat, rules);
+  const problems = validateAdvancedQuiz(file, cat, textValues());
   return { file: problems.length === 0 ? file : null, problems, cat };
 }
 
@@ -102,8 +105,9 @@ export function advancedExtras(setNumber: number, lookup: SetLookup): NonNullabl
   const views = setViews(lookup, getCatalog(lookup));
   const unitIds = new Set<string>();
   const itemIds = new Set<string>();
+  const values = textValues();
   const scenarios = file.scenarios.map((s): QuizScenarioData => {
-    const text = (t: string) => resolveScenarioText(t, s, cat, rules);
+    const text = (t: string) => resolveScenarioText(t, s, cat, values);
     for (const p of s.board) {
       unitIds.add(p.unitId);
       for (const id of p.itemIds ?? []) itemIds.add(id);
@@ -137,7 +141,7 @@ export function advancedExtras(setNumber: number, lookup: SetLookup): NonNullabl
       context: text(s.context),
       options: s.options.map((o) => ({
         id: o.id,
-        text: optionText(o, s, cat, rules),
+        text: optionText(o, s, cat, values),
         ...(o.itemId ? { itemId: o.itemId } : {}),
         ...(o.unitId ? { unitId: o.unitId } : {}),
         note: text(o.note),
@@ -160,7 +164,7 @@ export function getQuizKit(): QuizKit | null {
   const setNumber = currentSetNumber();
   const lookup = getSetLookup(setNumber);
   if (!lookup) return null;
-  return toQuizKit(getCatalog(lookup), validateScenarios(levelOrRoll, rules), rules, {
+  return toQuizKit(getCatalog(lookup), validateScenarios(levelOrRoll, textValues()), rules, {
     shopOdds: lookup.shopOdds(),
     augments: augmentChoiceView(setNumber, lookup),
     boards: getRecommendedBoards(setNumber)?.boards ?? [],

@@ -31,7 +31,7 @@ In order of weight:
 ## 2. Level on pace (standard boards)
 
 - Timings come from `data/levelling.json` (`normal` rows; use the placeholders such as `{{level7Round}}`, never type rounds). Roughly: level 7 around 3-5 or 4-1; level 8 around 4-2 (4-1 on a loss streak, up to 4-5 on mixed results); level 9 in stage 5.
-- On a win streak the "winning" timings apply. Level a round early when you're one buy away or a strong unit is waiting, using gold above 50.
+- On a win streak the "winning" timings apply. Separately, at any streak, level a round early when you're one buy away or a strong unit is waiting, using gold above 50 (a win streak is not required for that).
 - Boards built on a 4-cost carry do their big roll at level 8. Roll until the carry and main tank are upgraded and the board can win, then stop and rebuild toward 50. If the board already wins, roll lightly. Short of gold for both at 4-2: at medium or low health, level when a strong unit waits and roll around 4-5.
 - After the big roll (4-3 to 4-7): roll only the gold above 50 for upgrades, or save toward the next level.
 - A 4-cost board levels to 9 in stage 5, sooner when its units are 2-star and gold is spare.
@@ -49,7 +49,7 @@ In order of weight:
 - **Roll down (go below 50)** when:
   - health is getting low, or
   - the plan's window is ending with the carry still 1-star (late stage 3 for a 2-cost board).
-- **Leaving the level:** level again once the carry is 3-star or you settle for the 2-star, or on the plan's own rounds (`data/levelling.json` `reroll` rows, e.g. a 2-cost board levels to 7 near 4-5 and 8 near 5-2). Sooner if health gets low.
+- **Leaving the level:** level again once the 3-stars are done or you settle for the 2-star (a 3-cost board usually settles in stage 5 and levels to 8 then), or on the plan's own rounds (`data/levelling.json` `reroll` rows, e.g. a 2-cost board levels to 7 near 4-5 and 8 near 5-2). Sooner if health gets low.
 - **The window comes first:** on a reroll board, the plan's window (late stage 3 for a 2-cost board) comes before the 4-1 loss-streak timing in rule 5.
 - **Switching plans:** if the carry is badly contested early, move to another plan that shares your units rather than forcing the 3-star.
 
@@ -78,8 +78,8 @@ In order of weight:
 
 ## 7. Low health overrides everything
 
-- When health is low, stop saving. Spend to stabilize now: level for board slots and roll for 2-stars, whatever the stage or board style.
-- Going down to almost nothing is right only when you must win now: you're about to be knocked out, or you're stabilizing after a long loss streak.
+- When health is low, stop saving. Spend what it takes to stabilize now: level for board slots and roll for 2-stars, whatever the stage or board style; stop once the board can win fights.
+- Going down to almost nothing is right only when you must win now: one more loss could knock you out, or you're stabilizing after a long loss streak.
 
 ## Early rolls need a purpose (stages 2-3)
 

@@ -596,7 +596,7 @@
       ],
       "bench": [{ "unitId": "DA_18_Ahri", "stars": 1 }],
       "prompt": "You have {{unit:DA_18_Ahri}} on your bench, and leveling to 8 would make room to add it. What do you do?",
-      "context": "Round 4-1, medium health, no streak: your board has traded wins and losses and is holding its own, and a board like this usually reaches level 8 at 4-2. It's built around {{unit:DA_Karma18}}, 2-star with two items; {{unit:DA_18_Ahri}} is a 1-star 4-cost unit that would add a little strength without changing the plan. You're 28 experience short of level 8, so leveling costs 28 gold now and leaves 24. The third augment round comes next, at 4-2.",
+      "context": "Round 4-1, medium health, no streak: your board has traded wins and losses and is holding its own, and a board like this usually reaches level 8 around {{level8Round}}. It's built around {{unit:DA_Karma18}}, 2-star with two items; {{unit:DA_18_Ahri}} is a 1-star 4-cost unit that would add a little strength without changing the plan. You're 28 experience short of level 8, so leveling costs 28 gold now and leaves 24. The third augment round comes next, at 4-2.",
       "options": [
         { "id": "wait", "text": "Level at 4-2 on pace, after seeing the augment", "note": "One more round at level 7 is a cost your health and a steady board can carry, and you start 4-2 with at least 62 gold and the card in hand to tell you what that gold should buy." },
         { "id": "level", "text": "Level now and add {{unit:DA_18_Ahri}}", "note": "28 gold takes you from 52 to 24, so your interest drops from +5 to +2, and it buys level 8 before you've seen the card that could change what this board needs. A 1-star unit added one round early doesn't make up for that." },

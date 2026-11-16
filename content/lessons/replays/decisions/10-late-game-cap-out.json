@@ -333,7 +333,7 @@
             },
             {
               "id": "level9",
-              "text": "Level to 9, then roll a little for a strong unit",
+              "text": "Level to 9, then roll for a strong unit",
               "risk": "You drop below {{maxInterestGold}}, and the flex-slot units stay 1-star for now."
             },
             {
@@ -361,7 +361,7 @@
             },
             {
               "if": "With low health",
-              "then": "Level and roll most of what's left, because the next loss matters more than interest."
+              "then": "Same move, and roll every coin left this round, because one more loss could knock you out."
             },
             {
               "if": "If a strong unit were ready on the bench",

@@ -662,11 +662,25 @@ function build(r: Reading, c: Choice): Built | null {
     mainTank = a === carry ? (r.line[0] ?? null) : a;
   } else {
     // A wall (tanks and units built to take hits, sturdiest first; with `fightersFront`, melee fighters join it), or a split front.
-    const wall = [...r.line, ...(c.fightersFront ? r.frontFighters : [])];
+    const members = [...r.line, ...(c.fightersFront ? r.frontFighters : [])];
     const order = r.formation.front === "split" ? FRONT_ORDER.split : FRONT_ORDER[c.anchor];
     const slots = order.map((d) => ({ row: LAYOUT_ROWS.front, col: colFrom(d, side) }));
+    // In a wall, the main tank and every unit holding defensive items take the wall's spots toward the carry side first
+    // (the carry's attackers meet them). Units holding no defensive items then extend the wall toward the far side, so the
+    // far side is held too, and the carry side's edge comes last; the wall stays unbroken.
+    const holdsItems = (i: number) => i === r.line[0] || defensiveItems(units[i]) > 0;
+    const isWall = r.formation.front === "wall";
+    const wall = isWall ? [...members.filter(holdsItems), ...members.filter((i) => !holdsItems(i))] : members;
+    const frontDs = () => placedFront().map((p) => fromSide(p.col, side));
+    const extend = (): Hex | undefined => {
+      const ds = frontDs();
+      if (ds.length === 0) return slots.find(free);
+      const far = Math.max(...ds) + 1;
+      const near = Math.min(...ds) - 1;
+      return [far, near].filter((d) => d >= 0 && d < BOARD_COLS).map((d) => ({ row: LAYOUT_ROWS.front, col: colFrom(d, side) })).find(free) ?? slots.find(free);
+    };
     for (const i of wall) {
-      const h = slots.find(free);
+      const h = isWall && !holdsItems(i) ? extend() : slots.find(free);
       const reason: ReasonCode = r.parts[i] === "fighter" ? "FRONT_FIGHTER" : units[i].job === "tank" ? "FRONT_TANK" : "FRONT_SOAK";
       if (h) put(i, h, reason);
       else place(i, [LAYOUT_ROWS.second], (x) => [touchesFront(x), fromMiddle(x.col)], reason);

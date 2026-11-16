@@ -254,7 +254,23 @@ describe("the generator's rules (made-up boards)", () => {
     const layout = generateLayout(units);
     expect(checkLayout(units, layout)).toEqual([]);
     expect(at(layout, "tank")).toMatchObject({ row: 0, col: 1 });
-    expect(layout.placements.filter((p) => p.row === 0).map((p) => p.col).sort()).toEqual([0, 1, 2, 3, 4]);
+    // Tanks holding no items extend the wall toward the far side; the carry side's edge comes last.
+    expect(layout.placements.filter((p) => p.row === 0).map((p) => p.col).sort()).toEqual([1, 2, 3, 4, 5]);
+  });
+
+  it("leans tanks holding items toward the carry side and sends tanks without items to the far side, keeping the wall unbroken", () => {
+    const held = unit({ unitId: "held", job: "tank", items: [defense] });
+    const bare1 = unit({ unitId: "bare1", job: "tank", health: 1200 });
+    const bare2 = unit({ unitId: "bare2", job: "tank", health: 1100 });
+    const units = [bare1, archer, bare2, held, tank];
+    for (const side of ["left", "right"] as const) {
+      const layout = generateLayout(units, { side, intent: { front: "wall" } });
+      expect(checkLayout(units, layout)).toEqual([]);
+      const d = (id: string) => (side === "left" ? at(layout, id).col : 6 - at(layout, id).col);
+      expect([d("tank"), d("held")].sort()).toEqual([1, 2]);
+      expect([d("bare1"), d("bare2")].sort()).toEqual([3, 4]);
+      expect(layout.placements.filter((p) => p.row === 0).some((p) => d(p.unitId) === 0)).toBe(false);
+    }
   });
 
   it("stands a melee unit that rewards adjacent allies in its own rows, where allies really gain from it", () => {

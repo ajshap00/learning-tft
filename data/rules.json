@@ -1,5 +1,5 @@
 {
-  "_verified": {"patch": "18.6", "checkedOn": "2026-11-12", "scope": "set", "notes": "Core game rules checked for set 18; each key's source is in _sources."},
+  "_verified": {"patch": "18.6", "checkedOn": "2026-11-16", "scope": "set", "notes": "Re-checked 2026-11-16: pool copies 30/25/18/10/9 match MetaTFT poolCount for every shop unit, 10 shop-odds rows (max level 10), every recipe has 2 components, augment rounds match set-details augmentPool.rounds (2-1, 3-2, 4-2), carousel round 4 agrees with owner decision (5-4); damage, streak, XP and sell values rest on the owner's answers in _sources."},
   "_note": "Core TFT rules used in the lessons, quizzes and practice round. Checked 2026-11-12 for set 18 (League of Legends wiki read the same day, plus the owner's answers on streaks, star multipliers and experience); each key's source is in _sources. Keys marked UNVERIFIED there could not be confirmed and must not be stated as fact in lesson text. beginnerGoldFloor and practiceGames are teaching choices, not game rules.",
   "_sources": {
     "players, startingHealth, eliminatedAtHealth, topPlacementCutoff": "League of Legends wiki, Teamfight Tactics (game) page; Riot match data places players 1 to 8.",

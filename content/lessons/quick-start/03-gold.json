@@ -1,6 +1,6 @@
 {
   "id": "gold",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
+  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "set", "notes": "Income, interest steps, streak gold, reroll and XP costs checked against rules.json; spending lines against docs/rules/spending.md." },
   "track": "quick-start",
   "order": 3,
   "title": "Make your gold grow",

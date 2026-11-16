@@ -1,6 +1,6 @@
 {
   "id": "who-gets-the-item",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
+  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Item priority, damage types, tank and holder items and rendered recommended-board figures checked against set 18 item and unit data." },
   "track": "next-steps",
   "order": 6,
   "title": "Who gets the item?",

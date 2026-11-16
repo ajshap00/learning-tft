@@ -1,6 +1,6 @@
 {
   "id": "augments-in-context",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
+  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Augment rounds, loss damage, scene boards and check answers vs rules.json, spending.md and the owner's augment rule." },
   "track": "decisions",
   "order": 9,
   "title": "Augments that fit this game",

@@ -1,6 +1,6 @@
 {
   "lessonId": "starter-boards",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
+  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Scene boards, carry and tank picks, gold and level lines and every check key checked against set 18 data, levelling.json and spending.md." },
   "track": "next-steps",
   "replays": [
     {

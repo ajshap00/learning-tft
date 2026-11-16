@@ -1,6 +1,6 @@
 {
   "id": "team-strength",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
+  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Loss damage, item and role claims and check answers vs rules.json, set-details.json and spending.md; pictures draw recommended boards." },
   "track": "decisions",
   "order": 2,
   "title": "Spot what your team lacks",

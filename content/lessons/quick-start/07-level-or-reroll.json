@@ -1,6 +1,6 @@
 {
   "id": "level-or-reroll",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
+  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "set", "notes": "XP per level, XP and reroll costs, level timings and shop odds trends checked against rules.json, levelling.json, set shopOdds; spending.md." },
   "track": "quick-start",
   "order": 7,
   "title": "Level up or reroll?",

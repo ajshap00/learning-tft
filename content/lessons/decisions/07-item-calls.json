@@ -99,7 +99,7 @@
     "When you get to pick a component, take the one that finishes the item your board needs most.",
     "Next game, before each item, say out loud who will hold it now and who will hold it later."
   ],
-  "mistake": "Building the strongest-looking item for a unit that can't use it wastes both components, because a finished item can't be split. Check the holder's damage type and job first. If no one on your board fits, hold the components or build a flexible item.",
+  "mistake": "Building the strongest-looking item for a unit that can't use it wastes both components, because a finished item normally can't be split back into components (a few augments can). Check the holder's damage type and job first. If no one on your board fits, hold the components or build a flexible item.",
   "recap": [
     "Flexible items are safe early, since your eventual carry can probably use them; specific ones usually wait until you know the holder.",
     "The item that fixes your weakest side wins more fights than one that adds to a side already doing its job.",
@@ -215,7 +215,7 @@
         {
           "id": "specific",
           "text": "Build the item that suits a carry you don't have yet",
-          "risk": "It sits on a unit that can't use it well, and a finished item can't be split back into components."
+          "risk": "It sits on a unit that can't use it well, and a finished item normally can't be split back into components (a few augments can)."
         }
       ],
       "bestOptionId": "build-for-it",

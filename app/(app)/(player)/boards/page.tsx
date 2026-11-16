@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { BoardsBrowser, type BrowserTab } from "@/components/boards/BoardsBrowser";
-import { versionChange, versionLabel, versionShort } from "@/components/boards/versions";
+import { versionLabel } from "@/components/boards/versions";
 import { getRecommendedBoards } from "@/lib/boards";
 import { boardsPage, getMetaDatabase } from "@/lib/boards/database";
 import { boardDetails } from "@/lib/boards/detail";
@@ -84,11 +84,11 @@ export default function BoardsPage() {
                 .filter((board) => !board.variantOf)
                 .map((board) => {
                   // Each shown version with its label (its own name less the carry, so the tab matches the name the
-                  // panel shows: "Blossom") and what it changes from Main: in one line, and in a few words.
+                  // panel shows: "Blossom").
                   const versions = board.variants.flatMap((id) => {
                     const version = byId.get(id);
                     return version
-                      ? [{ id, label: versionLabel(board.name, version.name, version.variation ?? ""), change: versionChange(board, version), short: versionShort(board, version) }]
+                      ? [{ id, label: versionLabel(board.name, version.name, version.variation ?? "") }]
                       : [];
                   });
                   const tabs: BrowserTab[] = [{ id: board.id, label: "Main" }, ...versions];

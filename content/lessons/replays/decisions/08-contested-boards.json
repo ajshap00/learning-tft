@@ -1,6 +1,6 @@
 {
   "lessonId": "contested-boards",
-  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Pool copies, copies held vs pictured, rival counts and pivot answers checked against rules.json, resolved scenes and spending.md 3b." },
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "decisions",
   "replays": [
     {
@@ -303,7 +303,7 @@
           "explanation": "When a contest is a problem, keep your items and change the carry, choosing one with the same job so the items still fit.",
           "optionNotes": {
             "a": "Contested copies rarely come back, so bench slots spent waiting help nothing, while your items keep working on a carry with the same job.",
-            "b": "Building new items wastes the ones you have, since finished items can't be split, while a carry with the same job uses them as they are."
+            "b": "Your items can't feed new ones, since a finished item normally can't be split back into components (a few augments can), while a same-job carry uses them as is."
           }
         }
       ]

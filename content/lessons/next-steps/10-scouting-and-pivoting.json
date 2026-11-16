@@ -45,17 +45,17 @@
       "heading": "Good reasons to pivot",
       "lines": [
         "Pivoting means changing your plan partway through a game. There are three good reasons to do it.",
-        "First, other players may be collecting your units. One is enough when your plan needs a 3-star. For a 2-star carry, it takes two or more and a roll that misses. Second, the shop and your items may keep pointing to something else.",
+        "First, other players may be collecting your units. When your plan needs a 3-star, one rival collecting your carry is usually enough, unless you hold clearly more copies than they do. For a 2-star carry, it takes two or more and a roll that misses. Second, the shop and your items may keep pointing to something else.",
         "The third is that you aren't finding the upgrades you need."
       ],
-      "figure": {"kind": "checklist", "title": "Good reasons to pivot", "items": ["Rivals collect your units (one is enough for a 3-star)", "The shop and your items point elsewhere", "You aren't finding the upgrades you need"]},
+      "figure": {"kind": "checklist", "title": "Good reasons to pivot", "items": ["Rivals collect your units (one can be enough for a 3-star)", "The shop and your items point elsewhere", "You aren't finding the upgrades you need"]},
       "focus": "shop"
     },
     {
       "heading": "Before a big roll",
       "lines": [
         "Say you're about to roll for your carry, and scouting shows two other players collecting it.",
-        "Fewer copies are left for you. If your board only needs that carry at 2 stars, roll as planned, but pick a carry with the same job as a backup and switch if the roll misses. If it needs a 3-star, don't chase it: take the 2-star if it comes on the way, then level and move to a board that only needs a 2-star carry. Either way, your items still fit."
+        "Fewer copies are left for you. If your board only needs that carry at 2 stars, roll as planned, but pick a carry with the same job as a backup and switch if the roll misses. If it needs a 3-star, don't chase it: take the 2-star if it comes on the way, then level. Move to a board whose 2-star carry does your old carry's job, so your items suit it."
       ],
       "figure": {"kind": "units", "pick": "costs", "show": "pool"},
       "focus": "players"

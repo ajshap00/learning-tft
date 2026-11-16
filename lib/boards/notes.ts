@@ -11,7 +11,6 @@
  * board's facts in ./when, not entered. Pure: no files, no names in code.
  */
 
-import { listWords } from "@/lib/format";
 
 export const PATTERNS = ["fast-8-9", "reroll-1", "reroll-2", "reroll-3"] as const;
 export type Pattern = (typeof PATTERNS)[number];
@@ -252,20 +251,3 @@ export function validateBoardNotes(file: BoardNotesFile, cat: NotesCatalogue): s
 /** Names the condition lines need, looked up by the caller. */
 export type NameOf = (id: string) => string;
 
-export const AUGMENT_WORDS: Record<AugmentKind, string> = {
-  ECON: "economy",
-  ITEMS: "item",
-  COMBAT: "combat",
-  EMBLEM: "emblem",
-  REROLL: "reroll",
-  TRAIT: "trait",
-};
-
-
-/** The augment fact line in priority order ("Augments, best first: item or emblem, then economy, then combat."). */
-export function augmentPriorityLine(groups: AugmentKind[][]): string | null {
-  const words = groups.map((g) => listWords(g.map((k) => AUGMENT_WORDS[k]), "or")).filter(Boolean);
-  if (words.length === 0) return null;
-  if (words.length === 1) return `Augments that suit it: ${words[0]}.`;
-  return `Augments, best first: ${words[0]}, then ${words.slice(1).join(", then ")}.`;
-}

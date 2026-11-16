@@ -406,7 +406,7 @@
           "options": [
             {
               "id": "a",
-              "text": "One that boosts ability power"
+              "text": "One that gives your team mana regeneration"
             },
             {
               "id": "b",
@@ -414,14 +414,14 @@
             },
             {
               "id": "c",
-              "text": "One that boosts attack speed"
+              "text": "One that gives your team attack speed"
             }
           ],
           "correctOptionId": "c",
-          "explanation": "A combat card that boosts attack speed helps a carry built on attacks far more than a carry that waits to cast.",
+          "explanation": "Attack speed makes a carry built on attacks swing faster, so it lands more hits every second. Mana regeneration fills mana without attacking, which helps most a carry that wins fights with its ability.",
           "optionNotes": {
-            "a": "Ability power makes casts hit harder, which suits a caster carry, but an attacker mostly gains from swinging faster.",
-            "b": "They don't: a carry built on attacks gets far more from attack speed than from ability power, which mainly boosts casts."
+            "a": "Mana regeneration speeds up casts, which suits a carry that wins with its ability, but an attacker mostly gains from swinging faster.",
+            "b": "They don't: a carry built on attacks gets far more from attack speed than from mana regeneration, which mainly speeds up casts."
           }
         },
         {

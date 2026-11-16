@@ -225,9 +225,9 @@ export function needWords(unit: ReasonUnit): string {
 
 /**
  * One sentence on what a unit needs for its job, from its role, mana and
- * ability: "Karma is a Magic Caster: it wins fights with its ability, which
- * takes 40 mana, so it needs mana to cast often and ability power to make
- * each cast count." Null without a role.
+ * ability: "Karma is a Magic Caster: it wins fights with its spell, which it
+ * casts when its mana bar fills, so it needs mana to cast often and ability
+ * power to make each cast count." Null without a role.
  */
 export function needSentence(unit: ReasonUnit, roleWords: string): string | null {
   if (!unit.role) return null;
@@ -235,7 +235,8 @@ export function needSentence(unit: ReasonUnit, roleWords: string): string | null
   const scales = abilityScales(unit);
   const dmg = damage === "attack" ? "attack damage" : damage === "magic" ? "ability power" : "attack damage or ability power";
   const castDmg = job === "caster" && scales.length === 1 ? (scales[0] === "AD" ? "attack damage" : "ability power") : dmg;
-  const mana = typeof unit.mana === "number" && unit.mana > 0 ? `, which takes ${unit.mana} mana` : "";
+  // No mana number (owner, 2026-11-16): the plain rule is that it casts when its mana bar fills.
+  const mana = unit.mana === 0 ? "" : ", which it casts when its mana bar fills";
   const head = `${unit.name} is ${/^[AEIOU]/.test(roleWords) ? "an" : "a"} ${roleWords}`;
   switch (job) {
     case "tank":
@@ -245,7 +246,7 @@ export function needSentence(unit: ReasonUnit, roleWords: string): string | null
     case "assassin":
       return `${head}: it jumps to the enemy's back line, so it needs ${dmg} to finish its targets, plus some toughness to survive there.`;
     case "caster":
-      return `${head}: it wins fights with its ability${mana}, so it needs mana to cast often and ${castDmg} to make each cast count.`;
+      return `${head}: it wins fights with its spell${mana}, so it needs mana to cast often and ${castDmg} to make each cast count.`;
     case "marksman":
       return `${head}: its damage comes from its attacks, so it needs ${dmg} and attack speed together.`;
     default:

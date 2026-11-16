@@ -1,6 +1,6 @@
 {
   "id": "tempo-and-slamming",
-  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Tempo and slam lines, health and streak figures, recipes and rendered recommended-board figures checked against set 18 data, rules.json and spending.md." },
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "next-steps",
   "order": 4,
   "title": "Build items now or later?",
@@ -53,7 +53,7 @@
         "Your health decides most of it. When it's low, build now, and when it's high, you can afford to wait.",
         "Early losses are cheap, and late ones aren't. A stage 2 loss with two enemy units left costs {{lossStage2With2Units}} health. A stage 5 loss with three left costs {{lossStage5With3Units}}.",
         "Slam early in the game too, because almost any finished item makes your board stronger then.",
-        "A finished item can't be split back into components, so early on prefer items that many units can use."
+        "A finished item normally can't be split back into components (a few augments can), so early on prefer items that many units can use."
       ],
       "figure": {"kind": "health", "show": "loss", "stage": 5, "survivors": 3}
     },
@@ -121,10 +121,10 @@
       ],
       "correctOptionId": "a",
       "optionNotes": {
-        "b": "Your carry isn't clear yet, and a finished item can't be split back, so a one-carry item may end up with nobody to use it.",
+        "b": "Your carry isn't clear yet, and a finished item normally can't be split back into components (a few augments can), so a one-carry item may go unused.",
         "c": "Components on the bench help in no fight, and early on almost any finished item makes your board stronger."
       },
-      "explanation": "A finished item can't be split back into components, and your final board isn't set yet. An item many units can use helps now, whatever your board becomes. Holding all three helps in no fight."
+      "explanation": "A finished item normally can't be split back into components (a few augments can), and your final board isn't set yet. An item many units can use helps now, whatever your board becomes. Holding all three helps in no fight."
     },
     {
       "question": "It's 4-3 and your health is low. Your two components make a decent item for your carry, but not the one it wants most, which needs a component you don't have. What do you do?",

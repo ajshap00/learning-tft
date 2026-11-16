@@ -7,7 +7,7 @@ import { lessonAugmentView } from "./augment-examples";
 import { cardAt, type AugmentCardView } from "./augment-choice";
 import { roleChart } from "./role-chart";
 import { STREAK_STEPS, stepLengths, streakGold, streakOf, type FightResult } from "./streaks";
-import type { FigureSpec, StageFocus } from "./figures";
+import type { AugmentsShow, FigureSpec, OfferCard, StageFocus } from "./figures";
 import type { SceneSpec, ScenarioState } from "./scenarios";
 import { resolveScene, sceneBoard } from "./scenario-scene";
 import type { ExampleBoard, ExamplePiece } from "@/lib/boards/examples";
@@ -926,14 +926,34 @@ export function healthBar(before: number, damage: number, max: number = rules.st
 
 const KIND_WORDS: Record<AugmentCardView["kind"], string> = { economy: "Economy", combat: "Combat", item: "Item", trait: "Trait", direction: "Team plan" };
 
-/** Example cards from the lesson's augment moments; with a round, only the moments at that round, so every card can appear there. */
-function resolveAugments(ctx: Context, show: "kinds" | "economy", round?: string): FigureView | null {
+/** Whether a card is the one an offer entry names: its kind, or for an economy card what it pays in. */
+export const offerMatches = (card: Pick<AugmentCardView, "kind" | "pays">, entry: OfferCard): boolean =>
+  card.kind === "economy" ? card.pays === entry : card.kind === entry;
+
+/**
+ * Example cards from the lesson's augment moments; with a round, only the
+ * moments at that round, so every card can appear there. With an offer (the
+ * moment's own, beside the kinds picture), one card per entry in its order,
+ * all of one tier (a real offer is three cards of one tier): the first tier,
+ * in moment order, that has a card for every entry.
+ */
+function resolveAugments(ctx: Context, show: AugmentsShow, round?: string, offer?: readonly OfferCard[]): FigureView | null {
   const view = lessonAugmentView(ctx.setNumber, ctx.lookup);
   if (!view?.real) return null;
   const situations = round ? view.situations.filter((s) => s.facts?.round === round) : view.situations;
   const all = situations.flatMap((s) => Object.values(s.offers).flat() as AugmentCardView[]);
   let cards: AugmentCardView[] = [];
-  if (show === "kinds") {
+  if (offer) {
+    const pool = [...all, ...situations.flatMap((s) => s.quiz?.offer ?? [])];
+    const tiers = [...new Set(pool.map((c) => c.tier))];
+    for (const tier of tiers) {
+      const picked = offer.map((entry) => pool.find((c) => c.tier === tier && offerMatches(c, entry)));
+      if (picked.every(Boolean)) {
+        cards = picked as AugmentCardView[];
+        break;
+      }
+    }
+  } else if (show === "kinds") {
     const first = situations[0];
     if (!first) return null;
     cards = (Object.values(first.offers) as AugmentCardView[][]).map((slot) => cardAt(slot, 0));
@@ -998,6 +1018,6 @@ export function resolveFigure(spec: FigureSpec, scene?: FigureScene): FigureView
     case "health":
       return resolveHealth(ctx, spec);
     case "augments":
-      return resolveAugments(ctx, spec.show, spec.round);
+      return resolveAugments(ctx, spec.show, spec.round, spec.offer);
   }
 }

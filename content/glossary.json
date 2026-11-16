@@ -435,7 +435,7 @@
     },
     {
       "term": "component",
-      "meaning": "A small piece of an item. Monster rounds drop components, and {{componentsPerItem}} of them on the same unit join into one finished item.",
+      "meaning": "A small piece of an item. Monster rounds drop components, and {{componentsPerItem}} of them on the same unit join into one finished item. A finished item normally can't be split back into components (a few augments can).",
       "group": "Items",
       "lessonId": "items",
       "see": [

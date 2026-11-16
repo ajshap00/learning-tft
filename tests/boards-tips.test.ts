@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   BUDGET,
-  augmentWords,
-  checkCardLines,
   checkTips,
   droppedSteps,
-  factLines,
   namedTraits,
   playSteps,
   splitTerms,
@@ -188,12 +185,6 @@ describe("the budget", () => {
     wordy[1].sentences.push({ text: "Watch the other boards every single round and keep your health up and your gold too, always and forever.", facts: [] });
     expect(checkTips(input, wordy)).toEqual(expect.arrayContaining([expect.stringMatching(/over 18/)]));
   });
-
-  it("checks the fact lines, and no source talk", () => {
-    expect(checkCardLines(["Augments that suit it: combat."])).toEqual([]);
-    expect(checkCardLines(["a", "b", "c"])).toEqual([expect.stringMatching(/3 fact lines/)]);
-    expect(checkCardLines(["No hand-written plan for this board yet."])).toEqual([expect.stringMatching(/where the data came from/)]);
-  });
 });
 
 describe("checkTips", () => {
@@ -265,21 +256,6 @@ describe("checkTips", () => {
     const middle = steps.find((s) => s.label === "Middle")!;
     middle.sentences[0] = { ...middle.sentences[0], text: middle.sentences[0].text.replace(/\.$/, ", then level up to 8.") };
     expect(checkTips(reroll, steps)).toEqual(expect.arrayContaining([expect.stringMatching(/says to level up/)]));
-  });
-});
-
-describe("fact lines", () => {
-  it("names carousel picks best first, as many as fit, with the glossary word marked; augments in the lesson's words; at most two lines", () => {
-    expect(augmentWords(["ECON", "ITEMS", "COMBAT", "EMBLEM", "ODD"])).toEqual(["economy", "item", "combat", "emblem"]);
-    expect(factLines({ carousel: ["Sword", "Bow"], augmentKinds: ["COMBAT"] })).toEqual([
-      { text: "Carousel, best first: Sword, Bow.", parts: [{ term: "carousel", text: "Carousel" }, ", best first: Sword, Bow."] },
-      { text: "Augments that suit it: combat." },
-    ]);
-    const long = factLines({ carousel: ["One Two Three", "Four Five Six", "Seven Eight Nine", "Ten Eleven Twelve"], augmentKinds: [] });
-    expect(long[0].text).toBe("Carousel, best first: One Two Three, Four Five Six, Seven Eight Nine.");
-    expect(factLines({ carousel: [], augmentKinds: [] })).toEqual([]);
-    expect(factLines({ carousel: [], augmentKinds: [], leftOut: 2 })).toEqual([{ text: "The picture leaves out 2 pieces you don't buy from the shop." }]);
-    expect(factLines({ carousel: ["Sword"], augmentKinds: ["ECON"], leftOut: 2 })).toHaveLength(2);
   });
 });
 

@@ -1,6 +1,6 @@
 {
   "lessonId": "tempo-and-slamming",
-  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Recipes, item effects, recipe pictures matching each scene's carry (Ahri, Caitlyn boards), streak and spending lines checked against set-details and spending.md." },
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "next-steps",
   "replays": [
     {
@@ -182,7 +182,7 @@
             {
               "id": "slam",
               "text": "Build it now and give it to your carry",
-              "risk": "A finished item can't be split back into components, so you're committed to it."
+              "risk": "A finished item normally can't be split back into components (a few augments can), so you're committed to it."
             },
             {
               "id": "wait",
@@ -426,10 +426,10 @@
           ],
           "correctOptionId": "a",
           "optionNotes": {
-            "b": "Almost any item helps early, but only on a unit that can use it, and once built it can't be split back into components.",
+            "b": "Almost any item helps early, but only on a unit that can use it, and once built it normally can't be split back into components (a few augments can).",
             "c": "A carry's item does little for a tank, whose job is taking hits, and once built, those components stay locked in it."
           },
-          "explanation": "A finished item can't be split back into components, so an item no unit can use helps no one and locks those components in. Healthy and winning, you can afford to hold them for an item that fits. A tank gets little from a carry's item."
+          "explanation": "A finished item normally can't be split back into components (a few augments can), so an item no unit can use helps no one and locks those components in. Healthy and winning, you can afford to hold them for an item that fits. A tank gets little from a carry's item."
         },
         {
           "question": "You can't build your carry's exact item, but your components make a different damage item it can use. What fits?",

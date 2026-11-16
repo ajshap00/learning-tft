@@ -512,7 +512,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "An item can't be dragged off a unit, but selling the unit puts it back on your bench, so you can give it to a better holder later. Upgrading keeps the item on the same unit, which doesn't help when another unit should end up with it. A finished item can't be split back into components, which is why early slams should favor items many units can use.",
+      "explanation": "An item can't be dragged off a unit, but selling the unit puts it back on your bench, so you can give it to a better holder later. Upgrading keeps the item on the same unit, which doesn't help when another unit should end up with it. A finished item normally can't be split back into components (a few augments can), which is why early slams should favor items many units can use.",
       "optionNotes": {
         "b": "An item can't be dragged off a unit on the board; selling the holder is the usual way to get it back to your bench.",
         "c": "Upgrading keeps the item on the same unit, but here a different unit should end up with it, so what matters is getting it off.",
@@ -572,7 +572,7 @@
         }
       ],
       "correctOptionId": "c",
-      "explanation": "Attack units grow stronger with attack damage and Magic units with ability power, so the marksman gets more from this item than your Magic carry, even though the carry usually gets the damage items. The tank takes hits, so it wants defensive items. A finished item can't be split back into components, which is why early slams should favor items many units can use.",
+      "explanation": "Attack units grow stronger with attack damage and Magic units with ability power, so the marksman gets more from this item than your Magic carry, even though the carry usually gets the damage items. The tank takes hits, so it wants defensive items. A finished item normally can't be split back into components (a few augments can), which is why early slams should favor items many units can use.",
       "optionNotes": {
         "a": "It's an attack damage item and your carry is a Magic unit, which grows stronger with ability power.",
         "b": "A tank's job is taking hits, so it wants defensive items, not attack damage."

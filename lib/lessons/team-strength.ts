@@ -2,9 +2,8 @@ import { STAT_WORDS, type ItemView } from "@/lib/sets/catalog";
 import type { ItemTextNumber } from "@/lib/sets/lookup";
 
 /**
- * The "Spot what your team lacks" picture's logic.
- *
- * (a) Stack or mix: a recommended board's tank, with its real health, armor and
+ * The "Spot what your team lacks" picture's logic: stack or mix.
+ * A recommended board's tank, with its real health, armor and
  * magic resist at the board's star level, and three item slots, each filled
  * with one of three kinds (health, armor, magic resist): one finished item per
  * kind (`toughItems`, picked by recipe and saved stats, never by name). Each
@@ -15,9 +14,6 @@ import type { ItemTextNumber } from "@/lib/sets/lookup";
  * survives health x (100 + resistance) / 100 worth of raw damage. The verdicts
  * only say what the bars show: armor guards only against attacks, magic resist
  * only against magic, health against both.
- *
- * (b) The damage and tank checklists as tick lists for a made-up board, with
- * "baseline met" when every condition that is not optional is ticked.
  */
 
 export type ToughKind = "health" | "armor" | "magicResist";
@@ -117,7 +113,7 @@ export function buildVerdict(slots: Slots, numbers: Numbers): string {
   if (count("health") === SLOTS) {
     const best = Math.max(...allBuilds().map((b) => toughness(b, numbers).worst));
     return (
-      "Three health items: health counts against both kinds of damage, so both bars rise together. It adds no resistances, so each hit is cut only by the tank's own armor and magic resist." +
+      "Three health items: health counts against both kinds of damage, so both bars rise together. It adds no resistances, so nothing new cuts each hit." +
       (t.worst === best ? " With these items, that gives the tallest shorter bar of any mix." : "")
     );
   }
@@ -181,44 +177,4 @@ export function maxHealthBonus(textNumbers: readonly ItemTextNumber[] | undefine
 export function itemAdds(items: Record<ToughKind, ItemView>, textNumbers: (id: string) => readonly ItemTextNumber[] | undefined): ItemAdds {
   const add = (kind: ToughKind): ItemAdd => ({ stat: statValue(items[kind], TOUGH_STAT[kind]), maxHealth: maxHealthBonus(textNumbers(items[kind].id)) });
   return { health: add("health"), armor: add("armor"), magicResist: add("magicResist") };
-}
-
-// ---------------------------------------------------------------------------
-// The checklists
-
-export type CheckKind = "yes-no" | "scale";
-
-export type ChecklistItem = {
-  id: string;
-  group: "damage" | "tank";
-  label: string;
-  /** One plain line saying what it means. */
-  hint: string;
-  kind: CheckKind;
-  /** Can be skipped on some boards (the hint says when). */
-  optional?: boolean;
-};
-
-export const CHECKLIST: readonly ChecklistItem[] = [
-  { id: "damage-stat", group: "damage", label: "Damage stat", hint: "Attack damage or ability power on the carry.", kind: "scale" },
-  { id: "speed", group: "damage", label: "Attack speed or mana", hint: "So the carry attacks or casts more often.", kind: "scale" },
-  { id: "bigger-hits", group: "damage", label: "Critical strike or damage amplification", hint: "Crit makes some hits bigger, amplification makes all of them bigger. Either one counts.", kind: "scale" },
-  { id: "shred", group: "damage", label: "Lower enemy resistances", hint: "Cuts the armor or magic resist of the enemies you hit.", kind: "yes-no" },
-  { id: "anti-heal", group: "damage", label: "Anti-heal", hint: "Cuts enemy healing. Skip it if the enemies barely heal.", kind: "yes-no", optional: true },
-  { id: "able", group: "damage", label: "Able to deal damage", hint: "Range, or protection so a melee carry keeps hitting.", kind: "yes-no" },
-  { id: "health", group: "tank", label: "Health", hint: "More hits before your front line falls.", kind: "scale" },
-  { id: "resists", group: "tank", label: "Resistances", hint: "Armor and magic resist, both.", kind: "scale" },
-  { id: "healing", group: "tank", label: "Healing on the damage dealer", hint: "Keeps the carry alive while it works. Skip it if your carry survives anyway.", kind: "yes-no", optional: true },
-  { id: "stop-damage", group: "tank", label: "Stop enemy damage", hint: "Stuns, effects that cut enemy damage, or reaching their back line.", kind: "yes-no" },
-];
-
-/** What the made-up board already has when the picture opens. */
-export const EXAMPLE_BOARD_TICKS: readonly string[] = ["damage-stat", "speed", "able", "health"];
-
-export type Baseline = { met: boolean; ticked: number; needed: number; missing: ChecklistItem[] };
-
-export function baseline(ticks: ReadonlySet<string>): Baseline {
-  const needed = CHECKLIST.filter((c) => !c.optional);
-  const missing = needed.filter((c) => !ticks.has(c.id));
-  return { met: missing.length === 0, ticked: needed.length - missing.length, needed: needed.length, missing };
 }

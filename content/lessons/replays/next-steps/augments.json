@@ -353,7 +353,7 @@
             {
               "id": "rerolls",
               "text": "The economy augment that gives free rerolls",
-              "risk": "Free rerolls work best when your bench holds several pairs, and yours holds none."
+              "risk": "Free rerolls work best with several pairs on the bench, and yours holds none. Its level 9 bonus comes only once you get there."
             },
             {
               "id": "combat",
@@ -388,8 +388,9 @@
           ],
           "figure": {
             "kind": "augments",
-            "show": "economy",
-            "round": "4-2"
+            "show": "kinds",
+            "round": "4-2",
+            "offer": ["combat", "xp", "rerolls"]
           }
         }
       ],

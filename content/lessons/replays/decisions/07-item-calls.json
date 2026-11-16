@@ -285,9 +285,9 @@
             }
           ],
           "correctOptionId": "c",
-          "explanation": "A finished item can't be split, and it's only as good as its holder. If no one on your board fits, hold the components or build a flexible item.",
+          "explanation": "A finished item normally can't be split back into components (a few augments can), and it's only as good as its holder. If no one on your board fits, hold the components or build a flexible item.",
           "optionNotes": {
-            "a": "A finished item can't be split, so if that carry doesn't show, both components stay locked in an item nobody uses well.",
+            "a": "A finished item normally can't be split back into components (a few augments can), so if that carry doesn't show, both components stay locked in an item nobody uses well.",
             "b": "A specific item does little on a unit whose job its stats don't suit, and sturdiness alone doesn't make it fit."
           }
         }
@@ -322,7 +322,7 @@
           "options": [
             {
               "id": "front",
-              "text": "Build it now for a front-row unit",
+              "text": "Build it now for the front-row unit your main tank will replace",
               "risk": "That unit leaves once your main tank arrives, so you'll have to move the item then."
             },
             {
@@ -344,7 +344,7 @@
           ],
           "why": [
             "A tank item on a front-row unit wins fights from the next round, for the same reason a holder carries your carry's items.",
-            "When the main tank arrives, sell the front-row unit and its item comes back to your bench, ready for the tank.",
+            "When the main tank arrives, sell the unit it replaces, and the item comes back to your bench, ready for the tank.",
             "A back-row unit is rarely hit, so the same item there would do little."
           ],
           "changes": [

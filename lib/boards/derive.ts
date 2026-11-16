@@ -1,16 +1,17 @@
 import { BOARD_FIT } from "@/config/boards";
-import { baseName, toItemView, toUnitView, type Catalog, type ItemView, type TraitRef, type UnitView } from "@/lib/sets/catalog";
+import { baseName, componentShortName, toItemView, toUnitView, type Catalog, type ItemView, type TraitRef, type UnitView } from "@/lib/sets/catalog";
 import type { SetAugment, SetLookup } from "@/lib/sets/lookup";
 import { isTankRole, parseRole } from "@/lib/sets/roles";
 import { itemDamageLean } from "@/lib/game/item-fit";
 import { traitRows, type DemoTrait } from "@/lib/sets/trait-rows";
-import { augmentPriorityLine, type BoardNote, type BoardNotesFile, type NotesCatalogue, type StageKey } from "./notes";
+import { type BoardNote, type BoardNotesFile, type NotesCatalogue, type StageKey } from "./notes";
 import { generateLayout, layoutUnit, type Layout } from "./positioning";
 import { itemsCarryId } from "./present";
+import { augmentPriority, carouselPriority, type AugmentCategory } from "./priority";
 import { boardStrength, type Strength } from "./strength";
 import { styleGroup, type StyleGroup } from "./styles";
 import { whenBox, type WhenBox, type WhenContext } from "./when";
-import { derivedNotes, factLines, fastLevelOf, fillTimings, playSteps, spacesOf, traitCounts, type PlayStep, type StyleFacts, type TextPart, type TipInput, type TipNotes, type TipUnit } from "./tips";
+import { derivedNotes, fastLevelOf, fillTimings, playSteps, spacesOf, traitCounts, type PlayStep, type StyleFacts, type TipInput, type TipNotes, type TipUnit } from "./tips";
 
 export type { PlayStep, TextPart } from "./tips";
 
@@ -141,7 +142,7 @@ export type BoardView = {
   variants: string[];
   /** The units where our positioning rules (./positioning) stand them. */
   pieces: BoardPiece[];
-  /** The layout behind `pieces`: each unit's hexes and reason, the carry side, the divers variant and the build order (./positioning). */
+  /** The layout behind `pieces`: each unit's hexes and reason, the carry side and the build order (./positioning). */
   layout: Layout;
   /** Traits the units carry, switched-on first (lib/sets/trait-rows). */
   traits: DemoTrait[];
@@ -161,10 +162,10 @@ export type BoardView = {
   steps: PlayStep[];
   /** "Play it when" / "Skip it when" lines (./when), built from the board's facts. */
   when: WhenBox;
-  /** Carousel and augment-kind lines, when the guide gives them (at most two). */
-  facts: string[];
-  /** The same lines with glossary words marked (`TextPart`), for a page that links them. */
-  factParts: TextPart[][];
+  /** "Carousel priority": the top components (never finished items), best first, with their short names (./priority `carouselPriority`). */
+  carouselPriority: { item: ItemView; short: string }[];
+  /** "Augment priority": Items, Combat and Economy, each once, best first (./priority `augmentPriority`). */
+  augmentPriority: AugmentCategory[];
   /** Example augments that suit the board: the notes' best ones first, then the guide's, each resolved in the set data, at most `MAX_SHOWN_AUGMENTS`. */
   augments: SetAugment[];
   /** The source guide's difficulty, or null. */
@@ -421,15 +422,14 @@ export function toBoardViews(
     // Without notes, a stage plan from the guide and the usual timings, when the style has a pattern.
     const tipNotes = handNotes ?? (notes ? derivedNotes(tipInput, notes.timings, rollAt) : undefined);
     if (tipNotes) tipInput.notes = tipNotes;
-    const augmentLine = note ? augmentPriorityLine(note.augmentPriority) : null;
-    const lines = factLines({
-      carousel: (guide?.carousel ?? []).flatMap((id) => {
-        const item = lookup.item(id);
-        return item ? [toItemView(item, lookup).name] : [];
-      }),
-      augmentKinds: guide?.augmentKinds ?? [],
-      leftOut: guide?.leftOut.length ?? 0,
-      augmentLine,
+    // The augment row: the notes' ranked kinds, else the guide's; a board whose carry needs specific items (a required
+    // emblem, or three or more of one component) puts Items first when the data is silent.
+    const emblemRequired = notes?.emblemRequired?.[board.id] ?? [];
+    const carryParts = (views.find((v) => v.entry.unit === carryId)?.items ?? []).flatMap((i) => i.recipe ?? []).map((r) => r.id);
+    const augments = augmentPriority({
+      ranked: note && note.augmentPriority.length > 0 ? note.augmentPriority.flat() : (guide?.augmentKinds ?? []),
+      plan: fastLevelOf(tipInput) !== undefined ? "fast" : guide?.style?.kind === "reroll" || tipInput.rollLevel !== null ? "reroll" : null,
+      itemsFirst: emblemRequired.length > 0 || carryParts.some((id) => carryParts.filter((x) => x === id).length >= 3),
     });
     const whenContext: WhenContext = {
       tipInput,
@@ -446,13 +446,12 @@ export function toBoardViews(
       heldItems: views.flatMap((v) => v.items.map((i) => ({ item: i.id, holder: v.entry.unit }))),
       pool: [rules.poolCopiesCost1, rules.poolCopiesCost2, rules.poolCopiesCost3, rules.poolCopiesCost4, rules.poolCopiesCost5].map((n) => n ?? 0),
       copiesToUpgrade: rules.copiesToUpgrade ?? null,
-      emblemRequired: notes?.emblemRequired?.[board.id] ?? [],
+      emblemRequired,
     };
     return {
       steps: playSteps(tipInput),
       whenContext,
-      facts: lines.map((l) => l.text),
-      factParts: lines.map((l) => l.parts ?? [l.text]),
+      augmentPriority: augments,
       augments: shownAugments(note?.bestAugments ?? [], guide?.augments ?? [], (id) => lookup.augment(id)),
       difficulty: guide?.difficulty ?? null,
       tipInput,
@@ -510,16 +509,24 @@ export function toBoardViews(
       const tankView = boardTank(views, carry, (v) => v.view);
       const carryName = baseName(carry.view.name);
       const guided = guideParts(board, views, carry.view.id, unread, notes?.boards[board.id]);
+      const plainPart = (id: string) => lookup.item(id)?.category === "part";
+      // A board is named after the traits most of its units share, so one-unit traits
+      // (drawn first in the trait list because they show as gold) never lead the name.
+      const named = [...active].sort((a, b) => Number(a.count <= 1) - Number(b.count <= 1) || b.count - a.count);
+      // The carry's items count double: the unit holding the damage items (a tank carry holding only tank items
+      // hands that role on, and then counts as the main tank itself).
+      const damageId = itemsCarryId(views.map((v) => ({ unit: v.view, items: v.items })), carry.view.id) ?? carry.view.id;
+      const damageHolder = views.find((v) => v.entry.unit === damageId) ?? carry;
+      const mainTank = damageHolder !== carry ? carry : tankView;
+      const carouselPriorityIds = carouselPriority(damageHolder.items, mainTank && mainTank !== damageHolder ? mainTank.items : [], plainPart);
       return [
         {
           board,
           carryName,
           carryCost: carry.view.cost,
-          // A board is named after the traits most of its units share, so one-unit traits
-          // (drawn first in the trait list because they show as gold) never lead the name.
-          traitNames: [...active]
-            .sort((a, b) => Number(a.count <= 1) - Number(b.count <= 1) || b.count - a.count)
-            .map((t) => t.name),
+          traitNames: named.map((t) => t.name),
+          // The same order as ids: the When box's opener can fall back on the trait the name leads with.
+          traitIds: named.map((t) => t.id),
           unitNames: views.map((v) => baseName(v.view.name)),
           view: {
             id: board.id,
@@ -539,6 +546,12 @@ export function toBoardViews(
             level: spacesOf(views.map((v) => ({ id: v.entry.unit, slots: unitEffects(v.view, catalog.traits).slots }))),
             carry: { unit: carry.view, items: carry.items },
             tank: tankView ? { unit: tankView.view, items: tankView.items } : null,
+            carouselPriority: carouselPriorityIds.flatMap((id) => {
+              const item = lookup.item(id);
+              if (!item) return [];
+              const view = toItemView(item, lookup);
+              return [{ item: view, short: componentShortName(view.name) }];
+            }),
             ...guided,
           },
         },
@@ -567,8 +580,10 @@ export function toBoardViews(
     takenFor.set(main.board.id, [...taken, ...d.traitNames.slice(0, 2)]);
   }
   return drafts.map((d, i) => {
-    const { whenContext, ...rest } = d.view;
     const main = mainOf(d);
+    // The When box's opener falls back on the trait the board's name leads with.
+    const { whenContext: draft, ...rest } = d.view;
+    const whenContext: WhenContext = { ...draft, definingTraitId: d.traitIds[0] ?? null };
     const view: BoardView = {
       ...rest,
       when: whenBox(whenContext),

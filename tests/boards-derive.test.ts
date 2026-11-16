@@ -7,10 +7,11 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import levelling from "@/data/levelling.json";
 import rules from "@/data/rules.json";
-import { BUDGET, GLOSSARY_TERMS, checkCardLines, checkTips, wordCount, type PlayStep } from "@/lib/boards/tips";
+import { BUDGET, GLOSSARY_TERMS, checkTips, wordCount, type PlayStep } from "@/lib/boards/tips";
 import glossary from "@/content/glossary.json";
 import { getRecommendedBoards } from "@/lib/boards";
-import { WHEN_LIMITS, WHEN_TERMS, carryDamage, checkWhen, contestFact, lineWords } from "@/lib/boards/when";
+import { TRAIT_TERM_PREFIX, WHEN_LIMITS, WHEN_TERMS, carryComponents, checkWhen, contestFact, earlyUnits, lineWords, openerOf } from "@/lib/boards/when";
+import { traitCounts } from "@/lib/boards/tips";
 import { BOARD_FIT } from "@/config/boards";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
@@ -130,12 +131,11 @@ describe("boards from the set catalogue", () => {
     expect(views[0].steps.map((s) => s.label)).toEqual(["Plan", "Middle", "Late"]);
     expect(views[0].steps[0].text).toMatch(/^Build the board around /);
     expect(views[0].difficulty).toBeNull();
-    // With a guide: its difficulty is shown, its facts give the steps and fact lines.
+    // With a guide: its difficulty is shown, its facts give the steps; carousel and augment picks are the priority rows, not lines.
     expect(views[2].difficulty).toBe("EASY");
     expect(views[2].steps.map((s) => s.label)).toEqual(["Plan", "Early", "Middle", "Late"]);
     expect(views[2].steps[0].text).toBe("A fast 9 board: level up first, roll later.");
-    expect(views[2].facts).toEqual([`Carousel, best first: ${item.name}.`, "Augments that suit it: economy."]);
-    expect(views[2].factParts[0][0]).toEqual({ term: "carousel", text: "Carousel" });
+    expect(views[2].augmentPriority).toEqual(["ECON", "ITEMS", "COMBAT"]);
   });
 });
 
@@ -239,9 +239,9 @@ describe("the saved boards' cards stay short", () => {
   const box = (b: (typeof boards)[number]) => [...b.when.play.map((l) => `PLAY ${l.text}`), ...b.when.skip.map((l) => `SKIP ${l.text}`)];
   const lines = (steps: PlayStep[]) => steps.map((s) => `${s.label}: ${s.sentences.map((x) => x.text).join(" | ")}`);
 
-  it("keeps every card within the budget: a short Plan, three short bullets a block, about 110 words, two short fact lines, a checked When box", () => {
+  it("keeps every card within the budget: a short Plan, three short bullets a block, about 110 words, a checked When box", () => {
     for (const b of boards) {
-      expect({ board: b.id, problems: [...checkTips(b.tipInput, b.steps), ...checkCardLines(b.facts), ...checkWhen(whenContextOf(b)!, b.when)] }).toEqual({ board: b.id, problems: [] });
+      expect({ board: b.id, problems: [...checkTips(b.tipInput, b.steps), ...checkWhen(whenContextOf(b)!, b.when)] }).toEqual({ board: b.id, problems: [] });
       expect(b.when.play.length, b.id).toBeGreaterThan(0);
       expect(b.when.skip.length, b.id).toBeGreaterThan(0);
       const words = b.steps.reduce((n, s) => n + s.sentences.reduce((m, x) => m + wordCount(x.text), 0), 0);
@@ -284,11 +284,15 @@ describe("the saved boards' cards stay short", () => {
     const names = new Set(glossary.terms.flatMap((t) => [t.term, ...((t as { alsoCalled?: string[] }).alsoCalled ?? [])].map((n) => n.toLowerCase())));
     const termsOf = (parts: (string | { term: string })[]) => parts.flatMap((p) => (typeof p === "string" ? [] : [p.term]));
     for (const b of boards) {
-      const marked = termsOf([...b.steps.flatMap((s) => s.sentences.flatMap((x) => x.parts ?? [])), ...b.factParts.flat()]);
+      const marked = termsOf([...b.steps.flatMap((s) => s.sentences.flatMap((x) => x.parts ?? []))]);
       expect(new Set(marked).size, b.id).toBe(marked.length);
       const box = termsOf([...b.when.play, ...b.when.skip].flatMap((l) => [...l.lead, ...l.rest]));
       expect(new Set(box).size, b.id).toBe(box.length);
-      for (const t of [...marked, ...box]) expect(names.has(t.toLowerCase()), `${b.id}: ${t}`).toBe(true);
+      // A trait name links its own cheat-sheet entry: a trait the board's units carry.
+      for (const t of [...marked, ...box]) {
+        if (t.startsWith(TRAIT_TERM_PREFIX)) expect(b.tipInput.traits.some((tr) => `${TRAIT_TERM_PREFIX}${tr.id}` === t), `${b.id}: ${t}`).toBe(true);
+        else expect(names.has(t.toLowerCase()), `${b.id}: ${t}`).toBe(true);
+      }
     }
     // A fast 9 board links "fast 9" (the glossary's fast 8 entry, also called fast 9), never the words "fast 8".
     const nine = boards.find((b) => b.tipInput.style?.kind === "fast-level" && b.tipInput.style.level === 9);
@@ -303,7 +307,7 @@ describe("the saved boards' cards stay short", () => {
 
   it("says nothing about where the boards came from", () => {
     for (const b of boards) {
-      const text = [...b.when.play, ...b.when.skip].map((l) => l.text).concat(b.steps.map((s) => s.text), b.facts).join(" ");
+      const text = [...b.when.play, ...b.when.skip].map((l) => l.text).concat(b.steps.map((s) => s.text)).join(" ");
       expect(text, b.id).not.toMatch(/hand-written|hand-entered|usual timings|may lag|tier list|TFT Academy|MetaTFT|tactics\.tools/i);
     }
   });
@@ -326,37 +330,48 @@ describe("the saved boards' cards stay short", () => {
       // The plan line leads Play, the health line leads Skip, and the two lists say different things.
       expect(b.when.play[0].kind, b.id).toBe("plan");
       expect(b.when.skip[0].kind, b.id).toBe("health");
-      expect(b.when.play.some((l) => l.kind === "items") && b.when.skip.some((l) => l.kind === "misfit"), b.id).toBe(false);
+      // Each fact once across the two lists.
+      const kinds = [...b.when.play, ...b.when.skip].map((l) => l.kind);
+      expect(kinds.filter((k) => k !== "contest").length, b.id).toBe(new Set(kinds.filter((k) => k !== "contest")).size);
     }
   });
 
-  it("names the carry's own damage type in every item line, from its role and the components of the items it holds", () => {
+  it("names in every misfit line the carry's two most needed damage components, rebuilt from the saved files", () => {
     let said = 0;
     for (const b of boards) {
-      const ctx = whenContextOf(b)!;
+      const line = b.when.skip.find((l) => l.kind === "misfit");
+      if (!line) continue;
+      said++;
       const carryId = b.tipInput.itemsCarryId ?? b.tipInput.carryId;
-      const role = lookup.unit(carryId)?.role ?? "";
-      const pieces = b.pieces.find((p) => p.unit.id === carryId)?.items ?? [];
-      // Rebuilt from the saved files: ability power and mana components against attack damage and attack speed ones.
-      const side = (keys: string[]) => pieces.flatMap((i) => lookup.item(i.id)?.recipe ?? []).filter((id) => (lookup.item(id)?.stats ?? []).some((st) => keys.includes(st))).length;
-      const ap = side(["AP", "ManaRegen"]);
-      const ad = side(["AD", "AS"]);
-      for (const l of [...b.when.play, ...b.when.skip].filter((x) => x.kind === "items" || x.kind === "misfit")) {
-        said++;
-        if (/^APTank|^ADTank/.test(role) && /tank items/.test(l.text)) {
-          expect(side(["Armor", "MagicResist", "Health"]), `${b.id}: ${l.text}`).toBeGreaterThanOrEqual(2 * (ap + ad));
-        } else if (/^AP/.test(role)) {
-          expect(ap, `${b.id}: ${l.text}`).toBeGreaterThanOrEqual(2 * ad);
-          expect(l.text, b.id).toMatch(l.kind === "items" ? /are AP items/ : /not AP\)\.$/);
-        } else {
-          expect(role, `${b.id}: ${l.text}`).toMatch(/^AD/);
-          expect(ad, `${b.id}: ${l.text}`).toBeGreaterThanOrEqual(2 * ap);
-          expect(l.text, b.id).toMatch(l.kind === "items" ? /are attack damage items/ : /not attack damage\)\.$/);
-        }
-        expect(carryDamage(ctx), b.id).not.toBeNull();
-      }
+      const parts = carryComponents(whenContextOf(b)!);
+      expect(parts.length, b.id).toBeGreaterThan(0);
+      // Every named component is in a recipe of an item the carry holds, and is a plain component.
+      const held = b.pieces.find((p) => p.unit.id === carryId)?.items ?? [];
+      const recipeNames = held.flatMap((i) => lookup.item(i.id)?.recipe ?? []).filter((id) => lookup.item(id)?.category === "part").map((id) => lookup.item(id)!.name);
+      for (const short of parts.slice(0, 2)) expect(recipeNames.some((n) => n.includes(short)), `${b.id}: ${short}`).toBe(true);
+      expect(line.text, b.id).toMatch(/^Your items don't fit: this board needs \w+ and \w+ for its carry\.$|^Your items don't fit: this board needs \w+ for its carry\.$/);
     }
     expect(said).toBeGreaterThan(10);
+  });
+
+  it("names the board's opener: a trait most early units share that stays on in the final board, else the defining trait, else the damage type", () => {
+    for (const b of boards) {
+      const ctx = whenContextOf(b)!;
+      const opener = openerOf(ctx);
+      const line = b.when.play.find((l) => l.kind === "opener");
+      expect(Boolean(line), b.id).toBe(opener !== null);
+      if (!line || !opener) continue;
+      if (opener.kind === "damage") {
+        expect(line.text, b.id).toContain(opener.damage === "magic" ? "strong AP opener" : "strong attack damage opener");
+        continue;
+      }
+      const trait = b.tipInput.traits.find((t) => t.id === opener.traitId)!;
+      // Switched on in the final board.
+      expect(traitCounts(b.tipInput.board).get(trait.id) ?? 0, `${b.id} ${trait.name}`).toBeGreaterThanOrEqual(trait.breakpoints[0]);
+      expect(line.text, b.id).toMatch(new RegExp(`^You have an? ${trait.name} opener that turns into this board easily\\.$`));
+      if (opener.from === "early") expect(earlyUnits(ctx).filter((u) => u.traitIds.includes(trait.id)).length, b.id).toBeGreaterThanOrEqual(2);
+      else expect(b.name, b.id).toContain(trait.name);
+    }
   });
 
   // The owner's target lines for fast 9 Alune (2026-11-16).
@@ -365,20 +380,12 @@ describe("the saved boards' cards stay short", () => {
     expect(alune, "the Alune board is saved").toBeDefined();
     if (alune) expect(box(alune)).toEqual([
       "PLAY You can safely reach level 9 with gold left to spend.",
-      "PLAY You have a strong AP opener that turns into this board easily.",
+      "PLAY You have a Vanguard opener that turns into this board easily.",
       "SKIP Your health or gold is too low to push for level 9.",
-      "SKIP Your items don't fit (you have attack damage items, not AP).",
+      "SKIP Your items don't fit: this board needs Tears and Rods for its carry.",
     ]);
-  });
-
-  it("names an opener only when its damage type is the carry's own, shown by its items too", () => {
-    for (const b of boards) {
-      const line = b.when.play.find((l) => l.kind === "opener");
-      if (!line) continue;
-      const type = carryDamage(whenContextOf(b)!);
-      expect(type === "attack" || type === "magic", `${b.id}: ${line.text}`).toBe(true);
-      expect(line.text, b.id).toContain(type === "magic" ? "strong AP opener" : "strong attack damage opener");
-    }
+    // Blue Buff, Archangel's Staff and Jeweled Gauntlet on Alune: Tear, Rod, Gloves (owner's worked example).
+    if (alune) expect(alune.carouselPriority.map((c) => c.short)).toEqual(["Tear", "Rod", "Gloves"]);
   });
 
   it("says a contest line only at the carry's own threshold: one rival for a 3-star target, two for a 2-star", () => {
@@ -443,10 +450,10 @@ describe("the saved boards' cards stay short", () => {
     if (!b) return;
     expect(box(b)).toEqual([
       "PLAY You can safely reach level 9 with gold left to spend.",
-      // Murkwolf holds the early items, an attack unit like Brambleback.
-      "PLAY You have a strong attack damage opener that turns into this board easily.",
+      // Pebbles, Murkwolf and Scuttlecrab open, and Riftbeast stays on in the final board.
+      "PLAY You have a Riftbeast opener that turns into this board easily.",
       "SKIP Your health or gold is too low to push for level 9.",
-      "SKIP Your items don't fit (you have AP items, not attack damage).",
+      "SKIP Your items don't fit: this board needs Bows and Rods for its carry.",
     ]);
     // No hand notes since 2026-11-16 (owner rule): the plan is built from the usual timings (derivedNotes).
     expect(lines(b.steps)).toEqual([
@@ -456,8 +463,8 @@ describe("the saved boards' cards stay short", () => {
       "Stage 4: Level to 8 around 4-2 and roll for Brambleback. | Keep buying Krug: this board wants it at 3 stars. | Add Sentinel; swap out Yorick and Scuttlecrab.",
       "Stage 5 and later: Elder Dragon takes 2 spaces, so level to 9 once Brambleback is 2-star. | Then roll for Elder Dragon, Gnar and Taric. | Play Rakan if you miss Taric, Sett if you miss Gnar.",
     ]);
-    // The note keeps only its augment priority (no stages), so the plan above still comes from the usual timings.
-    expect(b.facts).toEqual(["Carousel, best first: Guinsoo's Rageblade, Edge of Night, Giant's Belt, Sparring Gloves.", "Augments, best first: item, then combat, then economy."]);
+    // The note keeps only its augment priority (no stages), so the plan above still comes from the usual timings; the priority rows carry the picks.
+    expect(b.augmentPriority).toEqual(["ITEMS", "COMBAT", "ECON"]);
   });
 
   it("Adaptor Master Yi (a 3-cost reroll) reads exactly so", () => {
@@ -465,8 +472,7 @@ describe("the saved boards' cards stay short", () => {
     if (!b) return;
     expect(box(b)).toEqual([
       "PLAY You find early copies of Master Yi and can roll at level 7.",
-      // No early unit holds items and the early non-tank units split, so the carry's item type stands in.
-      "PLAY Your early items are attack damage items (Recurve Bow, B.F. Sword).",
+      "PLAY You have a Blossom opener that turns into this board easily.",
       "SKIP Your health is too low to wait for Master Yi copies.",
       // A 3-star target: one rival collecting it is enough (docs/rules/spending.md rule 3b).
       "SKIP Another player is already going for Master Yi.",
@@ -478,7 +484,8 @@ describe("the saved boards' cards stay short", () => {
       "Stage 4: Level to 7 around 4-1 and roll for 2-star Master Yi. | Then slow roll at level 7 for 3-star Kog'Maw, Master Yi and Vi. | Add Krug, Nidalee and Sett; swap out Karma and Gromp.",
       "Stage 5 and later: Once the 3-stars are done or you settle for 2-stars, level to 8. | Then level toward 9 or 2-star Nidalee, whichever makes the board stronger now.",
     ]);
-    expect(b.facts).toEqual(["Carousel, best first: Guinsoo's Rageblade, Edge of Night, Chain Vest, Recurve Bow.", "Augments, best first: item, then reroll, then economy, then combat."]);
+    // Notes rank item, reroll, economy, combat: reroll is none of the three kinds the row shows.
+    expect(b.augmentPriority).toEqual(["ITEMS", "ECON", "COMBAT"]);
   });
 });
 

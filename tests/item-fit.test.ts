@@ -144,7 +144,7 @@ describe("fitReason", () => {
     expect(roleNeeds(caster).slice(0, 2)).toEqual(["Mana", "AP"]);
     expect(needWords(caster)).toBe("mana and ability power");
     expect(needSentence(caster, "Magic Caster")).toBe(
-      "Caster is a Magic Caster: it wins fights with its ability, which takes 40 mana, so it needs mana to cast often and ability power to make each cast count.",
+      "Caster is a Magic Caster: it wins fights with its spell, which it casts when its mana bar fills, so it needs mana to cast often and ability power to make each cast count.",
     );
     expect(needSentence({ ...caster, role: { damage: "attack", job: "caster" }, scales: ["AD"] }, "Attack Caster")).toMatch(/attack damage to make each cast count/);
   });

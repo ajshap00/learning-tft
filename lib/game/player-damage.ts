@@ -27,6 +27,14 @@ export function firstPlayerFightStage(): number {
   return i < 0 ? 1 : i + 1;
 }
 
+/** The first stage after the first player fight stage whose base damage is higher: where losses start to cost more. */
+export function lossRiseStage(): number {
+  const first = firstPlayerFightStage();
+  const bases = rules.playerDamageBaseByStage;
+  const i = bases.findIndex((base, at) => at + 1 > first && base > bases[first - 1]);
+  return i < 0 ? first : i + 1;
+}
+
 /** The stage from which a single loss knocks out a player at full health. */
 export function knockoutStage(): number {
   const i = rules.playerDamageBaseByStage.findIndex((base) => base >= rules.startingHealth);
@@ -44,11 +52,12 @@ export const LOSS_EXAMPLES: readonly [number, number][] = [
 /**
  * Placeholders for lesson text: `damageStageN` (base, stages 1 to 8),
  * `knockoutStage` and `knockoutDamage` (the first base that is at least the
- * starting health) and the worked examples in LOSS_EXAMPLES.
+ * starting health), `lossRiseStage` (where losses start to cost more) and the
+ * worked examples in LOSS_EXAMPLES.
  */
 export function playerDamagePlaceholders(): Record<string, number> {
   const stage = knockoutStage();
-  const out: Record<string, number> = { knockoutStage: stage, knockoutDamage: stageBaseDamage(stage) };
+  const out: Record<string, number> = { knockoutStage: stage, knockoutDamage: stageBaseDamage(stage), lossRiseStage: lossRiseStage() };
   for (const [s, n] of LOSS_EXAMPLES) out[`lossStage${s}With${n}Units`] = lossDamage(s, n);
   rules.playerDamageBaseByStage.forEach((base, i) => {
     out[`damageStage${i + 1}`] = base;

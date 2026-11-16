@@ -77,7 +77,7 @@ const LONE_WHY: Record<Formation["why"], string> = {
   default: "It holds the tank items, so it can take that pressure.",
 };
 
-export function stepLines(units: readonly LineUnit[], facts: (index: number) => UnitFacts, formation?: Pick<Formation, "front" | "why">): GuidedStep[] {
+export function stepLines(units: readonly LineUnit[], facts: (index: number) => UnitFacts, formation?: Pick<Formation, "front" | "why"> & Partial<Pick<Formation, "carrySpot">>): GuidedStep[] {
   const name = (u: LineUnit) => facts(u.piece).name;
   const front = units.filter((u) => u.step === "front");
   const carry = units.find((u) => u.role === "carry");
@@ -118,9 +118,13 @@ export function stepLines(units: readonly LineUnit[], facts: (index: number) => 
   else if (carry.reason === "SECOND_MELEE_CARRY") {
     const byTank = tank && carry.neighbor === tank.unitId ? name(tank) : null;
     carryLine =
-      formation?.front === "lone" && !byTank
-        ? `${carryName} fights up close, but with one tank alone in front it waits in the third row on your carry's side with the others, so the enemy hits the tank first; it reaches the fight two steps later.`
-        : `${carryName} fights up close, so it starts in the second row, right behind ${byTank ?? "your front line"}.`;
+      formation?.carrySpot === "back-corner"
+        ? `${carryName} fights up close, but it starts in the back corner on your carry's side, out of reach of the enemy's opening attacks, and joins once the enemy is busy with your front line.`
+        : formation?.carrySpot === "held-back"
+          ? `${carryName} fights up close, but it starts in the third row on your carry's side, so the enemy commits to your front line first; it reaches the fight a step later.`
+          : formation?.front === "lone" && !byTank
+            ? `${carryName} fights up close, but with one tank alone in front it waits in the third row on your carry's side with the others, so the enemy hits the tank first; it reaches the fight two steps later.`
+            : `${carryName} fights up close, so it starts in the second row, right behind ${byTank ?? "your front line"}.`;
   } else {
     const h = carry.hexes[0];
     const spot = h.col === 0 || h.col === BOARD_COLS - 1 ? (h.row === BOARD_ROWS - 1 ? "a back corner" : "the edge of your back rows") : "the back row, a step in from the edge";

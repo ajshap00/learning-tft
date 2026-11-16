@@ -17,7 +17,7 @@ export type FormationIntentsFile = {
 };
 
 const FRONTS: readonly FrontShape[] = ["wall", "lone", "split"];
-const SPOTS: readonly CarrySpot[] = ["corner", "inner"];
+const SPOTS: readonly CarrySpot[] = ["corner", "inner", "held-back", "back-corner"];
 const BACKLINES: readonly BacklineShape[] = ["corner-pair", "spread"];
 const KEYS = new Set(["front", "carrySpot", "backline", "reason"]);
 

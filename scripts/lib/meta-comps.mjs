@@ -193,7 +193,7 @@ export function playedComps(file, { minShare, minGames }) {
 /**
  * When a weaker board does well: conditions under which a comp places clearly better than its own average, in
  * the same source's same window (MetaTFT's `conditional`, ./sources/fetched.mjs). Kept for every saved board
- * (meta-boards.json `lifts`); the "Play it when" box leads a Niche board with them (lib/boards/when.ts).
+ * (meta-boards.json `lifts`) as internal data; the "Play it when" box no longer shows them (owner, 2026-11-16).
  * - an emblem on the board, seen on LIFT.minShare to LIFT.maxShare of its boards, LIFT.minCount copies or more;
  * - the carry holding a full build, in LIFT.minCount games or more;
  * - another item on the board, as for an emblem.

@@ -222,14 +222,15 @@ function vote(values) {
 
 /** Games a record's numbers stand on (0 without numbers). */
 const gamesOfRec = (r) => r.stats?.games ?? 0;
-/** Board spaces a record gives (TFT Academy's guides give them). */
-const spacesOfRec = (r) => r.units.filter((u) => u.hex).length;
+/** Units on a record's board (a fuller board stands for a comp better than a partial one). */
+const unitsOfRec = (r) => r.units.length;
 
 /**
  * A comp's summary from its records: carry by vote, the board that stands for it, core and flex units, play
  * style by vote. Only records from list or stats sites vote (rule 6), and only their own carries (not guessed).
- * The standing board: the most preferred source (BOARD_PREFERENCE), then the record with board spaces, then
- * the most games, then the site's id: never the site's list order.
+ * The standing board: the most preferred source (BOARD_PREFERENCE), then the record with the most units, then
+ * the most games, then the site's id: never the site's list order. No board positions are read or kept
+ * (owner, 2026-11-16: positioning is our own, lib/boards/positioning).
  */
 function describeComp(entries, catalog, readers) {
   const keyOf = (id) => catalog.unit(id)?.key ?? id;
@@ -240,7 +241,7 @@ function describeComp(entries, catalog, readers) {
       (a, b) =>
         Number(isNote(a)) - Number(isNote(b)) ||
         rank(a.rec.source) - rank(b.rec.source) ||
-        spacesOfRec(b.rec) - spacesOfRec(a.rec) ||
+        unitsOfRec(b.rec) - unitsOfRec(a.rec) ||
         gamesOfRec(b.rec) - gamesOfRec(a.rec) ||
         String(a.rec.sourceId).localeCompare(String(b.rec.sourceId)),
     );
@@ -274,7 +275,7 @@ function describeComp(entries, catalog, readers) {
   return {
     carry: carryId,
     carries: carries.map((k) => boards.flatMap((e) => e.rec.units).find((u) => keyOf(u.unit) === k)?.unit ?? k),
-    board: { from: lead.rec.source, units: leadUnits.map((u) => ({ unit: u.unit, ...(u.stars ? { stars: u.stars } : {}), items: u.items, ...(u.hex ? { hex: u.hex } : {}) })) },
+    board: { from: lead.rec.source, units: leadUnits.map((u) => ({ unit: u.unit, ...(u.stars ? { stars: u.stars } : {}), items: u.items })) },
     core,
     flex,
     style: family ? { family, ...(level ? { level } : {}) } : null,

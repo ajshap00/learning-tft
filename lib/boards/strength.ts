@@ -10,9 +10,7 @@ import { BOARD_STRENGTH } from "@/config/boards";
  * tiers), but the numbers behind it are internal only: no average place,
  * rate, games count or score is shown or sent to the browser. The labels
  * and numbers also decide which boards show (rated ones, lib/boards/database
- * `boardsPage`), the order within a tier (consensus rank), where a "When to
- * play it" pivot points (./when `pivotFact`) and which boards get a
- * viability line.
+ * `boardsPage`) and the order within a tier (consensus rank).
  */
 
 export type Strength = "strong" | "playable" | "niche" | "unrated";

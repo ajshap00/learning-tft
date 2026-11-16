@@ -110,32 +110,32 @@ describe("the saved boards as example boards", () => {
       expect(b.tankId, `${b.id} tank is the /boards tank`).toBe(shownTank?.unit.id ?? null);
       const walk = walkFor(b);
       const walkAddsAll = !!walk && b.final.pieces.every((p) => walk.events.some((e) => e.id === p.unit.id && e.kind === "in"));
-      const allHexes = r.units.every((u) => u.hex && u.hex.row >= 0 && u.hex.row < 4 && u.hex.col >= 0 && u.hex.col < 7);
       const oneSlot = b.final.pieces.every((p) => unitEffects(p.unit, catalog.traits).slots === 1);
       const noneLeftOut = (r.guide?.leftOut.length ?? 0) === 0;
       const catalogForms = b.final.pieces.every((p) => catalog.units.some((u) => u.id === p.unit.id));
       const without = activeIds(countTraits(b.final.pieces, false));
       const noEmblemOnly = activeIds(countTraits(b.final.pieces)).every((id) => without.includes(id));
-      const qualifies = allHexes && carry.items.length === rules.itemsPerUnit && tankOk && walkAddsAll && oneSlot && noneLeftOut && catalogForms && noEmblemOnly && b.early.pieces.length >= 2;
+      const qualifies = carry.items.length === rules.itemsPerUnit && tankOk && walkAddsAll && oneSlot && noneLeftOut && catalogForms && noEmblemOnly && b.early.pieces.length >= 2;
       expect(b.problems.length === 0, `${b.id}: ${b.problems.join("; ") || "qualifies"}`).toBe(qualifies);
     }
   });
 
-  it("keeps the final board exactly as saved: units, stars, items on units, spaces", () => {
+  it("keeps the final board's saved units, stars and items, on the spaces the /boards card draws (our positioning rules)", () => {
     for (const b of boards) {
       const r = rawOf(b);
       expect(b.final.pieces.map((p) => p.unit.id), b.id).toEqual(r.units.map((u) => u.unit));
+      const shown = viewOf(b).pieces;
       b.final.pieces.forEach((p, i) => {
         const saved = r.units[i];
         expect(p.stars, `${b.id} ${p.unit.name} stars`).toBe(saved.stars ?? 1);
         expect(ids(p.items), `${b.id} ${p.unit.name} items`).toEqual(saved.items.filter((id) => lookup.item(id)));
-        if (b.problems.length === 0) expect({ row: p.row, col: p.col }, `${b.id} ${p.unit.name} space`).toEqual(saved.hex);
+        expect({ row: p.row, col: p.col }, `${b.id} ${p.unit.name} space`).toEqual({ row: shown[i].row, col: shown[i].col });
       });
       expect(b.carryId).toBe(r.carry);
     }
   });
 
-  it("makes the early board the guide's early units, the holder holding the guide's items, units the final board keeps on their saved spaces", () => {
+  it("makes the early board the guide's early units, the holder holding the guide's items, units the final board keeps on their final spaces", () => {
     for (const b of boards.filter((x) => x.problems.length === 0)) {
       const guide = rawOf(b).guide!;
       const known = guide.early.filter((e) => lookup.unit(e.unit));
@@ -145,8 +145,9 @@ describe("the saved boards as example boards", () => {
         expect(ids(p.items), `${b.id} early ${p.unit.name} items`).toEqual(entry.holdsItems ? (entry.items ?? []).filter((id) => lookup.item(id)) : []);
         expect(p.stars).toBe(1);
         const kept = finalPiece(b, p.unit.id);
-        expect(p.savedHex).toBe(Boolean(kept));
-        if (kept) expect([p.row, p.col], `${b.id} early ${p.unit.name} keeps its saved space`).toEqual([kept.row, kept.col]);
+        if (kept) expect([p.row, p.col], `${b.id} early ${p.unit.name} keeps its final space`).toEqual([kept.row, kept.col]);
+        // An early-only unit stays off every final space, so the walk can keep it while final units arrive.
+        else expect(b.final.pieces.some((f) => f.row === p.row && f.col === p.col), `${b.id} early ${p.unit.name} off the final spaces`).toBe(false);
       }
       expectLegal(b.early.pieces, b.early.level, `${b.id} early`);
       expectTraits(b.early.pieces, b.early.traits, `${b.id} early`);
@@ -262,7 +263,7 @@ describe("each picture draws its board's own units, items and spaces", () => {
     expect(screen.board.length).toBeLessThanOrEqual(screen.level);
     expect(screen.stage).toBe(b.midRound);
     expect(screen.xp).toEqual({ have: rules.passiveXpPerRound, need: xpToNextLevel(screen.level) });
-    // Tanks in front and carries behind because the saved spaces say so.
+    // Tanks in front and carries behind, by our positioning rules.
     const carry = screen.board.find((p) => p.unit.id === b.carryId)!;
     const tank = screen.board.find((p) => p.unit.id === b.tankId)!;
     expect(tank.row).toBeLessThan(carry.row);
@@ -322,7 +323,7 @@ describe("each picture draws its board's own units, items and spaces", () => {
     expect(first.every((u) => u.traits.some((t) => t.id === trio.traitId))).toBe(true);
   });
 
-  it("positioning: the saved spaces are the right answer (carry behind, tank in front)", () => {
+  it("positioning: the generated spaces are the right answer (carry behind, tank in front)", () => {
     expect(carryBehindTank(picked.positioning!)).toBe(true);
   });
 

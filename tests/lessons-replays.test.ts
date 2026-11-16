@@ -377,9 +377,10 @@ const CLAIMS: Record<string, (v: Seen, s: LessonScenario) => boolean> = {
     return v.waiting?.cost === 4 && v.waiting.range >= 2 && /Caster/.test(v.waiting.role) && front.length > 0 && front.every((p) => details.units[p.id].range === 1);
   },
   "positioning-r3-strong-side": (v) => {
+    // The carry in one back corner (our positioning rules) and the other back corner free to move it to.
     const c = v.pieces.find((p) => p.id === v.carry?.id);
     const other = c && v.pieces.find((p) => p.row === c.row && p.col === 6 - c.col);
-    return !!c && c.row === 3 && (c.col === 0 || c.col === 6) && !!other;
+    return !!c && c.row === 3 && (c.col === 0 || c.col === 6) && !other;
   },
 
   // decisions: spend-or-save
@@ -411,7 +412,7 @@ const CLAIMS: Record<string, (v: Seen, s: LessonScenario) => boolean> = {
   "carry-before-the-level": (v) => !v.carry && v.waitingIsCarry && v.waiting?.cost === 5 && v.holderItems === 2,
   "collect-then-swap": (v) => v.carry?.cost === 2 && v.carry.stars === 2 && v.carry.items === 2 && v.pairs.length === 0 && !v.waiting,
   // item-calls
-  "late-emblem": (v) => v.carry?.cost === 3 && v.carry.stars === 3 && v.carry.items === 3 && v.tank?.items === 3,
+  "late-emblem": (v) => v.carry?.cost === 3 && v.carry.stars === 2 && v.carry.items === 3 && v.tank?.stars === 2 && v.tank.items === 3,
   "carry-jumped": (v) => v.carry?.cost === 4 && v.carry.items === 2 && v.tank?.items === 1,
   "tank-item-early": (v) => !v.carry && v.holderItems === 2 && v.boardItems === 2 && !v.waiting,
   // contested-boards
@@ -421,7 +422,7 @@ const CLAIMS: Record<string, (v: Seen, s: LessonScenario) => boolean> = {
   // augments-in-context
   "mid-game-trait-card": (v) => onTraits(v).some(([, n]) => n >= 3),
   "card-that-fits-the-carry": (v) => v.carry?.cost === 4 && v.carry.stars === 1 && v.carry.items === 2,
-  "healthy-late-card": (v) => v.carry?.cost === 3 && v.carry.stars === 2 && v.carry.items === 3 && v.tank?.stars === 3,
+  "healthy-late-card": (v) => v.carry?.cost === 3 && v.carry.stars === 2 && v.carry.items === 3 && v.tank?.stars === 2 && v.pieces.every((p) => p.stars < 3),
   // late-game-cap-out
   "level-ten-low": (v) => v.carry?.cost === 5 && v.carry.stars === 2 && v.lowestStars >= 2 && v.carry.items === 3,
   "keep-third-safe": (v) => v.carry?.cost === 3 && v.carry.stars === 3 && v.tank?.stars === 3,

@@ -4,7 +4,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 
 /**
  * A landing section's one entrance: it rises into place the first time it
- * scrolls into view, and the animations inside it (circled grades, bulbs,
+ * scrolls into view, and the animations inside it (circled grades,
  * outlines) wait until then instead of playing unseen below the fold. The
  * hidden state applies only when scripts run and motion is welcome, so
  * without JavaScript or with reduced motion everything is simply there.

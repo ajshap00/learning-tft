@@ -65,7 +65,7 @@ export function hexesTouch(a: { row: number; col: number }, b: { row: number; co
   return b.col === a.col || b.col === a.col + shift;
 }
 
-/** A melee carry with the main tank on a space touching it, by their saved spaces (null when the board has no such pair). */
+/** A melee carry with the main tank on a space touching it, by the spaces our positioning rules give them (null when the board has no such pair). */
 export function meleeCarryCover(board: ExampleBoard): { carry: ExamplePiece; tank: ExamplePiece } | null {
   const carry = finalPiece(board, board.carryId);
   const tank = finalPiece(board, board.tankId);
@@ -73,7 +73,7 @@ export function meleeCarryCover(board: ExampleBoard): { carry: ExamplePiece; tan
   return { carry, tank };
 }
 
-/** The carry stands in the back two rows and the tank in the front two, by their saved spaces. */
+/** The carry stands in the back two rows and the tank in the front two, by the spaces our positioning rules give them. */
 export function carryBehindTank(board: ExampleBoard): boolean {
   const carry = finalPiece(board, board.carryId);
   const tank = finalPiece(board, board.tankId);

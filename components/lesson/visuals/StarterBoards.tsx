@@ -1,11 +1,13 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { BoardPicture, ItemHolders, TraitChip } from "@/components/boards/BoardParts";
+import { ItemHolders, TraitChip } from "@/components/boards/BoardParts";
+import { GuidedBoard } from "@/components/boards/GuidedBoard";
 import { HexBoard, type HexPiece } from "@/components/game/HexBoard";
 import { UnitInfo } from "@/components/game/InfoCards";
 import rules from "@/data/rules.json";
 import type { PictureBoard } from "@/lib/boards/derive";
+import type { GuidedLayout } from "@/lib/boards/positioning-text";
 import { STARTER_MAX_COST, type StarterBoard } from "@/lib/lessons/starter-boards";
 import { Scene, Stage } from "./Stage";
 import { pickLook } from "./Switches";
@@ -34,7 +36,7 @@ function SwitchButton({ pressed, onClick, children }: { pressed: boolean; onClic
  * and the plan for playing it. Falls back to example boards picked from set
  * data when no recommended boards are saved.
  */
-export function StarterBoards({ alt, boards, fallback }: { alt: string; boards: PictureBoard[]; fallback: StarterBoard[] }) {
+export function StarterBoards({ alt, boards, fallback }: { alt: string; boards: (PictureBoard & { guide: GuidedLayout })[]; fallback: StarterBoard[] }) {
   const [index, setIndex] = useState(0);
   if (boards.length === 0) return <ExampleBoards alt={alt} boards={fallback} />;
   const board = boards[Math.min(index, boards.length - 1)];
@@ -62,7 +64,7 @@ export function StarterBoards({ alt, boards, fallback }: { alt: string; boards: 
       {/* One column: the picture is too narrow beside the lesson text for the board and its items side by side. */}
       <div className="grid gap-5">
         <div {...focusRegion("board")} className="rounded-control">
-          <BoardPicture board={board} tag={null} />
+          <GuidedBoard key={board.id} pieces={board.pieces} guide={board.guide} />
         </div>
         <div className="flex min-w-0 flex-col gap-4">
           <div {...focusRegion("items")} className="rounded-control">

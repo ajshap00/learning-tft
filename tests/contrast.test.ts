@@ -164,6 +164,5 @@ describe("colour contrast", () => {
 
   it("dashed empty-tile edges are visible (3:1 for non-text)", () => {
     expect(ratio("line-strong", "paper")).toBeGreaterThanOrEqual(1.8);
-    expect(ratio("bulb", "paper")).toBeGreaterThanOrEqual(3);
   });
 });

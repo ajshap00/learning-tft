@@ -1,13 +1,11 @@
 import "server-only";
 
 import { getGlossary } from "@/lib/glossary";
-import { currentSetNumber, loadSetFile } from "@/lib/sets";
 import { createHash } from "node:crypto";
-import { existsSync } from "node:fs";
-import path from "node:path";
 import { boardsPage, getMetaDatabase } from "./database";
 import type { BoardPiece, BoardView } from "./derive";
 import { getRecommendedBoards } from "./index";
+import { guidedLayout, type GuidedLayout } from "./positioning-text";
 import type { TextPart } from "./tips";
 
 /**
@@ -21,6 +19,7 @@ import type { TextPart } from "./tips";
  */
 
 type Line = { text: string; parts?: TextPart[] };
+type WhenLine = { text: string; lead: TextPart[]; rest: TextPart[] };
 
 export type BoardDetail = {
   id: string;
@@ -29,15 +28,16 @@ export type BoardDetail = {
   tier: BoardView["strength"];
   difficulty: BoardView["difficulty"];
   pieces: BoardPiece[];
+  /** The guided positioning board: each unit's hexes, build step and reason line, the divers variant and the three steps (./positioning-text). */
+  guide: GuidedLayout;
   carry: BoardView["carry"];
   traits: BoardView["traits"];
   steps: { label: BoardView["steps"][number]["label"]; text: string; sentences: Line[] }[];
-  when: { play: Line[]; skip: Line[]; decide: Line[] };
+  /** "Play it when" and "Skip it when": each line's bold condition (`lead`) and its tail (`rest`). */
+  when: { play: WhenLine[]; skip: WhenLine[] };
   facts: string[];
   factParts: TextPart[][];
   augments: BoardView["augments"];
-  /** A one-line note under the positioning board for a layout that breaks the usual rule (./positioning notes), or null. */
-  positioningNote: string | null;
   /** Cheat-sheet anchors of the glossary words this board's lines mark, by lower-case term. */
   anchors: Record<string, string>;
 };
@@ -56,37 +56,15 @@ function anchorFor(term: string): string | null {
   return anchorIndex.get(term.toLowerCase()) ?? null;
 }
 
-/**
- * data/sets/<set>/positioning-notes.json: one line per item, keyed by item id,
- * shown when a board puts one unit alone in front holding that item (owner,
- * 2026-11-15: the lone Gargoyle tank layouts are intentional). `{unit}` and
- * `{item}` are filled from the set data.
- */
-export type PositioningNotesFile = { loneFront: Record<string, string> };
-
-function positioningNotes(setNumber = currentSetNumber()): PositioningNotesFile | null {
-  if (!existsSync(path.join(process.cwd(), "data", "sets", String(setNumber), "positioning-notes.json"))) return null;
-  return loadSetFile<PositioningNotesFile>("positioning-notes.json", setNumber);
-}
-
-/** The note for a board with exactly one unit in the front row that holds an item the notes name; else null. */
-export function positioningNote(pieces: readonly BoardPiece[], notes: PositioningNotesFile | null): string | null {
-  if (!notes) return null;
-  const front = pieces.filter((p) => p.row === 0);
-  if (front.length !== 1) return null;
-  const item = front[0].items.find((i) => Object.hasOwn(notes.loneFront, i.id));
-  if (!item) return null;
-  return notes.loneFront[item.id].replaceAll("{unit}", front[0].unit.name).replaceAll("{item}", item.name);
-}
-
 const line = (l: Line): Line => (l.parts ? { text: l.text, parts: l.parts } : { text: l.text });
 
 /** A board's details for the panel: only what the card draws. */
-export function toBoardDetail(board: BoardView, notes: PositioningNotesFile | null = positioningNotes()): BoardDetail {
+export function toBoardDetail(board: BoardView): BoardDetail {
   const steps = board.steps.map((s) => ({ label: s.label, text: s.text, sentences: s.sentences.map(line) }));
-  const when = { play: board.when.play.map(line), skip: board.when.skip.map(line), decide: board.when.decide.map(line) };
+  const whenLine = (l: BoardView["when"]["play"][number]): WhenLine => ({ text: l.text, lead: l.lead, rest: l.rest });
+  const when = { play: board.when.play.map(whenLine), skip: board.when.skip.map(whenLine) };
   const anchors: Record<string, string> = {};
-  const parts = [...steps.flatMap((s) => s.sentences), ...when.play, ...when.skip, ...when.decide].flatMap((l) => l.parts ?? []).concat(board.factParts.flat());
+  const parts = [...steps.flatMap((s) => s.sentences), ].flatMap((l) => l.parts ?? []).concat([...when.play, ...when.skip].flatMap((l) => [...l.lead, ...l.rest])).concat(board.factParts.flat());
   for (const part of parts) {
     if (typeof part === "string") continue;
     const anchor = anchorFor(part.term);
@@ -98,6 +76,7 @@ export function toBoardDetail(board: BoardView, notes: PositioningNotesFile | nu
     tier: board.strength,
     difficulty: board.difficulty,
     pieces: board.pieces,
+    guide: guidedLayout(board),
     carry: board.carry,
     traits: board.traits,
     steps,
@@ -105,7 +84,6 @@ export function toBoardDetail(board: BoardView, notes: PositioningNotesFile | nu
     facts: board.facts,
     factParts: board.factParts,
     augments: board.augments,
-    positioningNote: positioningNote(board.pieces, notes),
     anchors,
   };
 }

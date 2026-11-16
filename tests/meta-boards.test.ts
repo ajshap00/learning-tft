@@ -274,7 +274,7 @@ describe("parseStyle", () => {
 });
 
 describe("source readers", () => {
-  it("reads TFT Academy guides in tier then page order, with spaces", () => {
+  it("reads TFT Academy guides in tier then page order, never their board spaces", () => {
     const guide = (tier: string, displayIndex: number, carry: string) => ({
       tier,
       displayIndex,
@@ -300,7 +300,8 @@ describe("source readers", () => {
     expect(result.patch).toBe("18.6");
     expect(result.sets).toEqual([18]);
     expect(result.boards.map((b) => b.carry)).toEqual(["U1", "U2"]);
-    expect(result.boards[0].units[0]).toEqual({ unit: "U1", stars: 2, items: ["I1"], hex: { row: 3, col: 1 } });
+    // The guide's boardIndex is never read (owner, 2026-11-16: positioning is our own, lib/boards/positioning).
+    expect(result.boards[0].units[0]).toEqual({ unit: "U1", stars: 2, items: ["I1"] });
     expect(result.boards[0].guide).toEqual({
       style: "Fast 9",
       difficulty: "HARD",

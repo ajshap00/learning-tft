@@ -105,7 +105,7 @@
           "explanation": "An early item on an upgraded unit helps you win now, so build the item it can use first. Of the components left, keep the one that makes strong items for many boards.",
           "optionNotes": {
             "b": "An item nobody on your board can use wins nothing now, while the 2-star unit's item helps you start winning at once.",
-            "c": "Waiting for a better item leaves your components doing nothing, and an early item on an upgraded unit is the most reliable way to win now."
+            "c": "Waiting for a better item leaves your components doing nothing, while one finished item on a 2-star unit often decides early fights."
           }
         },
         {
@@ -132,8 +132,8 @@
           "id": "opening-worth-a-streak",
           "title": "Three wins and every box ticked",
           "setup": [
-            "It's 2-5, and you've won all three fights this stage with units to spare. Your best unit is a 2-star 1-cost unit holding an item.",
-            "Two more units have pairs on the bench, and you took an economy card at your first augment.",
+            "It's 2-5, and you've won all three fights this stage with units to spare. You're one experience buy from level 5, which is due now on a win streak.",
+            "Your carry, a 1-cost unit, is 2-star and holds an item, and one more unit is 2-star. Two others have pairs on the bench.",
             "Your health is full, and scouting shows the boards you could meet next have no 2-star units holding items."
           ],
           "state": {
@@ -147,6 +147,7 @@
           "scene": {
             "plan": "reroll",
             "carryCost": 1,
+            "upgraded": true,
             "carryStars": 2,
             "pairs": 2,
             "highlight": "carry"
@@ -160,7 +161,7 @@
             },
             {
               "id": "spend",
-              "text": "Spend a roll or two on the pairs, and keep playing to win",
+              "text": "Level to 5, spend a roll or two on pairs, and play to win",
               "risk": "You earn a little less interest this stage, and the rolls may miss."
             },
             {
@@ -177,7 +178,7 @@
           ],
           "why": [
             "With every box ticked, play for wins. A streak you can keep pays streak gold, saves your health and costs others theirs.",
-            "Spend only a roll or two, where finishing a pair keeps the board ahead, and keep the rest saving toward your next levels.",
+            "Level to 5 on time, then spend only a roll or two, where finishing a pair keeps the board ahead. Keep the rest saving toward your next levels.",
             "Scout again each round, because the streak is worth paying for only while the next opponents stay beatable."
           ],
           "changes": [
@@ -187,7 +188,7 @@
             },
             {
               "if": "With no item on any unit",
-              "then": "Build one from your components first, because an item on an upgraded unit is the most reliable way to keep winning."
+              "then": "Build one from your components first: it's the box your components can tick, and early fights often turn on one finished item."
             },
             {
               "if": "If your three wins had been close",
@@ -356,7 +357,7 @@
             { "id": "c", "text": "Build it on that unit, and let it point your plan" }
           ],
           "correctOptionId": "c",
-          "explanation": "An item on an upgraded unit is the surest way to start winning, and the carry that wants it hands you a plan. Holding wins nothing at 2-3. A flexible item fits when no unit points anywhere, and this one does.",
+          "explanation": "One finished item on a 2-star unit often decides early fights, and the carry that wants it gives you a plan. Holding wins nothing at 2-3. A flexible item fits when no unit points anywhere, and this one does.",
           "optionNotes": {
             "a": "Holding components wins nothing at 2-3, and the carry that wants this item is the plan you've been waiting for.",
             "b": "A flexible item fits when no unit points anywhere, but your 2-star carry of a known board already points the way."

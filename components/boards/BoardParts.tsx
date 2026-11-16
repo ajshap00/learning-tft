@@ -1,4 +1,4 @@
-import { HexBoard, UnitPortrait } from "@/components/game/HexBoard";
+import { UnitPortrait } from "@/components/game/HexBoard";
 import { ItemIcon } from "@/components/game/ItemIcon";
 import type { BoardView } from "@/lib/boards/derive";
 import { itemsCarryId } from "@/lib/boards/present";
@@ -9,7 +9,8 @@ import { TraitBadge } from "@/components/game/TraitBadge";
 
 /**
  * Presentational pieces of a recommended board, shared by the Boards page
- * card and the "Master two go-to boards" lesson picture. No state, so they
+ * card and the "Master two go-to boards" lesson picture (the board itself is
+ * components/boards/GuidedBoard). No state, so they
  * work in server and client components alike.
  */
 
@@ -42,127 +43,6 @@ export function TraitChip({ trait, fill = false }: { trait: DemoTrait; fill?: bo
         className={fill ? "min-h-11 w-full" : ""}
       />
     </li>
-  );
-}
-
-/** Only 3-star units get a star marker: upgrading to 2 stars is implied, but a 3-star changes how the board is played. */
-const SHOWN_STARS = 3;
-
-/*
- * Where a space sits on HexBoard's picture (components/game/HexBoard: 7 columns, 4 rows, odd rows half a
- * space to the right, each row three quarters of a space below the last), in percent of the board, for
- * the name tags drawn over it. Keep in step with HexBoard's own layout.
- */
-const COLS = 7;
-const ROWS_TALL = 1 + (4 - 1) * 0.75;
-const SPACE_W = 100 / (COLS + 0.5);
-const SPACE_H = 100 / ROWS_TALL;
-/**
- * How wide a unit's name tag may be, in spaces: centred on its space, it reaches half a space toward a
- * taken neighbour in the row and a whole space toward an empty one (where the tag beyond, if any, also
- * stops halfway), never past the board's edge. Rows sit apart, so tags in different rows never meet.
- */
-function tagSpan(piece: { row: number; col: number }, taken: ReadonlySet<string>): number {
-  const centre = piece.col + (piece.row % 2 === 1 ? 0.5 : 0) + 0.5;
-  const room = (dir: -1 | 1) => {
-    const edge = dir < 0 ? centre : COLS + 0.5 - centre;
-    return Math.min(edge, taken.has(`${piece.row}-${piece.col + dir}`) ? 0.5 : 1);
-  };
-  return 2 * Math.min(room(-1), room(1));
-}
-
-/** A tag's top edge, as a share of its space's height: just above the space's bottom point. */
-const TAG_AT = 0.8;
-
-/**
- * The board's units in their positions (stars only on 3-star units), labelled as a picture of the game.
- * Items are shown by ItemHolders. With `labels` (the Boards page details; audit B-10) each unit gets a
- * small name tag at the foot of its space, and the edges are named: the front row faces the enemy, the back
- * row is your side. The tags repeat the picture's description, so screen readers skip them.
- */
-export function BoardPicture({
-  board,
-  tag = null,
-  labels = false,
-}: {
-  board: Pick<BoardView, "pieces" | "carry">;
-  /** Optional words for a picture tag above the board; left out by default (owner, 2026-11-12: unneeded on board cards). */
-  tag?: string | null;
-  /** Name tags under the units and Front / Back edge labels. */
-  labels?: boolean;
-}) {
-  const described = board.pieces
-    .map(
-      (p) =>
-        `${baseName(p.unit.name)}${(p.stars ?? 0) >= SHOWN_STARS ? ` (${p.stars} stars)` : ""}${p.row === 0 ? " in front" : p.row === 3 ? " at the back" : ""}`,
-    )
-    .join(", ");
-  const edge = "m-0 flex items-center gap-2 text-sm font-bold text-ink-muted";
-  // Names row by row, front first, left to right: on a narrow board, where a tag can only hold part of a long name.
-  const rows = [0, 1, 2, 3]
-    .map((row) => board.pieces.filter((p) => p.row === row).sort((a, b) => a.col - b.col).map((p) => baseName(p.unit.name)))
-    .map((names, row) => ({ row, names }))
-    .filter((r) => r.names.length > 0);
-  const ROW_WORD = ["Front row", "Second row", "Third row", "Back row"];
-  const taken = new Set(board.pieces.map((p) => `${p.row}-${p.col}`));
-  return (
-    <figure className="@container m-0 min-w-0">
-      {tag && (
-        <figcaption className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-sunken px-2.5 py-1 text-xs font-bold text-ink-muted">
-          <span aria-hidden="true" className="size-1.5 rounded-full bg-game-timer" />
-          {tag}
-        </figcaption>
-      )}
-      <div className={`arena rounded-card px-2 sm:px-4 ${labels ? "pt-2 pb-2.5" : "pt-3 pb-5"}`}>
-        {labels && (
-          <p aria-hidden="true" className={`${edge} mb-1.5`}>
-            <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" className="shrink-0">
-              <path d="M5 1 9.5 8.5h-9z" />
-            </svg>
-            Front (enemy side)
-          </p>
-        )}
-        <div className="relative" style={{ containerType: "inline-size" }}>
-          <HexBoard
-            label={`Picture of the game board, front row at the top: ${described}.`}
-            pieces={board.pieces.map((p) => ({
-              row: p.row,
-              col: p.col,
-              // Items are listed beside the board (ItemHolders), so the picture stays units, positions and 3-stars.
-              unit: { ...p.unit, stars: (p.stars ?? 0) >= SHOWN_STARS ? p.stars : 0, items: [] },
-            }))}
-          />
-          {labels &&
-            board.pieces.map((p) => (
-              // As wide as the row leaves free (`tagSpan`), so tags in a row never touch; a name still too long is
-              // cut short (the unit's card, and the row list on narrow boards, have it whole).
-              <span
-                key={`${p.row}-${p.col}`}
-                aria-hidden="true"
-                style={{
-                  left: `${(p.col + (p.row % 2 === 1 ? 0.5 : 0) + 0.5) * SPACE_W}%`,
-                  top: `${(p.row * 0.75 + TAG_AT) * SPACE_H}%`,
-                  maxWidth: `calc(${SPACE_W * tagSpan(p, taken)}% - 2px)`,
-                  fontSize: `clamp(0.625rem, calc(100cqw / ${COLS + 0.5} * 0.135), 0.75rem)`,
-                }}
-                className="pointer-events-none absolute z-10 w-max -translate-x-1/2 truncate rounded-sm bg-paper/90 px-px leading-[1.35] font-bold tracking-tighter text-ink shadow-card"
-              >
-                {baseName(p.unit.name)}
-              </span>
-            ))}
-        </div>
-        {labels && <p aria-hidden="true" className={`${edge} mt-4`}>Back (your side)</p>}
-      </div>
-      {labels && (
-        <ul aria-hidden="true" className="m-0 mt-2 list-none space-y-0.5 p-0 text-sm leading-snug text-ink-muted @lg:hidden">
-          {rows.map((r) => (
-            <li key={r.row}>
-              <span className="font-bold text-ink">{ROW_WORD[r.row]}:</span> {r.names.join(", ")}
-            </li>
-          ))}
-        </ul>
-      )}
-    </figure>
   );
 }
 

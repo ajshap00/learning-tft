@@ -1,10 +1,10 @@
 {
-  "_verified": {"patch": "18.6", "checkedOn": "2026-11-13", "scope": "patch", "notes": "Hand-made moments built on this patch's units, items and numbers."},
-  "_note": "Authored game moments for the advanced quiz subjects 'Item decisions' and 'Game decisions'. Each scenario becomes one question. Shape: { id, subject ('item-decisions' | 'game-decisions'), kind (item-slam, item-from-parts, item-priority, item-carry, item-flex, item-holder, game-tempo, game-commit, game-contest, game-streak, game-late; its subject must match), difficulty (1 = one idea, 2 = two ideas together, 3 = several combined; runs go easiest first), facts: { round '3-2', level, health, gold, streak? (+wins / -losses in a row), xp? (experience already gained towards the next level, below what that level takes in data/rules.json; the picture then shows it) }, board: [{ unitId, row (0 = front) to 3, col 0 to 6, stars 1 to 3, itemIds? (finished items, no emblems) }], bench?: [{ unitId, stars }], components?: [item part ids on the bench], items?: [finished item ids on the bench], carry? (the unit an item choice serves; then the answer's item must be a good fit for it by its role and the item's stats, lib/game/item-fit holderFit, and at difficulty 1 every other item option a poor fit), prompt, context, options: [{ id, text?, itemId?, unitId?, note }] (2 to 4; text defaults to the item's or unit's name; note says why the option is weaker here, or for the answer why it wins), answer (an option id), explanation (the idea and why the answer wins), takeaway (one line for future games), lesson: { track, id } (must exist) }. Text may use placeholders so names always match the set data: {{unit:ID}}, {{item:ID}}, {{trait:ID}}, {{parts:ID}} (an item's recipe), {{left:ID}} (the parts still held after building that item from `components`), and {{key}} for a number in data/rules.json. Traits switched on are counted from the board, never entered. Item options of item-from-parts and item-slam must be buildable from `components`. Checked by lib/quizzes/advanced.ts validateAdvancedQuiz (tests/quizzes-advanced.test.ts); a file with any problem is not used. Entered by hand; no fetch script touches this file. Writing rules: every wrong option loses for a reason the moment itself shows (health, stage, items, board, copies, lobby); best-in-slot is a recommendation, not a requirement: whether a unit can use an item comes from its role and the item's stats (lib/game/item-fit), never from its usual list alone, so a wrong item option loses for a reason the board shows (a poor fit, a stronger fit for what the same carry lacks, a holder about to be replaced), and a usual list may break a tie between good fits but never makes an item unusable; an item explanation leads with what the unit needs for its job (mana to cast often, its damage stat with attack speed, toughness in front) and what the item gives towards it, and never rests on popularity; the component an item leaves is at most a tie-breaker, never a reason against a viable item (owner, 2026-11-15); a bench item given to a unit goes to one with a free slot that uses it; economy answers agree with the spend-or-save table (lib/lessons/spend-or-save.ts) for the moment's health band, pairs, waiting unit and gold, and where the lesson adds something the table leaves out (slow rolling, a lobby that just got stronger, a contest, an augment round coming next), the explanation says so; a level-up answer states its gold cost (give `xp` so the cost is checkable and pictured). The table reads one round alone: the round before an augment round, a spend answer states what beats waiting one round to see the card (falling health, a loss streak, a board already committed), and a wait answer states why the health and board can afford it. Augment cards are described by kind (the game offers one tier per pick), never named.",
+  "_verified": {"patch": null, "checkedOn": null, "scope": "unverified"},
+  "_note": "Authored game moments for the advanced quiz subjects 'Item decisions' and 'Game decisions'. Each scenario becomes one question. Shape: { id, subject ('item-decisions' | 'game-decisions'), kind (item-slam, item-from-parts, item-priority, item-carry, item-flex, item-holder, game-tempo, game-commit, game-contest, game-streak, game-late; its subject must match), difficulty (1 = one idea, 2 = two ideas together, 3 = several combined; runs go easiest first), facts: { round '3-2', level, health, gold, streak? (+wins / -losses in a row), xp? (experience already gained towards the next level, below what that level takes in data/rules.json; the picture then shows it) }, board: [{ unitId, stars 1 to 3, itemIds? (finished items, no emblems) }] (no positions: lib/boards/positioning places the board by our rules), carrySide? (left or right: the carry's side, for a moment about where units stand; left when not given), bench?: [{ unitId, stars }], components?: [item part ids on the bench], items?: [finished item ids on the bench], carry? (the unit an item choice serves; then the answer's item must be a good fit for it by its role and the item's stats, lib/game/item-fit holderFit, and at difficulty 1 every other item option a poor fit), prompt, context, options: [{ id, text?, itemId?, unitId?, note }] (2 to 4; text defaults to the item's or unit's name; note says why the option is weaker here, or for the answer why it wins), answer (an option id), explanation (the idea and why the answer wins), takeaway (one line for future games), lesson: { track, id } (must exist) }. Text may use placeholders so names always match the set data: {{unit:ID}}, {{item:ID}}, {{trait:ID}}, {{parts:ID}} (an item's recipe), {{left:ID}} (the parts still held after building that item from `components`), and {{key}} for a number in data/rules.json. Traits switched on are counted from the board, never entered. Item options of item-from-parts and item-slam must be buildable from `components`. Checked by lib/quizzes/advanced.ts validateAdvancedQuiz (tests/quizzes-advanced.test.ts); a file with any problem is not used. Entered by hand; no fetch script touches this file. Writing rules: every wrong option loses for a reason the moment itself shows (health, stage, items, board, copies, lobby); best-in-slot is a recommendation, not a requirement: whether a unit can use an item comes from its role and the item's stats (lib/game/item-fit), never from its usual list alone, so a wrong item option loses for a reason the board shows (a poor fit, a stronger fit for what the same carry lacks, a holder about to be replaced), and a usual list may break a tie between good fits but never makes an item unusable; an item explanation leads with what the unit needs for its job (mana to cast often, its damage stat with attack speed, toughness in front) and what the item gives towards it, and never rests on popularity; the component an item leaves is at most a tie-breaker, never a reason against a viable item (owner, 2026-11-15); a bench item given to a unit goes to one with a free slot that uses it; economy answers agree with the spend-or-save table (lib/lessons/spend-or-save.ts) for the moment's health band, pairs, waiting unit and gold, and where the lesson adds something the table leaves out (slow rolling, a lobby that just got stronger, a contest, an augment round coming next), the explanation says so; a level-up answer states its gold cost (give `xp` so the cost is checkable and pictured). The table reads one round alone: the round before an augment round, a spend answer states what beats waiting one round to see the card (falling health, a loss streak, a board already committed), and a wait answer states why the health and board can afford it. Augment cards are described by kind (the game offers one tier per pick), never named.",
   "_sources": {
     "units, traits, roles, recipes": "set-details.json (game files)",
     "recommended items and holders": "unit-items.json (each unit's usual items; 'many units list it' counts these lists)",
-    "boards": "meta-boards.json: units, positions and early item holders of the saved boards (da-18-ahri, da-18-zyra, da-18-azir, da-18-aphelios, da-18-aphelios-3, da-karma18, da-18-teemo, da-18-veigar, da-18-cassiopeia, da-18-ezreal, da-18-ashe, da-18-ashe-2, da-crimsonraptor18, da-18-kayle, da-18-caitlyn, da-18-tristana, da-18-warwick, da-18-masteryi-ad, da-18-malphite, da-18-akali-ad, da-draven18, da-brambleback18, da-18-alune), with moments made up around them",
+    "boards": "meta-boards.json: units and early item holders of the saved boards (positions are never entered: lib/boards/positioning places every board, `carrySide` naming the carry's side where a moment is about it) (da-18-ahri, da-18-zyra, da-18-azir, da-18-aphelios, da-18-aphelios-3, da-karma18, da-18-teemo, da-18-veigar, da-18-cassiopeia, da-18-ezreal, da-18-ashe, da-18-ashe-2, da-crimsonraptor18, da-18-kayle, da-18-caitlyn, da-18-tristana, da-18-warwick, da-18-masteryi-ad, da-18-malphite, da-18-akali-ad, da-draven18, da-brambleback18, da-18-alune), with moments made up around them",
     "numbers": "data/rules.json (interest, streak gold, pool sizes, loss damage 7 + 1 per unit in stage 4, experience per level: 56 to level 8, 68 to level 10) and set-details.json shopOdds (level 6: 2-cost 40%, 3-cost 25%; level 7: 2-cost 30%, 3-cost 40%, 4-cost 10%; level 8: 3-cost 32%, 4-cost 30%)",
     "decision rules": "lessons decisions/roll-down-or-save, streak-or-stabilise, transitions-and-holders, item-calls, contested-boards, augments-in-context, late-game-cap-out, and next-steps/tempo-and-slamming, who-gets-the-item"
   },
@@ -17,10 +17,10 @@
       "difficulty": 1,
       "facts": { "round": "2-6", "level": 4, "health": 78, "gold": 16, "streak": -2 },
       "board": [
-        { "unitId": "DA_18_Kobuko", "row": 0, "col": 2, "stars": 1 },
-        { "unitId": "DA_18_RekSai", "row": 0, "col": 4, "stars": 1 },
-        { "unitId": "DA_18_Veigar", "row": 3, "col": 2, "stars": 1 },
-        { "unitId": "DA_18_Teemo", "row": 3, "col": 4, "stars": 2 }
+        { "unitId": "DA_18_Kobuko", "stars": 1 },
+        { "unitId": "DA_18_RekSai", "stars": 1 },
+        { "unitId": "DA_18_Veigar", "stars": 1 },
+        { "unitId": "DA_18_Teemo", "stars": 2 }
       ],
       "components": ["DA_Component_BFSword", "DA_Component_TearOfTheGoddess"],
       "carry": "DA_18_Teemo",
@@ -43,11 +43,11 @@
       "difficulty": 2,
       "facts": { "round": "3-1", "level": 5, "health": 72, "gold": 22, "streak": -2 },
       "board": [
-        { "unitId": "DA_18_Sejuani", "row": 0, "col": 2, "stars": 1 },
-        { "unitId": "DA_18_Rakan", "row": 0, "col": 3, "stars": 2 },
-        { "unitId": "DA_18_Yorick", "row": 0, "col": 4, "stars": 1 },
-        { "unitId": "DA_Karma18", "row": 3, "col": 1, "stars": 1 },
-        { "unitId": "DA_18_Yunara", "row": 3, "col": 5, "stars": 1, "itemIds": ["DA_SpearOfShojin"] }
+        { "unitId": "DA_18_Sejuani", "stars": 1 },
+        { "unitId": "DA_18_Rakan", "stars": 2 },
+        { "unitId": "DA_18_Yorick", "stars": 1 },
+        { "unitId": "DA_Karma18", "stars": 1 },
+        { "unitId": "DA_18_Yunara", "stars": 1, "itemIds": ["DA_SpearOfShojin"] }
       ],
       "components": ["DA_Component_RecurveBow", "DA_Component_SparringGloves", "DA_Component_GiantsBelt"],
       "carry": "DA_18_Yunara",
@@ -70,14 +70,14 @@
       "difficulty": 3,
       "facts": { "round": "4-3", "level": 8, "health": 26, "gold": 18, "streak": -3 },
       "board": [
-        { "unitId": "DA_18_Yorick", "row": 0, "col": 0, "stars": 2 },
-        { "unitId": "DA_Amumu18", "row": 0, "col": 2, "stars": 1, "itemIds": ["DA_WarmogsArmor", "DA_GargoyleStoneplate"] },
-        { "unitId": "DA_Fiddlesticks18", "row": 2, "col": 3, "stars": 1 },
-        { "unitId": "DA_18_Malphite", "row": 0, "col": 3, "stars": 1 },
-        { "unitId": "DA_18_Azir", "row": 3, "col": 6, "stars": 2 },
-        { "unitId": "DA_18_Soraka", "row": 3, "col": 1, "stars": 1, "itemIds": ["DA_RabadonsDeathcap", "DA_JeweledGauntlet"] },
-        { "unitId": "DA_18_Zyra", "row": 3, "col": 0, "stars": 1, "itemIds": ["DA_SpearOfShojin", "DA_VoidStaff"] },
-        { "unitId": "DA_18_Kennen", "row": 3, "col": 2, "stars": 1 }
+        { "unitId": "DA_18_Yorick", "stars": 2 },
+        { "unitId": "DA_Amumu18", "stars": 1, "itemIds": ["DA_WarmogsArmor", "DA_GargoyleStoneplate"] },
+        { "unitId": "DA_Fiddlesticks18", "stars": 1 },
+        { "unitId": "DA_18_Malphite", "stars": 1 },
+        { "unitId": "DA_18_Azir", "stars": 2 },
+        { "unitId": "DA_18_Soraka", "stars": 1, "itemIds": ["DA_RabadonsDeathcap", "DA_JeweledGauntlet"] },
+        { "unitId": "DA_18_Zyra", "stars": 1, "itemIds": ["DA_SpearOfShojin", "DA_VoidStaff"] },
+        { "unitId": "DA_18_Kennen", "stars": 1 }
       ],
       "components": ["DA_Component_NeedlesslyLargeRod", "DA_Component_GiantsBelt"],
       "carry": "DA_18_Zyra",
@@ -100,10 +100,10 @@
       "difficulty": 2,
       "facts": { "round": "2-5", "level": 4, "health": 90, "gold": 22 },
       "board": [
-        { "unitId": "DA_18_Yorick", "row": 0, "col": 3, "stars": 1 },
-        { "unitId": "DA_Karma18", "row": 3, "col": 1, "stars": 1 },
-        { "unitId": "DA_18_Azir", "row": 3, "col": 3, "stars": 1 },
-        { "unitId": "DA_18_Yunara", "row": 3, "col": 5, "stars": 1 }
+        { "unitId": "DA_18_Yorick", "stars": 1 },
+        { "unitId": "DA_Karma18", "stars": 1 },
+        { "unitId": "DA_18_Azir", "stars": 1 },
+        { "unitId": "DA_18_Yunara", "stars": 1 }
       ],
       "bench": [{ "unitId": "DA_18_Azir", "stars": 1 }],
       "components": ["DA_Component_NeedlesslyLargeRod", "DA_Component_RecurveBow", "DA_Component_NegatronCloak"],
@@ -127,11 +127,11 @@
       "difficulty": 2,
       "facts": { "round": "3-1", "level": 5, "health": 78, "gold": 20 },
       "board": [
-        { "unitId": "DA_18_Ornn", "row": 0, "col": 2, "stars": 1 },
-        { "unitId": "DA_18_Alistar", "row": 0, "col": 3, "stars": 1 },
-        { "unitId": "DA_18_Shen", "row": 0, "col": 4, "stars": 1 },
-        { "unitId": "DA_18_Varus", "row": 3, "col": 0, "stars": 1 },
-        { "unitId": "DA_18_Xayah", "row": 3, "col": 6, "stars": 2 }
+        { "unitId": "DA_18_Ornn", "stars": 1 },
+        { "unitId": "DA_18_Alistar", "stars": 1 },
+        { "unitId": "DA_18_Shen", "stars": 1 },
+        { "unitId": "DA_18_Varus", "stars": 1 },
+        { "unitId": "DA_18_Xayah", "stars": 2 }
       ],
       "components": ["DA_Component_BFSword", "DA_Component_SparringGloves", "DA_Component_NeedlesslyLargeRod"],
       "carry": "DA_18_Xayah",
@@ -154,12 +154,12 @@
       "difficulty": 2,
       "facts": { "round": "3-2", "level": 6, "health": 78, "gold": 28, "streak": 2 },
       "board": [
-        { "unitId": "DA_18_Leona", "row": 0, "col": 2, "stars": 2 },
-        { "unitId": "DA_18_Sejuani", "row": 0, "col": 4, "stars": 2 },
-        { "unitId": "DA_18_Yorick", "row": 1, "col": 3, "stars": 2 },
-        { "unitId": "DA_18_Yunara", "row": 3, "col": 1, "stars": 1 },
-        { "unitId": "DA_18_LeBlanc", "row": 3, "col": 5, "stars": 1 },
-        { "unitId": "DA_Karma18", "row": 3, "col": 6, "stars": 2, "itemIds": ["DA_JeweledGauntlet"] }
+        { "unitId": "DA_18_Leona", "stars": 2 },
+        { "unitId": "DA_18_Sejuani", "stars": 2 },
+        { "unitId": "DA_18_Yorick", "stars": 2 },
+        { "unitId": "DA_18_Yunara", "stars": 1 },
+        { "unitId": "DA_18_LeBlanc", "stars": 1 },
+        { "unitId": "DA_Karma18", "stars": 2, "itemIds": ["DA_JeweledGauntlet"] }
       ],
       "components": ["DA_Component_TearOfTheGoddess", "DA_Component_TearOfTheGoddess", "DA_Component_NeedlesslyLargeRod"],
       "carry": "DA_Karma18",
@@ -182,14 +182,14 @@
       "difficulty": 2,
       "facts": { "round": "4-2", "level": 8, "health": 51, "gold": 30, "streak": -2 },
       "board": [
-        { "unitId": "DA_18_Ornn", "row": 0, "col": 1, "stars": 2 },
-        { "unitId": "DA_18_Alistar", "row": 0, "col": 2, "stars": 2 },
-        { "unitId": "DA_Fiddlesticks18", "row": 0, "col": 3, "stars": 1 },
-        { "unitId": "DA_18_Sett", "row": 0, "col": 4, "stars": 1, "itemIds": ["DA_WarmogsArmor"] },
-        { "unitId": "DA_18_Yunara", "row": 3, "col": 0, "stars": 2 },
-        { "unitId": "DA_18_Soraka", "row": 3, "col": 2, "stars": 1 },
-        { "unitId": "DA_18_Xayah", "row": 3, "col": 4, "stars": 2 },
-        { "unitId": "DA_18_Ezreal", "row": 3, "col": 6, "stars": 1, "itemIds": ["DA_SpearOfShojin", "DA_LastWhisper"] }
+        { "unitId": "DA_18_Ornn", "stars": 2 },
+        { "unitId": "DA_18_Alistar", "stars": 2 },
+        { "unitId": "DA_Fiddlesticks18", "stars": 1 },
+        { "unitId": "DA_18_Sett", "stars": 1, "itemIds": ["DA_WarmogsArmor"] },
+        { "unitId": "DA_18_Yunara", "stars": 2 },
+        { "unitId": "DA_18_Soraka", "stars": 1 },
+        { "unitId": "DA_18_Xayah", "stars": 2 },
+        { "unitId": "DA_18_Ezreal", "stars": 1, "itemIds": ["DA_SpearOfShojin", "DA_LastWhisper"] }
       ],
       "components": ["DA_Component_BFSword", "DA_Component_ChainVest", "DA_Component_SparringGloves"],
       "prompt": "Your front line fell early in the last two fights, and your carry fell soon after. Which item do you build?",
@@ -211,14 +211,14 @@
       "difficulty": 3,
       "facts": { "round": "4-5", "level": 8, "health": 44, "gold": 26 },
       "board": [
-        { "unitId": "DA_18_Lillia", "row": 0, "col": 0, "stars": 1, "itemIds": ["DA_ProtectorsVow"] },
-        { "unitId": "DA_18_Hecarim", "row": 0, "col": 2, "stars": 2, "itemIds": ["DA_Crownguard", "DA_WarmogsArmor", "DA_Evenshroud"] },
-        { "unitId": "DA_18_Diana", "row": 0, "col": 4, "stars": 1 },
-        { "unitId": "DA_18_Alistar", "row": 0, "col": 5, "stars": 2 },
-        { "unitId": "DA_18_Ornn", "row": 1, "col": 6, "stars": 2 },
-        { "unitId": "DA_18_Aphelios", "row": 3, "col": 0, "stars": 1, "itemIds": ["DA_GuinsoosRageblade", "DA_KrakensFury"] },
-        { "unitId": "DA_18_Ezreal", "row": 3, "col": 1, "stars": 1, "itemIds": ["DA_SpearOfShojin"] },
-        { "unitId": "DA_18_Xayah", "row": 3, "col": 6, "stars": 2 }
+        { "unitId": "DA_18_Lillia", "stars": 1, "itemIds": ["DA_ProtectorsVow"] },
+        { "unitId": "DA_18_Hecarim", "stars": 2, "itemIds": ["DA_Crownguard", "DA_WarmogsArmor", "DA_Evenshroud"] },
+        { "unitId": "DA_18_Diana", "stars": 1 },
+        { "unitId": "DA_18_Alistar", "stars": 2 },
+        { "unitId": "DA_18_Ornn", "stars": 2 },
+        { "unitId": "DA_18_Aphelios", "stars": 1, "itemIds": ["DA_GuinsoosRageblade", "DA_KrakensFury"] },
+        { "unitId": "DA_18_Ezreal", "stars": 1, "itemIds": ["DA_SpearOfShojin"] },
+        { "unitId": "DA_18_Xayah", "stars": 2 }
       ],
       "components": ["DA_Component_BFSword", "DA_Component_SparringGloves"],
       "prompt": "Your front line held to the end of the last fights, but the enemy carry outlasted yours. What do you build?",
@@ -240,12 +240,12 @@
       "difficulty": 1,
       "facts": { "round": "3-2", "level": 6, "health": 72, "gold": 30 },
       "board": [
-        { "unitId": "DA_18_Kobuko", "row": 0, "col": 2, "stars": 2 },
-        { "unitId": "DA_18_Hecarim", "row": 0, "col": 3, "stars": 1 },
-        { "unitId": "DA_18_Alistar", "row": 0, "col": 4, "stars": 2 },
-        { "unitId": "DA_18_Veigar", "row": 3, "col": 0, "stars": 1 },
-        { "unitId": "DA_18_LeBlanc", "row": 3, "col": 5, "stars": 1 },
-        { "unitId": "DA_18_Teemo", "row": 3, "col": 6, "stars": 2, "itemIds": ["DA_JeweledGauntlet"] }
+        { "unitId": "DA_18_Kobuko", "stars": 2 },
+        { "unitId": "DA_18_Hecarim", "stars": 1 },
+        { "unitId": "DA_18_Alistar", "stars": 2 },
+        { "unitId": "DA_18_Veigar", "stars": 1 },
+        { "unitId": "DA_18_LeBlanc", "stars": 1 },
+        { "unitId": "DA_18_Teemo", "stars": 2, "itemIds": ["DA_JeweledGauntlet"] }
       ],
       "items": ["DA_SpearOfShojin"],
       "prompt": "You've just built {{item:DA_SpearOfShojin}}. Who gets it?",
@@ -267,13 +267,13 @@
       "difficulty": 1,
       "facts": { "round": "4-1", "level": 7, "health": 64, "gold": 32 },
       "board": [
-        { "unitId": "DA_18_Lillia", "row": 0, "col": 0, "stars": 1 },
-        { "unitId": "DA_18_Ornn", "row": 0, "col": 1, "stars": 2 },
-        { "unitId": "DA_18_Leona", "row": 0, "col": 2, "stars": 2 },
-        { "unitId": "DA_18_Shen", "row": 0, "col": 3, "stars": 1 },
-        { "unitId": "DA_Fiddlesticks18", "row": 0, "col": 4, "stars": 2 },
-        { "unitId": "DA_18_Rammus", "row": 0, "col": 5, "stars": 1 },
-        { "unitId": "DA_18_Cassiopeia", "row": 3, "col": 6, "stars": 2, "itemIds": ["DA_ArchangelsStaff"] }
+        { "unitId": "DA_18_Lillia", "stars": 1 },
+        { "unitId": "DA_18_Ornn", "stars": 2 },
+        { "unitId": "DA_18_Leona", "stars": 2 },
+        { "unitId": "DA_18_Shen", "stars": 1 },
+        { "unitId": "DA_Fiddlesticks18", "stars": 2 },
+        { "unitId": "DA_18_Rammus", "stars": 1 },
+        { "unitId": "DA_18_Cassiopeia", "stars": 2, "itemIds": ["DA_ArchangelsStaff"] }
       ],
       "carry": "DA_18_Cassiopeia",
       "prompt": "Your carry, {{unit:DA_18_Cassiopeia}}, is a 2-star Magic Caster holding {{item:DA_ArchangelsStaff}}. Which item do you work toward next?",
@@ -295,13 +295,13 @@
       "difficulty": 2,
       "facts": { "round": "4-2", "level": 7, "health": 50, "gold": 24 },
       "board": [
-        { "unitId": "DA_18_Yorick", "row": 0, "col": 1, "stars": 2 },
-        { "unitId": "DA_18_Rakan", "row": 0, "col": 2, "stars": 2 },
-        { "unitId": "DA_Vi18", "row": 0, "col": 3, "stars": 1 },
-        { "unitId": "DA_Scuttlecrab18", "row": 0, "col": 4, "stars": 1 },
-        { "unitId": "DA_Amumu18", "row": 0, "col": 5, "stars": 1, "itemIds": ["DA_WarmogsArmor"] },
-        { "unitId": "DA_18_Yunara", "row": 3, "col": 0, "stars": 2 },
-        { "unitId": "DA_18_Sivir", "row": 3, "col": 4, "stars": 1, "itemIds": ["DA_SpearOfShojin"] }
+        { "unitId": "DA_18_Yorick", "stars": 2 },
+        { "unitId": "DA_18_Rakan", "stars": 2 },
+        { "unitId": "DA_Vi18", "stars": 1 },
+        { "unitId": "DA_Scuttlecrab18", "stars": 1 },
+        { "unitId": "DA_Amumu18", "stars": 1, "itemIds": ["DA_WarmogsArmor"] },
+        { "unitId": "DA_18_Yunara", "stars": 2 },
+        { "unitId": "DA_18_Sivir", "stars": 1, "itemIds": ["DA_SpearOfShojin"] }
       ],
       "carry": "DA_18_Sivir",
       "prompt": "Your carry, {{unit:DA_18_Sivir}}, is an Attack Caster holding {{item:DA_SpearOfShojin}}. Which item do you build for it next?",
@@ -323,10 +323,10 @@
       "difficulty": 1,
       "facts": { "round": "2-3", "level": 4, "health": 96, "gold": 10 },
       "board": [
-        { "unitId": "DA_18_Yorick", "row": 0, "col": 2, "stars": 1 },
-        { "unitId": "DA_18_Rakan", "row": 0, "col": 3, "stars": 1 },
-        { "unitId": "DA_Karma18", "row": 3, "col": 1, "stars": 1 },
-        { "unitId": "DA_18_Yunara", "row": 3, "col": 5, "stars": 1 }
+        { "unitId": "DA_18_Yorick", "stars": 1 },
+        { "unitId": "DA_18_Rakan", "stars": 1 },
+        { "unitId": "DA_Karma18", "stars": 1 },
+        { "unitId": "DA_18_Yunara", "stars": 1 }
       ],
       "components": ["DA_Component_BFSword", "DA_Component_TearOfTheGoddess", "DA_Component_ChainVest"],
       "prompt": "You have no clear plan yet, and you hold three components. Which item do you build for your future carry?",
@@ -348,14 +348,14 @@
       "difficulty": 3,
       "facts": { "round": "4-5", "level": 8, "health": 56, "gold": 20 },
       "board": [
-        { "unitId": "DA_18_Rakan", "row": 0, "col": 2, "stars": 2 },
-        { "unitId": "DA_Fiddlesticks18", "row": 0, "col": 3, "stars": 1 },
-        { "unitId": "DA_18_Sejuani", "row": 0, "col": 4, "stars": 2, "itemIds": ["DA_GargoyleStoneplate", "DA_WarmogsArmor"] },
-        { "unitId": "DA_18_Leona", "row": 2, "col": 1, "stars": 2 },
-        { "unitId": "DA_18_Yorick", "row": 2, "col": 2, "stars": 2 },
-        { "unitId": "DA_18_Yunara", "row": 2, "col": 6, "stars": 2, "itemIds": ["DA_SpearOfShojin", "DA_Deathblade"] },
-        { "unitId": "DA_18_Kayle", "row": 3, "col": 2, "stars": 1 },
-        { "unitId": "DA_Karma18", "row": 3, "col": 6, "stars": 3, "itemIds": ["DA_JeweledGauntlet", "DA_BlueBuff", "DA_RabadonsDeathcap"] }
+        { "unitId": "DA_18_Rakan", "stars": 2 },
+        { "unitId": "DA_Fiddlesticks18", "stars": 1 },
+        { "unitId": "DA_18_Sejuani", "stars": 2, "itemIds": ["DA_GargoyleStoneplate", "DA_WarmogsArmor"] },
+        { "unitId": "DA_18_Leona", "stars": 2 },
+        { "unitId": "DA_18_Yorick", "stars": 2 },
+        { "unitId": "DA_18_Yunara", "stars": 2, "itemIds": ["DA_SpearOfShojin", "DA_Deathblade"] },
+        { "unitId": "DA_18_Kayle", "stars": 1 },
+        { "unitId": "DA_Karma18", "stars": 3, "itemIds": ["DA_JeweledGauntlet", "DA_BlueBuff", "DA_RabadonsDeathcap"] }
       ],
       "items": ["DA_GuinsoosRageblade"],
       "prompt": "You have a new {{item:DA_GuinsoosRageblade}} on your bench, and {{unit:DA_Karma18}}'s item slots are full. Who gets it?",
@@ -377,11 +377,11 @@
       "difficulty": 1,
       "facts": { "round": "3-1", "level": 5, "health": 76, "gold": 30 },
       "board": [
-        { "unitId": "DA_18_Rakan", "row": 0, "col": 2, "stars": 2 },
-        { "unitId": "DA_Scuttlecrab18", "row": 0, "col": 3, "stars": 1 },
-        { "unitId": "DA_18_Yorick", "row": 0, "col": 4, "stars": 1 },
-        { "unitId": "DA_Vi18", "row": 1, "col": 3, "stars": 1 },
-        { "unitId": "DA_Karma18", "row": 3, "col": 1, "stars": 2 }
+        { "unitId": "DA_18_Rakan", "stars": 2 },
+        { "unitId": "DA_Scuttlecrab18", "stars": 1 },
+        { "unitId": "DA_18_Yorick", "stars": 1 },
+        { "unitId": "DA_Vi18", "stars": 1 },
+        { "unitId": "DA_Karma18", "stars": 2 }
       ],
       "items": ["DA_SpearOfShojin"],
       "carry": "DA_18_Zyra",
@@ -404,13 +404,13 @@
       "difficulty": 2,
       "facts": { "round": "4-2", "level": 7, "health": 53, "gold": 52 },
       "board": [
-        { "unitId": "DA_18_Rakan", "row": 0, "col": 2, "stars": 2 },
-        { "unitId": "DA_18_Yorick", "row": 0, "col": 4, "stars": 2 },
-        { "unitId": "DA_18_Sett", "row": 1, "col": 2, "stars": 1 },
-        { "unitId": "DA_Krug18", "row": 1, "col": 3, "stars": 1 },
-        { "unitId": "DA_18_Morgana", "row": 2, "col": 3, "stars": 1 },
-        { "unitId": "DA_Karma18", "row": 3, "col": 0, "stars": 2, "itemIds": ["DA_JeweledGauntlet", "DA_SpearOfShojin"] },
-        { "unitId": "DA_18_Sentry", "row": 3, "col": 4, "stars": 1 }
+        { "unitId": "DA_18_Rakan", "stars": 2 },
+        { "unitId": "DA_18_Yorick", "stars": 2 },
+        { "unitId": "DA_18_Sett", "stars": 1 },
+        { "unitId": "DA_Krug18", "stars": 1 },
+        { "unitId": "DA_18_Morgana", "stars": 1 },
+        { "unitId": "DA_Karma18", "stars": 2, "itemIds": ["DA_JeweledGauntlet", "DA_SpearOfShojin"] },
+        { "unitId": "DA_18_Sentry", "stars": 1 }
       ],
       "bench": [{ "unitId": "DA_18_Ahri", "stars": 1 }],
       "prompt": "You just bought {{unit:DA_18_Ahri}}, the carry your items were built for. How do you handle it?",
@@ -432,13 +432,13 @@
       "difficulty": 3,
       "facts": { "round": "4-2", "level": 7, "health": 48, "gold": 36 },
       "board": [
-        { "unitId": "DA_18_Rakan", "row": 0, "col": 2, "stars": 2 },
-        { "unitId": "DA_18_Yorick", "row": 0, "col": 3, "stars": 2, "itemIds": ["DA_WarmogsArmor", "DA_GargoyleStoneplate"] },
-        { "unitId": "DA_Krug18", "row": 0, "col": 4, "stars": 1 },
-        { "unitId": "DA_18_Sett", "row": 1, "col": 3, "stars": 1 },
-        { "unitId": "DA_18_Morgana", "row": 2, "col": 3, "stars": 1, "itemIds": ["DA_VoidStaff"] },
-        { "unitId": "DA_Karma18", "row": 3, "col": 0, "stars": 2, "itemIds": ["DA_JeweledGauntlet", "DA_SpearOfShojin"] },
-        { "unitId": "DA_18_Sentry", "row": 3, "col": 4, "stars": 1 }
+        { "unitId": "DA_18_Rakan", "stars": 2 },
+        { "unitId": "DA_18_Yorick", "stars": 2, "itemIds": ["DA_WarmogsArmor", "DA_GargoyleStoneplate"] },
+        { "unitId": "DA_Krug18", "stars": 1 },
+        { "unitId": "DA_18_Sett", "stars": 1 },
+        { "unitId": "DA_18_Morgana", "stars": 1, "itemIds": ["DA_VoidStaff"] },
+        { "unitId": "DA_Karma18", "stars": 2, "itemIds": ["DA_JeweledGauntlet", "DA_SpearOfShojin"] },
+        { "unitId": "DA_18_Sentry", "stars": 1 }
       ],
       "bench": [{ "unitId": "DA_18_Ahri", "stars": 1 }],
       "prompt": "You just bought {{unit:DA_18_Ahri}}, your carry. {{unit:DA_Karma18}} holds its damage items, and {{unit:DA_18_Yorick}} holds the tank items for {{unit:DA_Sentinel18}}, your final tank, who isn't here yet. What do you do?",
@@ -461,13 +461,13 @@
       "difficulty": 3,
       "facts": { "round": "4-1", "level": 7, "health": 47, "gold": 64, "streak": -3, "xp": 24 },
       "board": [
-        { "unitId": "DA_18_Rakan", "row": 0, "col": 0, "stars": 2 },
-        { "unitId": "DA_18_Yorick", "row": 0, "col": 1, "stars": 2 },
-        { "unitId": "DA_Scuttlecrab18", "row": 0, "col": 2, "stars": 1 },
-        { "unitId": "DA_Vi18", "row": 0, "col": 3, "stars": 1 },
-        { "unitId": "DA_18_Kobuko", "row": 0, "col": 4, "stars": 2 },
-        { "unitId": "DA_Karma18", "row": 3, "col": 0, "stars": 2, "itemIds": ["DA_SpearOfShojin", "DA_ArchangelsStaff"] },
-        { "unitId": "DA_18_Yunara", "row": 3, "col": 1, "stars": 2 }
+        { "unitId": "DA_18_Rakan", "stars": 2 },
+        { "unitId": "DA_18_Yorick", "stars": 2 },
+        { "unitId": "DA_Scuttlecrab18", "stars": 1 },
+        { "unitId": "DA_Vi18", "stars": 1 },
+        { "unitId": "DA_18_Kobuko", "stars": 2 },
+        { "unitId": "DA_Karma18", "stars": 2, "itemIds": ["DA_SpearOfShojin", "DA_ArchangelsStaff"] },
+        { "unitId": "DA_18_Yunara", "stars": 2 }
       ],
       "bench": [
         { "unitId": "DA_Amumu18", "stars": 1 },
@@ -493,12 +493,12 @@
       "difficulty": 2,
       "facts": { "round": "3-3", "level": 6, "health": 76, "gold": 56 },
       "board": [
-        { "unitId": "DA_18_Kobuko", "row": 0, "col": 2, "stars": 2 },
-        { "unitId": "DA_18_Hecarim", "row": 0, "col": 3, "stars": 1 },
-        { "unitId": "DA_18_Alistar", "row": 0, "col": 4, "stars": 2 },
-        { "unitId": "DA_18_Veigar", "row": 3, "col": 0, "stars": 1 },
-        { "unitId": "DA_18_LeBlanc", "row": 3, "col": 5, "stars": 1 },
-        { "unitId": "DA_18_Teemo", "row": 3, "col": 6, "stars": 1, "itemIds": ["DA_SpearOfShojin"] }
+        { "unitId": "DA_18_Kobuko", "stars": 2 },
+        { "unitId": "DA_18_Hecarim", "stars": 1 },
+        { "unitId": "DA_18_Alistar", "stars": 2 },
+        { "unitId": "DA_18_Veigar", "stars": 1 },
+        { "unitId": "DA_18_LeBlanc", "stars": 1 },
+        { "unitId": "DA_18_Teemo", "stars": 1, "itemIds": ["DA_SpearOfShojin"] }
       ],
       "bench": [
         { "unitId": "DA_18_Teemo", "stars": 1 },
@@ -523,14 +523,14 @@
       "difficulty": 1,
       "facts": { "round": "4-5", "level": 8, "health": 27, "gold": 52, "streak": -3 },
       "board": [
-        { "unitId": "DA_18_Rakan", "row": 0, "col": 2, "stars": 2 },
-        { "unitId": "DA_Sentinel18", "row": 0, "col": 3, "stars": 1, "itemIds": ["DA_ProtectorsVow", "DA_WarmogsArmor"] },
-        { "unitId": "DA_Brambleback18", "row": 1, "col": 1, "stars": 1 },
-        { "unitId": "DA_18_Diana", "row": 1, "col": 2, "stars": 1 },
-        { "unitId": "DA_18_Hecarim", "row": 1, "col": 3, "stars": 2 },
-        { "unitId": "DA_18_Aphelios", "row": 3, "col": 0, "stars": 1, "itemIds": ["DA_RedBuff", "DA_Deathblade"] },
-        { "unitId": "DA_CrimsonRaptor18", "row": 3, "col": 1, "stars": 2, "itemIds": ["DA_LastWhisper"] },
-        { "unitId": "DA_18_Zyra", "row": 3, "col": 6, "stars": 1 }
+        { "unitId": "DA_18_Rakan", "stars": 2 },
+        { "unitId": "DA_Sentinel18", "stars": 1, "itemIds": ["DA_ProtectorsVow", "DA_WarmogsArmor"] },
+        { "unitId": "DA_Brambleback18", "stars": 1 },
+        { "unitId": "DA_18_Diana", "stars": 1 },
+        { "unitId": "DA_18_Hecarim", "stars": 2 },
+        { "unitId": "DA_18_Aphelios", "stars": 1, "itemIds": ["DA_RedBuff", "DA_Deathblade"] },
+        { "unitId": "DA_CrimsonRaptor18", "stars": 2, "itemIds": ["DA_LastWhisper"] },
+        { "unitId": "DA_18_Zyra", "stars": 1 }
       ],
       "bench": [
         { "unitId": "DA_18_Aphelios", "stars": 1 },
@@ -555,13 +555,13 @@
       "difficulty": 3,
       "facts": { "round": "4-1", "level": 7, "health": 45, "gold": 58, "streak": -2 },
       "board": [
-        { "unitId": "DA_18_Hecarim", "row": 0, "col": 2, "stars": 1, "itemIds": ["DA_WarmogsArmor", "DA_GargoyleStoneplate"] },
-        { "unitId": "DA_Krug18", "row": 0, "col": 3, "stars": 2, "itemIds": ["DA_SunfireCape"] },
-        { "unitId": "DA_18_Ornn", "row": 0, "col": 4, "stars": 2 },
-        { "unitId": "DA_18_Alistar", "row": 0, "col": 5, "stars": 2 },
-        { "unitId": "DA_18_Shen", "row": 1, "col": 3, "stars": 2 },
-        { "unitId": "DA_CrimsonRaptor18", "row": 3, "col": 0, "stars": 1, "itemIds": ["DA_GuinsoosRageblade", "DA_HextechGunblade"] },
-        { "unitId": "DA_18_Xayah", "row": 3, "col": 1, "stars": 2 }
+        { "unitId": "DA_18_Hecarim", "stars": 1, "itemIds": ["DA_WarmogsArmor", "DA_GargoyleStoneplate"] },
+        { "unitId": "DA_Krug18", "stars": 2, "itemIds": ["DA_SunfireCape"] },
+        { "unitId": "DA_18_Ornn", "stars": 2 },
+        { "unitId": "DA_18_Alistar", "stars": 2 },
+        { "unitId": "DA_18_Shen", "stars": 2 },
+        { "unitId": "DA_CrimsonRaptor18", "stars": 1, "itemIds": ["DA_GuinsoosRageblade", "DA_HextechGunblade"] },
+        { "unitId": "DA_18_Xayah", "stars": 2 }
       ],
       "bench": [
         { "unitId": "DA_CrimsonRaptor18", "stars": 1 },
@@ -586,13 +586,13 @@
       "difficulty": 3,
       "facts": { "round": "4-1", "level": 7, "health": 53, "gold": 52, "xp": 28 },
       "board": [
-        { "unitId": "DA_18_Rakan", "row": 0, "col": 2, "stars": 2 },
-        { "unitId": "DA_18_Yorick", "row": 0, "col": 4, "stars": 2 },
-        { "unitId": "DA_18_Sett", "row": 1, "col": 2, "stars": 1 },
-        { "unitId": "DA_Krug18", "row": 1, "col": 3, "stars": 1 },
-        { "unitId": "DA_18_Morgana", "row": 2, "col": 3, "stars": 1 },
-        { "unitId": "DA_Karma18", "row": 3, "col": 0, "stars": 2, "itemIds": ["DA_JeweledGauntlet", "DA_SpearOfShojin"] },
-        { "unitId": "DA_18_Sentry", "row": 3, "col": 4, "stars": 1 }
+        { "unitId": "DA_18_Rakan", "stars": 2 },
+        { "unitId": "DA_18_Yorick", "stars": 2 },
+        { "unitId": "DA_18_Sett", "stars": 1 },
+        { "unitId": "DA_Krug18", "stars": 1 },
+        { "unitId": "DA_18_Morgana", "stars": 1 },
+        { "unitId": "DA_Karma18", "stars": 2, "itemIds": ["DA_JeweledGauntlet", "DA_SpearOfShojin"] },
+        { "unitId": "DA_18_Sentry", "stars": 1 }
       ],
       "bench": [{ "unitId": "DA_18_Ahri", "stars": 1 }],
       "prompt": "You have {{unit:DA_18_Ahri}} on your bench, and leveling to 8 would make room to add it. What do you do?",
@@ -615,10 +615,10 @@
       "difficulty": 1,
       "facts": { "round": "2-5", "level": 4, "health": 94, "gold": 24 },
       "board": [
-        { "unitId": "DA_18_Alistar", "row": 0, "col": 3, "stars": 1 },
-        { "unitId": "DA_18_RekSai", "row": 0, "col": 4, "stars": 1 },
-        { "unitId": "DA_18_Warwick", "row": 1, "col": 2, "stars": 1 },
-        { "unitId": "DA_18_Rengar", "row": 1, "col": 4, "stars": 1, "itemIds": ["DA_GuinsoosRageblade", "DA_LastWhisper"] }
+        { "unitId": "DA_18_Alistar", "stars": 1 },
+        { "unitId": "DA_18_RekSai", "stars": 1 },
+        { "unitId": "DA_18_Warwick", "stars": 1 },
+        { "unitId": "DA_18_Rengar", "stars": 1, "itemIds": ["DA_GuinsoosRageblade", "DA_LastWhisper"] }
       ],
       "prompt": "You have no 2-star units yet, and no augment points one way. How do you play the rest of stage 2?",
       "context": "Round 2-5, high health. {{unit:DA_18_Rengar}} holds two items that many attack carries list.",
@@ -639,11 +639,11 @@
       "difficulty": 1,
       "facts": { "round": "3-1", "level": 5, "health": 90, "gold": 30, "streak": 3 },
       "board": [
-        { "unitId": "DA_18_Leona", "row": 0, "col": 2, "stars": 1 },
-        { "unitId": "DA_18_Ornn", "row": 0, "col": 3, "stars": 1, "itemIds": ["DA_GargoyleStoneplate"] },
-        { "unitId": "DA_18_Sejuani", "row": 0, "col": 4, "stars": 1 },
-        { "unitId": "DA_18_Kayle", "row": 3, "col": 3, "stars": 2, "itemIds": ["DA_GuinsoosRageblade"] },
-        { "unitId": "DA_18_Xayah", "row": 3, "col": 5, "stars": 1 }
+        { "unitId": "DA_18_Leona", "stars": 1 },
+        { "unitId": "DA_18_Ornn", "stars": 1, "itemIds": ["DA_GargoyleStoneplate"] },
+        { "unitId": "DA_18_Sejuani", "stars": 1 },
+        { "unitId": "DA_18_Kayle", "stars": 2, "itemIds": ["DA_GuinsoosRageblade"] },
+        { "unitId": "DA_18_Xayah", "stars": 1 }
       ],
       "prompt": "You've won three in a row. What do you do about your plan?",
       "context": "Round 3-1. {{unit:DA_18_Kayle}}, a 2-cost unit, just hit 2-star holding {{item:DA_GuinsoosRageblade}}, the first item on its usual list.",
@@ -664,12 +664,12 @@
       "difficulty": 2,
       "facts": { "round": "3-2", "level": 6, "health": 66, "gold": 30 },
       "board": [
-        { "unitId": "DA_18_Leona", "row": 0, "col": 2, "stars": 2 },
-        { "unitId": "DA_18_Ornn", "row": 0, "col": 3, "stars": 2 },
-        { "unitId": "DA_18_Shen", "row": 0, "col": 4, "stars": 1 },
-        { "unitId": "DA_Karma18", "row": 3, "col": 1, "stars": 2 },
-        { "unitId": "DA_18_LeBlanc", "row": 3, "col": 4, "stars": 1 },
-        { "unitId": "DA_18_Cassiopeia", "row": 3, "col": 6, "stars": 1, "itemIds": ["DA_ArchangelsStaff"] }
+        { "unitId": "DA_18_Leona", "stars": 2 },
+        { "unitId": "DA_18_Ornn", "stars": 2 },
+        { "unitId": "DA_18_Shen", "stars": 1 },
+        { "unitId": "DA_Karma18", "stars": 2 },
+        { "unitId": "DA_18_LeBlanc", "stars": 1 },
+        { "unitId": "DA_18_Cassiopeia", "stars": 1, "itemIds": ["DA_ArchangelsStaff"] }
       ],
       "prompt": "You're at the second augment round. Which card do you take?",
       "context": "Round 3-2. Your board is built around {{unit:DA_18_Cassiopeia}}, a Magic Caster holding {{item:DA_ArchangelsStaff}}. You're offered three cards.",
@@ -690,10 +690,10 @@
       "difficulty": 2,
       "facts": { "round": "2-1", "level": 4, "health": 100, "gold": 12 },
       "board": [
-        { "unitId": "DA_18_Ornn", "row": 0, "col": 3, "stars": 1 },
-        { "unitId": "DA_18_Shen", "row": 0, "col": 4, "stars": 1 },
-        { "unitId": "DA_18_Varus", "row": 3, "col": 1, "stars": 2, "itemIds": ["DA_SpearOfShojin"] },
-        { "unitId": "DA_18_Xayah", "row": 3, "col": 5, "stars": 1 }
+        { "unitId": "DA_18_Ornn", "stars": 1 },
+        { "unitId": "DA_18_Shen", "stars": 1 },
+        { "unitId": "DA_18_Varus", "stars": 2, "itemIds": ["DA_SpearOfShojin"] },
+        { "unitId": "DA_18_Xayah", "stars": 1 }
       ],
       "bench": [
         { "unitId": "DA_18_Ornn", "stars": 1 },
@@ -718,14 +718,14 @@
       "difficulty": 3,
       "facts": { "round": "4-2", "level": 8, "health": 52, "gold": 30 },
       "board": [
-        { "unitId": "DA_Scuttlecrab18", "row": 0, "col": 2, "stars": 2 },
-        { "unitId": "DA_Krug18", "row": 0, "col": 3, "stars": 2, "itemIds": ["DA_WarmogsArmor", "DA_SpiritVisage"] },
-        { "unitId": "DA_18_Yorick", "row": 0, "col": 4, "stars": 2 },
-        { "unitId": "DA_Murkwolf18", "row": 2, "col": 0, "stars": 2 },
-        { "unitId": "DA_Sentinel18", "row": 2, "col": 5, "stars": 1 },
-        { "unitId": "DA_Brambleback18", "row": 3, "col": 0, "stars": 1, "itemIds": ["DA_GuinsoosRageblade", "DA_EdgeOfNight"] },
-        { "unitId": "DA_18_Sentry", "row": 3, "col": 1, "stars": 2 },
-        { "unitId": "DA_18_Rakan", "row": 2, "col": 3, "stars": 2 }
+        { "unitId": "DA_Scuttlecrab18", "stars": 2 },
+        { "unitId": "DA_Krug18", "stars": 2, "itemIds": ["DA_WarmogsArmor", "DA_SpiritVisage"] },
+        { "unitId": "DA_18_Yorick", "stars": 2 },
+        { "unitId": "DA_Murkwolf18", "stars": 2 },
+        { "unitId": "DA_Sentinel18", "stars": 1 },
+        { "unitId": "DA_Brambleback18", "stars": 1, "itemIds": ["DA_GuinsoosRageblade", "DA_EdgeOfNight"] },
+        { "unitId": "DA_18_Sentry", "stars": 2 },
+        { "unitId": "DA_18_Rakan", "stars": 2 }
       ],
       "prompt": "You're at the third augment round. Which card do you take?",
       "context": "Round 4-2, level 8, medium health. Your final board is mostly built, and six of its units play {{trait:DA_Riftbeast18}}. You're offered a trait card for {{trait:DA_Riftbeast18}}, an economy card and a card that gives two random 5-cost units and two copies of a component.",
@@ -746,12 +746,12 @@
       "difficulty": 2,
       "facts": { "round": "3-3", "level": 6, "health": 68, "gold": 54 },
       "board": [
-        { "unitId": "DA_18_Rakan", "row": 0, "col": 2, "stars": 1 },
-        { "unitId": "DA_18_Sejuani", "row": 0, "col": 3, "stars": 2 },
-        { "unitId": "DA_Scuttlecrab18", "row": 0, "col": 4, "stars": 2 },
-        { "unitId": "DA_Vi18", "row": 1, "col": 3, "stars": 1 },
-        { "unitId": "DA_18_Tristana", "row": 3, "col": 4, "stars": 1 },
-        { "unitId": "DA_18_Caitlyn", "row": 3, "col": 6, "stars": 2, "itemIds": ["DA_GuinsoosRageblade", "DA_KrakensFury"] }
+        { "unitId": "DA_18_Rakan", "stars": 1 },
+        { "unitId": "DA_18_Sejuani", "stars": 2 },
+        { "unitId": "DA_Scuttlecrab18", "stars": 2 },
+        { "unitId": "DA_Vi18", "stars": 1 },
+        { "unitId": "DA_18_Tristana", "stars": 1 },
+        { "unitId": "DA_18_Caitlyn", "stars": 2, "itemIds": ["DA_GuinsoosRageblade", "DA_KrakensFury"] }
       ],
       "bench": [{ "unitId": "DA_18_Caitlyn", "stars": 1 }],
       "prompt": "Another player is collecting your carry too. What do you do about it?",
@@ -773,13 +773,13 @@
       "difficulty": 3,
       "facts": { "round": "4-1", "level": 7, "health": 52, "gold": 48 },
       "board": [
-        { "unitId": "DA_18_Hecarim", "row": 0, "col": 1, "stars": 1 },
-        { "unitId": "DA_18_Kobuko", "row": 0, "col": 2, "stars": 2 },
-        { "unitId": "DA_18_Rakan", "row": 0, "col": 3, "stars": 2 },
-        { "unitId": "DA_18_Rammus", "row": 0, "col": 4, "stars": 1, "itemIds": ["DA_GargoyleStoneplate"] },
-        { "unitId": "DA_Vi18", "row": 1, "col": 3, "stars": 1 },
-        { "unitId": "DA_18_Xayah", "row": 3, "col": 5, "stars": 2 },
-        { "unitId": "DA_18_Tristana", "row": 3, "col": 6, "stars": 1, "itemIds": ["DA_GuinsoosRageblade", "DA_HextechGunblade"] }
+        { "unitId": "DA_18_Hecarim", "stars": 1 },
+        { "unitId": "DA_18_Kobuko", "stars": 2 },
+        { "unitId": "DA_18_Rakan", "stars": 2 },
+        { "unitId": "DA_18_Rammus", "stars": 1, "itemIds": ["DA_GargoyleStoneplate"] },
+        { "unitId": "DA_Vi18", "stars": 1 },
+        { "unitId": "DA_18_Xayah", "stars": 2 },
+        { "unitId": "DA_18_Tristana", "stars": 1, "itemIds": ["DA_GuinsoosRageblade", "DA_HextechGunblade"] }
       ],
       "bench": [{ "unitId": "DA_18_Tristana", "stars": 1 }],
       "prompt": "Two other players are rolling for your carry. What's your plan now?",
@@ -801,10 +801,10 @@
       "difficulty": 2,
       "facts": { "round": "2-6", "level": 4, "health": 82, "gold": 18 },
       "board": [
-        { "unitId": "DA_18_Leona", "row": 0, "col": 3, "stars": 1 },
-        { "unitId": "DA_18_Ornn", "row": 0, "col": 4, "stars": 1 },
-        { "unitId": "DA_18_Camille", "row": 1, "col": 2, "stars": 1 },
-        { "unitId": "DA_18_Akali_AD", "row": 1, "col": 4, "stars": 1, "itemIds": ["DA_HandOfJustice"] }
+        { "unitId": "DA_18_Leona", "stars": 1 },
+        { "unitId": "DA_18_Ornn", "stars": 1 },
+        { "unitId": "DA_18_Camille", "stars": 1 },
+        { "unitId": "DA_18_Akali_AD", "stars": 1, "itemIds": ["DA_HandOfJustice"] }
       ],
       "bench": [
         { "unitId": "DA_18_Akali_AD", "stars": 1 },
@@ -829,19 +829,19 @@
       "difficulty": 1,
       "facts": { "round": "5-1", "level": 8, "health": 50, "gold": 20 },
       "board": [
-        { "unitId": "DA_Taric18", "row": 0, "col": 1, "stars": 1 },
-        { "unitId": "DA_18_Rakan", "row": 0, "col": 2, "stars": 2 },
-        { "unitId": "DA_Vi18", "row": 0, "col": 3, "stars": 2 },
-        { "unitId": "DA_18_Maokai", "row": 0, "col": 4, "stars": 1 },
-        { "unitId": "DA_Amumu18", "row": 0, "col": 5, "stars": 2, "itemIds": ["DA_WarmogsArmor", "DA_BrambleVest", "DA_DragonsClaw"] },
-        { "unitId": "DA_18_Ashe", "row": 3, "col": 0, "stars": 1, "itemIds": ["DA_SpearOfShojin", "DA_LastWhisper", "DA_RedBuff"] },
-        { "unitId": "DA_18_Sivir", "row": 3, "col": 4, "stars": 2, "itemIds": ["DA_InfinityEdge", "DA_StrikersFlail", "DA_SpearOfShojin"] },
-        { "unitId": "DA_18_Ivern", "row": 3, "col": 6, "stars": 1 }
+        { "unitId": "DA_Taric18", "stars": 1 },
+        { "unitId": "DA_18_Rakan", "stars": 2 },
+        { "unitId": "DA_Vi18", "stars": 2 },
+        { "unitId": "DA_18_Maokai", "stars": 1 },
+        { "unitId": "DA_Amumu18", "stars": 2, "itemIds": ["DA_WarmogsArmor", "DA_BrambleVest", "DA_DragonsClaw"] },
+        { "unitId": "DA_18_Ashe", "stars": 1, "itemIds": ["DA_SpearOfShojin", "DA_LastWhisper", "DA_RedBuff"] },
+        { "unitId": "DA_18_Sivir", "stars": 2, "itemIds": ["DA_InfinityEdge", "DA_StrikersFlail", "DA_SpearOfShojin"] },
+        { "unitId": "DA_18_Ivern", "stars": 1 }
       ],
       "prompt": "Your next opponent's damage came down the left side of your board last time, and {{unit:DA_18_Ashe}} fell first. What do you change?",
-      "context": "Round 5-1. {{unit:DA_18_Ashe}}, your main carry, stands in the back-left corner; your sturdiest tank {{unit:DA_Amumu18}} stands front right.",
+      "context": "Round 5-1. {{unit:DA_18_Ashe}}, your main carry, stands in the back-left corner, with your sturdiest tank {{unit:DA_Amumu18}} in front of it.",
       "options": [
-        { "id": "move", "text": "Move {{unit:DA_18_Ashe}} to the right side and {{unit:DA_Amumu18}} into the left side's path", "note": "The carry gets time to fight away from the damage, and the tank takes it instead." },
+        { "id": "move", "text": "Move {{unit:DA_18_Ashe}} to the back-right corner and keep {{unit:DA_Amumu18}} in the left side's path", "note": "The carry gets time to fight away from the damage, and the tank still takes it." },
         { "id": "same", "text": "Leave the board as it is", "note": "You know where their damage comes from; leaving the carry in its path invites the same result." },
         { "id": "front", "text": "Put {{unit:DA_18_Ashe}} in the front row to hit back sooner", "note": "A back-line carry in front takes the first hits and falls even sooner." }
       ],
@@ -857,13 +857,13 @@
       "difficulty": 1,
       "facts": { "round": "4-1", "level": 7, "health": 33, "gold": 61, "streak": -6, "xp": 20 },
       "board": [
-        { "unitId": "DA_Fiddlesticks18", "row": 0, "col": 0, "stars": 1 },
-        { "unitId": "DA_18_Yorick", "row": 0, "col": 3, "stars": 2 },
-        { "unitId": "DA_18_Rakan", "row": 1, "col": 2, "stars": 2 },
-        { "unitId": "DA_18_Diana", "row": 1, "col": 3, "stars": 1 },
-        { "unitId": "DA_18_Morgana", "row": 1, "col": 4, "stars": 1 },
-        { "unitId": "DA_18_Yunara", "row": 3, "col": 1, "stars": 2 },
-        { "unitId": "DA_Karma18", "row": 3, "col": 6, "stars": 2, "itemIds": ["DA_BlueBuff", "DA_JeweledGauntlet"] }
+        { "unitId": "DA_Fiddlesticks18", "stars": 1 },
+        { "unitId": "DA_18_Yorick", "stars": 2 },
+        { "unitId": "DA_18_Rakan", "stars": 2 },
+        { "unitId": "DA_18_Diana", "stars": 1 },
+        { "unitId": "DA_18_Morgana", "stars": 1 },
+        { "unitId": "DA_18_Yunara", "stars": 2 },
+        { "unitId": "DA_Karma18", "stars": 2, "itemIds": ["DA_BlueBuff", "DA_JeweledGauntlet"] }
       ],
       "prompt": "You've lost six in a row at 4-1. What now?",
       "context": "Low health, plenty of gold saved during the streak, no pairs on the bench and nobody waiting to go on the board. Your board levels to 8 for a 4-cost carry. Level 8 costs 36 gold from where you are, leaving 25 for rerolls.",
@@ -884,12 +884,12 @@
       "difficulty": 2,
       "facts": { "round": "3-3", "level": 6, "health": 84, "gold": 34, "streak": 4 },
       "board": [
-        { "unitId": "DA_Murkwolf18", "row": 0, "col": 0, "stars": 1 },
-        { "unitId": "DA_Krug18", "row": 0, "col": 3, "stars": 1 },
-        { "unitId": "DA_18_Kobuko", "row": 0, "col": 4, "stars": 2 },
-        { "unitId": "DA_18_RekSai", "row": 0, "col": 6, "stars": 2 },
-        { "unitId": "DA_18_Warwick", "row": 1, "col": 0, "stars": 1, "itemIds": ["DA_SpearOfShojin", "DA_TitansResolve"] },
-        { "unitId": "DA_18_Akali_AD", "row": 1, "col": 1, "stars": 2 }
+        { "unitId": "DA_Murkwolf18", "stars": 1 },
+        { "unitId": "DA_Krug18", "stars": 1 },
+        { "unitId": "DA_18_Kobuko", "stars": 2 },
+        { "unitId": "DA_18_RekSai", "stars": 2 },
+        { "unitId": "DA_18_Warwick", "stars": 1, "itemIds": ["DA_SpearOfShojin", "DA_TitansResolve"] },
+        { "unitId": "DA_18_Akali_AD", "stars": 2 }
       ],
       "bench": [
         { "unitId": "DA_18_Warwick", "stars": 1 },
@@ -914,12 +914,12 @@
       "difficulty": 3,
       "facts": { "round": "3-2", "level": 6, "health": 90, "gold": 38, "streak": 4 },
       "board": [
-        { "unitId": "DA_18_Rakan", "row": 0, "col": 1, "stars": 2 },
-        { "unitId": "DA_Krug18", "row": 0, "col": 2, "stars": 1 },
-        { "unitId": "DA_18_Yorick", "row": 0, "col": 3, "stars": 2 },
-        { "unitId": "DA_Vi18", "row": 0, "col": 4, "stars": 1 },
-        { "unitId": "DA_18_MasterYi_AD", "row": 1, "col": 4, "stars": 1, "itemIds": ["DA_GuinsoosRageblade"] },
-        { "unitId": "DA_Karma18", "row": 3, "col": 1, "stars": 2 }
+        { "unitId": "DA_18_Rakan", "stars": 2 },
+        { "unitId": "DA_Krug18", "stars": 1 },
+        { "unitId": "DA_18_Yorick", "stars": 2 },
+        { "unitId": "DA_Vi18", "stars": 1 },
+        { "unitId": "DA_18_MasterYi_AD", "stars": 1, "itemIds": ["DA_GuinsoosRageblade"] },
+        { "unitId": "DA_Karma18", "stars": 2 }
       ],
       "bench": [
         { "unitId": "DA_18_MasterYi_AD", "stars": 1 },
@@ -944,13 +944,13 @@
       "difficulty": 2,
       "facts": { "round": "3-6", "level": 7, "health": 66, "gold": 44, "streak": -1 },
       "board": [
-        { "unitId": "DA_18_Rakan", "row": 0, "col": 2, "stars": 2 },
-        { "unitId": "DA_18_Yorick", "row": 0, "col": 3, "stars": 2 },
-        { "unitId": "DA_Fiddlesticks18", "row": 0, "col": 4, "stars": 1 },
-        { "unitId": "DA_Karma18", "row": 3, "col": 0, "stars": 2, "itemIds": ["DA_SpearOfShojin", "DA_VoidStaff"] },
-        { "unitId": "DA_18_Yunara", "row": 3, "col": 1, "stars": 2 },
-        { "unitId": "DA_18_Azir", "row": 3, "col": 6, "stars": 1 },
-        { "unitId": "DA_18_Kennen", "row": 3, "col": 3, "stars": 1 }
+        { "unitId": "DA_18_Rakan", "stars": 2 },
+        { "unitId": "DA_18_Yorick", "stars": 2 },
+        { "unitId": "DA_Fiddlesticks18", "stars": 1 },
+        { "unitId": "DA_Karma18", "stars": 2, "itemIds": ["DA_SpearOfShojin", "DA_VoidStaff"] },
+        { "unitId": "DA_18_Yunara", "stars": 2 },
+        { "unitId": "DA_18_Azir", "stars": 1 },
+        { "unitId": "DA_18_Kennen", "stars": 1 }
       ],
       "prompt": "Your stage 3 went win, loss, win, loss while you spent a little every round. What now?",
       "context": "Round 3-6, high health. Your board levels to 8 early in stage 4 and rolls there for a 4-cost carry; {{unit:DA_Karma18}} holds its items. No pairs on the bench.",
@@ -971,15 +971,15 @@
       "difficulty": 2,
       "facts": { "round": "5-2", "level": 9, "health": 46, "gold": 54, "xp": 20 },
       "board": [
-        { "unitId": "DA_18_Alistar", "row": 0, "col": 1, "stars": 2 },
-        { "unitId": "DA_Amumu18", "row": 0, "col": 2, "stars": 1, "itemIds": ["DA_WarmogsArmor", "DA_GargoyleStoneplate", "DA_SpiritVisage"] },
-        { "unitId": "DA_18_Kennen", "row": 0, "col": 3, "stars": 1, "itemIds": ["DA_ThiefsGloves"] },
-        { "unitId": "DA_Taric18", "row": 0, "col": 4, "stars": 1 },
-        { "unitId": "DA_18_Maokai", "row": 0, "col": 5, "stars": 1 },
-        { "unitId": "DA_18_GnarSmall", "row": 1, "col": 3, "stars": 1, "itemIds": ["DA_ThiefsGloves"] },
-        { "unitId": "DA_18_Ivern", "row": 3, "col": 0, "stars": 1 },
-        { "unitId": "DA_18_Ezreal", "row": 3, "col": 5, "stars": 2, "itemIds": ["DA_SpearOfShojin", "DA_LastWhisper", "DA_Deathblade"] },
-        { "unitId": "DA_Draven18", "row": 3, "col": 6, "stars": 1, "itemIds": ["DA_KrakensFury", "DA_GuinsoosRageblade", "DA_Deathblade"] }
+        { "unitId": "DA_18_Alistar", "stars": 2 },
+        { "unitId": "DA_Amumu18", "stars": 1, "itemIds": ["DA_WarmogsArmor", "DA_GargoyleStoneplate", "DA_SpiritVisage"] },
+        { "unitId": "DA_18_Kennen", "stars": 1, "itemIds": ["DA_ThiefsGloves"] },
+        { "unitId": "DA_Taric18", "stars": 1 },
+        { "unitId": "DA_18_Maokai", "stars": 1 },
+        { "unitId": "DA_18_GnarSmall", "stars": 1, "itemIds": ["DA_ThiefsGloves"] },
+        { "unitId": "DA_18_Ivern", "stars": 1 },
+        { "unitId": "DA_18_Ezreal", "stars": 2, "itemIds": ["DA_SpearOfShojin", "DA_LastWhisper", "DA_Deathblade"] },
+        { "unitId": "DA_Draven18", "stars": 1, "itemIds": ["DA_KrakensFury", "DA_GuinsoosRageblade", "DA_Deathblade"] }
       ],
       "bench": [
         { "unitId": "DA_Draven18", "stars": 1 },
@@ -1003,22 +1003,23 @@
       "kind": "game-late",
       "difficulty": 1,
       "facts": { "round": "5-5", "level": 9, "health": 29, "gold": 8 },
+      "carrySide": "right",
       "board": [
-        { "unitId": "DA_Fiddlesticks18", "row": 0, "col": 0, "stars": 2 },
-        { "unitId": "DA_Sentinel18", "row": 0, "col": 3, "stars": 2, "itemIds": ["DA_WarmogsArmor", "DA_Crownguard", "DA_ProtectorsVow"] },
-        { "unitId": "DA_Taric18", "row": 0, "col": 4, "stars": 1 },
-        { "unitId": "DA_18_Lillia", "row": 0, "col": 6, "stars": 2 },
-        { "unitId": "DA_18_Rakan", "row": 1, "col": 2, "stars": 2 },
-        { "unitId": "DA_18_Diana", "row": 1, "col": 3, "stars": 2 },
-        { "unitId": "DA_18_Morgana", "row": 1, "col": 4, "stars": 2, "itemIds": ["DA_VoidStaff", "DA_Morellonomicon"] },
-        { "unitId": "DA_18_Ivern", "row": 3, "col": 0, "stars": 1, "itemIds": ["DA_SpearOfShojin", "DA_AdaptiveHelm"] },
-        { "unitId": "DA_18_Alune", "row": 3, "col": 6, "stars": 2, "itemIds": ["DA_BlueBuff", "DA_ArchangelsStaff", "DA_JeweledGauntlet"] }
+        { "unitId": "DA_Fiddlesticks18", "stars": 2 },
+        { "unitId": "DA_Sentinel18", "stars": 2, "itemIds": ["DA_WarmogsArmor", "DA_Crownguard", "DA_ProtectorsVow"] },
+        { "unitId": "DA_Taric18", "stars": 1 },
+        { "unitId": "DA_18_Lillia", "stars": 2 },
+        { "unitId": "DA_18_Rakan", "stars": 2 },
+        { "unitId": "DA_18_Diana", "stars": 2 },
+        { "unitId": "DA_18_Morgana", "stars": 2, "itemIds": ["DA_VoidStaff", "DA_Morellonomicon"] },
+        { "unitId": "DA_18_Ivern", "stars": 1, "itemIds": ["DA_SpearOfShojin", "DA_AdaptiveHelm"] },
+        { "unitId": "DA_18_Alune", "stars": 2, "itemIds": ["DA_BlueBuff", "DA_ArchangelsStaff", "DA_JeweledGauntlet"] }
       ],
-      "prompt": "Your next opponent has no units that jump. Their damage comes from a carry in the corner facing your right side, and last time it broke through {{unit:DA_18_Lillia}} and then {{unit:DA_18_Alune}}. What do you change?",
+      "prompt": "Your next opponent has no units that jump. Their damage comes from a carry in the corner facing your right side, and last time it broke through {{unit:DA_Fiddlesticks18}} and then {{unit:DA_18_Alune}}. What do you change?",
       "context": "Round 5-5, four players left, low health. Your board is capped at level 9 and your gold is nearly spent.",
       "options": [
         { "id": "shift", "text": "Swap {{unit:DA_Sentinel18}} into the right end of your front row, and {{unit:DA_18_Alune}} into the left corner", "note": "Your toughest tank now stands in their carry's path, and your carry is as far from it as it can be." },
-        { "id": "beside", "text": "Move {{unit:DA_18_Alune}} one space along the back row, with {{unit:DA_18_Lillia}} right beside it", "note": "That answers units that jump onto your carry. This opponent has none: the damage comes from one side, and both units would still stand on it." },
+        { "id": "beside", "text": "Move {{unit:DA_18_Alune}} one space along the back row, with {{unit:DA_18_Diana}} in the corner beside it", "note": "That answers units that jump onto your carry. This opponent has none: the damage comes from one side, and both units would still stand on it." },
         { "id": "front", "text": "Move {{unit:DA_18_Alune}} to the right end of your front row, to reach their carry sooner", "note": "Units mostly attack the nearest enemy, so a back-line carry in front takes the first hits from their whole board, not just their carry." }
       ],
       "answer": "shift",
@@ -1033,14 +1034,14 @@
       "difficulty": 3,
       "facts": { "round": "6-2", "level": 9, "health": 52, "gold": 30 },
       "board": [
-        { "unitId": "DA_18_Sett", "row": 0, "col": 3, "stars": 2, "itemIds": ["DA_WarmogsArmor", "DA_SpiritVisage", "DA_SteadfastHeart"] },
-        { "unitId": "DA_Amumu18", "row": 1, "col": 3, "stars": 2 },
-        { "unitId": "DA_18_Yorick", "row": 2, "col": 0, "stars": 2 },
-        { "unitId": "DA_18_GnarSmall", "row": 2, "col": 3, "stars": 1 },
-        { "unitId": "DA_18_Kennen", "row": 2, "col": 4, "stars": 1 },
-        { "unitId": "DA_18_ElderDragon", "row": 2, "col": 5, "stars": 1, "itemIds": ["DA_InfinityEdge", "DA_SteraksGage", "DA_StrikersFlail"] },
-        { "unitId": "DA_Cinderling18", "row": 3, "col": 0, "stars": 2 },
-        { "unitId": "DA_18_Ashe", "row": 3, "col": 6, "stars": 1, "itemIds": ["DA_SpearOfShojin", "DA_RedBuff", "DA_LastWhisper"] }
+        { "unitId": "DA_18_Sett", "stars": 2, "itemIds": ["DA_WarmogsArmor", "DA_SpiritVisage", "DA_SteadfastHeart"] },
+        { "unitId": "DA_Amumu18", "stars": 2 },
+        { "unitId": "DA_18_Yorick", "stars": 2 },
+        { "unitId": "DA_18_GnarSmall", "stars": 1 },
+        { "unitId": "DA_18_Kennen", "stars": 1 },
+        { "unitId": "DA_18_ElderDragon", "stars": 1, "itemIds": ["DA_InfinityEdge", "DA_SteraksGage", "DA_StrikersFlail"] },
+        { "unitId": "DA_Cinderling18", "stars": 2 },
+        { "unitId": "DA_18_Ashe", "stars": 1, "itemIds": ["DA_SpearOfShojin", "DA_RedBuff", "DA_LastWhisper"] }
       ],
       "bench": [{ "unitId": "DA_18_Ashe", "stars": 1 }],
       "prompt": "You're one of three players left. How do you play it?",

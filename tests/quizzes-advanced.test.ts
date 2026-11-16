@@ -139,8 +139,8 @@ describe("validateAdvancedQuiz catches", () => {
     difficulty: 2,
     facts: { round: "2-5", level: 4, health: 92, gold: 20, streak: 2 },
     board: [
-      { unitId: "tank", row: 0, col: 3, stars: 1 },
-      { unitId: "mage", row: 3, col: 6, stars: 2 },
+      { unitId: "tank", stars: 1 },
+      { unitId: "mage", stars: 2 },
     ],
     components: ["rod", "tear", "glove"],
     carry: "mage",
@@ -169,8 +169,8 @@ describe("validateAdvancedQuiz catches", () => {
 
   const cases: [string, (s: AdvancedScenario) => void, RegExp][] = [
     ["an unknown unit", (s) => (s.board[0].unitId = "nobody"), /not in the set data/],
-    ["a unit off the board", (s) => (s.board[0].row = 4), /off your half/],
-    ["two units on one hex", (s) => ((s.board[1].row = s.board[0].row), (s.board[1].col = s.board[0].col)), /shares a hex/],
+    ["an entered position (positions come from our own rules)", (s) => Object.assign(s.board[0], { row: 0, col: 3 }), /"row" is entered; where units stand comes from lib\/boards\/positioning/],
+    ["a carry side that is no side", (s) => ((s as { carrySide?: string }).carrySide = "middle"), /carrySide "middle" is not left or right/],
     ["more units than the level", (s) => (s.facts.level = 1), /more than level/],
     ["a finished item among the parts", (s) => (s.components = ["gauntlet"]), /not a component/],
     ["a part among the finished items", (s) => (s.items = ["tear"]), /not a finished item/],
@@ -197,7 +197,7 @@ describe("validateAdvancedQuiz catches", () => {
     ["health a win streak could not leave you with", (s) => (s.facts.health = 84), /health 84 at 2-5 is lower than the damage rules allow \(at least 92, with every fight not won/],
     ["health no lost fights could reach", (s) => ((s.facts.round = "3-3"), (s.facts.streak = 0), (s.facts.health = 27)), /health 27 at 3-3 is lower than the damage rules allow/],
     ["health higher than a loss streak allows", (s) => ((s.facts.round = "4-1"), (s.facts.streak = -6), (s.facts.health = 80)), /higher than 6 lost fights/],
-    ["a two-space unit past the level", (s) => ((s.facts.level = 3), s.board.push({ unitId: "dragon", row: 3, col: 0, stars: 1 })), /3 units taking 4 team spaces on the board is more than level 3/],
+    ["a two-space unit past the level", (s) => ((s.facts.level = 3), s.board.push({ unitId: "dragon", stars: 1 })), /3 units taking 4 team spaces on the board is more than level 3/],
     ["experience the level does not hold", (s) => (s.facts.xp = rules.xpToLevel5), new RegExp(`below the ${rules.xpToLevel5} experience`)],
     ["experience at the top level", (s) => ((s.facts.level = rules.maxLevel), (s.facts.xp = 0)), /top level/],
     ["an unknown placeholder", (s) => (s.prompt = "{{item:nothing}}"), /unknown item/],
@@ -211,8 +211,8 @@ describe("validateAdvancedQuiz catches", () => {
 
   it("counts a unit's trait bonus in the traits on", () => {
     const board = [
-      { unitId: "dragon", row: 3, col: 0, stars: 1 },
-      { unitId: "tank", row: 0, col: 3, stars: 1 },
+      { unitId: "dragon", stars: 1 },
+      { unitId: "tank", stars: 1 },
     ];
     expect(scenarioTraitsOn(board, fake)).toEqual([{ id: "spark", name: "Spark", count: 2 }]);
     expect(scenarioTraitsOn(board.slice(1), fake)).toEqual([]);

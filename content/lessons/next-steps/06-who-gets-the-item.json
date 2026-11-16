@@ -1,6 +1,6 @@
 {
   "id": "who-gets-the-item",
-  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Item priority, damage types, tank and holder items and rendered recommended-board figures checked against set 18 item and unit data." },
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "next-steps",
   "order": 6,
   "title": "Who gets the item?",
@@ -42,7 +42,7 @@
     {
       "heading": "Build what's missing",
       "lines": [
-        "Build what your board lacks, not more of what it already has. If a trait already gives plenty of one stat, items that add something else help more.",
+        "Before you build, look at what your board already gets for free. When a trait hands out plenty of one stat, an item with a different stat adds more.",
         "A tank wants a mix of health, armor and magic resist, rather than three of one kind. That's because armor only cuts attack damage, and magic resist only cuts magic damage.",
         "A melee carry fights up close. So it needs something that keeps it alive and hitting, such as protection or healing."
       ],

@@ -3,44 +3,48 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ItemIcon } from "@/components/game/ItemIcon";
-import { CheckIcon, PlusIcon, QuestionIcon, RetryIcon } from "@/components/lesson/icons";
+import { UnitPortrait } from "@/components/game/UnitPortrait";
+import { CheckIcon, RetryIcon } from "@/components/lesson/icons";
 import type { HeroQuestion } from "@/lib/landing";
 import { QUIZ_SUBJECTS } from "@/lib/quizzes/types";
 
 /**
- * The hero's preview: one real question from the Items quiz to try on the
- * spot. Pick an answer and the card says whether it was right ("Correct" or
- * "Not quite", always with an icon), why the best answer wins and, for a
- * miss, what the picked item is made from: the same feedback the quizzes
- * give. "Try again" puts it back. Nothing is saved; the gradebook counts
+ * The hero's preview: one real question from the carry-item quiz to try on
+ * the spot. The carry's face and role come first; each answer is an item with
+ * what it gives, so a newcomer can match the item to the role without knowing
+ * any recipes. Pick an answer and the card says whether it was right
+ * ("Correct" or "Not quite", always with an icon), why the best answer wins
+ * and, for a miss, why the picked item does not fit: the same feedback the
+ * quizzes give. "Try again" puts it back. Nothing is saved; the gradebook counts
  * answers on the quizzes page only.
  */
 export function HeroQuiz({ question }: { question: HeroQuestion }) {
   const [picked, setPicked] = useState<string | null>(null);
-  const subject = QUIZ_SUBJECTS.find((s) => s.id === question.subject)?.name ?? "Items";
+  const subject = QUIZ_SUBJECTS.find((s) => s.id === question.subject)?.name ?? "Boards";
   const right = picked === question.correctOptionId;
   const note = picked && !right ? question.optionNotes?.[picked] : undefined;
-  const [a, b] = question.parts;
+  const { carry } = question;
 
   return (
     <section aria-labelledby="hero-quiz-title" className="rounded-card bg-surface p-5 text-left shadow-lift sm:p-6">
       <p className="m-0 text-sm font-bold text-ink-muted">
         Try a question <span aria-hidden="true">·</span> {subject} quiz
       </p>
-      <div aria-hidden="true" className="mt-4 flex items-center gap-3">
-        <ItemIcon item={a} size={52} />
-        <PlusIcon size={18} className="text-ink-muted" />
-        <ItemIcon item={b} size={52} />
-        <span className="font-display text-2xl leading-none text-accent">=</span>
-        <span className="grid size-[52px] place-items-center rounded-control border-2 border-dashed border-line-strong text-ink-muted">
-          <QuestionIcon size={24} />
-        </span>
+      {/* The carry, named in the question below, so the picture is decoration for screen readers. */}
+      <div aria-hidden="true" className="mt-4 flex items-center gap-4">
+        <UnitPortrait unit={carry} sizes="64px" card={false} edge className="size-16 shrink-0 rounded-control" />
+        <div className="min-w-0">
+          <p className="m-0 font-display text-2xl leading-none">{carry.name}</p>
+          <p className="m-0 mt-2 inline-flex rounded-full bg-raised px-3 py-1 text-sm font-bold text-ink">
+            Your carry <span className="px-1.5 text-ink-muted">·</span> {carry.role}
+          </p>
+        </div>
       </div>
       <h2 id="hero-quiz-title" className="mt-4 text-xl leading-snug font-extrabold sm:text-2xl">
         {question.prompt}
       </h2>
-      <p className="m-0 mt-1.5 text-base text-ink-muted">No experience needed: two components combine into one full item. Take a guess.</p>
-      <ul className="m-0 mt-4 grid list-none grid-cols-2 gap-2 p-0">
+      <p className="m-0 mt-1.5 text-base text-ink-muted">No experience needed: your carry stays back and deals the damage. Attack units want attack damage, Magic units ability power, and toughness is for units in front.</p>
+      <ul className="m-0 mt-4 grid list-none grid-cols-1 gap-2 p-0 min-[420px]:grid-cols-2">
         {question.options.map((o) => {
           const best = o.id === question.correctOptionId;
           const chosen = o.id === picked;
@@ -63,7 +67,12 @@ export function HeroQuiz({ question }: { question: HeroQuestion }) {
                 }`}
               >
                 {o.item && <ItemIcon item={o.item} size={32} className="shrink-0" />}
-                <span className="min-w-0 flex-1">{o.text}</span>
+                <span className="min-w-0 flex-1">
+                  {o.text}
+                  {o.item?.statWords && o.item.statWords.length > 0 && (
+                    <span className={`mt-0.5 block text-sm font-normal ${state === "other" ? "" : "text-ink-muted"}`}>{o.item.statWords.join(", ")}</span>
+                  )}
+                </span>
                 {/* The mark's slot is always there, so the label never rewraps when the answer opens. */}
                 {state === "best" ? (
                   <CheckIcon size={18} className="shrink-0 text-correct" />

@@ -40,7 +40,7 @@ export type CompRecord = {
   listed: boolean;
   carry: string | null;
   carryInferred?: true;
-  units: { unit: string; stars?: number; items: string[]; hex?: { row: number; col: number } }[];
+  units: { unit: string; stars?: number; items: string[] }[];
   partial?: true;
   style: { raw: string; kind: string; level?: number; carryCost?: number } | null;
   difficulty: Difficulty | null;
@@ -63,7 +63,7 @@ export type MetaComp = {
   alsoBoards?: string[];
   carry: string;
   carries: string[];
-  board: { from: string; units: { unit: string; stars?: number; items: string[]; hex?: { row: number; col: number } }[] };
+  board: { from: string; units: { unit: string; stars?: number; items: string[] }[] };
   /** Unit names (forms joined) on most of its boards, and on some. */
   core: string[];
   flex: string[];

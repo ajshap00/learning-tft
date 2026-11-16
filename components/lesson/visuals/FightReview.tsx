@@ -25,7 +25,7 @@ const CASES: { id: ReviewCase; label: string; tells: string }[] = [
 ];
 
 /**
- * A recommended board on its saved spaces after a lost fight, in two
+ * A recommended board on the spaces our positioning rules give it after a lost fight, in two
  * switchable made-up cases: the front line fell first, or an enemy reached
  * the carry first. Fallen units are greyed, survivors stay bright, and the
  * enemy that reached the carry is outlined. Pick the fix that matches the

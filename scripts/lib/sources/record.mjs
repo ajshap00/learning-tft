@@ -7,13 +7,13 @@
  * page, an API answer or a pasted text file) into a `SourceResult`, and add
  * one entry to `SOURCE_READERS` in ./index.mjs. Nothing else changes.
  *
- * Only facts are kept: unit and item api ids, stars, board spaces, play style,
+ * Only facts are kept: unit and item api ids, stars (never board spaces), play style,
  * difficulty, emblem facts, dependency tags and play numbers. A site's own
  * comp name is kept in `originalName` for reference in the data file only;
  * it is never shown on the site. Tier letters are never read.
  */
 
-/** @typedef {{ unit: string, stars?: number, items: string[], hex?: { row: number, col: number } }} SourceUnit */
+/** @typedef {{ unit: string, stars?: number, items: string[] }} SourceUnit */
 /** @typedef {{ raw: string, kind: "fast-level" | "reroll" | "slow-roll" | "other", level?: number, carryCost?: number }} ParsedStyle */
 /**
  * How a comp did on a stats site over the current patch: games, average place (1 to 8) and, where the

@@ -223,7 +223,7 @@ export function resolveScene(spec: SceneSpec, state: ScenarioState): SceneView |
   const back = pieces.filter((p) => p.row >= 2).map(describe);
   const benchWords = [
     ...pairIds.map((id) => `a second copy of ${pieces.find((p) => p.unit.id === id)!.unit.name}`),
-    ...(waiting ? [`${waiting.unit.name}, a strong unit ready for the board once you level up`] : []),
+    ...(waiting ? [waitingWords(b, waiting, pieces, state.level)] : []),
   ];
   const on = traitList?.filter((t) => t.tier !== "inactive") ?? [];
   const alt = [
@@ -247,6 +247,19 @@ export function resolveScene(spec: SceneSpec, state: ScenarioState): SceneView |
     note: notes.length ? notes.join(" · ") : null,
     ...(traitList ? { traitList } : {}),
   };
+}
+
+/**
+ * The bench's waiting unit in words, as the board's stage walk adds it: at
+ * the level the walk names ("once you reach level 8"), in place of a unit
+ * the walk swaps out then, or else at the next level up.
+ */
+function waitingWords(b: ExampleBoard, waiting: ExamplePiece, pieces: ExamplePiece[], level: number): string {
+  const arrival = b.walk?.arrivals.find((a) => a.id === waiting.unit.id);
+  if (arrival && arrival.level > level) return `${waiting.unit.name}, a strong unit ready for the board once you reach level ${arrival.level}`;
+  const out = arrival ? (b.walk?.leaves ?? []).filter((l) => l.stage === arrival.stage).flatMap((l) => pieces.filter((p) => p.unit.id === l.id)) : [];
+  if (out.length > 0) return `${waiting.unit.name}, a strong unit your board swaps in later for ${list(out.map((p) => p.unit.name))}`;
+  return `${waiting.unit.name}, a strong unit ready for the board once you level up`;
 }
 
 /** Every situation of a lesson resolved, for the page; a situation whose picture cannot be drawn keeps its text and facts. */

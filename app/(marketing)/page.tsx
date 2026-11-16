@@ -3,18 +3,19 @@ import path from "node:path";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { BoardPick } from "@/components/home/BoardPick";
+import { ClosingCard, type ClosingTrack } from "@/components/home/ClosingCard";
 import { HeroQuiz } from "@/components/home/HeroQuiz";
 import { CoachingPeek, LessonPeek, LookupPeek, PlanPeek, PracticePeek } from "@/components/home/Peeks";
 import { PracticeRound } from "@/components/home/PracticeRound";
 import { Reveal } from "@/components/home/Reveal";
 import { ArrowRightIcon, BookIcon, CheckIcon, QuestionIcon, StarIcon } from "@/components/lesson/icons";
 import { HeroBackdrop } from "@/components/stage/HeroBackdrop";
-import { Marquee } from "@/components/stage/Marquee";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { getRiotTester } from "@/lib/access/riot-gate";
 import { getLandingPreview, type LandingPreview } from "@/lib/landing";
-import { TRACK_IDS, getLesson, type Lesson } from "@/lib/lessons";
+import { PRACTICE } from "@/content/lessons/practice";
+import { TRACK_IDS, getLesson, getLessons, getTrack, type Lesson } from "@/lib/lessons";
 import { LESSONS_HREF } from "@/lib/lessons/types";
 import { getShowcaseArt } from "@/lib/sets/showcase";
 
@@ -415,25 +416,49 @@ function Approach({ firstLesson }: { firstLesson: LandingPreview["firstLesson"] 
   );
 }
 
-/** The closing sign: one more way in, for anyone who scrolled the whole page. */
-function Closing({ firstLessonId }: { firstLessonId: string }) {
+/**
+ * Every level's lessons, trimmed to what the closing card draws. A lesson has a
+ * Try it step when it has worked situations or a practice round (the same test
+ * as the lesson page).
+ */
+function closingTracks(): ClosingTrack[] {
+  return TRACK_IDS.map((id) => ({
+    id,
+    level: getTrack(id).level,
+    lessons: getLessons(id).map((l) => ({
+      id: l.id,
+      title: l.title,
+      tryIt: Boolean(l.scenarios) || Object.prototype.hasOwnProperty.call(PRACTICE, l.id),
+    })),
+  }));
+}
+
+/**
+ * The closing band: one more way in, for anyone who scrolled the whole page.
+ * Full width, a shade lighter than the page with a soft yellow light behind
+ * the headline, and the top stripe's four accents along its top edge. The
+ * headline and line on the left; on the right the next lesson's card and the
+ * pink button (stacked and centered below 1024px, like the hero).
+ */
+function Closing({ tracks }: { tracks: ClosingTrack[] }) {
   return (
-    <section aria-labelledby="closing-title" className="pb-16 sm:pb-24">
+    <section aria-labelledby="closing-title" className="relative isolate overflow-hidden bg-surface/70">
+      <div aria-hidden="true" className="stripe h-1" />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_70%_at_50%_30%,rgb(255_202_44/0.08),transparent_70%)] lg:bg-[radial-gradient(ellipse_45%_75%_at_22%_50%,rgb(255_202_44/0.08),transparent_70%)]"
+      />
       <Container>
-        <Reveal>
-          <Marquee className="flex flex-col items-center px-6 py-12 text-center sm:px-12 sm:py-16">
-            <h2 id="closing-title" className="max-w-4xl font-display text-[clamp(1.9rem,5.4vw,3.75rem)] leading-[0.98] font-normal">
-              Ready for your <span className="text-accent">next game?</span>
+        <Reveal className={`grid grid-cols-[minmax(0,1fr)] items-center gap-10 ${SECTION} lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:gap-16`}>
+          <div className="text-center lg:text-left">
+            <h2 id="closing-title" className="font-display text-[clamp(1.85rem,8.2vw,3.25rem)] leading-[0.98] font-normal lg:text-[clamp(2.4rem,4vw,3.6rem)]">
+              <span className="block">Ready for your</span> <span className="block text-accent">next game?</span>
             </h2>
-            <p className="mt-5 max-w-prose text-lg text-ink-muted">
-              Play it with more confidence. Start with the fundamentals and build your understanding lesson by lesson.
+            <p className="mx-auto mt-5 max-w-[45ch] text-lg text-ink-muted sm:text-xl lg:mx-0">
+              Short lessons, one idea at a time. Start with the basics.
             </p>
-            <Button href={LESSON_HREF(firstLessonId)} size="xl" className="group mt-8 w-full sm:w-auto">
-              Start learning
-              <ArrowRightIcon size={26} className="transition-transform group-hover:translate-x-1" />
-            </Button>
-            <p className="mt-4 text-base text-ink-muted">Free, no account needed.</p>
-          </Marquee>
+          </div>
+          <ClosingCard tracks={tracks} />
         </Reveal>
       </Container>
     </section>
@@ -461,7 +486,7 @@ export default function HomePage() {
       <HowItWorks preview={preview} />
       <Boards picks={preview.boardPicks} />
       <Approach firstLesson={preview.firstLesson} />
-      <Closing firstLessonId={preview.firstLesson.id} />
+      <Closing tracks={closingTracks()} />
     </>
   );
 }

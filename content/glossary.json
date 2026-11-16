@@ -365,7 +365,7 @@
     },
     {
       "term": "pre-level",
-      "meaning": "Buying experience now so the free experience at the start of next round tips you into the next level.",
+      "meaning": "Topping up your experience this round so the experience every round gives you for free completes the level as the next round begins.",
       "group": "Gold and levels",
       "see": [
         "XP"
@@ -385,7 +385,7 @@
       "alsoCalled": [
         "fast 9"
       ],
-      "meaning": "A plan where you level quickly to 8 (or 9) before rolling, to find the expensive units your board is built around.",
+      "meaning": "A plan that spends its gold on levels first and saves its big roll for level 8 (or 9), where the expensive units it needs show up.",
       "group": "Gold and levels",
       "see": [
         "reroll board"

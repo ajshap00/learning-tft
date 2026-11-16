@@ -1,8 +1,9 @@
 import type { BoardDetail } from "@/lib/boards/detail";
 import type { TextPart } from "@/lib/boards/tips";
-import { splitCondition, traitsForDetails } from "@/lib/boards/present";
+import { traitsForDetails } from "@/lib/boards/present";
 import { AugmentChips } from "./AugmentChips";
-import { BoardPicture, ItemHolders, TraitChip } from "./BoardParts";
+import { ItemHolders, TraitChip } from "./BoardParts";
+import { GuidedBoard } from "./GuidedBoard";
 import { DifficultyChip } from "./DifficultyChip";
 import { StrengthChip } from "./StrengthChip";
 
@@ -68,11 +69,10 @@ function Sentences({ step, anchors }: { step: Step; anchors: Anchors }) {
   );
 }
 
-/** Colours of each part of the "When to play it" box: heading text, heading mark, line dot; and the mark's icon (a tick, a cross, an arrow) as an SVG path on a 16-unit grid. */
+/** Colours of each part of the "When to play it" box: heading text, heading mark, line dot; and the mark's icon (a tick, a cross) as an SVG path on a 16-unit grid. */
 const WHEN_TONE = {
   play: { text: "text-correct", mark: "bg-correct-tint text-correct", dot: "bg-correct", iconPath: "M3 8.5l3.2 3L13 4.5" },
   skip: { text: "text-retry", mark: "bg-retry-tint text-retry", dot: "bg-retry", iconPath: "M4 4l8 8M12 4l-8 8" },
-  decide: { text: "text-accent", mark: "bg-accent-tint text-accent", dot: "bg-accent", iconPath: "M3 8h10M9 4l4 4-4 4" },
 } as const;
 
 /** One part of the "When to play it" box: a heading with its mark, then short lines, each with its condition in bold (the words to scan for) and glossary words linked. */
@@ -90,26 +90,17 @@ function WhenList({ title, lines, tone, id, anchors }: { title: string; lines: L
         {title}
       </p>
       <ul aria-labelledby={id} className="m-0 list-none space-y-2 p-0 text-base leading-snug">
-        {lines.map((line) => {
-          const split = splitCondition(line);
-          return (
-            <li key={line.text} className="flex gap-2.5">
-              <span aria-hidden="true" className={`mt-[0.5em] size-1.5 shrink-0 rounded-full ${dot}`} />
-              <span className="min-w-0 text-ink-muted">
-                {split ? (
-                  <>
-                    <strong className="font-bold text-ink">
-                      <Parts parts={split.lead} anchors={anchors} />
-                    </strong>
-                    <Parts parts={split.rest} anchors={anchors} />
-                  </>
-                ) : (
-                  <span className="text-ink">{line.parts ? <Parts parts={line.parts} anchors={anchors} /> : line.text}</span>
-                )}
-              </span>
-            </li>
-          );
-        })}
+        {lines.map((line) => (
+          <li key={line.text} className="flex gap-2.5">
+            <span aria-hidden="true" className={`mt-[0.5em] size-1.5 shrink-0 rounded-full ${dot}`} />
+            <span className="min-w-0 text-ink-muted">
+              <strong className="font-bold text-ink">
+                <Parts parts={line.lead} anchors={anchors} />
+              </strong>
+              <Parts parts={line.rest} anchors={anchors} />
+            </span>
+          </li>
+        ))}
       </ul>
     </div>
   );
@@ -133,9 +124,9 @@ function BlockLabel({ step }: { step: Step }) {
  * line and the board's stage blocks in order, each at most three short lines
  * (one column on narrow cards, two balanced columns, then one row on wide
  * ones), then the carousel and augment lines. Then the comp: the board
- * picture ("Positioning", with name tags, its front and back edges and a note
- * when the layout breaks the usual rule), the units' items, the traits and
- * "When to play it" (play, skip, commit or pivot; TOP_LAYOUT), and "Good
+ * ("Positioning": the guided board, components/boards/GuidedBoard, with name
+ * tags, build steps, each unit's reason and the divers layout), the units' items, the traits and
+ * "When to play it" (play and skip; TOP_LAYOUT), and "Good
  * augments" across the width. Glossary words link to the cheat sheet.
  * Everything is laid out by the card's own width (container queries), so it
  * fits the details panel at any screen size.
@@ -209,12 +200,9 @@ export function BoardCard({ board }: { board: BoardDetail }) {
           <h3 id={`${headingId}-positioning`} className={`mb-2 ${LABEL}`}>
             Positioning
           </h3>
-          {/* The centrepiece: lifted off the card (the hero tile's shadow), capped and centred on wide tablets so it stays whole on screen. */}
+          {/* The centrepiece, guided (steps, reasons, the divers layout): capped and centred on wide tablets so it stays whole on screen. */}
           <div className="@2xl:mx-auto @2xl:max-w-[46rem] @5xl:max-w-none">
-            <div className="rounded-card shadow-lift">
-              <BoardPicture board={board} labels />
-            </div>
-            {board.positioningNote && <p className="m-0 mt-2 max-w-prose text-sm leading-snug text-ink-muted">{board.positioningNote}</p>}
+            <GuidedBoard pieces={board.pieces} guide={board.guide} />
           </div>
         </section>
 
@@ -241,24 +229,14 @@ export function BoardCard({ board }: { board: BoardDetail }) {
             <h3 id={`${headingId}-when`} className="sr-only">
               When to play it
             </h3>
-            {/*
-              Laid out by the box's own width: stacked when narrow; "Play it when" and "Skip it when" side by
-              side with a hairline between them once each half has room for its lines, with "Commit or pivot"
-              (when to go all in, and where to go if the carry is contested) across under both; three columns
-              only in a box wide enough for each to keep readable lines.
-            */}
-            <div className={`grid gap-3 @lg:grid-cols-2 @lg:gap-x-0 ${board.when.decide.length > 0 ? "@4xl:grid-cols-[1.2fr_1fr_1fr]" : ""}`}>
-              <div className="min-w-0 @lg:pr-5">
+            {/* Laid out by the box's own width: stacked when narrow; "Play it when" and "Skip it when" in two equal columns with a hairline between them once each half has room for its lines. */}
+            <div className="grid gap-3 @md:grid-cols-2 @md:gap-x-0">
+              <div className="min-w-0 @md:pr-5">
                 <WhenList title="Play it when" lines={board.when.play} tone="play" id={`${headingId}-play`} anchors={anchors} />
               </div>
-              <div className="min-w-0 border-t border-line pt-3 empty:hidden @lg:border-t-0 @lg:border-l @lg:pt-0 @lg:pl-5">
+              <div className="min-w-0 border-t border-line pt-3 empty:hidden @md:border-t-0 @md:border-l @md:pt-0 @md:pl-5">
                 <WhenList title="Skip it when" lines={board.when.skip} tone="skip" id={`${headingId}-skip`} anchors={anchors} />
               </div>
-              {board.when.decide.length > 0 && (
-                <div className="min-w-0 border-t border-line pt-3 @lg:col-span-2 @4xl:col-span-1 @4xl:border-t-0 @4xl:border-l @4xl:pt-0 @4xl:pl-5">
-                  <WhenList title="Commit or pivot" lines={board.when.decide} tone="decide" id={`${headingId}-decide`} anchors={anchors} />
-                </div>
-              )}
             </div>
           </section>
         )}

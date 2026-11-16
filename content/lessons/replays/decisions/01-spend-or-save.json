@@ -401,7 +401,7 @@
           }
         },
         {
-          "question": "It's 4-5, with no augment round left to wait for. Your health is medium, a strong unit sits on your bench ready for the board, and you have no pairs. What fits?",
+          "question": "It's 4-5 and you're level 7, with level 8 due and enough gold to buy it. No augment round is left to wait for. Your health is medium, a strong unit sits on your bench ready for the board, and you have no pairs. What fits?",
           "options": [
             {
               "id": "a",
@@ -417,7 +417,7 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "With medium health, leveling is the move when a strong unit is ready, because that unit makes your board better at once. Rolling with no pairs rarely finishes anything.",
+          "explanation": "With medium health, leveling is the move when a strong unit is ready and the level is due, because that unit makes your board better at once. Rolling with no pairs rarely finishes anything.",
           "optionNotes": {
             "b": "Rolling pays best with pairs to finish, and you have none, while the strong unit ready on your bench makes the level a sure gain.",
             "c": "Waiting for pairs can suit high health early on, but at 4-5 losses cost more and the strong unit already improves your board."

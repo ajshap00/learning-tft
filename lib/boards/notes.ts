@@ -53,7 +53,11 @@ export type NoteStep =
 export type BoardNote = {
   pattern: Pattern;
   itemHolders: string[];
-  stages: Record<StageKey, NoteStep[]>;
+  /**
+   * The stage plan. Optional: a note with no stages keeps only its augment facts (priority, best augments), and the
+   * card's plan is built from the usual timings (lib/boards/tips `derivedNotes`).
+   */
+  stages?: Record<StageKey, NoteStep[]>;
   /** Augment kinds, best first; kinds in one group are equal. */
   augmentPriority: AugmentKind[][];
   /** Augments the notes name as best for the board (catalogue ids), shown first among the example augments. */
@@ -173,7 +177,7 @@ export function validateBoardNotes(file: BoardNotesFile, cat: NotesCatalogue): s
     let lastLevel = 0;
     let lastRound = "";
     for (const key of Object.keys(note.stages ?? {})) if (!STAGE_KEYS.includes(key as StageKey)) at(`stage "${key}" is unknown`);
-    for (const stage of STAGE_KEYS) {
+    for (const stage of note.stages ? STAGE_KEYS : []) {
       const steps = note.stages?.[stage];
       if (!Array.isArray(steps)) {
         at(`stage ${stage} is missing`);

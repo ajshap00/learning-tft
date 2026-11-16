@@ -3,10 +3,10 @@ import type { ItemView, UnitView } from "@/lib/sets/catalog";
 
 /**
  * The fight review picture's logic: a recommended board (lib/boards/examples)
- * on its saved spaces after a lost fight, in two made-up cases (front line
+ * on the spaces our positioning rules give it after a lost fight, in two made-up cases (front line
  * fell first, or back line fell first), which units fell, and the fix that
  * matches each case. The board is real; the fight is not: no combat is
- * simulated, the cases are scripted. Roles by the saved spaces: the board's
+ * simulated, the cases are scripted. Roles by those spaces: the board's
  * tank and carry, front units in the front two rows, back units behind.
  */
 

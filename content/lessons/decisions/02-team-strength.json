@@ -1,6 +1,6 @@
 {
   "id": "team-strength",
-  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Loss damage, item and role claims and check answers vs rules.json, set-details.json and spending.md; pictures draw recommended boards." },
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "decisions",
   "order": 2,
   "title": "Spot what your team lacks",
@@ -15,24 +15,24 @@
   "pictureTask": "Fill the tank's slots with different mixes and compare the two bars, then tick the checklists until the baseline is met.",
   "sections": [
     {
-      "heading": "Stats and multipliers",
+      "heading": "Why fights are lost",
       "lines": [
-        "Bigger raw numbers, like more health or more attack damage, win fights more often than smaller ones.",
-        "But multipliers, things that make what you already have count for more, often decide a close fight.",
-        "A strong team ticks most boxes on two checklists: one for dealing damage and one for staying alive.",
+        "Most lost fights come down to one of two things: your carry stopped dealing damage, or your front line fell too fast.",
+        "So a strong team ticks most boxes on two checklists, one for dealing damage and one for staying alive.",
+        "Bigger raw numbers, like more health or attack damage, help. But multipliers, which make what you already have count for more, often decide a close fight.",
         "Aim to tick most boxes by the mid game, and every box that applies to your board by the late game."
       ],
       "figure": {
         "kind": "items",
         "show": "carry"
       },
-      "focus": "tank"
+      "focus": "checklists"
     },
     {
       "heading": "The damage checklist",
       "lines": [
-        "Your carry needs a damage stat, either attack damage or ability power. It also needs attack speed, which sets how often it attacks, or mana, so it casts often.",
-        "Critical strike makes some hits bigger, and damage amplification makes all of them bigger. Either one ticks the box for bigger hits.",
+        "Start with a damage stat, attack damage or ability power, plus a way to use it often: attack speed for attacks, or mana for casts.",
+        "Bigger hits tick the next box. Critical strike makes some hits bigger, and damage amplification makes all of them bigger.",
         "Lowering enemy resistances makes every hit count for more, and anti-heal stops enemies healing that damage back.",
         "Last, your carry must be able to deal damage at all. That means it has range, or something protects it while it hits."
       ],
@@ -64,24 +64,9 @@
       "focus": "tank-checklist"
     },
     {
-      "heading": "Find the missing box",
+      "heading": "Mix stats, don't stack",
       "lines": [
-        "Say you lose a fight in stage 4 and your carry died early, before it got many hits in.",
-        "With three enemy units left, that loss cost {{lossStage4With3Units}} health. The box to check first is the damage checklist's last one: range, or something protecting your carry.",
-        "Put a tank in front of it, or keep it away from the corner the enemy attacks, then watch the next fight."
-      ],
-      "figure": {
-        "kind": "health",
-        "show": "loss",
-        "stage": 4,
-        "survivors": 3
-      },
-      "focus": "checklists"
-    },
-    {
-      "heading": "Don't stack one stat",
-      "lines": [
-        "As Who gets the item? showed, a tank wants a mix: armor, magic resist and health multiply each other, so the next item adds most where you have least.",
+        "As Who gets the item? showed, armor, magic resist and health multiply each other, so a tank's next item adds most where it has least.",
         "Damage works the same way: a damage stat with attack speed beats a pile of one.",
         "Late in the game, the rule bends. When scouting shows the boards left deal mostly one kind of damage, stack the resistance against that kind."
       ],
@@ -94,14 +79,29 @@
     {
       "heading": "Every unit earns its place",
       "lines": [
-        "Every unit on your board should add to a trait that helps your carry, or bring something from the checklists.",
-        "A melee carry needs protection or healing to keep hitting, while a ranged carry stands back and usually keeps hitting anyway, unless enemies dive or jump to it.",
+        "Each unit should either add to a trait that helps your carry or tick a box on one of the checklists.",
+        "Where your carry stands changes what it needs. A ranged carry hits from the back and usually keeps going, unless enemies dive or jump to it.",
+        "A melee carry walks into the fight, so protection or healing is what keeps it hitting.",
         "A costlier unit isn't automatically better, so ask what it adds before you put it in."
       ],
       "figure": {
         "kind": "board",
         "step": "final",
         "highlight": "carry"
+      }
+    },
+    {
+      "heading": "Find the missing box",
+      "lines": [
+        "Say you lose a fight in stage 4 and your carry died early, before it got many hits in.",
+        "With three enemy units left, that loss cost {{lossStage4With3Units}} health. The box to check first is the damage checklist's last one: range, or something protecting your carry.",
+        "Put a tank in front of it, or keep it away from the corner the enemy attacks, then watch the next fight."
+      ],
+      "figure": {
+        "kind": "health",
+        "show": "loss",
+        "stage": 4,
+        "survivors": 3
       }
     }
   ],

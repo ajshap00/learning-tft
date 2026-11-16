@@ -1,6 +1,6 @@
 {
   "id": "augments",
-  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Augment rounds, augment kinds and rendered augment examples, emblem recipe and the augment rule checked against set 18 data, owner augment rule and spending.md." },
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "next-steps",
   "order": 9,
   "title": "Augments: economy or combat?",
@@ -61,8 +61,8 @@
     {
       "heading": "Kinds of economy",
       "lines": [
-        "Economy augments pay in different ways, and each suits a different spot.",
-        "Gold suits saving up. A few random units now help a decent board get strong. Free rerolls work best when your bench holds several pairs. Experience pushes you toward higher levels."
+        "Some economy augments pay off now. Free rerolls help when pairs fill your bench, and free units help a board that's already decent.",
+        "Others pay off later. Gold grows your savings, and experience pushes you toward higher levels, so both suit a game where you can wait."
       ],
       "figure": {"kind": "augments", "show": "economy"},
       "focus": "choices"
@@ -70,8 +70,8 @@
     {
       "heading": "When you have no plan",
       "lines": [
-        "Some augments hand you a team plan, such as a set of units for one trait or an item that adds a trait.",
-        "They help most when you don't have a plan yet, and at the first augment round they can set one. When you already have a strong plan, other cards usually add more."
+        "A few cards come with a team plan built in, such as a set of units for one trait or an item that adds a trait.",
+        "Early, with no direction yet, that can be exactly what you need. Once your board has a clear plan, a card that strengthens it usually beats one that starts another."
       ],
       "figure": {"kind": "recipe", "item": "emblem"}
     },
@@ -106,7 +106,7 @@
   "recap": [
     "Economy augments pay off later, so they suit spare health, while combat and item augments help win the fights coming soon.",
     "Taking only economy augments can leave you with all your units and a board that still loses late.",
-    "Augments that hand you a team plan are worth most while you have none yet."
+    "A card that brings its own team plan is worth most before you have one."
   ],
   "checks": [
     {

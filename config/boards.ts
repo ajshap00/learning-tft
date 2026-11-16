@@ -167,110 +167,26 @@ export const BOARD_REQUIRES = {
 } as const;
 
 /**
- * The "Commit or pivot" lines in a board's When box (lib/boards/when.ts):
- * when the game has given you enough to go all in on the board, and which
- * other saved board to move to if its carry is contested. Both are built
- * only from facts we already save; nothing is typed in per board.
+ * Thresholds shared by the board card's rules.
  *
- * Commit: "A few copies and no rival collecting: commit to the level 7 roll
- * at 4-1." / "You hold parts for {item} and {item}: commit to the level 8
- * roll at 4-2." The copies part is only for a carry the plan takes to 3
- * stars (a reroll carry shows up in shops well before its roll; a 4- or
- * 5-cost carry on a fast board mostly does not), and asks for a few copies
- * with fewer rivals than the skip line's contest threshold, never for a
- * 2-star: the plan's own roll is there to find it (owner's brief,
- * 2026-11-14). Then the emblem the board depends on, and, only when the
- * carry depends on an item part (its two most recommended items share it),
- * parts for the items the card shows on the carry built from that part, at
- * most `commitItems` (one beside the copies; audit B-6: every item a line
- * names is on the same card). Without that part the board is still played
- * when it is strong, the card's other item first (audit B-7). A
- * carry that can use a variety of items gets no item part (owner,
- * 2026-11-13: tips only for real item or emblem dependencies), and a board
- * with no copies, emblem or item part to name gets no commit line.
+ * `holderSharedItems`: a unit that takes the item carry's place (lib/boards/derive.ts `takesItems`) must have at
+ * least this many of the carry's items among its own recommended items (audit B-19).
  *
- * Pivot: another saved main board (never a variation), rated Strong or
- * Playable (`pivotTargets`: no numbers is no recommendation, and a Niche
- * board is no rescue), whose carry is a different unit, that does not field
- * this board's carry either (it is the contested unit), that needs no emblem,
- * that does not reroll at a lower level than this board rolls at (you cannot
- * go back down a level to 3-star cheaper units), and, from a reroll board,
- * that does not reroll at all (owner's brief, 2026-11-14: once the gold is in
- * one reroll, starting another is no recovery). It must share at least
- * `pivotSharedItems` of the carry's `pivotTopItems` finished items as both
- * cards show them (audit B-6), or at least `pivotSharedUnits` units of the
- * final board. Patch 18.6:
- * item overlaps between different carries run 0 to 3 of 3, and at 2 of 3 a
- * carry's items already fit the other carry; unit overlaps between main
- * boards run 0 to 5. A fast board at this board's level or lower is a pivot
- * for now, taken if this board's roll misses and said at the higher of the
- * two boards' levels ("With two rivals on {carry}, pivot to {board} at level
- * 8 if the roll misses, keeping {items}."; docs/rules/spending.md rule 3b;
- * a carry no roll looks for says "if it stays 1-star"); one that needs more
- * levels, or any fast board from a reroll board, is long-term and says its condition ("Long-term, if you're
- * healthy with gold for level 9: pivot to {board}, ..."). Over the word
- * budget only the reason after the board shrinks (the shared items by name,
- * then how many, then none), never "pivot to" or the board (owner's lead,
- * 2026-11-14).
- *
- * Stop: unless the pivot is for now, a line says when to stop chasing the
- * carry and who takes its items: a unit whose own recommended items use
- * `holderSharedItems` of the items the card shows on the carry (lib/boards/when.ts
- * `holderFact`). A 3-star carry stops at two rivals whatever the copies, or
- * at one unless you hold clearly more copies (docs/rules/spending.md rule 3b:
- * "With two rivals on {carry}, or one close in copies, stop and
- * level: {holder} uses {items}."); with no holder, level and play the strongest board with
- * the items. A 2-star carry is rolled as usual at two rivals, with the holder
- * as the backup if the roll misses ("With two rivals on {carry}, {holder} is
- * your backup if the roll misses: ..."; docs/rules/spending.md rule 3b).
+ * `contestSpare`: contest for a 2-star target (lib/boards/when.ts `contestFact`): the fewest rivals at which every
+ * player's copies leave no more than this share of its pool spare. Patch 18.6: a 4-cost 2-star reaches it at two
+ * rivals (9 of 10, 1 spare), a 5-cost 2-star at two (9 of 9). A 3-star target at any cost is not judged by this
+ * share: one rival already makes it much harder (docs/rules/spending.md rule 3b).
  */
-export const BOARD_DECIDE = {
-  commitItems: 2,
-  /**
-   * The stop line's holder (lib/boards/when.ts `holderFact`): a unit whose own recommended items include at least
-   * this many of the carry's top `pivotTopItems` items. Patch 18.6: at 2 every main board but four (Kayle twice,
-   * Warwick and one variant) has a holder its level can find; at 3 most boards would have none.
-   */
+export const BOARD_FIT = {
   holderSharedItems: 2,
-  /** An item holder bought off the board costs at least this: a 1- or 2-cost unit is a stopgap, not a home for finished items. */
-  holderMinCost: 3,
-  /**
-   * A pivot may move to a board that fields this board's carry only when the carry costs less than this: a 1- or
-   * 2-cost carry there is just a unit (coordinator, 2026-11-14: Karma to Ahri), a dearer one is the contested unit.
-   */
-  pivotFieldsCarryFromCost: 3,
-  /**
-   * Contest for a 2-star target (lib/boards/when.ts `contestFact`): the fewest rivals at which every player's copies
-   * leave no more than this share of its pool spare. Patch 18.6: a 4-cost 2-star skips at two rivals (9 of 10, 1
-   * spare) and a 5-cost 2-star at two (9 of 9); with one rival a 5-cost 2-star still leaves 3 of 9 (owner: 5-cost
-   * carries tolerate a contester). A 3-star target at any cost is not judged by this share: one rival already makes
-   * it much harder (docs/rules/spending.md rule 3b), so it skips at one.
-   */
   contestSpare: 0.1,
-  pivotTopItems: 3,
-  pivotSharedItems: 2,
-  pivotSharedUnits: 5,
-  pivotTargets: ["strong", "playable"],
 } as const;
 
-
 /**
- * The "Play it when" box (lib/boards/when.ts). A fast board's gold line says
- * how often its level's shops show the cost it rolls for (shop odds from the
- * set data): the carry's cost, unless those shops show it in fewer than
- * `econMinShare` of 100 slots, when the line weighs the dearest roll target
- * they show more often (and says no share when none reaches it). Patch 18.6:
- * level 8 shops are 30% 4-costs but 3% 5-costs, and level 9 shops 15%
- * 5-costs, so 10 keeps a 5-cost carry rolled for at level 8 (a board that
- * finds its 4-costs there) from being sold on a 3% chance.
+ * Shop share for a big roll (lib/boards/tips.ts `bigRollLevel`): a level's shops must show the carry's cost in at
+ * least `econMinShare` of 100 slots. Patch 18.6: level 8 shops are 30% 4-costs but 3% 5-costs, and level 9 shops
+ * 15% 5-costs.
  */
 export const BOARD_WHEN = {
   econMinShare: 10,
-  /**
-   * Words a commit, stop or pivot line (play and skip lines keep 16, lib/boards/when.ts `WHEN_LIMITS`). Owner's
-   * brief, 2026-11-14: a stop line names its trigger (rivals, copies in hand), the holder and the items it uses, and a
-   * pivot line its condition, the board and what carries over; board and item names alone run to four words each,
-   * so 16 left no room for the reason.
-   */
-  decideWords: 20,
 } as const;

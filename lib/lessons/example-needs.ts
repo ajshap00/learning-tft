@@ -40,9 +40,9 @@ export function exampleNeeds(components: readonly ItemView[]): Record<ExampleUse
       test: (b) => b.final.level >= 8 && stepAt(b, LEVEL_SLOTS_START).length === LEVEL_SLOTS_START,
     },
     "trait-tracker": { says: "a trait that switches on at 2 with 3 or more units on the final board", test: (b) => traitTrio(b) !== null },
-    positioning: { says: "a ranged carry in the back two rows and the tank in the front two, by their saved spaces", test: carryBehindTank },
-    "melee-carry": { says: "a melee carry with the main tank on a space touching it, by their saved spaces", test: (b) => meleeCarryCover(b) !== null },
-    "fight-review": { says: "a ranged carry in the back two rows and the tank in the front two, by their saved spaces", test: carryBehindTank },
+    positioning: { says: "a ranged carry in the back two rows and the tank in the front two, by the spaces our positioning rules give them", test: carryBehindTank },
+    "melee-carry": { says: "a melee carry with the main tank on a space touching it, by the spaces our positioning rules give them", test: (b) => meleeCarryCover(b) !== null },
+    "fight-review": { says: "a ranged carry in the back two rows and the tank in the front two, by the spaces our positioning rules give them", test: carryBehindTank },
     "item-handout": { says: "the carry's saved items all damage items that suit it, the tank's all defensive", test: itemsMatchJobs },
     "item-combine": { says: "a carry holding items made from two pictured parts", test: (b) => carryBuilds(b, components).length >= 2 },
     "slam-or-wait": {
@@ -110,12 +110,12 @@ export const EXAMPLE_STATES: Record<ExampleUse, ExampleState[]> = {
     { state: "two of four spaces filled at the start", kind: "before", shownAs: "caption: Board: 2 of 4 spaces" },
   ],
   positioning: [
-    { state: "tank and carry on their saved spaces (the answer)", kind: "saved" },
+    { state: "tank and carry on the spaces our positioning rules give them (the answer)", kind: "saved" },
     { state: "tank and carry swapped at the start", kind: "mistake", shownAs: PICTURE_WHAT.swapped },
   ],
   "melee-carry": [{ state: "the final board, the melee carry and the tank beside it outlined", kind: "saved" }],
   "fight-review": [
-    { state: "the final board on its saved spaces", kind: "saved" },
+    { state: "the final board on the spaces our positioning rules give it", kind: "saved" },
     { state: "a lost fight: fallen units grayed", kind: "mistake", shownAs: PICTURE_WHAT.lostFight },
   ],
   "item-handout": [

@@ -1,6 +1,6 @@
 {
   "lessonId": "frontline-or-backline",
-  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Scene boards, unit roles, item effects and notes vs set data; :310 fix confirmed." },
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified", "notes": "Scene boards, unit roles, item effects and notes were checked on 18.6 (2026-11-16); the melee-carry cover question was then reworded to the default spot (owner, 2026-11-16). Needs a fresh check." },
   "track": "next-steps",
   "replays": [
     {
@@ -270,7 +270,7 @@
           "options": [
             {
               "id": "a",
-              "text": "A tank right beside it, or an item that keeps it alive"
+              "text": "A spot right behind a tank, or an item that keeps it alive"
             },
             {
               "id": "b",
@@ -283,10 +283,10 @@
           ],
           "correctOptionId": "a",
           "optionNotes": {
-            "b": "A melee carry has to walk up to enemies to hit them, so away from your tanks it takes the first hits alone.",
+            "b": "A melee carry must walk up to enemies to hit them, so from a back corner it starts late, with no tank in front to draw the hits.",
             "c": "In front of your tanks, the carry gets reached and hit first, which is what's already knocking it out."
           },
-          "explanation": "A melee carry fights up close, so the fix may be cover rather than damage. A tank beside it gets reached and hit first, or an item keeps the carry alive longer."
+          "explanation": "A melee carry fights up close, so the fix may be cover rather than damage. Starting right behind a tank, the tank gets reached and hit first; or an item keeps the carry alive longer."
         },
         {
           "question": "Which main tank holds out longest?",

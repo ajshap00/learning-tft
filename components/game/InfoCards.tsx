@@ -3,6 +3,7 @@ import { formOnlyTraits, formsAddOneTraitEach, type ItemRef, type ItemView, type
 import type { AbilitySegment, UnitAbility } from "@/lib/sets/lookup";
 import { countWord, listWords, unitCount } from "@/lib/format";
 import { roleName } from "@/lib/sets/roles";
+import { BUILD_KINDS, BUILD_NAME, BUILD_STAT_WORD } from "@/lib/sets/builds";
 import { stepTiers, tierAt, TIER_WORD } from "@/lib/sets/tiers";
 import { CardClamp } from "./HoverCard";
 import { ItemArt, ItemFrame, ItemIcon } from "./ItemIcon";
@@ -65,8 +66,14 @@ export function UnitInfo({ unit, items = [] }: { unit: UnitView; items?: ItemVie
   const ability = unit.ability;
   const facts: ReactNode[] = [];
   if (unit.cost > 0) facts.push(`${unit.cost}-cost`);
-  if (unit.role) facts.push(`${roleName(unit.role)}${unit.role.estimated ? " (our estimate)" : ""}`);
-  facts.push(unit.ranged ? (unit.longRange ? "Ranged · long range" : "Ranged") : "Melee");
+  // A unit whose build changes its role or range (lib/sets/builds): on a board, the build its items decide; elsewhere, both.
+  const builds = unit.builds && !unit.build ? BUILD_KINDS.map((k) => unit.builds![k]) : null;
+  const roles = builds ? [...new Set(builds.map((b) => (b.role ? roleName(b.role) : null)).filter((r): r is string => r !== null))] : [];
+  if (builds && roles.length > 1) facts.push(roles.join(" or "));
+  else if (unit.role) facts.push(`${roleName(unit.role)}${unit.role.estimated ? " (our estimate)" : ""}`);
+  if (builds && builds[0].ranged !== builds[1].ranged) facts.push("Ranged or melee, by build");
+  else facts.push(unit.ranged ? (unit.longRange ? "Ranged · long range" : "Ranged") : "Melee");
+  if (unit.build) facts.push(`Built for ${BUILD_STAT_WORD[unit.build]}`);
   return (
     <div>
       <CardHeader
@@ -107,7 +114,12 @@ export function UnitInfo({ unit, items = [] }: { unit: UnitView; items?: ItemVie
           </p>
         </div>
       )}
-      {unit.recommendedItems && unit.recommendedItems.length > 0 && <RecommendedItems items={unit.recommendedItems} />}
+      {unit.builds && !unit.build
+        ? BUILD_KINDS.map((k) => {
+            const list = unit.builds![k].recommendedItems;
+            return list && list.length > 0 ? <RecommendedItems key={k} items={list} title={`Recommended items, ${BUILD_NAME[k]}`} /> : null;
+          })
+        : unit.recommendedItems && unit.recommendedItems.length > 0 && <RecommendedItems items={unit.recommendedItems} title={unit.build ? `Recommended items, ${BUILD_NAME[unit.build]}` : undefined} />}
       {ability && (
         <section className={DIVIDED}>
           <p className="m-0 flex items-baseline justify-between gap-3">
@@ -139,11 +151,11 @@ export function UnitInfo({ unit, items = [] }: { unit: UnitView; items?: ItemVie
  * row, their names in a quiet line under it (a card opened by keyboard or tap
  * cannot show the icons' own tooltips).
  */
-function RecommendedItems({ items }: { items: ItemView[] }) {
+function RecommendedItems({ items, title = "Recommended items" }: { items: ItemView[]; title?: string }) {
   const shown = items.slice(0, 5);
   return (
     <section className="mt-3">
-      <h4 className="m-0 mb-1.5 text-xs font-normal text-ink-muted">Recommended items</h4>
+      <h4 className="m-0 mb-1.5 text-xs font-normal text-ink-muted">{title}</h4>
       <ul className="m-0 flex list-none gap-2 p-0">
         {shown.map((item) => (
           <li key={item.id} className="flex">
@@ -352,12 +364,12 @@ export function ItemInfo({ item }: { item: ItemView }) {
             {item.bestOn.map((unit) => (
               <li key={unit.id} className="flex">
                 <UnitPortrait unit={unit} sizes="24px" quality={75} edge className="size-6 rounded-md" />
-                <span className="sr-only">{unit.name}</span>
+                <span className="sr-only">{unit.build ? `${unit.name} (${BUILD_STAT_WORD[unit.build]})` : unit.name}</span>
               </li>
             ))}
           </ul>
           <p aria-hidden="true" className="m-0 mt-1 text-xs text-ink-muted">
-            <Dotted parts={item.bestOn.map((unit) => unit.name)} />
+            <Dotted parts={item.bestOn.map((unit) => (unit.build ? `${unit.name} (${BUILD_STAT_WORD[unit.build]})` : unit.name))} />
           </p>
         </section>
       )}

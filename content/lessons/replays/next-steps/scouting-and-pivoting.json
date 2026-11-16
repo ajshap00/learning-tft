@@ -1,6 +1,6 @@
 {
   "lessonId": "scouting-and-pivoting",
-  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Pool and contest lines, pivot rules and rendered recommended-board scenes checked against set 18 data and spending.md 3b." },
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified", "notes": "Pool and contest lines, pivot rules and scenes were checked on 18.6 (2026-11-16); the melee-carry change line was then reworded to the default spot (owner, 2026-11-16: never pull tanks beside carries). Needs a fresh check." },
   "track": "next-steps",
   "replays": [
     {
@@ -379,7 +379,7 @@
             },
             {
               "if": "If your carry were a melee unit",
-              "then": "Keep a tank right beside it instead, because a melee carry has to fight up close anyway."
+              "then": "It starts in the second row, right behind a tank, because a melee carry has to fight up close anyway."
             }
           ],
           "figure": {

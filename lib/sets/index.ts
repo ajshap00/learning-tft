@@ -92,6 +92,11 @@ export function hasSetData(setNumber: number): boolean {
  * that set's files were never downloaded (for example, games from an older
  * set), so callers can skip those games instead of failing.
  */
+/** Each unit's held items on the saved boards, one entry per unit per board (for build items, lib/sets/lookup). */
+function heldItemsOf(file: { boards?: { units?: { unit: string; items?: string[] }[] }[] }): { unit: string; items: string[] }[] {
+  return (file.boards ?? []).flatMap((b) => (b.units ?? []).map((u) => ({ unit: u.unit, items: u.items ?? [] })));
+}
+
 export function getSetLookup(setNumber: number): SetLookup | null {
   if (!Number.isInteger(setNumber) || setNumber < 1 || !hasSetData(setNumber)) return null;
   let lookup = lookups.get(setNumber);
@@ -110,6 +115,9 @@ export function getSetLookup(setNumber: number): SetLookup | null {
         : undefined,
       ...(existsSync(path.join(SETS_DIR, String(setNumber), "unit-items.json"))
         ? { unitItems: loadSetFile<UnitItemsFile>("unit-items.json", setNumber) }
+        : {}),
+      ...(existsSync(path.join(SETS_DIR, String(setNumber), "meta-boards.json"))
+        ? { heldItems: heldItemsOf(loadSetFile<{ boards?: { units?: { unit: string; items?: string[] }[] }[] }>("meta-boards.json", setNumber)) }
         : {}),
       ...(existsSync(path.join(SETS_DIR, String(setNumber), "item-effects.json"))
         ? { itemEffects: loadSetFile<ItemEffectsFile>("item-effects.json", setNumber) }

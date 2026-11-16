@@ -7,6 +7,7 @@ import { abilityScales } from "@/lib/game/item-fit";
 import { healthProblem } from "@/lib/game/player-damage";
 import type { Catalog, ItemView, UnitView } from "@/lib/sets/catalog";
 import { jobRules, type RoleRule } from "@/lib/sets/roles";
+import { BUILD_KINDS } from "@/lib/sets/builds";
 import { availableKinds } from "./bank";
 import { KIND_SUBJECT, sectionOf, type LevelOrRollScenario, type QuizAdvancedPart, type QuizAugment, type QuizAugmentMoment, type QuizBoardData, type QuizKit, type QuizRules, type QuizScenarioData, type QuizUnit } from "./types";
 
@@ -84,6 +85,15 @@ export function validateScenarios(raw: unknown, rules: Record<string, unknown>):
   });
 }
 
+/**
+ * Its usual item ids: its recommended items, and for a unit with build profiles (lib/sets/builds) every build's items
+ * too, so an item that suits any of its builds is never a quiz's wrong holder.
+ */
+function usualOf(unit: UnitView): Pick<QuizUnit, "usualItems"> {
+  const ids = [...(unit.recommendedItems ?? []), ...(unit.builds ? BUILD_KINDS.flatMap((k) => unit.builds![k].recommendedItems ?? []) : [])].map((i) => i.id);
+  return ids.length > 0 ? { usualItems: [...new Set(ids)] } : {};
+}
+
 /** A unit cut down to what the quizzes picture and test (no ability text or stats; its usual items as ids only). */
 export function quizUnit(unit: UnitView): QuizUnit {
   return {
@@ -96,7 +106,20 @@ export function quizUnit(unit: UnitView): QuizUnit {
     ranged: unit.ranged,
     ...(unit.role ? { role: unit.role } : {}),
     ...(unit.forms && unit.forms.length > 0 ? { forms: unit.forms } : {}),
-    ...(unit.recommendedItems && unit.recommendedItems.length > 0 ? { usualItems: unit.recommendedItems.map((i) => i.id) } : {}),
+    ...usualOf(unit),
+    ...(unit.builds
+      ? {
+          builds: {
+            default: unit.builds.default,
+            ...Object.fromEntries(
+              BUILD_KINDS.map((k) => {
+                const b = unit.builds![k];
+                return [k, { ranged: b.ranged, ...(b.role ? { role: b.role } : {}), ...(b.recommendedItems?.length ? { usualItems: b.recommendedItems.map((i) => i.id) } : {}) }];
+              }),
+            ),
+          } as NonNullable<QuizUnit["builds"]>,
+        }
+      : {}),
     ...(typeof unit.mana === "number" ? { mana: unit.mana } : {}),
     ...(abilityScales(unit).length > 0 ? { scales: abilityScales(unit) } : {}),
   };

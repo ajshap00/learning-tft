@@ -51,10 +51,11 @@ describe("build steps", () => {
 
   it("lists units in build order with the three steps worded for the board", () => {
     const { guide } = board(specs);
-    expect(guide.units.map((u) => u.step)).toEqual(["front", "front", "carry", "carry", "rest"]);
+    expect(guide.units.map((u) => u.step)).toEqual(["front", "front", "carry", "rest", "rest"]);
     expect(guide.steps.map((s) => s.title)).toEqual(["Build the frontline", "Position and protect your carries", "Position the remaining units to maximize the composition"]);
     expect(guide.steps[0].line).toBe("Rocky and Brawly form one front row, with Rocky in front of your carry's side, so they take the first hits. Fighters join the line because the board is short on tanks.");
-    expect(guide.steps[1].line).toBe("Archie holds the damage items, so it goes in a back corner, with Sturdo, a sturdy unit, beside it.");
+    // Default positions only (owner, 2026-11-16): no unit is set beside the carry as a guard; the front line protects it.
+    expect(guide.steps[1].line).toBe("Archie holds the damage items, so it goes in a back corner, behind your front line and as far from the enemy as it can get.");
     expect(guide.steps[2].line).toMatch(/^Everyone else goes where they help most: fighters close behind the front line, ranged units spread out in the back/);
   });
 
@@ -65,13 +66,13 @@ describe("build steps", () => {
     expect(guide.steps[2].line).toMatch(/one in the far corner so a single attack can't reach them all\.$/);
   });
 
-  it("never calls a cover sturdy unless it holds defensive items, and leaves a carry alone rather than give it a neighbor with no purpose", () => {
+  it("never sets a guard beside the carry, and leaves a carry alone rather than give it a neighbor with no purpose", () => {
     const { guide } = board([
       { id: "t", name: "Rocky", job: "tank", cost: 4, items: [DEFENSE] },
       { id: "a", name: "Archie", job: "marksman", ranged: true, cost: 4, items: [DAMAGE, DAMAGE, DAMAGE] },
       { id: "m", name: "Magda", job: "caster", ranged: true, cost: 2 },
     ]);
-    expect(guide.steps[1].line).toBe("Archie holds the damage items, so it goes in a back corner, as far from the enemy as it can get.");
+    expect(guide.steps[1].line).toBe("Archie holds the damage items, so it goes in a back corner, behind your front line and as far from the enemy as it can get.");
     expect(guide.steps[1].line).not.toMatch(/sturd/i);
     expect(Object.keys(guide).sort()).toEqual(["side", "steps", "units"]);
     for (const u of guide.units) expect(Object.keys(u).sort()).toEqual(["hexes", "piece", "role", "step"]);
@@ -122,9 +123,8 @@ describe("every shown board's lines", () => {
         expect(s.line.length, b.id).toBeGreaterThan(0);
         expect(s.line, b.id).not.toMatch(/undefined|null|NaN|[A-Z]{2,}_[A-Z]/);
       }
-      // "Sturdy" only for a cover that holds defensive items.
-      const cover = b.layout.placements.find((p) => p.reason === "PROTECT_CARRY");
-      if (cover && !cover.sturdy) expect(guide.steps[1].line, b.id).not.toMatch(/sturd/i);
+      // Default positions only: no guard beside the carry, nothing tied to an opponent.
+      expect(guide.steps.map((s) => s.line).join(" "), b.id).not.toMatch(/sturd|diver|assassins? (?:jump|target)|against /i);
     }
   });
 

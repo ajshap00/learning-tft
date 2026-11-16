@@ -537,8 +537,10 @@ export const BACK_ROWS = [2, 3];
 
 /**
  * Whether the unit `carryId` stands guarded: in a back row, with a melee unit
- * (a tank) in front of it or beside it on the same side of the board, that is
- * in a row no further back, and in the next column or the same half.
+ * (a tank) in front of it on the same side of the board, that is in a row
+ * nearer the front, and in the next column or the same half. A tank pulled
+ * back to stand beside the carry does not count (owner, 2026-11-16: the front
+ * line protects the carry; tanks are never pulled back beside it).
  */
 export function guarded(state: SandboxState | null, carryId: string): boolean {
   const carry = onBoardAt(state, carryId);
@@ -549,7 +551,7 @@ export function guarded(state: SandboxState | null, carryId: string): boolean {
     (p) =>
       p.uid !== carry.uid &&
       !p.unit.ranged &&
-      p.row <= carry.row &&
+      p.row < carry.row &&
       (Math.abs(p.col - carry.col) <= 1 || (half(p.col) !== 0 && half(p.col) === half(carry.col))),
   );
 }
@@ -591,15 +593,15 @@ function positioning(ctx: PracticeContext): PracticePlan | null {
       },
       {
         instruction: `Move ${ranged.name} to the back, guarded by ${melee.name}.`,
-        why: `${ranged.name} is ranged, so it attacks from a distance. It is safer in the back rows. Keep ${melee.name} in front of it or right beside it, on the same side. Then enemies reach ${melee.name} first.`,
-        hint: `Press ${ranged.name}, then press a space in the bottom two rows, behind ${melee.name} or right beside it.`,
+        why: `${ranged.name} is ranged, so it attacks from a distance. It is safer in the back rows. Keep ${melee.name} in front of it, on the same side. Then enemies reach ${melee.name} first.`,
+        hint: `Press ${ranged.name}, then press a space in the bottom two rows, behind ${melee.name}, on the same side.`,
         praise: `${ranged.name} is safe in the back, with ${melee.name} guarding it to take the first hits.`,
         done: (s) => guarded(s, ranged.id),
         notQuite: (s, _p, start) => {
           const carry = onBoardAt(s, ranged.id);
           if (!carry || !moved(s, start, ranged.id)) return null;
           if (!BACK_ROWS.includes(carry.row)) return "That's still one of the front rows. The back rows are the bottom two.";
-          return `${ranged.name} is in the back, but ${melee.name} isn't in front of it or beside it. So nothing guards it. Move it behind ${melee.name} or right beside it.`;
+          return `${ranged.name} is in the back, but ${melee.name} isn't in front of it. So nothing guards it. Move it behind ${melee.name}, on the same side.`;
         },
       },
     ],
@@ -1151,7 +1153,7 @@ function positionMoment(ctx: PracticeContext): Moment | null {
       {
         instruction: `In the next fight, their strongest units will attack your ${sideWord} side. Your carry and main tank are out of position. Set up for the fight, then press End the round.`,
         why: `Put ${tank.name}, your main tank, in the front rows. Put ${carry.name}, your carry, in the back rows on the ${farWord}, guarded. When you scout, their board is shown from their side, flipped, so those units look like they stand on the ${farWord}.`,
-        hint: `Press a unit, then a space. Put ${carry.name} in one of the bottom two rows on the ${farWord}. Put ${tank.name} in the top two rows, in front of it or right beside it.`,
+        hint: `Press a unit, then a space. Put ${carry.name} in one of the bottom two rows on the ${farWord}. Put ${tank.name} in the top two rows, in front of it on the same side.`,
         praise: "",
         done: () => false,
       },
@@ -1165,7 +1167,7 @@ function positionMoment(ctx: PracticeContext): Moment | null {
       const safe = guarded(now, carry.id);
       if (tankFront && carryBack && away && safe)
         return {
-          well: `${tank.name} stands in front. ${carry.name} is in the back on the ${farWord}, with a tank in front of it or beside it. Their strongest units have to get through your front line before they reach your carry.`,
+          well: `${tank.name} stands in front. ${carry.name} is in the back on the ${farWord}, with a tank in front of it. Their strongest units have to get through your front line before they reach your carry.`,
           notQuite: null,
         };
       const well =
@@ -1186,7 +1188,7 @@ function positionMoment(ctx: PracticeContext): Moment | null {
               ? `${carry.name} is still in the front rows. A ranged carry attacks from the bottom two rows, where it lasts longer.`
               : !away
                 ? `${carry.name} stands on the side their strongest units will attack, so they reach it first. Move it to the ${farWord}.`
-                : `Nothing guards ${carry.name}. Move ${tank.name} in front of it or right beside it, on the same side.`;
+                : `Nothing guards ${carry.name}. Move ${tank.name} in front of it, on the same side.`;
       return { well, notQuite };
     },
   };

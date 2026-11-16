@@ -6,8 +6,10 @@ The verdict asks one question: would a strong player accept this as a starting p
 
 ## Summary
 
+Re-evaluated later on 2026-11-16 after two owner corrections: (1) default formations only, with no unit set beside the carry as a guard (the "sturdy back-line unit beside the carry" option and its score bonus were removed), and (2) build profiles (`docs/rules/positioning.md`, "Build profiles"): Nidalee plays its attack damage build as a melee assassin and its ability power build as a ranged unit, chosen by its items on each board. Boards whose layout changed: `da-18-masteryi-ad`, `da-18-masteryi-ad-2`, `da-18-zyra` (Nidalee to the back row, ability power build), `da-18-azir` (carry one hex in), `da-18-aphelios-3` (the far-corner unit and the carry's neighbor swapped); `da-18-alune`, `da-18-aphelios-2`, `da-18-aphelios-4` and three advanced quiz scenarios kept their spots but the carry's neighbor now reads as a position effect (adjacency bonus), not cover. The five Nidalee boards are no longer questions: each build's spot is what its data says.
+
 - 42 boards: 0 failing `checkLayout`, 0 review flags.
-- **Accept: 27. Question: 15** (`da-18-azir`, `da-karma18`, `da-18-khazix`, `da-draven18-2`, `da-18-zyra`, `da-18-kayle-2`, `da-18-morgana`, `da-18-morgana-2`, `da-18-elise`, `da-18-aphelios-4`, and five boards with Nidalee: `da-18-sivir`, `da-18-sivir-2`, `da-18-masteryi-ad`, `da-18-masteryi-ad-2`, `da-18-aphelios-2`). Three (Azir, Karma, Kha'Zix) are thin or back-heavy because of the lineup, not the placement; the five Nidalee boards hinge on a possible data error (its range).
+- **Accept: 32. Question: 10** (`da-18-azir`, `da-karma18`, `da-18-khazix`, `da-draven18-2`, `da-18-zyra`, `da-18-kayle-2`, `da-18-morgana`, `da-18-morgana-2`, `da-18-elise`, `da-18-aphelios-4`). Three (Azir, Karma, Kha'Zix) are thin or back-heavy because of the lineup, not the placement.
 - "0 review flags" is weak evidence on its own: the flag thresholds were set while looking at these same boards. The verdicts are the real review.
 - Accepted trade on about a dozen boards: with three or four tanks the wall starts one hex in, so the carry-side edge hex in front of a corner carry is empty. The main tank stands one hex in to cover both the corner and the middle, and units target the nearest enemy, so enemies meet it first. A strong player might fill the edge instead; it depends on the opponent.
 - Gone from every board: tanks standing in the back row as the carry's cover (17 boards before), melee units waiting in the back row (Nidalee, Brambleback and Diana before), a range-2 fighter (Elder Dragon) standing in the back, and the carry's neighbor chosen only to have one.
@@ -41,7 +43,7 @@ Principles the snapshot supports, which the engine now follows:
 Where competitive examples differ from the engine (informed reasoning, not verified per board):
 
 - **Layered front lines.** Several snapshot boards keep only the item tank fully forward and the other tanks a row or two back on the carry side. The engine always builds one wall; see "Left out on purpose" in the rules.
-- **Melee "marksman" beside the carry.** The snapshot often keeps such a unit near the carry; the engine sends it to the second row because its data says melee.
+- **Melee "marksman" beside the carry.** The snapshot often kept such a unit near the carry; the engine first sent it to the second row because its saved range is melee. It now reads the unit's build profile: ranged with ability power items (back rows), melee with attack damage items (second row).
 - **Carry one hex in.** A caster whose spell aims at groups sometimes starts a hex or two in from the corner. The engine can choose that, but its score rarely does.
 
 Everything else in this review is our own reasoning from the mechanics in the rules page.
@@ -72,7 +74,7 @@ Carry Alune; main tank Sentinel; level 9. `checkLayout`: ok; review flags: none.
 - Third row, left to right: empty.
 - Back row, left to right: Alune, Ivern.
 
-Key decisions: Five tanks form a wide front; Ivern (holding a defensive item) stands beside Alune and gains its Lunar bonus. Earlier versions of this board sent Ivern to the far corner; either is defensible.
+Key decisions: Five tanks form a wide front. Ivern stands beside Alune only for the adjacency bonus (a position effect), not as a guard; with the sturdy-cover rule gone (owner, 2026-11-16) the spot is the same and the reason changed.
 
 Composition-specific or generic: composition-specific (the decisions above come from this lineup's ranges, items, abilities or traits).
 
@@ -83,15 +85,15 @@ Composition-specific or generic: composition-specific (the decisions above come 
 Carry Master Yi; main tank Vi; level 7. `checkLayout`: ok; review flags: none.
 
 - Front row, left to right: Yorick, Vi, Sett, Krug.
-- Second row, left to right: Master Yi, Nidalee.
+- Second row, left to right: Master Yi.
 - Third row, left to right: empty.
-- Back row, left to right: Kog'Maw.
+- Back row, left to right: Kog'Maw, Nidalee.
 
-Key decisions: Master Yi starts behind Vi on the left edge with Nidalee beside it; Kog'Maw (3-star, three items) takes the back corner alone, as far from the enemy as it gets.
+Key decisions: Master Yi starts behind Vi on the left edge. Nidalee holds Guinsoo's Rageblade and Rabadon's Deathcap, so it plays its ability power build: ranged (javelins), so it joins Kog'Maw (3-star, three items) in the back-left corner instead of the second row.
 
 Composition-specific or generic: composition-specific (the decisions above come from this lineup's ranges, items, abilities or traits).
 
-**Question.** Nidalee is melee by its data (range 1), so it fights from the second row. Its ability text describes thrown javelins and competitive examples keep it near the carry, so the range in our data may be wrong for this form: a data question to check, not a rule win.
+**Accept.** The build decides the spot: with ability power items Nidalee works from range. (Earlier question about Nidalee's range is settled by its build profile; see "Build profiles" above.)
 
 ### Invoker Ahri (`da-18-ahri`)
 
@@ -128,15 +130,15 @@ Composition-specific or generic: composition-specific (the decisions above come 
 Carry Master Yi; main tank Vi; level 7. `checkLayout`: ok; review flags: none.
 
 - Front row, left to right: Yorick, Vi, Krug, Sett.
-- Second row, left to right: Master Yi, Nidalee.
+- Second row, left to right: Master Yi.
 - Third row, left to right: Rengar.
-- Back row, left to right: empty.
+- Back row, left to right: Nidalee.
 
-Key decisions: Master Yi behind Vi with Nidalee beside it; Rengar leaps from the left edge of the third row.
+Key decisions: Master Yi behind Vi; Rengar leaps from the left edge of the third row. Nidalee (Guinsoo's Rageblade, Spear of Shojin, Rabadon's Deathcap: ability power build, ranged) takes the back-left corner.
 
 Composition-specific or generic: composition-specific (the decisions above come from this lineup's ranges, items, abilities or traits).
 
-**Question.** Nidalee is melee by its data (range 1), so it fights from the second row. Its ability text describes thrown javelins and competitive examples keep it near the carry, so the range in our data may be wrong for this form: a data question to check, not a rule win.
+**Accept.** As on Adaptor Master Yi, the ability power build puts Nidalee in the back.
 
 ### Riftbeast Draven (`da-draven18-2`)
 
@@ -233,9 +235,11 @@ Carry Sivir; main tank Amumu; level 8. `checkLayout`: ok; review flags: none.
 - Third row, left to right: empty.
 - Back row, left to right: Sivir, Kog'Maw.
 
+Key decisions: Five tanks; Sivir alone in the corner behind them; Kog'Maw in the far corner. Nidalee holds Sterak's Gage, Bloodthirster and Edge of Night, so it plays its attack damage build: a melee cougar assassin, fighting from the second row.
+
 Composition-specific or generic: composition-specific (the decisions above come from this lineup's ranges, items, abilities or traits).
 
-**Question.** Nidalee is melee by its data (range 1), so it fights from the second row. Its ability text describes thrown javelins and competitive examples keep it near the carry, so the range in our data may be wrong for this form: a data question to check, not a rule win.
+**Accept.** The attack damage build's line says melee, so the second row is right for this board.
 
 ### Sprykin Azir (`da-18-azir`)
 
@@ -244,11 +248,13 @@ Carry Azir; main tank Rammus; level 7. `checkLayout`: ok; review flags: none.
 - Front row, left to right: Rammus, Fiddlesticks.
 - Second row, left to right: empty.
 - Third row, left to right: empty.
-- Back row, left to right: Azir, Zyra, Veigar, Teemo, Soraka.
+- Back row, left to right: Teemo, Azir, Veigar, Zyra, Soraka.
+
+Key decisions: Two front-line units; Azir one hex in from the left corner with Teemo in the corner, Soraka in the far corner. Before the sturdy-cover rule was removed, Azir took the corner with a damage dealer beside it (the old "useful neighbor" bonus); without that bonus, the corner layout's back row packs Zyra between two units, so one hex in scores higher.
 
 Composition-specific or generic: composition-specific (the decisions above come from this lineup's ranges, items, abilities or traits).
 
-**Question.** Thin front: only Rammus and Fiddlesticks can hold it, so five units stand in the back. That comes from the lineup, not the placement, but a strong player would expect to lose fights that last and might field a third front-line unit.
+**Question.** Thin front (only Rammus and Fiddlesticks can hold it), from the lineup. Azir one hex in with Teemo in the corner is defensible (fewer clumped units) but many players would keep the carry in the corner.
 
 ### Vanguard Elise (`da-18-elise`)
 
@@ -287,24 +293,26 @@ Carry Aphelios; main tank Amumu; level 8. `checkLayout`: ok; review flags: none.
 - Third row, left to right: empty.
 - Back row, left to right: Aphelios, Kog'Maw, Varus.
 
-Key decisions: Kog'Maw (no items) stands beside Aphelios only because Aphelios' Lunar bonus needs a neighbor to help; Nidalee and Diana fight from the second row.
+Key decisions: Kog'Maw (no items) stands beside Aphelios only because Aphelios' Lunar bonus needs a neighbor to help (a position effect). Nidalee holds Spear of Shojin, Sterak's Gage and Infinity Edge (attack damage build: melee assassin) and fights from the second row on the carry side; Diana beside it.
 
 Composition-specific or generic: composition-specific (the decisions above come from this lineup's ranges, items, abilities or traits).
 
-**Question.** Nidalee is melee by its data (range 1), so it fights from the second row. Its ability text describes thrown javelins and competitive examples keep it near the carry, so the range in our data may be wrong for this form: a data question to check, not a rule win.
+**Accept.** The attack damage build makes Nidalee melee, so the second row fits.
 
 ### Juggernaut and Primal Zyra (`da-18-zyra`)
 
 Carry Zyra; main tank Amumu; level 9. `checkLayout`: ok; review flags: none.
 
 - Front row, left to right: Scuttlecrab, Amumu, Maokai, Vi, Rakan, Yorick.
-- Second row, left to right: Nidalee.
+- Second row, left to right: empty.
 - Third row, left to right: empty.
-- Back row, left to right: Zyra, Ivern.
+- Back row, left to right: Zyra, Nidalee, Ivern.
+
+Key decisions: Six tanks hold the front. Nidalee (Guinsoo's Rageblade, Archangel's Staff, Void Staff: ability power build, ranged) stands beside Zyra as a second damage dealer; Ivern (damage items) next to it.
 
 Composition-specific or generic: composition-specific (the decisions above come from this lineup's ranges, items, abilities or traits).
 
-**Question.** Same question as Riftbeast Draven: Ivern beside the carry because it holds damage items, where many players would put it in the far corner. Nidalee stands in the second row (see the data question under Adaptor Sivir).
+**Question.** Three damage dealers side by side in the back row: one blast can reach all three, and many players would put Ivern in the far corner. Nidalee in the back is right for its ability power build.
 
 ### Summoner Malphite (`da-18-malphite`)
 
@@ -345,11 +353,11 @@ Carry Sivir; main tank Malphite; level 8. `checkLayout`: ok; review flags: none.
 - Third row, left to right: empty.
 - Back row, left to right: Sivir, Cinderling, Kog'Maw.
 
-Key decisions: Four tanks; Sivir alone in the corner; Nidalee fights from the second row.
+Key decisions: Four tanks; Sivir alone in the corner. Nidalee holds Infinity Edge, Sterak's Gage and Spear of Shojin (attack damage build: melee assassin) and fights from the second row on the carry side.
 
-Composition-specific or generic: mostly the generic shape (wide front, ranged carry in the corner); nothing in this lineup asks for more.
+Composition-specific or generic: mostly the generic shape (wide front, ranged carry in the corner); Nidalee's spot comes from its build.
 
-**Question.** Nidalee is melee by its data (range 1), so it fights from the second row. Its ability text describes thrown javelins and competitive examples keep it near the carry, so the range in our data may be wrong for this form: a data question to check, not a rule win.
+**Accept.** The attack damage build makes Nidalee melee, so the second row fits.
 
 ### Juggernaut Ashe (`da-18-ashe`)
 
@@ -506,9 +514,9 @@ Carry Aphelios; main tank Sentinel; level 8. `checkLayout`: ok; review flags: no
 - Front row, left to right: Sentinel, Taric, Hecarim.
 - Second row, left to right: Diana, Brambleback.
 - Third row, left to right: empty.
-- Back row, left to right: Aphelios, Mama Beak, Zyra.
+- Back row, left to right: Aphelios, Zyra, Mama Beak.
 
-Key decisions: Mama Beak (one item) stands beside Aphelios so the Lunar bonus helps someone; Brambleback and Diana fight from the second row.
+Key decisions: Zyra stands beside Aphelios so the Lunar bonus helps someone (a position effect); Mama Beak takes the far corner. Before, Mama Beak stood there as a sturdy cover; that rule is gone (owner, 2026-11-16). Brambleback and Diana fight from the second row.
 
 Composition-specific or generic: composition-specific (the decisions above come from this lineup's ranges, items, abilities or traits).
 
@@ -623,6 +631,8 @@ Carry Aphelios; main tank Maokai; level 9. `checkLayout`: ok; review flags: none
 - Second row, left to right: Diana.
 - Third row, left to right: empty.
 - Back row, left to right: Aphelios, Kayle, Alune.
+
+Key decisions: Kayle stands beside Aphelios for the Lunar bonus (a position effect, no longer labeled as cover); Alune beside Kayle.
 
 Composition-specific or generic: composition-specific (the decisions above come from this lineup's ranges, items, abilities or traits).
 

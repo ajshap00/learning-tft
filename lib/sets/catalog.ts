@@ -2,6 +2,7 @@ import type { ItemCategory, ItemStat, SetItem, SetLookup, SetTrait, SetUnit, Uni
 import { sortItems, sortParts, type SpecialParts } from "./item-order";
 import { textGivesManaOnAttack } from "@/lib/game/item-fit";
 import { parseRole, type UnitRole } from "./roles";
+import { buildFromItems, type BuildKind } from "./builds";
 import type { ActiveTier } from "./tiers";
 
 /**
@@ -43,7 +44,44 @@ export type UnitView = {
   forms?: { id: string; name: string; traits: TraitRef[] }[];
   /** Items worth building on it, best first (at most five), when the set's unit-items file has them. */
   recommendedItems?: ItemView[];
+  /**
+   * Build profiles (lib/sets/builds), for a unit whose ability works differently with attack damage or ability power
+   * items: each build's ability line, range, role and items. `unitInBuild` picks one from a board's items.
+   */
+  builds?: { default: BuildKind } & Record<BuildKind, UnitBuildView>;
+  /** The build this view shows (set by `unitInBuild`): its range, role and items replace the unit's own. */
+  build?: BuildKind;
 };
+
+/** One build of a unit, as its card shows it. */
+export type UnitBuildView = { text: string; ranged: boolean; range: number | null; role?: UnitRole; recommendedItems?: ItemView[] };
+
+const buildViews = new WeakMap<UnitView, Map<BuildKind, UnitView>>();
+
+/**
+ * A unit as it plays with these items: for a unit with build profiles, the build the items decide (lib/sets/builds
+ * `buildFromItems`), with that build's range, role and items in place of the unit's own; any other unit unchanged.
+ * Shared per unit and build (callers copy before changing one).
+ */
+export function unitInBuild(view: UnitView, items: readonly { statWords?: string[] }[]): UnitView {
+  if (!view.builds || view.build) return view;
+  const kind = buildFromItems(view.builds, items.map((i) => i.statWords));
+  let byKind = buildViews.get(view);
+  if (!byKind) buildViews.set(view, (byKind = new Map()));
+  const made = byKind.get(kind);
+  if (made) return made;
+  const b = view.builds[kind];
+  const out: UnitView = {
+    ...view,
+    build: kind,
+    ranged: b.ranged,
+    ...(view.stats ? { stats: { ...view.stats, range: b.range ?? view.stats.range } } : {}),
+    ...(b.role ? { role: b.role } : {}),
+    ...(b.recommendedItems && b.recommendedItems.length > 0 ? { recommendedItems: b.recommendedItems } : {}),
+  };
+  byKind.set(kind, out);
+  return out;
+}
 
 /** Traits that only the unit's other forms carry, each once, by name. */
 export function formOnlyTraits(unit: Pick<UnitView, "traits" | "forms">): TraitRef[] {
@@ -68,7 +106,10 @@ export function memberName(unit: Pick<UnitView, "name" | "traits" | "forms">, tr
 }
 
 /** Enough of a unit to picture and name it (an item's best holders). */
-export type UnitRef = Pick<UnitView, "id" | "name" | "cost" | "portraitUrl" | "splashUrl">;
+export type UnitRef = Pick<UnitView, "id" | "name" | "cost" | "portraitUrl" | "splashUrl"> & {
+  /** For an item's holder with build profiles: the one build the item belongs to (lib/sets/builds). */
+  build?: BuildKind;
+};
 
 /** Enough of an item to picture and name it (`unframedIcon`: the picture lacks its kind's frame, so one is drawn on). */
 export type ItemRef = { id: string; name: string; imageUrl: string | null; unframedIcon?: boolean };
@@ -320,7 +361,33 @@ function buildUnitView(unit: SetUnit, lookup: SetLookup): UnitView {
     ...(usual !== null && unit.range !== null && unit.range > usual ? { longRange: true } : {}),
     ...roleOf(unit),
     ...(recommended.length > 0 ? { recommendedItems: recommended } : {}),
+    ...buildsOf(unit, lookup),
   };
+}
+
+/** A unit's build profiles for its card: each build's line, range (its own when the build states none), role and items. */
+function buildsOf(unit: SetUnit, lookup: SetLookup): Pick<UnitView, "builds"> {
+  const builds = unit.builds;
+  if (!builds) return {};
+  const own = roleOf(unit).role;
+  const view = (kind: BuildKind): UnitBuildView => {
+    const b = builds[kind];
+    const range = b.range ?? unit.range;
+    const role = b.role ? parseRole(b.role) : "unknown";
+    const items = lookup
+      .buildItems(unit.id, kind)
+      .map((id) => lookup.item(id))
+      .filter((item): item is SetItem => Boolean(item))
+      .map((item) => toItemView(item, lookup));
+    return {
+      text: b.text,
+      ranged: (range ?? 1) >= RANGED_FROM,
+      range,
+      ...(role !== "unknown" ? { role } : own ? { role: own } : {}),
+      ...(items.length > 0 ? { recommendedItems: items } : {}),
+    };
+  };
+  return { builds: { default: builds.default, AD: view("AD"), AP: view("AP") } };
 }
 
 /** The unit's role for its card. Where a role came from (`roleSource`, `roleSite`) stays in the set data, never sent to the page (owner, 2026-11-12: no source credits). */
@@ -381,7 +448,10 @@ function buildItemView(item: SetItem, lookup: SetLookup): ItemView {
     .itemUsers(item.id)
     .map((id) => lookup.unit(id))
     .filter((u): u is SetUnit => Boolean(u))
-    .map((u) => unitRef(u, lookup));
+    .map((u) => {
+      const build = lookup.itemBuild(u.id, item.id);
+      return build ? { ...unitRef(u, lookup), build } : unitRef(u, lookup);
+    });
   const makes =
     item.category === "special-part"
       ? [

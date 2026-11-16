@@ -2,6 +2,7 @@ import type { AugmentKind, Fit, Objective, Rule, Tier } from "@/lib/lessons/augm
 import type { TrackId } from "@/lib/lessons/types";
 import type { ItemView, UnitView } from "@/lib/sets/catalog";
 import type { RoleJob } from "@/lib/sets/roles";
+import type { BuildKind } from "@/lib/sets/builds";
 
 /**
  * Gradebook subjects, in the order the gradebook lists them: the
@@ -222,6 +223,8 @@ export type QuizUnit = Pick<UnitView, "id" | "name" | "cost" | "portraitUrl" | "
   mana?: number;
   /** The stats its ability scales with ("AD", "AP"), for the same reasons. */
   scales?: string[];
+  /** Build profiles (lib/sets/builds): on a board, the held items pick one, whose range, role and usual items apply. */
+  builds?: { default: BuildKind } & Record<BuildKind, { ranged: boolean; role?: UnitView["role"]; usualItems?: string[] }>;
 };
 
 /** A trait as the quizzes need it. */

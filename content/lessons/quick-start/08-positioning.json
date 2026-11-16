@@ -1,6 +1,6 @@
 {
   "id": "positioning",
-  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "set", "notes": "Board rows, scouting flip (owner decision 2) and back-row jumper wording (decision 9) checked." },
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified", "notes": "Reworded to default positions only (owner, 2026-11-16): carry in the back, protected by the front line; no opponent-specific moves. Needs a fresh check." },
   "track": "quick-start",
   "order": 8,
   "title": "Position for success",
@@ -32,9 +32,9 @@
     {
       "heading": "Guard your carry",
       "lines": [
-        "Keep your carry away from the side the enemy attacks.",
-        "If your carry is melee, keep a tank right beside it, so enemies reach and hit the tank first.",
-        "Some enemy units jump straight to your back row. Keep your carry there next to a sturdy unit, and watch what the jumpers target. If they go for the unit furthest back, put a sturdy unit there instead."
+        "Put a ranged carry in a back corner, on the side your tanks stand in front of. Your front line is what protects it: enemies have to get through your tanks first.",
+        "If your carry is melee, put it in the second row, right behind a tank, so enemies reach and hit the tank first.",
+        "Keep your tanks in front. Pulling a tank back to stand by your carry leaves a gap in the front line that enemies walk through."
       ],
       "figure": {"kind": "board", "step": "final", "highlight": "melee-carry"}
     },
@@ -88,7 +88,7 @@
   "mistake": "Leaving your carry in the front row makes it the first unit the enemy hits, because units mostly attack the nearest enemy. Move it to the back row instead, behind your tanks.",
   "recap": [
     "Units mostly hit the nearest enemy, so whoever stands in front takes the first hits: make that your toughest units.",
-    "Ranged units work from the back, while a melee carry needs a tank right beside it so enemies hit the tank first."
+    "A ranged carry works from a back corner; a melee carry starts right behind a tank, so the tank takes the hits."
   ],
   "checks": [
     {
@@ -104,26 +104,26 @@
         },
         {
           "id": "c",
-          "text": "Front row, beside a tank"
+          "text": "Front row, next to a tank"
         }
       ],
       "correctOptionId": "b",
       "optionNotes": {
         "a": "Units mostly attack the nearest enemy, so a fragile carry in front takes the first hits and can fall before it does much damage.",
-        "c": "A tank beside your carry is how you guard a melee carry, but a ranged one up front is still among the enemy's first targets."
+        "c": "Even next to a tank, a carry in the front row is among the enemy's first targets, and a ranged carry can hit from the back anyway."
       },
-      "explanation": "Units mostly attack the nearest enemy, so in the back row, behind your tanks, a fragile ranged unit gets hit later, while it can still attack from range. A tank right beside the carry is what a melee carry needs, because it has to stand close."
+      "explanation": "Units mostly attack the nearest enemy, so in the back row, behind your tanks, a fragile ranged unit gets hit later, while it can still attack from range. Your front line protects it from there."
     },
     {
       "question": "Your carry is a melee unit. What helps it keep hitting?",
       "options": [
         {
           "id": "a",
-          "text": "A tank right beside it, so enemies hit the tank first"
+          "text": "The second row, right behind a tank, so enemies hit the tank first"
         },
         {
           "id": "b",
-          "text": "Standing alone in a far corner, away from your tanks"
+          "text": "A far back corner, away from your tanks"
         },
         {
           "id": "c",
@@ -132,10 +132,10 @@
       ],
       "correctOptionId": "a",
       "optionNotes": {
-        "b": "Alone, your melee carry has no tank beside it to draw hits, so every enemy that reaches it hits the carry itself.",
+        "b": "A melee unit must walk up close to hit, so from a far corner it starts late, with no tank in front to draw the hits.",
         "c": "A melee unit has to walk up close to hit, so from behind your marksmen it starts hitting late."
       },
-      "explanation": "Melee units fight up close, so a tank beside your melee carry takes the first hits while the carry deals damage. Alone in a corner, the carry takes those hits itself. In the back row, a melee carry has to walk past everyone to reach a target, so it starts hitting late."
+      "explanation": "Melee units fight up close, so a melee carry starts in the second row, right behind a tank: the tank takes the first hits while the carry deals damage. Further back, the carry has to walk past everyone to reach a target, so it starts hitting late."
     },
     {
       "question": "The enemy's strongest units attack your left side. Where should your carry go?",

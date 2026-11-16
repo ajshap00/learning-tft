@@ -65,10 +65,10 @@ const listNames = (names: string[]) => (names.length <= 1 ? names.join("") : `${
 
 /**
  * The three build steps' titles and their one-line reasons, worded for this board from the units the
- * layout actually picked for each step (lib/boards/positioning). `sturdyCover`: the carry's cover is sturdy
- * (lib/boards/positioning `Placement.sturdy`).
+ * layout actually picked for each step (lib/boards/positioning). Default positions only: nothing here
+ * adapts to an opponent (owner, 2026-11-16).
  */
-export function stepLines(units: readonly LineUnit[], facts: (index: number) => UnitFacts, sturdyCover = false): GuidedStep[] {
+export function stepLines(units: readonly LineUnit[], facts: (index: number) => UnitFacts): GuidedStep[] {
   const name = (u: LineUnit) => facts(u.piece).name;
   const front = units.filter((u) => u.step === "front");
   const carry = units.find((u) => u.role === "carry");
@@ -104,12 +104,10 @@ export function stepLines(units: readonly LineUnit[], facts: (index: number) => 
     const h = carry.hexes[0];
     const spot = h.col === 0 || h.col === BOARD_COLS - 1 ? (h.row === BOARD_ROWS - 1 ? "a back corner" : "the edge of your back rows") : "the back row, a step in from the edge";
     const with_ = !beside
-      ? ", as far from the enemy as it can get"
+      ? ", behind your front line and as far from the enemy as it can get"
       : beside.reason === "SECOND_CARRY"
         ? `, with ${name(beside)} beside it as a second damage dealer behind the same front line`
-        : beside.reason === "SUPPORT_NEAR_CARRY"
-          ? `, with ${name(beside)} beside it so its help reaches the carry`
-          : `, with ${sturdyCover ? `${name(beside)}, a sturdy unit,` : name(beside)} beside it`;
+        : `, with ${name(beside)} beside it so its help reaches the carry`;
     carryLine = `${carryName} holds the damage items, so it goes in ${spot}${with_}.`;
   }
   if (seconds.length > 0) carryLine += ` ${listNames(seconds.map(name))} also ${seconds.length === 1 ? "deals" : "deal"} damage, so ${seconds.length === 1 ? "it stands" : "they stand"} where ${seconds.length === 1 ? "it" : "they"} can hit early.`;
@@ -162,6 +160,6 @@ export function guidedLayout(board: { pieces: readonly Pick<BoardPiece, "unit" |
   return {
     side: layout.side,
     units: placed.map(({ piece, hexes, step, role }) => ({ piece, hexes, step, role })),
-    steps: stepLines(placed, facts, layout.placements.some((p) => p.reason === "PROTECT_CARRY" && p.sturdy)),
+    steps: stepLines(placed, facts),
   };
 }

@@ -1,6 +1,6 @@
 {
   "id": "contested-boards",
-  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Pool sizes, copies held vs pictured, contest answers by rival count checked against rules.json, resolved pictures and spending.md 3b." },
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified", "notes": "Pool sizes, copies held vs pictured, contest answers by rival count were checked on 18.6 (2026-11-16); the matchup section and its question were then reworded to drop opponent-specific placements (owner, 2026-11-16). Needs a fresh check." },
   "track": "decisions",
   "order": 8,
   "title": "When rivals want your units",
@@ -62,8 +62,8 @@
       "heading": "Position for the matchup",
       "lines": [
         "Scouting also shows the matchup. That's how your board lines up against the boards you'll meet, and how they attack. So you can place your units against them.",
-        "If a likely opponent's damage comes from one side, keep your carry away from that side and put your main tank in its path.",
-        "If units jump to your back line, keep the carry in the back row, next to a sturdy unit, rather than alone in a corner. Watch what their jumpers target, though: if they go for the unit furthest back, put a sturdy unit there instead."
+        "If a likely opponent's damage comes from one side, keep your carry away from it, so that damage must get through the rest of your team first.",
+        "Start from your usual layout, with the carry in the back behind your front line, and change only what scouting shows. Then watch which of your units get hit first, and adjust."
       ],
       "figure": {
         "kind": "board",
@@ -161,11 +161,11 @@
       "options": [
         {
           "id": "a",
-          "text": "Away from that side, with the main tank in its path"
+          "text": "The back corner on the other side, behind your front line"
         },
         {
           "id": "b",
-          "text": "Away from that side, alone in the far corner"
+          "text": "The back corner on that side, behind your tanks"
         },
         {
           "id": "c",
@@ -173,9 +173,9 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "With your main tank in the path of that damage and your carry away from it, the tank takes the hits while your carry keeps fighting. Alone in a corner, the carry has nothing to slow attackers down. Last round's spot was set for a different opponent.",
+      "explanation": "Away from the side their damage comes from, your carry makes that damage get through your front line and the rest of your team first. On that side, it stands right where the damage lands. Last round's spot was set for a different opponent.",
       "optionNotes": {
-        "b": "Distance alone helps less than you'd think: alone in a corner, the carry has nothing to slow attackers once they reach it.",
+        "b": "Your tanks there help, but their damage still comes in on that side, so your carry stands right where it lands.",
         "c": "Last round's spot was set for a different opponent, and this one's damage comes from one side, so the middle may sit in its reach."
       }
     }

@@ -2,9 +2,16 @@
 
 Every board picture, guided build, lesson figure, practice board and quiz picture places its units with `lib/boards/positioning.ts`. That code follows this page. If a board needs a placement this page doesn't cover, add the idea here first, then the code, then a test on a made-up board.
 
-The engine reads only our own set data: each unit's job, its attack range in hexes, its health, armor and magic resist, its star level, the items it holds (what their stats are for, and their text), its ability text, the text of its traits, and whether it takes two team spaces. No board, unit or position is written into the code, so a board nobody has shown before is placed the same way. No layout, coordinate or ordering from another site is stored or used (owner, 2026-11-16).
+The engine reads only our own set data: each unit's job, its attack range in hexes, its health, armor and magic resist, its star level, the items it holds (what their stats are for, and their text), its ability text, the text of its traits, whether it takes two team spaces, and, for a unit whose ability works differently by build, the build its items choose (see "Build profiles" below). No board, unit or position is written into the code, so a board nobody has shown before is placed the same way. No layout, coordinate or ordering from another site is stored or used (owner, 2026-11-16).
 
-The site shows a starting position. The lessons (quick-start "Positioning", next-steps "Unit roles" and "Frontline or backline", decisions "Contested boards" and "Late game") teach the player to adjust it for each opponent.
+The site shows a **default** starting position, the same whoever the opponent is (owner, 2026-11-16):
+
+- carries stand in the back-line spots that suit them (a ranged carry in a back corner, a melee carry in the second row right behind a tank);
+- the front line protects the carries simply by standing in front of them;
+- tanks and other front-line units are placed to make the front line as strong as it can be;
+- a tank is never pulled back to stand beside a carry, and no unit is set beside the carry as a guard.
+
+No opponent-specific move ("move a guard beside your carry against divers", "put a sturdy unit where jumpers land") appears in a formation, in the three build steps, in any generated reason or step line, or in the lessons' board guidance. Scouting and adapting are taught separately: the lessons keep the general idea (scout the next board, keep the carry away from the side its strength attacks, watch which unit gets hit first, then adjust), and the guided board says "This is a starting position. Watch which unit gets hit first, then adjust."
 
 ## The board and the mechanics behind every choice
 
@@ -26,7 +33,7 @@ What the engine relies on:
 Each unit gets a part to play, read from its data:
 
 - **Front line**: a tank, or a melee unit holding more defensive than damage items.
-- **Fighter**: a melee unit, a unit whose range is 2 hexes or less, or a ranged unit whose job (from the role chart) belongs in the front rows. A unit whose data says melee is a fighter even if its job is marksman: range decides, because a melee unit in the back rows does nothing until enemies arrive.
+- **Fighter**: a melee unit, a unit whose range is 2 hexes or less, or a ranged unit whose job (from the role chart) belongs in the front rows. A unit whose data says melee is a fighter even if its job is marksman: range decides, because a melee unit in the back rows does nothing until enemies arrive. For a unit with build profiles, the chosen build's range and job are the ones read.
 - **Leaper / rusher**: an assassin (or a melee fighter or specialist) whose ability leaps to the farthest, lowest-health or back-line enemy, or rushes into a group. Every assassin in the set must read as one of the two (a test checks this).
 - **Back line**: every other ranged unit.
 
@@ -37,6 +44,14 @@ Then the damage dealers:
 - **Supports**: an ability sentence that shields or heals allies (help that only comes "on death" does not count). Help tied to allies near the caster ("nearby", "adjacent", "within 2 hexes") has a reach in hexes: the number the text gives, 1 for adjacent, otherwise 2. Help without such words reaches anywhere.
 - **Position items**: items whose text works on enemies within some hexes, adjacent enemies, or while being hit pay off on a melee unit in the front row.
 
+## Build profiles
+
+Some units' abilities work differently by build. The set data marks this per unit (`builds` in `data/sets/<set>/set-details.json`, read by `scripts/lib/unit-builds.mjs` from the ability's per-build lines, each tagged with an attack damage or ability power icon in the fact site's tooltip; the bright line is the default). Each build has its ability line, and the range and role that line states (a line saying "Transform into a Melee ... Assassin" makes that build melee, range 1, an assassin); a build line that says nothing about range keeps the unit's own.
+
+On a board, the unit's items choose the build (`lib/sets/builds` `buildFromItems`): the build whose stat (attack damage or ability power) more of its items give; an item giving both counts for both; a tie or no such items keeps the default. The engine then reads that build's range, job and ability line, and the unit's card, its recommended items, the items' "Best on" lines and the item quizzes use that build's items (`lookup.buildItems`: the items it holds in that build on the saved boards, most held first, then its recommended items that suit the build). No unit is named in code. An item whose text adds attack range ("Gain +1 Attack Range") adds to the range read, whatever the build.
+
+Set 18 (patch 18.6): the five Adaptor units have profiles (Akali, Gromp, Kog'Maw, Master Yi, Nidalee). Only Nidalee's position changes with its build: built for attack damage it is a melee assassin (the line says so, range 1) and stands with the fighters; built for ability power it is ranged and stands in the back rows. What the data does not settle: its saved range is 1 in every source, and its ability-power range comes from an extra range of 4 in the fact site's numbers that names no form; the engine stores 4 (the lower reading; 4 and 5 place it the same, since the back row needs 4 to reach the enemy front). The live client was not checked.
+
 ## Step 2: build candidate formations
 
 Every candidate places the units in the same order with the same rules; only these choices change (the list order is the tie-break order):
@@ -44,7 +59,7 @@ Every candidate places the units in the same order with the same rules; only the
 1. **Fighters in the wall or behind it.** The front line (sturdiest first: tanks before soakers, then defensive items, then sturdiness) forms one wall in the front row. Melee fighters that are not secondary carries either join that wall or stand just behind it.
 2. **Where the wall starts.** Leaning: the main tank one hex in from the carry side's edge (in front of the carry and also covering the middle), then toward the middle, then the edge, then the far half. Centered: the main tank in the middle, spreading toward the carry side first.
 3. **Where the carry stands.** A ranged carry: the back corner, one or two hexes in, or the third row at the edge. A melee carry: the second row at the edge or one or two hexes in. A leaping carry: the edge of the second or third row. A rushing carry: the second row near the middle.
-4. **Who stands beside a ranged carry.** A secondary carry, a back-line unit holding defensive items, a support whose help reaches nearby allies, or nobody (in that order). Only for a carry whose own trait or item rewards adjacent allies may any other back-line unit stand there. A tank is never pulled back to stand there.
+4. **Who stands beside a ranged carry.** A secondary carry (both behind the same front line), a support whose help reaches nearby allies, or nobody (in that order). Only for a carry whose own trait or item rewards adjacent allies may any other back-line unit stand there, for that bonus. Nobody stands there as a guard, and a tank is never pulled back to stand there: the front line is what protects the carry.
 5. **The far corner.** Whether one back-line unit (a support whose help reaches anywhere, else the one holding the fewest damage items) takes the back corner on the far side.
 
 The rest is placed the same way in every candidate: secondary carries (melee ones touching the front line on the carry side; ranged ones in the back near the carry without clumping), near supports within reach of the carry, fighters touching the front line near the middle, leapers on the carry side's edge, rushers touching the front line near the middle, units that reward adjacent allies where the most allies really gain from it (in their own rows), units that want no neighbors on the emptiest hex, then the rest of the back line spread out so no hex has a clump around it.
@@ -63,9 +78,8 @@ A candidate that breaks a hard rule (`checkLayout`, below) is dropped. The other
 | Main tank in front of the carry's side | +3 | Units heading for the carry meet it first. |
 | Holes inside the front row | −2 each | Enemies walk through gaps. |
 | Ranged carry's row | +3 per row | Further back is further from the enemy. |
-| Hexes touching the ranged carry | −1 each | More open sides, more ways in for divers and splash. This is why the corner usually wins and one hex in wins only when something else pays for it. |
+| Hexes touching the ranged carry | −1 each | More open sides, more hexes enemies and splash can reach it from. This is why the corner usually wins and one hex in wins only when something else pays for it. |
 | Melee carry touching the main tank / any front-row unit | +4 / +2 | Enemies reach the tank first while the carry hits. |
-| Ranged carry with a useful neighbor (damage dealer or defensive items) | +2 | Something to slow a unit that reaches it, without giving up any front-line unit. |
 | Melee unit behind the second row | −4 per row | It walks while the fight is decided. |
 | A ranged damage dealer whose range falls short of the enemy front | −2 per hex | It walks before it hits. |
 | Near support within / out of reach of its target | +3 / −2 | Help that does not reach is wasted. |
@@ -76,7 +90,7 @@ A candidate that breaks a hard rule (`checkLayout`, below) is dropped. The other
 | Leaper on the carry side's edge; rusher touching the front line | +2 | The leap starts from the flank; the rush starts where the crowd forms. |
 | Melee unit holding near-enemy items in the front row | +1 | Those items need enemies close. |
 
-**What the score cannot measure** (and does not pretend to): the opponent's board, where cones and lines will land, exact ability numbers, how long each unit lives, and timing. The lessons teach adjusting for those. Sturdiness is a rough measure (health grown by star level, raised by armor and magic resist, plus 600 per defensive item) used only to order units.
+**What the score cannot measure** (and does not pretend to): the opponent's board, where cones and lines will land, exact ability numbers, how long each unit lives, and timing. The layout is a default; the lessons teach scouting and adjusting separately. Sturdiness is a rough measure (health grown by star level, raised by armor and magic resist, plus 600 per defensive item) used only to order units.
 
 ## Hard rules (`checkLayout`)
 
@@ -112,7 +126,7 @@ Flags question a layout; they never reject one, because some are right for a boa
 ## The guided build's three steps
 
 1. **Build the frontline**: the units the engine put in the front wall.
-2. **Position and protect your carries**: the carry, any secondary carries, and the unit placed beside the carry.
+2. **Position and protect your carries**: the carry, any secondary carries, and a secondary carry or support placed beside the carry (never a guard).
 3. **Position the remaining units to maximize the composition**: everyone else.
 
 The highlighted units in each step are exactly the engine's picks (reason codes in `STEP_OF`), and each step's line is worded from those picks (`lib/boards/positioning-text.ts`).
@@ -120,7 +134,8 @@ The highlighted units in each step are exactly the engine's picks (reason codes 
 ## Left out on purpose
 
 - **A layered front (only the item tank fully forward, the other tanks a row behind on the carry side).** Strong players use it, often against flankers, and it can be right. It is not a default here: it trades the front's width for depth, and judging that needs the opponent's board.
-- **Pulling a tank back beside the carry.** It weakens the front for marginal protection. A secondary carry, a sturdy back-line unit or nobody stands beside the carry instead.
+- **Pulling a tank back beside the carry, or setting any unit beside it as a guard.** It weakens the front for marginal protection, and it is an answer to particular opponents (divers, jumpers), not a default. A secondary carry, a support whose help reaches it, or nobody stands beside the carry.
+- **Any opponent-specific adjustment.** Moving a guard beside the carry against divers, putting a sturdy unit where jumpers land, swapping sides for one opponent: all of these depend on a board the starting position cannot know. The lessons teach scouting and adapting on their own.
 - **Placing by ability shape (cones, lines).** Where a cone or line lands depends on the enemy's layout, which a starting position cannot know.
 - **Range 3 means the third row.** A range-3 unit in the back row walks one step before it hits. That costs little, and the back row keeps it safer, so the score charges only a small penalty.
 

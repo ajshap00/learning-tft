@@ -1,3 +1,4 @@
+import { buildFromItems, itemSuitsBuild, type BuildKind, type UnitBuilds } from "./builds";
 import { ITEM_COMPONENT_ID_PATTERN } from "@/config/rating";
 import gameRules from "@/data/rules.json";
 import { DATA_DRAGON_BASE_URL } from "@/config/riot";
@@ -78,6 +79,8 @@ export type SetUnit = {
   roleSource?: RoleSource;
   /** The site's name when `roleSource` is "site". */
   roleSite?: string;
+  /** Build profiles (lib/sets/builds): an ability that works differently with attack damage or ability power items. */
+  builds?: UnitBuilds;
 };
 /**
  * An item's kind, saved by the fetch script (scripts/lib/item-facts.mjs):
@@ -166,6 +169,8 @@ export type SetDetails = {
       role?: string | null;
       roleSource?: RoleSource;
       roleSite?: string;
+      /** Build profiles (scripts/lib/unit-builds.mjs), with where they came from. */
+      builds?: UnitBuilds & { source?: FactSource; site?: string };
     }
   >;
   traits: Record<string, { breakpoints: number[]; tiers?: ActiveTier[]; summary?: string; steps?: { units: number; text: string }[] }>;
@@ -328,6 +333,13 @@ export type SetLookup = {
   setItems(category: ItemCategory): SetItem[];
   /** A unit's recommended items (item ids that resolve, in order, at most five), or empty. */
   recommendedItems(unitId: string): string[];
+  /**
+   * For a unit with build profiles: the items for one build (at most five), the items it holds in that build on the
+   * saved boards (most held first), then its recommended items that suit the build. Empty for other units.
+   */
+  buildItems(unitId: string, kind: BuildKind): string[];
+  /** For a unit with build profiles: the one build an item belongs to (its items list for one build only), or null. */
+  itemBuild(unitId: string, itemId: string): BuildKind | null;
   /** The units an item is best on (this set's unit ids, in order, at most five), or empty. Parts have none. */
   itemUsers(itemId: string): string[];
   /** The set's special parts by job (the frying pan and the spatula), for item list order. */
@@ -354,6 +366,8 @@ export type SetFiles = {
   unitItems?: UnitItemsFile;
   /** item-effects.json (hand-entered effects the game files lack). Optional. */
   itemEffects?: ItemEffectsFile;
+  /** Each unit's held items on the saved boards (meta-boards.json), for build items. Optional. */
+  heldItems?: { unit: string; items: string[] }[];
 };
 
 /** Short words English titles keep in lower case unless they start the name (or follow a colon). */
@@ -419,6 +433,7 @@ export function createSetLookup(files: SetFiles): SetLookup {
       role: saved?.role ?? null,
       ...(saved?.roleSource ? { roleSource: saved.roleSource } : {}),
       ...(saved?.roleSite ? { roleSite: saved.roleSite } : {}),
+      ...(saved?.builds ? { builds: { default: saved.builds.default, AD: saved.builds.AD, AP: saved.builds.AP } } : {}),
     };
   });
   const items = byId(files.items, (entry): SetItem => {
@@ -483,12 +498,24 @@ export function createSetLookup(files: SetFiles): SetLookup {
    * its own takes its base item's.
    */
   const setUnit = (id: string) => Boolean(units.get(id)?.traits.length);
+  /** An item's rank in a unit's list; for a unit with build profiles, its best rank over the build lists (-1 when in none). */
+  const rankFor = (unitId: string, ids: readonly string[], itemId: string): number => {
+    if (!units.get(unitId)?.builds) return cleanIds(ids, (id) => items.has(id)).indexOf(itemId);
+    const ranks = (["AD", "AP"] as const).map((k) => buildItems(unitId, k).indexOf(itemId)).filter((r) => r >= 0);
+    return ranks.length > 0 ? Math.min(...ranks) : -1;
+  };
+  /** For a unit with build profiles: the one build whose items list holds this item, or null (in both, in neither, or no builds). */
+  const itemBuild = (unitId: string, itemId: string): BuildKind | null => {
+    if (!units.get(unitId)?.builds) return null;
+    const kinds = (["AD", "AP"] as const).filter((k) => buildItems(unitId, k).includes(itemId));
+    return kinds.length === 1 ? kinds[0] : null;
+  };
   const bestOn = (itemId: string, depth = 0): string[] => {
     const item = items.get(itemId);
     if (!item || item.isComponent) return [];
     const ranked = Object.entries(files.unitItems?.units ?? {})
       .filter(([unitId]) => setUnit(unitId))
-      .map(([unitId, ids]) => ({ unitId, rank: cleanIds(ids, (id) => items.has(id)).indexOf(itemId) }))
+      .map(([unitId, ids]) => ({ unitId, rank: rankFor(unitId, ids, itemId) }))
       .filter((u) => u.rank >= 0)
       .sort((a, b) => {
         const ua = units.get(a.unitId)!;
@@ -501,6 +528,25 @@ export function createSetLookup(files: SetFiles): SetLookup {
     const kept = list.slice(0, MAX_UNIT_ITEMS);
     if (kept.length === 0 && item.radiantOf && depth === 0) return bestOn(item.radiantOf, 1);
     return kept;
+  };
+
+  /** A build unit's items for one build: held in that build on saved boards (most often first, then first seen), then recommended items that suit it. */
+  const buildItems = (unitId: string, kind: BuildKind): string[] => {
+    const builds = units.get(unitId)?.builds;
+    if (!builds) return [];
+    const statsOf = (id: string) => (items.get(id)?.statValues ?? []).map((st) => st.key);
+    const whole = (id: string) => items.has(id) && !items.get(id)?.isComponent;
+    const counts = new Map<string, number>();
+    for (const board of files.heldItems ?? []) {
+      if (board.unit !== unitId) continue;
+      const ids = board.items.filter(whole);
+      if (ids.length === 0 || buildFromItems(builds, ids.map(statsOf)) !== kind) continue;
+      for (const id of ids) counts.set(id, (counts.get(id) ?? 0) + 1);
+    }
+    const seen = [...counts.keys()];
+    const held = seen.sort((a, b) => counts.get(b)! - counts.get(a)! || seen.indexOf(a) - seen.indexOf(b));
+    const recommended = cleanIds(files.unitItems?.units?.[unitId], whole).filter((id) => itemSuitsBuild(statsOf(id), kind));
+    return [...new Set([...held, ...recommended])].slice(0, MAX_UNIT_ITEMS);
   };
 
   return {
@@ -518,6 +564,8 @@ export function createSetLookup(files: SetFiles): SetLookup {
     roleRules: () => details?.roles ?? {},
     augment: (id) => augments.get(id),
     recommendedItems: (unitId) => cleanIds(files.unitItems?.units?.[unitId], (id) => items.has(id) && !items.get(id)?.isComponent),
+    buildItems: (unitId, kind) => buildItems(unitId, kind),
+    itemBuild: (unitId, itemId) => itemBuild(unitId, itemId),
     itemUsers: (itemId) => bestOn(itemId),
     specialParts: () => details?.specialParts ?? {},
     setItems: (category) => [...items.values()].filter((item) => item.inSet && item.category === category).sort(byName),

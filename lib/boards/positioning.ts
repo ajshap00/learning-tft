@@ -2,6 +2,7 @@ import { BOARD_COLS, BOARD_ROWS } from "@/lib/game/sandbox";
 import { JOB_PLACE } from "@/lib/lessons/role-chart";
 import { STAT_WORDS } from "@/lib/sets/catalog";
 import type { RoleJob } from "@/lib/sets/roles";
+import { abilityForBuild, buildFromItems, type BuildKind } from "@/lib/sets/builds";
 
 /**
  * Where a board's units stand, worked out from our own positioning rules
@@ -46,7 +47,6 @@ export type ReasonCode =
   | "SECOND_MELEE_CARRY"
   | "CARRY_BACK_SIDE"
   | "SECOND_CARRY"
-  | "PROTECT_CARRY"
   | "BACK_RANGED"
   | "ASSASSIN_BY_ABILITY"
   | "DIVER_BY_ABILITY"
@@ -110,8 +110,6 @@ export type Placement = {
   step: BuildStepId;
   /** For a diver: how its ability moves it. */
   dive?: Dive;
-  /** For the carry's cover (PROTECT_CARRY): whether it is sturdy (holds defensive items). */
-  sturdy?: boolean;
 };
 
 export type Layout = {
@@ -338,13 +336,11 @@ export const WEIGHTS = {
   frontGap: -2,
   /** The ranged carry's row (further back is safer), per row. */
   carryRow: 3,
-  /** Each hex touching the ranged carry (more open sides, more ways in for divers and splash). */
+  /** Each hex touching the ranged carry (more open sides, more hexes enemies and splash can reach it from). */
   carryOpenSide: -1,
   /** The melee carry touches the main tank (enemies reach the tank first), or at least a front-row unit. */
   meleeCarryByTank: 4,
   meleeCarryByFront: 2,
-  /** The ranged carry has a back-line neighbor worth having there (a damage dealer or a sturdy unit). */
-  carryCompany: 2,
   /** Per row a melee unit stands behind the second row (it walks while others fight). */
   meleeWalk: -4,
   /** Per hex a damage dealer's range falls short of the enemy front from its starting hex. */
@@ -379,7 +375,6 @@ const STEP_OF: Record<ReasonCode, BuildStepId> = {
   SECOND_MELEE_CARRY: "carry",
   CARRY_BACK_SIDE: "carry",
   SECOND_CARRY: "carry",
-  PROTECT_CARRY: "carry",
   SUPPORT_NEAR_CARRY: "carry",
   SECOND_FIGHTER: "rest",
   BACK_RANGED: "rest",
@@ -410,7 +405,7 @@ type Reading = {
   carrySpots: [number, number][];
   /** Back-line units that may stand beside a ranged carry, best first. */
   coverOptions: number[];
-  /** How many of `coverOptions` are worth having beside the carry (the rest only serve an adjacency bonus). */
+  /** How many of `coverOptions` have a reason of their own to stand there (the rest only serve the carry's adjacency bonus). */
   worthyCover: number;
   carryKind: "ranged" | "melee" | Dive | null;
 };
@@ -443,14 +438,14 @@ function read(units: readonly LayoutUnit[], options: LayoutOptions): Reading {
             : [[1, 0], [1, 1], [1, 2]];
   }
   const back = (i: number) => notCarry(i) && parts[i] === "back" && wish[i] !== "alone";
-  // Who may stand beside a ranged carry: first the units worth having there (a secondary carry, a sturdy back-line unit,
-  // a support whose help reaches the units near it); `worthyCover` counts them. Then, only as a last resort for a carry
-  // whose trait or item rewards adjacent allies, anyone else in the back line.
+  // Who may stand beside a ranged carry: first the units with a reason of their own to be there (a secondary carry, behind
+  // the same front line; a support whose help reaches the units near it); `worthyCover` counts them. Then, only for a carry
+  // whose trait or item rewards adjacent allies, anyone else in the back line. Nobody is placed there as a guard: the
+  // front line protects the carry (owner, 2026-11-16).
   const worthy =
     carryKind === "ranged"
       ? [
           ...idx.filter((i) => back(i) && secondary[i]).sort((a, b) => damageItems(units[b]) - damageItems(units[a]) || units[b].stars - units[a].stars || units[b].cost - units[a].cost || a - b),
-          ...idx.filter((i) => back(i) && defensiveItems(units[i]) >= 1).sort((a, b) => sturdiness(units[b]) - sturdiness(units[a]) || a - b),
           ...idx.filter((i) => back(i) && reach[i] === "near"),
         ].filter((v, k, a) => a.indexOf(v) === k).slice(0, 3)
       : [];
@@ -556,8 +551,8 @@ function build(r: Reading, c: Choice): Built | null {
     const spots = neighborsOf(carryAt).filter((n) => n.row >= LAYOUT_ROWS.third && free(n));
     if (spots.length === 0) return null;
     spots.sort((a, b) => Math.abs(a.row - carryAt.row) - Math.abs(b.row - carryAt.row) || fromSide(a.col, side) - fromSide(b.col, side));
-    const reason: ReasonCode = r.secondary[i] ? "SECOND_CARRY" : r.reach[i] === "near" ? "SUPPORT_NEAR_CARRY" : "PROTECT_CARRY";
-    put(i, spots[0], reason, { neighbor: carryId, ...(reason === "PROTECT_CARRY" ? { sturdy: defensiveItems(units[i]) >= 1 } : {}) });
+    const reason: ReasonCode = r.secondary[i] ? "SECOND_CARRY" : r.reach[i] === "near" ? "SUPPORT_NEAR_CARRY" : "POSITION_EFFECT";
+    put(i, spots[0], reason, { neighbor: carryId });
   }
 
   const left = (pred: (i: number) => boolean) => units.map((_, i) => i).filter((i) => !out[i] && i !== carry && pred(i));
@@ -637,7 +632,6 @@ export function scoreLayout(units: readonly LayoutUnit[], layout: Pick<Layout, "
   const add = (k: keyof typeof WEIGHTS, times = 1) => (parts[k] += WEIGHTS[k] * times);
   const P = layout.placements;
   const roles = units.map(partOf);
-  const byHex = new Map(P.map((p) => [key(p), p.index]));
   const carry = P.find((p) => p.unitId === layout.carryId) ?? null;
   const tank = P.find((p) => p.unitId === layout.tankId) ?? null;
 
@@ -659,8 +653,6 @@ export function scoreLayout(units: readonly LayoutUnit[], layout: Pick<Layout, "
     if (roles[carry.index] === "back") {
       add("carryRow", carry.row);
       add("carryOpenSide", neighborsOf(carry).length);
-      const company = neighborsOf(carry).map((n) => byHex.get(key(n))).filter((j): j is number => j !== undefined && roles[j] === "back");
-      if (company.some((j) => dealsDamage(units[j]) || defensiveItems(units[j]) >= 1)) add("carryCompany");
     } else if (roles[carry.index] !== "leap" && roles[carry.index] !== "rush") {
       if (tank && hexesTouch(carry, tank)) add("meleeCarryByTank");
       else if (front.some((p) => hexesTouch(carry, p))) add("meleeCarryByFront");
@@ -862,6 +854,10 @@ export type LayoutSource = {
   ability: { text: string } | null;
   stats?: { health: number | null; armor?: number | null; magicResist?: number | null; range?: number | null };
   traits: { id: string }[];
+  /** Build profiles (lib/sets/catalog `UnitView.builds`): the held items pick one, whose range, role and ability line apply. */
+  /** The build already chosen for this unit (lib/sets/catalog `unitInBuild`); otherwise the held items choose. */
+  build?: BuildKind;
+  builds?: { default: BuildKind } & Record<BuildKind, { text: string; ranged: boolean; range: number | null; role?: { job: RoleJob; estimated?: boolean } }>;
 };
 
 const KIND_OF_WORD = new Map(Object.values(STAT_WORDS).map((s) => [s.word, s.kind]));
@@ -873,6 +869,13 @@ export function itemKind(statWords: readonly string[] | undefined): LayoutItem["
   return kinds.has("offensive") ? "offensive" : kinds.has("defensive") ? "defensive" : null;
 }
 
+/** Item text that adds attack range ("Gain +1 Attack Range"): read from the items held, added to a known range. */
+const ITEM_RANGE = /\bgain \+?(\d+) attack range\b/i;
+function withItemRange(range: number | null, items: readonly { description?: string | null; effect?: string }[]): number | null {
+  if (range === null) return null;
+  return items.reduce((n, i) => n + Number(ITEM_RANGE.exec([i.description, i.effect].filter(Boolean).join(" "))?.[1] ?? 0), range);
+}
+
 /** A unit view and its items as the generator reads them. `slots`: team spaces (lib/boards/derive `unitEffects`). */
 export function layoutUnit(
   unit: LayoutSource,
@@ -881,13 +884,17 @@ export function layoutUnit(
   { slots = 1, stars = 1 }: { slots?: number; stars?: number } = {},
 ): LayoutUnit {
   const own = new Set(unit.traits.map((t) => t.id));
+  // A unit whose ability works differently by build plays the build its items decide: that build's range, job and ability line.
+  const kind = unit.builds ? (unit.build ?? buildFromItems(unit.builds, items.map((i) => i.statWords))) : null;
+  const build = kind && unit.builds ? unit.builds[kind] : null;
+  const role = build?.role ?? unit.role;
   return {
     unitId: unit.id,
     cost: unit.cost,
-    ranged: unit.ranged,
-    range: unit.stats?.range ?? null,
-    job: unit.role && !unit.role.estimated ? unit.role.job : null,
-    ability: unit.ability?.text ?? null,
+    ranged: build ? build.ranged : unit.ranged,
+    range: withItemRange(build ? build.range : (unit.stats?.range ?? null), items),
+    job: role && !role.estimated ? role.job : null,
+    ability: kind && unit.builds && unit.ability ? abilityForBuild(unit.ability.text, unit.builds, kind) : (unit.ability?.text ?? null),
     health: unit.stats?.health ?? null,
     armor: unit.stats?.armor ?? null,
     magicResist: unit.stats?.magicResist ?? null,

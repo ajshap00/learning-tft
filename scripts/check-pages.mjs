@@ -63,7 +63,7 @@ async function check(route) {
 
 // Pages that must answer 200 (a 404 here is a broken link target, not just a missing page).
 const MUST_EXIST = ["/lessons"];
-const routes = ["/", ...MUST_EXIST, "/cheat-sheet", "/boards", "/quizzes", "/matches", "/link", "/sign-in", "/settings", ...lessonPaths()];
+const routes = ["/", ...MUST_EXIST, "/cheat-sheet", "/boards", "/quizzes", "/matches", "/link", "/sign-in", "/your-data", "/settings", ...lessonPaths()];
 let failed = 0;
 for (const route of routes) {
   const result = await check(route);

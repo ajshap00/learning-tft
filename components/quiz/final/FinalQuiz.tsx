@@ -373,9 +373,6 @@ function Run({
           <LessonIcon name="flag" size={18} />
         </span>
       </div>
-      <p className="mb-6 -mt-3 text-base text-ink-muted">
-        Pick one answer, then check it. Each answer shows why.
-      </p>
       <QuizQuestionView
         key={`${attempt.id}:${attempt.index}`}
         question={question}

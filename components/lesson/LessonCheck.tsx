@@ -10,6 +10,7 @@ import { orderedOptions } from "@/lib/lessons/option-order";
 import type { LessonCheck as LessonCheckData } from "@/lib/lessons/types";
 import { CHOICE_BASE, CHOICE_LOOK, ChoiceMark, ChoiceTag, playChoice, type ChoiceState } from "./choice";
 import { ArrowRightIcon, BookIcon, CheckIcon, ChevronDownIcon, QuestionIcon, RetryIcon } from "./icons";
+import { useStepReady } from "./LessonSteps";
 import { finishStoredReplay } from "./replayStorage";
 import { completeLesson } from "./useProgress";
 
@@ -74,6 +75,13 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel, replayId, r
   // The last wrong pick's "why not" note, if the check has one.
   const lastTried = tried.at(-1);
   const pickNote = lastTried ? optionNotes?.[lastTried] : undefined;
+
+  // The last question answered right finishes the check: its step tab gets a tick.
+  const setReady = useStepReady();
+  const finished = solved && isLast;
+  useEffect(() => {
+    if (finished) setReady(true);
+  }, [finished, setReady]);
 
   // A right answer turns Check into the way on: the button settles in from a touch smaller (none under reduced motion).
   useEffect(() => {

@@ -100,7 +100,7 @@ function ContinuePanel({ tracks, hub, ready }: { tracks: TrackBoard[]; hub: HubS
     <NextPanel
       ready={ready}
       ground={next?.track}
-      srTitle={lesson ? (courseStart ? "Start here" : "Your next lesson") : "Every lesson done"}
+      srTitle={lesson ? "Your next lesson" : "Every lesson done"}
       iconClass={lesson ? `${look.tint} ${look.text}` : "bg-correct-tint text-correct"}
       icon={lesson ? <LessonIcon name={lesson.icon} size={40} className="sm:size-14" /> : <CheckIcon size={40} />}
       label={
@@ -163,7 +163,7 @@ function CourseCount({ tracks, hub, ready }: { tracks: TrackBoard[]; hub: HubSta
       <p className="m-0 mt-3 text-base leading-snug font-bold text-ink-muted tabular">
         {track && next ? (
           <>
-            <span className={lookOf(next.track).text}>{track.level}</span> · lesson {next.index + 1} of {track.lessons.length}
+            Next: <span className={lookOf(next.track).text}>{track.level}</span> lesson {next.index + 1}
           </>
         ) : (
           "Lessons done in every level"
@@ -284,7 +284,7 @@ function TrackLane({
                   <span className="min-w-0">
                     {lit && (
                       <span className={`mb-1 ml-6 inline-block rounded-full px-2 py-0.5 text-sm leading-tight font-bold text-on-accent ${look.bg}`}>
-                        {started ? "Up next" : t === 0 ? "Start here" : "First lesson"}
+                        {started || t === 0 ? "Up next" : "First lesson"}
                       </span>
                     )}
                     {/* The lesson's subject glyph sits on the title's first line, small and quiet so the title leads; decorative, the title carries the meaning. */}
@@ -330,7 +330,7 @@ function RailHalf({ look, at, joined, delay }: { look: LaneLook; at: "top" | "bo
 function RowNode({ look, i, lit, done, next }: { look: LaneLook; i: number; lit: boolean; done: boolean; next: boolean }) {
   return (
     <span
-      className={`relative z-20 inline-flex size-7 items-center justify-center rounded-full font-display text-xs leading-none tabular transition-[background-color,color] duration-300 ${
+      className={`relative z-20 inline-flex size-7 items-center justify-center rounded-full font-display text-[0.8125rem] leading-none tabular transition-[background-color,color] duration-300 ${
         lit
           ? `${look.bg} text-on-accent`
           : done

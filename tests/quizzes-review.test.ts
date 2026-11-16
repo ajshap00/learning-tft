@@ -114,14 +114,14 @@ describe("offered subjects", () => {
     const tracks: ReportTrack[] = TRACK_IDS.map((id) => ({ id, level: getTrack(id).level, title: getTrack(id).title, lessons: getLessons(id).map(({ id: l, title, goal }) => ({ id: l, title, goal })) }));
     const everyLesson: Progress = { version: 1, completed: Object.fromEntries(tracks.flatMap((t) => t.lessons.map((l, i) => [l.id, { firstTryCorrect: true, at: i }]))) };
     const passed = Object.fromEntries(TRACK_IDS.map((id) => [id, [{ right: 12, total: 12, at: 1 }]]));
-    // Items would come first among all subjects (no answers yet); with only gold and shop offered, the step stays among them.
+    // Health and losses would come first among all subjects (no answers yet); with only gold and shop offered, the step stays among them.
     const offered: QuizSubject[] = ["gold", "shop"];
     const r = learningReport(tracks, everyLesson, book({ gold: "11111", shop: "10" }), passed, { subjects: offered });
     expect(r.next).toMatchObject({ kind: "quiz", subject: { subject: "shop" } });
     expect(r.practice.subject).toBe("shop");
     expect(r.subjects.total).toBe(2);
     const all = learningReport(tracks, everyLesson, book({ gold: "11111", shop: "10" }), passed);
-    expect(all.practice.subject).toBe("items");
+    expect(all.practice.subject).toBe("decisions");
   });
 });
 

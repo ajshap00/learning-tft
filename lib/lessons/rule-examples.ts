@@ -23,6 +23,7 @@ export type RuleExampleInput = Pick<
 export const POOL_EXAMPLES: readonly [number, number][] = [
   [3, 10],
   [3, 16],
+  [4, 5],
   [4, 8],
   [5, 2],
 ];

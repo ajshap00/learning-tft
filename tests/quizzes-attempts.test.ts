@@ -340,8 +340,8 @@ describe("gradebook unchanged", () => {
     });
     const pick = (raw: string) => allGrades(parseGradebook(raw)).filter((g) => g.answered > 0).map((g) => [g.subject, g.correct, g.answered, g.letter]);
     expect(pick(v1)).toEqual([
-      ["items", 5, 6, "A"],
       ["gold", 1, 2, null],
+      ["items", 5, 6, "A"],
     ]);
     expect(pick(v2)).toEqual([
       ["shop", 6, 8, "A"],

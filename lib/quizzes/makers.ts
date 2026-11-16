@@ -1316,6 +1316,9 @@ export const makeBoardCarry: Maker = (kit, rng) => {
 /** How many wrong-type damage items a carry-item question offers (the rest are tank items), so the options never follow one pattern. */
 const CARRY_ITEM_WRONG_TYPE = [2, 3] as const;
 
+/** Jobs that stand in front, whose usual items mark an item as a front-line one. */
+const FRONT_JOBS = new Set<RoleJob>(["tank", "fighter", "assassin"]);
+
 export const makeCarryItem: Maker = (kit, rng) => {
   // The answer is a damage item the board puts on its carry and the carry uses
   // by the plain rule (statFit good). The wrong choices are real items that are
@@ -1324,6 +1327,12 @@ export const makeCarryItem: Maker = (kit, rng) => {
   // uses (holderFit poor, so never on its usual list) and no saved board puts
   // it on that carry. A carry that fights up close uses tank items too, and a
   // Hybrid carry has no wrong damage type, so their boards are left out.
+  // So that the answer is not the only item of the carry's damage type, one
+  // choice is a front-line item of that same type when the set has one: it
+  // leans to the carry's damage stat but is mostly toughness (statFit not
+  // "good": its defences outnumber the stats the carry uses), most units that
+  // usually hold it stand in front, and the carry neither usually holds it nor
+  // holds it on a saved board. Sets without one keep the mix above.
   const held = new Map(Object.entries(kit.heldItems).map(([id, items]) => [id, new Set(items)]));
   const tankItems = kit.recipes.filter(isTankItem);
   const damageItems = kit.recipes.filter(isDamageItem);
@@ -1333,6 +1342,24 @@ export const makeCarryItem: Maker = (kit, rng) => {
     return items.filter((i) => !mine.has(i.id) && holderFit(i, carry.unit) === "poor");
   };
   const wrongType = (carry: QuizBoardPiece) => misfits(carry, damageItems).filter((i) => damageFit(i, carry.unit) === "mismatch");
+  const units = [...kit.units, ...kit.extraUnits];
+  const frontHeld = (item: ItemView) => {
+    const holders = units.filter((u) => u.usualItems?.includes(item.id) && u.role);
+    return holders.length >= 2 && holders.filter((u) => FRONT_JOBS.has(u.role!.job)).length * 2 > holders.length;
+  };
+  const frontLineOfType = (carry: QuizBoardPiece) => {
+    const mine = held.get(carry.unit.id) ?? new Set<string>();
+    return kit.recipes.filter(
+      (i) =>
+        isPlainItem(i) &&
+        !isDamageItem(i) &&
+        !isTankItem(i) &&
+        !mine.has(i.id) &&
+        itemDamageLean(i) === carry.unit.role?.damage &&
+        holderFit(i, carry.unit) === "unknown" &&
+        frontHeld(i),
+    );
+  };
   const eligible = savedBoards(kit).filter((b) => {
     const carry = damageCarry(b);
     return carry && carry.unit.role?.damage !== "hybrid" && held.has(carry.unit.id) && answers(carry).length > 0 && wrongType(carry).length >= 3 && misfits(carry, tankItems).length >= 1;
@@ -1343,8 +1370,9 @@ export const makeCarryItem: Maker = (kit, rng) => {
   const answer = pick(rng, answers(carry))!;
   const longEnough = (i: ItemView) => i.name.length >= answer.name.length;
   // Two wrong-type items and one tank item when only a tank item is as long as the answer, so the longest name is not a tell.
-  const count = wrongType(carry).some(longEnough) ? pick(rng, CARRY_ITEM_WRONG_TYPE)! : CARRY_ITEM_WRONG_TYPE[0];
-  const wrong: ItemView[] = [];
+  const sameType = pick(rng, frontLineOfType(carry));
+  const count = (wrongType(carry).some(longEnough) ? pick(rng, CARRY_ITEM_WRONG_TYPE)! : CARRY_ITEM_WRONG_TYPE[0]) - (sameType ? 1 : 0);
+  const wrong: ItemView[] = sameType ? [sameType] : [];
   const add = (list: ItemView[], upTo: number) => {
     for (const item of list) {
       if (wrong.length >= upTo) break;
@@ -1356,17 +1384,20 @@ export const makeCarryItem: Maker = (kit, rng) => {
     const long = wrong.some(longEnough) ? undefined : list.find(longEnough);
     return long ? [long, ...list.filter((i) => i !== long)] : list;
   };
-  add(longFirst(shuffle(rng, wrongType(carry))), count);
+  add(longFirst(shuffle(rng, wrongType(carry))), wrong.length + count);
   add(longFirst(shuffle(rng, misfits(carry, tankItems))), 3);
   if (wrong.length < 3) return null;
   const pieces = boardPieces(board, { items: false, mark: carry.unit.id });
   const words = answer.statWords && answer.statWords.length > 0 ? listWords(answer.statWords) : "damage";
   const role = carry.unit.role ? roleName(carry.unit.role) : null;
   const damageWord = ROLE_DAMAGE_NAME[carry.unit.role!.damage];
+  const needs = needWords(carry.unit) || "damage";
   const note = (w: ItemView) =>
     isTankItem(w)
-      ? `${w.name} gives ${listWords(w.statWords ?? [])}: toughness for a unit in front. ${carry.unit.name} needs ${needWords(carry.unit) || "damage"} to do its job.`
-      : `${w.name} gives ${listWords(w.statWords ?? [])}, made for ${ROLE_DAMAGE_NAME[itemDamageLean(w) ?? "hybrid"]} units. ${carry.unit.name} is ${withArticle(`${damageWord} unit`)} and needs ${needWords(carry.unit) || "damage"}.`;
+      ? `${w.name} gives ${listWords(w.statWords ?? [])}: toughness for a unit in front. ${carry.unit.name} needs ${needs} to do its job.`
+      : w === sameType
+        ? `${w.name} gives ${listWords(w.statWords ?? [])}: mostly toughness, for a unit that fights in front. ${carry.unit.name} stands in the back row and needs ${needs}.`
+        : `${w.name} gives ${listWords(w.statWords ?? [])}, made for ${ROLE_DAMAGE_NAME[itemDamageLean(w) ?? "hybrid"]} units. ${carry.unit.name} is ${withArticle(`${damageWord} unit`)} and needs ${needWords(carry.unit) || "damage"}.`;
   return {
     key: `carry-item:${carry.unit.id}:${answer.id}`,
     kind: "carry-item",
@@ -1378,11 +1409,23 @@ export const makeCarryItem: Maker = (kit, rng) => {
     // Lead with what the carry needs for its job, then what the answer gives towards it (lib/game/item-fit).
     explanation: `${(role && needSentence(carry.unit, role)) ?? ""} ${
       fitReason(answer, carry.unit, carry.items.filter((i) => i.id !== answer.id && isDamageItem(i))) ?? `${answer.name} gives ${words}.`
-    } The other damage items suit the other damage type${wrong.some(isTankItem) ? ", and the tank item keeps a front-line unit standing" : ""}: none adds to how ${carry.unit.name} deals damage.`.trim(),
+    } ${carryItemOthers(wrong, sameType)}: none gives ${carry.unit.name} what it needs the way ${answer.name} does.`.trim(),
     optionNotes: Object.fromEntries(wrong.map((w) => [w.id, note(w)])),
-    takeaway: "Ask what your carry needs to do its job, such as mana, attack speed or its damage stat, then build the item that gives it. A damage item for the other damage type does little for it.",
+    takeaway:
+      "Ask what your carry needs to do its job, such as mana, attack speed or its damage stat, then build the item that gives it. A damage item for the other damage type does little for it, and an item that is mostly toughness belongs on a unit in front.",
   };
 };
+
+/** The carry-item explanation's line on the wrong choices, naming each kind that is there. */
+function carryItemOthers(wrong: ItemView[], sameType: ItemView | undefined): string {
+  const parts: string[] = [];
+  if (wrong.some((w) => w !== sameType && isDamageItem(w))) parts.push("The other damage items suit the other damage type");
+  if (sameType) parts.push(`${sameType.name} is mostly toughness for a unit in front`);
+  if (wrong.some(isTankItem)) parts.push("the tank item keeps a front-line unit standing");
+  const [first, ...rest] = parts;
+  const lead = first.charAt(0).toUpperCase() + first.slice(1);
+  return rest.length === 0 ? lead : `${[lead, ...rest.slice(0, -1)].join(", ")}, and ${rest[rest.length - 1]}`;
+}
 
 // ---------------------------------------------------------------------------
 // Advanced scenarios (data/sets/<set>/advanced-quiz.json): one question each

@@ -19,7 +19,7 @@ import { bandOf, type LessonScenario, type SceneSpec, type ScenarioState } from 
  * first) and shown at the situation's own stage and level as the board's
  * stage walk has it then (lib/boards/example-steps `boardAt`), so its units
  * and items are a saved board's. Extras (a carry's star level, pairs, a unit
- * waiting, item parts) make it a made-up moment, and the label says so.
+ * waiting, components, items taken off) make it a made-up moment, and the label says so.
  * Nothing is chosen by name. A spec the set cannot fill resolves to null and
  * tests/lessons-advanced.test.ts fails.
  */
@@ -135,6 +135,10 @@ export function resolveScene(spec: SceneSpec, state: ScenarioState): SceneView |
   const notes: string[] = [];
   let madeUp = false;
 
+  if (spec.noItems) {
+    if (pieces.some((p) => p.items.length > 0)) madeUp = true;
+    pieces = pieces.map((p) => ({ ...p, items: [] }));
+  }
   if (spec.upgraded) {
     if (pieces.some((p) => p.stars < 2)) madeUp = true;
     pieces = pieces.map((p) => (p.stars < 2 ? { ...p, stars: 2 } : p));

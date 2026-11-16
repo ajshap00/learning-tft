@@ -35,7 +35,6 @@ export function SectionHeading({
   title,
   intro,
   aside,
-  eyebrow,
   className = "",
 }: {
   id?: string;
@@ -43,13 +42,10 @@ export function SectionHeading({
   intro?: ReactNode;
   /** A short note set to the right of the title on wide screens (a count, a summary). */
   aside?: ReactNode;
-  /** A small line above the title that says what kind of section this is (the cheat sheet's `guide/SectionKind`). */
-  eyebrow?: ReactNode;
   className?: string;
 }) {
   return (
     <div className={className}>
-      {eyebrow}
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <h2 id={id} className="text-2xl sm:text-3xl">
           {title}

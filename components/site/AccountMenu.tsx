@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOutAction, signOutEverywhereAction } from "@/components/account/actions";
 import { clearLocalLearningData } from "@/components/account/localData";
-import { useDropPanel } from "./useDropPanel";
+import { PANEL_ITEM_CURRENT, useDropPanel } from "./useDropPanel";
 
 /** "Sign in" for guests, coming back to this page afterwards. From `sm`; on phones it is in the Menu panel. */
 export function SignInLink() {
@@ -83,13 +83,13 @@ export function AccountMenu({ email }: { email: string | null }) {
                     aria-current={current ? "page" : undefined}
                     onClick={() => close(true)}
                     className={`flex min-h-12 items-center justify-between rounded-control px-4 text-lg font-bold no-underline transition-colors duration-150 ${
-                      current ? "bg-accent text-on-accent" : "text-ink hover:bg-raised"
+                      current ? PANEL_ITEM_CURRENT : "text-ink hover:bg-raised"
                     }`}
                   >
                     {item.label}
                     {/* Said in words too, as in the Menu panel, so the current page never rests on color alone. */}
                     {current && (
-                      <span aria-hidden="true" className="text-sm font-bold">
+                      <span aria-hidden="true" className="text-sm font-bold text-ink-muted">
                         You are here
                       </span>
                     )}

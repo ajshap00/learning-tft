@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { QUIZ } from "@/config/quiz";
 import rules from "@/data/rules.json";
-import { damageFit, holderFit } from "@/lib/game/item-fit";
+import { damageFit, holderFit, itemDamageLean } from "@/lib/game/item-fit";
 import { seededRng } from "@/lib/game/sandbox";
 import { getLesson } from "@/lib/lessons";
 import { SITUATION_GUIDE, SLOT_OF, fitInput, fitOf, sentenceCount, type AugmentExamplesFile, type Rule } from "@/lib/lessons/augment-choice";
@@ -385,6 +385,7 @@ describe("boards: the carry and its items", () => {
   it("the right item is one the saved board puts on its carry; the others are damage items of the other type (or a tank item) no saved board gives that unit", () => {
     const qs = many((s) => makeCarryItem(kit, seededRng(s)), 80);
     expect(qs.length).toBe(80);
+    let withSameType = 0;
     for (const q of qs) {
       wellFormed(q);
       const unitId = q.key.split(":")[1];
@@ -394,18 +395,32 @@ describe("boards: the carry and its items", () => {
       const everHeld = new Set(raw.boards.flatMap((b) => b.units.filter((u) => u.unit === unitId).flatMap((u) => u.items)));
       const carry = [...kit.units, ...kit.extraUnits].find((u) => u.id === unitId)!;
       const wrong = q.options.filter((x) => x.id !== q.correctOptionId);
-      // Mostly damage items of the other damage type: at most one tank item.
-      expect(wrong.filter((o) => o.item!.statKind === "offensive").length, q.key).toBeGreaterThanOrEqual(2);
+      // At most one front-line item of the carry's own damage type (so the answer is not the only item of that type):
+      // it leans to the carry's damage stat but is mostly toughness, and most of its usual holders stand in front.
+      const sameType = wrong.filter((o) => !o.item!.statKind && itemDamageLean(o.item!) === carry.role!.damage);
+      expect(sameType.length, q.key).toBeLessThanOrEqual(1);
+      withSameType += sameType.length;
+      for (const o of sameType) {
+        expect(holderFit(o.item!, carry), `${q.key} ${o.text}`).toBe("unknown");
+        const holders = [...kit.units, ...kit.extraUnits].filter((u) => u.usualItems?.includes(o.id) && u.role);
+        expect(holders.filter((u) => ["tank", "fighter", "assassin"].includes(u.role!.job)).length * 2, `${q.key} ${o.text}`).toBeGreaterThan(holders.length);
+      }
+      // The rest: damage items of the other damage type (one at least), then tank items; at most one tank item.
+      const rest = wrong.filter((o) => !sameType.includes(o));
+      expect(rest.filter((o) => o.item!.statKind === "offensive").length, q.key).toBeGreaterThanOrEqual(1);
+      expect(rest.filter((o) => o.item!.statKind === "defensive").length, q.key).toBeLessThanOrEqual(1);
       for (const o of wrong) {
         expect(everHeld.has(o.id), `${q.key} ${o.text}`).toBe(false);
         expect(o.item!.category ?? "finished", `${q.key} ${o.text}`).toBe("finished");
+      }
+      for (const o of rest) {
         if (o.item!.statKind === "offensive") expect(damageFit(o.item!, carry), `${q.key} ${o.text}`).toBe("mismatch");
         else expect(o.item!.statKind, `${q.key} ${o.text}`).toBe("defensive");
       }
       expect(q.options.find((o) => o.id === q.correctOptionId)!.item!.statKind).toBe("offensive");
-      // By the carry's role and the items' stats: it uses the answer, and gets nothing from the others.
+      // By the carry's role and the items' stats: it uses the answer, and gets nothing from the other-type and tank items.
       expect(holderFit(q.options.find((o) => o.id === q.correctOptionId)!.item!, carry), q.key).toBe("good");
-      for (const o of wrong) expect(holderFit(o.item!, carry), `${q.key} ${o.text}`).toBe("poor");
+      for (const o of rest) expect(holderFit(o.item!, carry), `${q.key} ${o.text}`).toBe("poor");
       // The answer is not the one longest name.
       const lengths = q.options.map((o) => o.text.length);
       const mine = q.options.find((o) => o.id === q.correctOptionId)!.text.length;
@@ -414,6 +429,8 @@ describe("boards: the carry and its items", () => {
       if (q.picture?.type !== "board") throw new Error("board picture expected");
       expect(q.picture.board.every((p) => (p.items ?? []).length === 0)).toBe(true);
     }
+    // The set has front-line items of a damage type (for some carries), so some questions offer one.
+    expect(withSameType).toBeGreaterThan(0);
   });
 });
 

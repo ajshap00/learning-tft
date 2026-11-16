@@ -29,7 +29,7 @@ export type SearchEntry = {
   id: string;
   /** The official name, as the game data or the glossary writes it. */
   name: string;
-  /** Other names that find it (a glossary word's other names, an item's shorthand from data/sets/<set>/search-aliases.json). */
+  /** Other names that find it (a glossary word's other names, an item's shorthand from data/sets/<set>/search-aliases.json, a unit's ability name). */
   also?: string[];
   /** Words that find it at a lower weight (a unit's traits, an item's parts). */
   tags?: string[];

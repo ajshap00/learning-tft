@@ -22,13 +22,13 @@ export function LossTable() {
           <caption className="sr-only">Health you lose for a lost fight, by stage</caption>
           <thead>
             <tr>
-              <th scope="col" className="py-2 pr-1 pl-1.5 text-left text-xs font-bold whitespace-nowrap text-ink-muted sm:px-2 sm:text-base">
+              <th scope="col" className="py-2 pr-1 pl-1.5 text-left text-[0.8125rem] font-bold whitespace-nowrap text-ink-muted sm:px-2 sm:text-base">
                 Stage
               </th>
-              <th scope="col" className="px-1 py-2 text-xs font-bold whitespace-nowrap text-ink-muted sm:text-base">
+              <th scope="col" className="px-1 py-2 text-[0.8125rem] font-bold whitespace-nowrap text-ink-muted sm:text-base">
                 Base
               </th>
-              <th scope="col" className="px-1 py-2 text-xs font-bold whitespace-nowrap text-ink-muted sm:text-base">
+              <th scope="col" className="px-1 py-2 text-[0.8125rem] font-bold whitespace-nowrap text-ink-muted sm:text-base">
                 With {EXAMPLE_UNITS} units left
               </th>
             </tr>

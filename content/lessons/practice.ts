@@ -48,6 +48,8 @@ export type PracticeTask = {
   hint: string;
   /** Kind confirmation shown once it is done. */
   praise: string;
+  /** Optional: the confirmation for the round as it stands now, in place of `praise` (a tip added only when it applies). */
+  praiseFor?: (state: SandboxState | null) => string;
   /**
    * Optional: while the task waits, why the moment does not count yet (the
    * coach shows it as "Not quite. …", so it starts with a capital), or null
@@ -794,7 +796,21 @@ function itemsMoment(ctx: PracticeContext, t: Team, opening: PracticePlan): Mome
         instruction: `You've collected ${countWord(parts.length)} components so far. Combine two of them on one unit.`,
         why: "Two components on the same unit join into one finished item. Components in storage don't help in any fight.",
         hint: `Press a component in the storage on the left, then a unit on the board. Then press a second component and the same unit. For example, ${t.parts[0].name} and ${t.parts[1].name} make ${t.item.name}, an item for ${t.ranged.unit.name}.`,
-        praise: `A finished item. It helps that unit in every fight from now on. Damage items do the most on ${t.ranged.unit.name}, your carry, and tough items on your front unit. Make the next one as soon as your components allow.`,
+        praise: "A finished item. It helps that unit in every fight from now on. Make the next one as soon as your components allow.",
+        // Any finished item counts; the tip on who should hold it shows only when a damage item missed the carry or a tough one sits at the back.
+        praiseFor: (st) => {
+          const base = "A finished item. It helps that unit in every fight from now on.";
+          const misplaced = (st?.board ?? []).some((p) =>
+            p.items.some(
+              (i) =>
+                !i.isComponent &&
+                ((i.statKind === "offensive" && p.unit.id !== t.ranged.unit.id) || (i.statKind === "defensive" && !FRONT_ROWS.includes(p.row))),
+            ),
+          );
+          return misplaced
+            ? `${base} Next time, put damage items on ${t.ranged.unit.name}, your carry, and tough items on your front unit.`
+            : `${base} Make the next one as soon as your components allow.`;
+        },
         done: finishedOnBoard,
         notQuite: (st) => {
           if (!st || finishedOnBoard(st)) return null;

@@ -1,16 +1,15 @@
 import Link from "next/link";
 
 /**
- * The tag beside a cheat sheet heading that says what the section is about:
- * this set's lists (units, items, traits, labelled with the set and patch) or
- * how the game works in every set (the screen, leveling, words: "Every set").
+ * The tag beside a cheat sheet heading whose section is this set's own (units, items, traits, leveling with
+ * the set's XP and shop odds): "Set 18", with the patch in small print (audit C-14). Sections that hold for
+ * every set carry no tag.
  */
-export function ScopeTag({ setLabel }: { setLabel?: string }) {
+export function ScopeTag({ set, note }: { set: number; /** The small print: "patch 18.6". */ note: string }) {
   return (
-    <span
-      className={`inline-flex items-center rounded-full bg-sunken px-3 py-1 text-sm font-bold whitespace-nowrap ${setLabel ? "text-sky" : "text-ink-muted"}`}
-    >
-      {setLabel ?? "Every set"}
+    <span className="inline-flex items-baseline gap-1.5 rounded-full bg-sunken px-3 py-1 text-sm font-bold whitespace-nowrap text-sky">
+      Set {set}
+      <span className="text-[0.8125rem] font-normal text-ink-muted">{note}</span>
     </span>
   );
 }
@@ -23,29 +22,6 @@ export function LearnLink({ lesson, className = "mt-1" }: { lesson: { title: str
       <Link href={lesson.href} className="inline-flex min-h-12 items-center font-bold text-primary underline underline-offset-2 hover:text-ink">
         Learn it: {lesson.title}
       </Link>
-    </p>
-  );
-}
-
-const KINDS = {
-  tool: { word: "Interactive", dot: "bg-primary" },
-  quick: { word: "Quick reference", dot: "bg-sky" },
-  learn: { word: "Background", dot: "bg-ink-muted" },
-} as const;
-
-export type SectionKindId = keyof typeof KINDS;
-
-/**
- * The small line above a cheat sheet heading that says what kind of section it is: an interactive tool (the
- * screen, item recipes, traits and units), a quick reference to scan (special items, leveling) or background
- * reading (what is new, the words). A dot and a word, so it never rests on colour alone.
- */
-export function SectionKind({ kind }: { kind: SectionKindId }) {
-  const { word, dot } = KINDS[kind];
-  return (
-    <p className="mb-1 flex items-center gap-2 text-sm font-bold text-ink-muted">
-      <span aria-hidden="true" className={`size-2 rounded-full ${dot}`} />
-      {word}
     </p>
   );
 }

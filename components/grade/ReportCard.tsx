@@ -103,7 +103,7 @@ export function ReportCard({ profile, student }: { profile: PlayerProfile; stude
       headingId="report-heading"
       signature={false}
       title="Coaching report card"
-      kicker={`Your last ${profile.games} games · private to you`}
+      kicker={`Your last ${profile.games} games`}
       meta={<span className="font-bold break-all text-ink">{student}</span>}
       subjects={subjects}
       subjectsLabel={`Subjects · averaged over ${profile.games} games`}

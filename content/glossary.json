@@ -33,7 +33,7 @@
     },
     {
       "term": "carousel",
-      "meaning": "A shared round where units holding items circle the middle and every player grabs one. The first is at 2-{{carouselRound}}. The players with the least health pick first, {{carouselPickGroup}} at a time.",
+      "meaning": "A shared round where every player grabs one of the choices circling the middle of the map. The first is at 2-{{carouselRound}}. The players with the least health pick first, {{carouselPickGroup}} at a time.",
       "group": "The basics",
       "lessonId": "game-flow"
     },

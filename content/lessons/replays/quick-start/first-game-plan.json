@@ -97,7 +97,7 @@
         }
       ],
       "figures": {
-        "Early and mid game": { "kind": "gold", "show": "interest", "gold": 40 }
+        "Stages 2 and 3: saving": { "kind": "gold", "show": "interest", "gold": 40 }
       }
     },
     {
@@ -194,7 +194,7 @@
         }
       ],
       "figures": {
-        "Finish strong: stage 5 on": { "kind": "board", "step": "final", "highlight": "tank" }
+        "Stage 5+: finish strong": { "kind": "board", "step": "final", "highlight": "tank" }
       }
     },
     {

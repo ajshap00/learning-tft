@@ -42,7 +42,7 @@
     {
       "heading": "The carousel",
       "lines": [
-        "On a carousel round, units holding items circle in the middle, and every player grabs one.",
+        "On a carousel round, choices circle in the middle of the map, and every player grabs one.",
         "The players with the least health pick first, {{carouselPickGroup}} at a time. Then the next {{carouselPickGroup}} pick, and so on. This gives players who are behind a chance to catch up.",
         "The first carousel is at 2-{{carouselRound}}. From then on, every stage has one in round {{carouselRound}}.",
         "Look at the items before the units, because the item a unit holds usually matters more to your team, unless the unit finishes an upgrade you need."

@@ -16,7 +16,7 @@
       "lines": [
         "Every unit has traits, which are group labels shown under its name.",
         "Units that share a trait belong to the same group. The trait list on the game screen counts how many of each group you have on the board.",
-        "Point at a trait in that list to read its bonus and each of its steps."
+        "Point at or tap a trait in that list to read its bonus and each of its steps."
       ],
       "figure": {"kind": "trait", "show": "members"}
     },

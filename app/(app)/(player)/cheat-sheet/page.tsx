@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { CheatSheetSearch } from "@/components/guide/CheatSheetSearch";
 import { RecipePicker } from "@/components/guide/RecipePicker";
-import { LearnLink, ScopeTag, SectionKind } from "@/components/guide/ReferenceTags";
+import { LearnLink, ScopeTag } from "@/components/guide/ReferenceTags";
 import { TraitsAndUnits } from "@/components/guide/TraitsAndUnits";
 import { GlossaryList } from "@/components/guide/GlossaryList";
 import { LevelGuide } from "@/components/guide/LevelGuide";
@@ -50,7 +50,8 @@ const SECTIONS = [
  * a labelled map of the game screen. Reference to read between games; it
  * never reads a live game. A search box at the start of the sticky section bar finds any unit, item, trait, augment or
  * word (index built here, lib/search) and opens its entry on the page. Set
- * sections carry the set and patch; the rest say they hold for every set.
+ * sections carry a "Set N" tag with the patch in small print; the rest hold
+ * for every set and carry none (audit C-14).
  * "Learn it" links come from the lessons' taught words (lib/search/lesson-links).
  */
 export default function CheatSheetPage() {
@@ -64,9 +65,7 @@ export default function CheatSheetPage() {
   const notes = getSetNotes(setNumber);
   const reference = cheatSheetReference(setNumber, lookup, sheet, getGlossary());
   const { glossary, topics } = reference;
-  const setLabel = `Set ${setNumber} · patch ${patch}`;
-  const setTag = <ScopeTag setLabel={setLabel} />;
-  const anySetTag = <ScopeTag />;
+  const setTag = <ScopeTag set={setNumber} note={`patch ${patch}`} />;
   const shown = (id: string) =>
     id === "screen"
       ? screen
@@ -107,7 +106,6 @@ export default function CheatSheetPage() {
               id="items-heading"
               title="Item recipes"
               aside={setTag}
-              eyebrow={<SectionKind kind="tool" />}
               intro="Any two components combine into one finished item. Put one component on a unit, then drop a second component on the same unit."
             />
             <LearnLink lesson={topics.items} />
@@ -125,14 +123,12 @@ export default function CheatSheetPage() {
         </>
       )}
 
-      <LevelGuide levelling={getLevelling()} setNumber={setNumber} odds={odds} aside={anySetTag} learn={<LearnLink lesson={topics.levels} />} oddsTag={setTag} />
+      <LevelGuide levelling={getLevelling()} setNumber={setNumber} odds={odds} aside={setTag} learn={<LearnLink lesson={topics.levels} />} />
 
       <section id="words" aria-labelledby="words-heading" className="mt-16 scroll-mt-20">
         <SectionHeading
           id="words-heading"
           title="TFT words"
-          aside={anySetTag}
-          eyebrow={<SectionKind kind="learn" />}
           intro={
             <>
               Words you&apos;ll hear from other players and in guides, in plain English. Where a lesson teaches the
@@ -149,7 +145,6 @@ export default function CheatSheetPage() {
             id="radiant-heading"
             title="Radiant items"
             aside={setTag}
-            eyebrow={<SectionKind kind="quick" />}
             intro="Radiant items are much stronger versions of finished items. You can't build them from components: they come from certain rewards during a game."
           />
           <div className="mt-5">
@@ -164,7 +159,6 @@ export default function CheatSheetPage() {
             id="artifacts-heading"
             title="Artifacts"
             aside={setTag}
-            eyebrow={<SectionKind kind="quick" />}
             intro="Artifacts are special items with stats and an unusual, strong effect. Like radiant items, they aren't built from components: they come from certain rewards."
           />
           <div className="mt-5">
@@ -177,9 +171,8 @@ export default function CheatSheetPage() {
         <SectionHeading
           id="new-heading"
           title="New in this set"
-          eyebrow={<SectionKind kind="learn" />}
           // The tag names the patch the notes were checked on, which is the current one once they are rechecked.
-          aside={notes?.patch && notes.patch !== patch ? <ScopeTag setLabel={`Set ${setNumber} · checked on patch ${notes.patch}`} /> : setTag}
+          aside={notes?.patch && notes.patch !== patch ? <ScopeTag set={setNumber} note={`checked on patch ${notes.patch}`} /> : setTag}
           intro={notes ? `What set ${setNumber} adds to the usual rules.` : undefined}
         />
         {notes ? (
@@ -235,9 +228,7 @@ export default function CheatSheetPage() {
           <SectionHeading
             id="screen-heading"
             title="The screen"
-            aside={anySetTag}
-            eyebrow={<SectionKind kind="tool" />}
-            className="mb-5"
+              className="mb-5"
             intro={
               <>
                 A picture of the game on a computer, with real units from this set. The phone game has the same parts; on a

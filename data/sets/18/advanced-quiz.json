@@ -998,7 +998,7 @@
       "lesson": { "track": "decisions", "id": "late-game-cap-out" }
     },
     {
-      "id": "jumpers-on-your-carry",
+      "id": "damage-from-one-side",
       "subject": "game-decisions",
       "kind": "game-late",
       "difficulty": 1,
@@ -1014,16 +1014,16 @@
         { "unitId": "DA_18_Ivern", "row": 3, "col": 0, "stars": 1, "itemIds": ["DA_SpearOfShojin", "DA_AdaptiveHelm"] },
         { "unitId": "DA_18_Alune", "row": 3, "col": 6, "stars": 2, "itemIds": ["DA_BlueBuff", "DA_ArchangelsStaff", "DA_JeweledGauntlet"] }
       ],
-      "prompt": "Your next opponent's strongest units jump to the back line, and last time they landed right on {{unit:DA_18_Alune}} in its corner. What do you change?",
+      "prompt": "Your next opponent has no units that jump. Their damage comes from a carry in the corner facing your right side, and last time it broke through {{unit:DA_18_Lillia}} and then {{unit:DA_18_Alune}}. What do you change?",
       "context": "Round 5-5, four players left, low health. Your board is capped at level 9 and your gold is nearly spent.",
       "options": [
-        { "id": "move", "text": "Move {{unit:DA_18_Alune}} along the back row, away from where they landed, with {{unit:DA_18_Lillia}} next to it", "note": "With a sturdy unit beside your carry, your other units can turn on the jumpers before they finish it." },
-        { "id": "same", "text": "Change nothing; the board is capped", "note": "A capped board still has one change left that can win this fight: where its units stand." },
-        { "id": "front", "text": "Put {{unit:DA_18_Alune}} in the front row", "note": "A back-line carry in front takes the first hits from everyone, not just the jumpers." }
+        { "id": "shift", "text": "Swap {{unit:DA_Sentinel18}} into the right end of your front row, and {{unit:DA_18_Alune}} into the left corner", "note": "Your toughest tank now stands in their carry's path, and your carry is as far from it as it can be." },
+        { "id": "beside", "text": "Move {{unit:DA_18_Alune}} one space along the back row, with {{unit:DA_18_Lillia}} right beside it", "note": "That answers units that jump onto your carry. This opponent has none: the damage comes from one side, and both units would still stand on it." },
+        { "id": "front", "text": "Move {{unit:DA_18_Alune}} to the right end of your front row, to reach their carry sooner", "note": "Units mostly attack the nearest enemy, so a back-line carry in front takes the first hits from their whole board, not just their carry." }
       ],
-      "answer": "move",
-      "explanation": "Once your board is capped, positioning is what's left to change, and with few players left you know who you'll meet. Last time they landed on your carry, so move it away from that spot, keep it in the back row and put a sturdy unit next to it. Your other units can then turn on the jumpers before they finish it. If they go for whatever stands furthest back, put a sturdy unit there instead.",
-      "takeaway": "Capped board? Scout your next opponent and move your carry away from where they hit last time.",
+      "answer": "shift",
+      "explanation": "Once your board is capped, positioning is what's left to change, and with few players left you know who you'll meet. Their damage comes from one side, so put your toughest unit in its path and your carry on the other side. Units mostly attack the nearest enemy, so their carry spends its time on {{unit:DA_Sentinel18}} while {{unit:DA_18_Alune}} keeps casting from the far corner.",
+      "takeaway": "Capped board, and their damage comes from one side? Put your toughest tank in its path and your carry on the other side.",
       "lesson": { "track": "decisions", "id": "late-game-cap-out" }
     },
     {

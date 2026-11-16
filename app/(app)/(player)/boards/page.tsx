@@ -5,10 +5,11 @@ import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { BoardsBrowser, type BrowserTab } from "@/components/boards/BoardsBrowser";
-import { versionChange, versionShort } from "@/components/boards/versions";
+import { versionChange, versionLabel, versionShort } from "@/components/boards/versions";
 import { getRecommendedBoards } from "@/lib/boards";
 import { boardsPage, getMetaDatabase } from "@/lib/boards/database";
 import { STRENGTH_MEANING } from "@/lib/boards/tiers";
+import { getGlossary } from "@/lib/glossary";
 import { currentPatch } from "@/lib/sets";
 
 export const metadata: Metadata = { title: "Recommended boards · Learning TFT" };
@@ -35,6 +36,12 @@ export default function BoardsPage() {
   const { boards, tiles, mains } = boardsPage(data?.boards ?? [], db?.records ?? []);
   const byId = new Map(boards.map((b) => [b.id, b]));
   const now = currentPatch();
+  // The tiles' play styles ("Fast 9", "Level 7 reroll") in one line, linked to the words' meanings on the cheat sheet.
+  const words = getGlossary().groups.flatMap((g) => g.entries);
+  const wordLink = (term: string) => words.find((e) => e.term === term)?.anchor;
+  const fastWord = wordLink("fast 8");
+  const rerollWord = wordLink("reroll board");
+  const rerollExample = tiles.find((t) => t.style.id.startsWith("reroll-"))?.style.name;
 
   return (
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
@@ -49,6 +56,19 @@ export default function BoardsPage() {
             </Link>
             .
           </p>
+          {fastWord && rerollWord && rerollExample && (
+            <p className="m-0 mt-2 max-w-prose text-base text-ink-muted">
+              Each tile names its play style.{" "}
+              <Link href={`/cheat-sheet#${fastWord}`} className="text-ink underline decoration-ink-muted underline-offset-4 hover:decoration-ink">
+                Fast 8 and Fast 9
+              </Link>{" "}
+              boards level up quickly, then roll for expensive units.{" "}
+              <Link href={`/cheat-sheet#${rerollWord}`} className="text-ink underline decoration-ink-muted underline-offset-4 hover:decoration-ink">
+                Reroll boards
+              </Link>{" "}
+              (&ldquo;{rerollExample}&rdquo;) stay at that level and roll for 3-star copies of cheap units.
+            </p>
+          )}
           <p className="m-0 mt-2 text-sm text-ink-muted">
             Set {now.setNumber}, patch {now.patch}.{data.patch === now.patch ? "" : ` Boards saved on patch ${data.patch}.`}
           </p>
@@ -61,11 +81,13 @@ export default function BoardsPage() {
               boards
                 .filter((board) => !board.variantOf)
                 .map((board) => {
-                  // Each shown version with its label ("Blossom team") and what it changes from Main: in one line, and in a few words.
+                  // Each shown version with its label (its own name less the carry, so the tab matches the name the
+                  // panel shows: "Blossom") and what it changes from Main: in one line, and in a few words.
                   const versions = board.variants.flatMap((id) => {
                     const version = byId.get(id);
-                    const label = version?.variation ?? "";
-                    return version ? [{ id, label: label.charAt(0).toUpperCase() + label.slice(1), change: versionChange(board, version), short: versionShort(board, version) }] : [];
+                    return version
+                      ? [{ id, label: versionLabel(board.name, version.name, version.variation ?? ""), change: versionChange(board, version), short: versionShort(board, version) }]
+                      : [];
                   });
                   const tabs: BrowserTab[] = [{ id: board.id, label: "Main" }, ...versions];
                   return [board.id, tabs] as const;

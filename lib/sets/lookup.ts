@@ -3,7 +3,7 @@ import gameRules from "@/data/rules.json";
 import { DATA_DRAGON_BASE_URL } from "@/config/riot";
 import type { RoleRule } from "./roles";
 import type { ActiveTier } from "./tiers";
-import { tidyTraitSteps } from "./trait-steps";
+import { tidyTraitSteps, tidyTraitSummary } from "./trait-steps";
 
 /**
  * Turns Riot IDs (like a unit's character_id) into names, costs and picture
@@ -446,13 +446,15 @@ export function createSetLookup(files: SetFiles): SetLookup {
       ...(saved?.unframedIcon ? { unframedIcon: true } : {}),
     };
   });
+  const unitNames = [...units.values()].map((u) => u.name);
   const traits = byId(files.traits, (entry) => ({
     id: entry.id,
     name: tidyName(entry.name),
     imageUrl: dataDragonImageUrl(version, entry.image),
     breakpoints: details?.traits[entry.id]?.breakpoints ?? [],
     ...(details?.traits[entry.id]?.tiers ? { tiers: details.traits[entry.id].tiers } : {}),
-    summary: details?.traits[entry.id]?.summary ?? "",
+    // Labelled parts that run together once flattened ("... Health Azir: ...") are set apart (lib/sets/trait-steps.ts).
+    summary: tidyTraitSummary(details?.traits[entry.id]?.summary ?? "", unitNames),
     // The fetched step text, tidied for reading (lib/sets/trait-steps.ts).
     steps: tidyTraitSteps(details?.traits[entry.id]?.summary ?? "", details?.traits[entry.id]?.steps ?? []),
   }));

@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { ShopOddsTable, bestLevelIndex } from "@/components/game/ShopOddsTable";
 import { LossTable } from "@/components/guide/LossTable";
-import { SectionKind } from "@/components/guide/ReferenceTags";
 import { SellTable } from "@/components/guide/SellTable";
 import rules from "@/data/rules.json";
 import { xpToNextLevel } from "@/lib/game/sandbox";
@@ -26,25 +25,21 @@ export function LevelGuide({
   odds,
   aside,
   learn,
-  oddsTag,
   setNumber,
 }: {
   levelling: Levelling;
   odds: number[][] | null;
   /** The current set (lib/sets currentPatch), filled into the page note's {{set}}. */
   setNumber: number;
-  /** Set to the right of the heading (what the section is about). */
+  /** Set to the right of the heading: the set the XP numbers and shop odds are from. */
   aside?: ReactNode;
   /** A "Learn it" link under the intro. */
   learn?: ReactNode;
-  /** Beside the shop odds heading: the odds are this set's (the rest of the section holds for every set). */
-  oddsTag?: ReactNode;
 }) {
   const oddsLine = odds ? oddsSentence(odds) : null;
 
   return (
     <section id="levels" aria-labelledby="levels-heading" className="mt-16 scroll-mt-20">
-      <SectionKind kind="quick" />
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <h2 id="levels-heading" className="text-2xl sm:text-3xl">
           When to level up
@@ -79,27 +74,28 @@ export function LevelGuide({
       </ul>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-2">
-        <div>
+        {/* min-w-0: the timing table may not push the column past a 320px phone's width. */}
+        <div className="min-w-0">
           <h3 className="text-xl">About when, in a normal game</h3>
           <p className="mt-1 text-sm text-ink-muted">
             4-2 means stage 4, round 2. These are about when, not exact: it depends on your gold and health.
           </p>
-          <div className="mt-3 rounded-card bg-surface p-2 shadow-card sm:p-3">
-            <table className="w-full border-collapse text-center text-sm tabular sm:text-base">
+          <div className="mt-3 overflow-x-auto rounded-card bg-surface p-2 shadow-card sm:p-3">
+            <table className="w-full border-collapse text-center text-[0.8125rem] tabular min-[360px]:text-sm sm:text-base">
               <caption className="sr-only">
                 About which round to reach each level, by how the game is going. A rough guide, not a rule.
               </caption>
               <thead>
                 <tr>
-                  <th scope="col" className="px-1 py-2 text-left font-bold text-ink-muted">
+                  <th scope="col" className="px-0.5 py-2 text-left font-bold text-ink-muted min-[360px]:px-1">
                     Level
                   </th>
                   {COLUMNS.map((c) => (
-                    <th key={c.key} scope="col" className="px-1 py-2 font-bold text-ink-muted">
+                    <th key={c.key} scope="col" className="px-0.5 py-2 font-bold text-ink-muted min-[360px]:px-1">
                       {c.label}
                     </th>
                   ))}
-                  <th scope="col" className="px-1 py-2 font-bold text-ink-muted">
+                  <th scope="col" className="px-0.5 py-2 font-bold text-ink-muted min-[360px]:px-1">
                     XP needed
                   </th>
                 </tr>
@@ -107,15 +103,15 @@ export function LevelGuide({
               <tbody>
                 {levelling.normal.map((row) => (
                   <tr key={row.level} className="border-t border-line">
-                    <th scope="row" className="px-1 py-2 text-left font-display text-lg text-accent">
+                    <th scope="row" className="px-0.5 py-2 text-left font-display text-lg text-accent min-[360px]:px-1">
                       {row.level}
                     </th>
                     {COLUMNS.map((c) => (
-                      <td key={c.key} className="px-1 py-2">
+                      <td key={c.key} className="px-0.5 py-2 min-[360px]:px-1">
                         {row[c.key]}
                       </td>
                     ))}
-                    <td className="px-1 py-2 text-ink-muted">{xpToNextLevel(row.level - 1)}</td>
+                    <td className="px-0.5 py-2 text-ink-muted min-[360px]:px-1">{xpToNextLevel(row.level - 1)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -152,10 +148,7 @@ export function LevelGuide({
         <div className="grid content-start gap-8">
           {odds && (
             <div>
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <h3 className="text-xl">Shop odds by level</h3>
-                {oddsTag}
-              </div>
+              <h3 className="text-xl">Shop odds by level</h3>
               <p className="mt-1 max-w-prose text-sm text-ink-muted">
                 {oddsLine}
               </p>

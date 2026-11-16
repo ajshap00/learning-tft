@@ -164,7 +164,7 @@
         {
           "question": "How do you see another player's board between rounds?",
           "options": [
-            { "id": "a", "text": "Click them in the player list" },
+            { "id": "a", "text": "Click or tap them in the player list" },
             { "id": "b", "text": "Wait until you fight them" },
             { "id": "c", "text": "You can't see other boards" }
           ],
@@ -173,7 +173,7 @@
             "b": "Waiting means you meet their board blind, when you could check where their strongest units stand before the fight.",
             "c": "You can look at any player's board between rounds, which is how you find where their strongest units stand."
           },
-          "explanation": "Between rounds, click a player in the player list to see their board and where their strongest units stand."
+          "explanation": "Between rounds, click or tap a player in the player list to see their board and where their strongest units stand."
         },
         {
           "question": "Your board has no tanks in the front rows. What happens when the fight starts?",

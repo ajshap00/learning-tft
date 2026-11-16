@@ -408,7 +408,7 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "A 2-star takes {{copiesToUpgrade}} copies, and the pool holds {{poolCopiesCost4}} of each 4-cost unit, so with five copies taken, you need only two of the copies still left.",
+          "explanation": "A 2-star takes {{copiesToUpgrade}} copies, so holding 1 you need {{toTwoStarWith1Held}} more. The pool holds {{poolCopiesCost4}} of each 4-cost unit, and with 5 taken, {{poolLeftCost4With5Taken}} are still left: plenty for the {{toTwoStarWith1Held}} you need.",
           "optionNotes": {
             "a": "Nearly every copy is what a 3-star asks, but a 2-star needs only {{copiesToUpgrade}}, and about half of the {{poolCopiesCost4}} copies are still out there.",
             "c": "Copies others hold barely change a 2-star search, so roll at your usual time, since you need only a couple of the copies left."

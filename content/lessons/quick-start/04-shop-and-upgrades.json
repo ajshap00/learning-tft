@@ -34,7 +34,7 @@
       "heading": "Cheap 2-stars early",
       "lines": [
         "{{copiesToUpgrade}} copies of a 1-cost unit make a 2-star, and they cost only {{copiesToUpgrade}} gold. That's the same as one 3-cost unit.",
-        "To compare the two, right-click each unit to read its card, and check their health before you choose which to keep.",
+        "To compare the two, right-click each unit (or press and hold it on a phone) to read its card, and check their health before you choose which to keep.",
         "A cheap 2-star is often stronger than a pricier 1-star, so early on it pays to buy pairs of cheap units."
       ],
       "figure": {"kind": "units", "pick": "upgraded-vs-dearer"}

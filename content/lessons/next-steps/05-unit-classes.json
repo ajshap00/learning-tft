@@ -15,7 +15,7 @@
       "heading": "What a role is",
       "lines": [
         "Every unit has a role in two halves, such as Magic Tank. The first half is its damage type. The second is its job.",
-        "Many unit cards show the role. You can right-click a unit to read its card.",
+        "Many unit cards show the role. You can right-click a unit (or press and hold it on a phone) to read its card.",
         "Every unit also has a mana bar. When the bar is full, the unit casts its ability."
       ],
       "figure": {"kind": "units", "pick": "roles"},
@@ -141,7 +141,7 @@
     }
   ],
   "inGame": [
-    "Right-click a unit in the shop to read its role before you buy it.",
+    "Right-click a unit in the shop (or press and hold it on a phone) to read its role before you buy it.",
     "Count your front-line units, because tanks and fighters protect everyone behind them.",
     "A caster can be slow to cast at the start of a fight, but its mana keeps filling.",
     "Specialists are unusual, so read their ability before you place them.",

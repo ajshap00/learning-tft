@@ -7,7 +7,7 @@ import { orderedOptions } from "@/lib/lessons/option-order";
 import type { LessonScenario } from "@/lib/lessons/scenarios";
 import { CHOICE_BASE, CHOICE_LOOK, ChoiceMark, ChoiceTag, playChoice, type ChoiceState } from "./choice";
 import { ArrowRightIcon, CheckIcon, CoinIcon, RetryIcon } from "./icons";
-import { useStepReady } from "./LessonSteps";
+import { useStepReady, useStepStarted } from "./LessonSteps";
 import { ScenarioScene } from "./ScenarioScene";
 
 type ScenarioWalkProps = {
@@ -44,11 +44,17 @@ export function ScenarioWalk({ scenarios, views, figures }: ScenarioWalkProps) {
   const topRef = useRef<HTMLDivElement | null>(null);
 
   const setReady = useStepReady();
+  const setStarted = useStepStarted();
   const allOpen = progress.every((p) => p.open);
+  const anyTouched = progress.some((p) => p.open || p.picked !== null);
   // Every situation walked through: the step's Next (Quick check) lights up; until then Next situation leads.
   useEffect(() => {
     setReady(allOpen);
   }, [allOpen, setReady]);
+  // One situation answered or opened: leaving the step is no longer a skip.
+  useEffect(() => {
+    if (anyTouched) setStarted(true);
+  }, [anyTouched, setStarted]);
 
   const update = (i: number, patch: Partial<Progress>) => setProgress((prev) => prev.map((p, n) => (n === i ? { ...p, ...patch } : p)));
 

@@ -17,12 +17,12 @@ import { advance, attemptScore, makeAttempt, withPick, type QuizAttempt } from "
 import { choiceNeedsPart, isMix, offeredSubjects, withPart, type RunChoice } from "@/lib/quizzes/bank";
 import { gradeBarScore, gradebookChanges, practiseNext, type Gradebook, type SubjectGrade } from "@/lib/quizzes/gradebook";
 import { addResult, compareResults, markSeen, type AttemptResult } from "@/lib/quizzes/history";
-import { practiceFromHash, type ReviewLessons } from "@/lib/quizzes/hub";
+import { practiceFromHash, runFromHash, runHash, type ReviewLessons } from "@/lib/quizzes/hub";
 import { isLowScore, missedLessons } from "@/lib/quizzes/review";
 import { seenWith } from "@/lib/quizzes/select";
 import type { QuizKit, QuizQuestion, QuizSubject } from "@/lib/quizzes/types";
 import { LessonTiles } from "./LessonTiles";
-import { GRADEBOOK_ID, setLocationHash, useLocationHash } from "./locationHash";
+import { GRADEBOOK_ID, leaveLocationHash, pushLocationHash, setLocationHash, useLocationHash } from "./locationHash";
 import { choiceName, LevelTag, LoadFailed, QuizHub, type QuizTrackInfo, type SubjectIcons } from "./QuizHub";
 import { QuizQuestionView } from "./QuizQuestionView";
 import { QuizReview } from "./QuizReview";
@@ -38,9 +38,11 @@ type Finished = { attempt: QuizAttempt; result: AttemptResult; earlier: AttemptR
  * subjects, the final quizzes, and the gradebook). An attempt: up to five questions one at a time, made once
  * when it starts (lib/quizzes/attempt.ts) from questions this device has not
  * seen lately, and saved here, so a refresh or a later visit carries on at
- * the same question; pausing puts "Carry on" at the top of the hub (so does
- * opening the page at #quiz-gradebook, so that link always shows the
- * gradebook). Then the results (RunResults): the score against last time,
+ * the same question. A quiz in front of the hub is in the address bar as
+ * #quiz=<choice> (hub.ts `runHash`), pushed as a history entry, so Back (or
+ * "Pause the quiz") closes it to the hub with "Carry on" at the top, and
+ * Forward opens it again; any other hash (#quiz-gradebook) shows the hub.
+ * Then the results (RunResults): the score against last time,
  * how the gradebook moved, every question to review, the lessons behind the
  * misses, "Try again" (new questions), the next subject to practise and the
  * gradebook. Every answer counts toward its subject at once (stored on this
@@ -62,7 +64,6 @@ export function QuizHome({
   const { book, ready } = useGradebook();
   const { attempt: saved, ready: savedReady } = useSavedAttempt();
   const history = useDeviceHistory();
-  const [paused, setPaused] = useState(false);
   const [finished, setFinished] = useState<Finished | null>(null);
   /** The quiz whose questions are loading, and the one whose questions could not load. */
   const [busy, setBusy] = useState<RunChoice | null>(null);
@@ -71,9 +72,11 @@ export function QuizHome({
   /** The kit with the advanced banks, once fetched (shared by every later advanced start). */
   const advancedRef = useRef<Promise<QuizKit | null> | null>(null);
   const subjects = useMemo(() => offeredSubjects(kit), [kit]);
-  // Opened at #quiz-gradebook (Profile's report card, or "See your gradebook" on the results): the hub shows, even over a quiz in progress.
   const hash = useLocationHash();
-  const toGradebook = hash === GRADEBOOK_ID;
+  // The quiz in front (#quiz=<choice>): its saved attempt, or its results just after the last answer. Any other hash shows the hub.
+  const run = runFromHash(hash);
+  const showResults = finished !== null && run === finished.attempt.choice;
+  const showQuiz = !showResults && saved !== null && run === saved.choice;
   // Opened at #practice-<subject> (a lesson's "Practice it in the … quiz"): that subject's quiz starts.
   const practice = practiceFromHash(hash);
 
@@ -99,8 +102,17 @@ export function QuizHome({
     requestAnimationFrame(() => topRef.current?.scrollIntoView({ block: "start" }));
   }
 
+  /**
+   * Put a quiz in front: a new history entry from the hub (so Back returns there), or in place when a quiz or its
+   * results are already in front ("Try again", "Next subject") or when the hash came from a link (`replace`).
+   */
+  function showRun(choice: RunChoice, replace = false) {
+    if (replace || runFromHash(window.location.hash.replace(/^#/, ""))) setLocationHash(runHash(choice));
+    else pushLocationHash(runHash(choice));
+  }
+
   /** Make a new attempt (replacing any unfinished one, whose questions then count as just seen). */
-  async function start(next: RunChoice) {
+  async function start(next: RunChoice, replace = false) {
     if (busy) return;
     setFailed(null);
     setBusy(next);
@@ -116,10 +128,8 @@ export function QuizHome({
     const attempt = makeAttempt(source, next, { rng: seededRng(Math.floor(Math.random() * 2 ** 31)), seen, now: Date.now(), before: currentGradebook() });
     if (!attempt) return;
     saveAttempt(attempt);
-    // A start from the gradebook: drop its hash, or the hub would stay in front of the new quiz.
-    if (toGradebook) setLocationHash(null);
     setFinished(null);
-    setPaused(false);
+    showRun(next, replace);
     scrollTop();
   }
 
@@ -131,8 +141,9 @@ export function QuizHome({
   const openPractice = useEffectEvent((subject: NonNullable<typeof practice>) => {
     setLocationHash(null);
     if (!subjects.includes(subject)) return;
-    if (saved) setPaused(saved.choice !== subject);
-    else void start(subject);
+    // In place of the link's hash, so Back returns to the lesson that linked here.
+    if (saved?.choice === subject) showRun(subject, true);
+    else if (!saved) void start(subject, true);
   });
   useEffect(() => {
     if (!practice || !ready || !savedReady) return;
@@ -140,6 +151,24 @@ export function QuizHome({
     const frame = requestAnimationFrame(() => openPractice(practice));
     return () => cancelAnimationFrame(frame);
   }, [practice, ready, savedReady]);
+
+  /**
+   * Once the saved attempt is read: a visit to plain /quizzes with an unfinished quiz carries on at once, as a new
+   * entry so Back shows the hub (first look only: the hub reached by Back stays). A #quiz= hash with no quiz to show
+   * (a finished one after a refresh, or an old link) is dropped, and the hub shows.
+   */
+  const firstLook = useRef(true);
+  const settleHash = useEffectEvent(() => {
+    const first = firstLook.current;
+    firstLook.current = false;
+    if (first && hash === "" && saved) pushLocationHash(runHash(saved.choice));
+    else if (run && !showQuiz && !showResults) setLocationHash(null);
+  });
+  useEffect(() => {
+    if (!savedReady) return;
+    const frame = requestAnimationFrame(() => settleHash());
+    return () => cancelAnimationFrame(frame);
+  }, [savedReady, hash]);
 
   /** One answer: saved into the attempt first, so a refresh can never count it twice, then to the gradebook and the recent keys. */
   function answer(id: string, index: number, question: QuizQuestion, correct: boolean, picked: string) {
@@ -170,26 +199,24 @@ export function QuizHome({
     scrollTop();
   }
 
+  /** "Pause the quiz" and "All quizzes": to the hub, by Back when the quiz was pushed (so history doesn't pile up). */
   function home() {
-    setFinished(null);
-    setPaused(true);
+    leaveLocationHash();
     scrollTop();
   }
 
   /** From the results to the hub with the gradebook open (QuizHub opens it and scrolls to it for the hash). */
   function gradebook() {
     setLocationHash(GRADEBOOK_ID);
-    setFinished(null);
-    setPaused(true);
   }
 
-  /** Back to the paused quiz: the hash would keep the hub in front, so it goes. */
+  /** Back to the paused quiz. */
   function resume() {
-    if (toGradebook) setLocationHash(null);
-    setPaused(false);
+    if (saved) showRun(saved.choice);
+    scrollTop();
   }
 
-  if (finished) {
+  if (showResults && finished) {
     const { attempt } = finished;
     const suggestion = practiseNext(book, { among: subjects, exclude: isMix(attempt.choice) ? undefined : attempt.choice });
     return (
@@ -210,7 +237,7 @@ export function QuizHome({
     );
   }
 
-  if (saved && !paused && !toGradebook) {
+  if (showQuiz && saved) {
     const q = saved.questions[saved.index];
     return (
       <div ref={topRef} className="mx-auto max-w-3xl scroll-mt-4">

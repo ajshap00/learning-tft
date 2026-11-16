@@ -4,17 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
 import { useAccountState } from "@/components/account/accountState";
-import { LESSONS_HREF } from "@/lib/lessons/types";
-import { useDropPanel } from "./useDropPanel";
-
-/** The five sections, in order. Every page offers all five. */
-const SECTIONS = [
-  { href: LESSONS_HREF, match: "/lessons", label: "Lessons", short: "Lessons" },
-  { href: "/matches", match: "/matches", label: "Profile", short: "Profile" },
-  { href: "/quizzes", match: "/quizzes", label: "Quizzes", short: "Quizzes" },
-  { href: "/cheat-sheet", match: "/cheat-sheet", label: "Cheat sheet", short: "Cheat sheet" },
-  { href: "/boards", match: "/boards", label: "Boards", short: "Boards" },
-] as const;
+import { SECTIONS } from "./sections";
+import { PANEL_ITEM_CURRENT, useDropPanel } from "./useDropPanel";
 
 function isCurrent(pathname: string | null, match: string) {
   return pathname !== null && (pathname === match || pathname.startsWith(`${match}/`));
@@ -99,12 +90,12 @@ function NavView({ pathname }: { pathname: string | null }) {
                     aria-current={current ? "page" : undefined}
                     onClick={() => close(true)}
                     className={`flex min-h-14 items-center justify-between rounded-control px-4 text-lg font-bold no-underline transition-colors duration-150 ${
-                      current ? "bg-accent text-on-accent" : "text-ink hover:bg-raised"
+                      current ? PANEL_ITEM_CURRENT : "text-ink hover:bg-raised"
                     }`}
                   >
                     {s.label}
                     {current && (
-                      <span aria-hidden="true" className="text-sm font-bold">
+                      <span aria-hidden="true" className="text-sm font-bold text-ink-muted">
                         You are here
                       </span>
                     )}

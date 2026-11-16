@@ -27,7 +27,7 @@ import { BoardSearch, findPick, PickIcon } from "./BoardSearch";
 import { CompCard } from "./CompCard";
 import { StrengthChip } from "./StrengthChip";
 
-/** One version of a board with variations: the main board first ("Main"), then each variation, with its label ("Blossom team") and what it changes from Main in one line ("Swaps Sett for Rakan. Switches on Blossom.") and in a few words ("Rakan for Sett"). */
+/** One version of a board with variations: the main board first ("Main"), then each variation, with its label (its name less the carry: "Blossom") and what it changes from Main in one line ("Swaps Sett for Rakan. Switches on Blossom.") and in a few words ("Rakan for Sett"). */
 export type BrowserTab = { id: string; label: string; change?: string; short?: string };
 
 const PAGE = "/boards";
@@ -272,7 +272,7 @@ export function BoardsBrowser({
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <path d="M2.5 4.5h13M5 9h8M7.5 13.5h3" />
             </svg>
-            <span className="max-sm:sr-only">Filters</span>
+            Filters
             {picked > 0 && (
               <span className="tabular flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-xs text-on-accent">
                 <span className="sr-only">, </span>
@@ -379,8 +379,8 @@ export function BoardsBrowser({
 
       {/*
         The details panel: from the right over the dimmed page, the whole screen below laptop width, then all
-        but a strip of the page (4rem, 6rem from xl, up to 90rem wide: wider only stretched the reading lines) so the board, item cards and traits get
-        room and the page behind stays in sight. It slides in a little and fades (the slow duration; it leaves in the
+        but a strip of the page (4rem) up to 72rem wide (audit B-22: a side panel, with the page plainly in sight
+        beside it; 72rem still gives the card the 64rem it needs to set the board beside its items and traits). It slides in a little and fades (the slow duration; it leaves in the
         base one, which LEAVE_MS waits for; instant under reduced motion).
       */}
       {panelOpen && (
@@ -398,7 +398,7 @@ export function BoardsBrowser({
             aria-modal="true"
             aria-labelledby="panel-title"
             tabIndex={-1}
-            className={`relative flex h-full w-full flex-col overflow-y-auto overscroll-contain bg-paper shadow-lift outline-none transition-[translate,opacity] starting:translate-x-8 starting:opacity-0 lg:w-[calc(100vw-4rem)] lg:border-l lg:border-line xl:w-[calc(100vw-6rem)] xl:max-w-[90rem] ${leaving ? "translate-x-8 opacity-0 duration-base ease-glide" : "duration-slow ease-snap"}`}
+            className={`relative flex h-full w-full flex-col overflow-y-auto overscroll-contain bg-paper shadow-lift outline-none transition-[translate,opacity] starting:translate-x-8 starting:opacity-0 lg:w-[calc(100vw-4rem)] lg:max-w-[72rem] lg:border-l lg:border-line ${leaving ? "translate-x-8 opacity-0 duration-base ease-glide" : "duration-slow ease-snap"}`}
           >
             <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-line/60 bg-paper/90 px-4 py-2 backdrop-blur-md sm:px-6">
               <button
@@ -520,8 +520,8 @@ function Section({
         </h2>
         <p className="m-0 text-sm text-ink-muted">{meaning}</p>
       </div>
-      {/* Square tiles (./CompCard): more columns as the screen widens, never wider tiles. One column only on very narrow phones. */}
-      <ul className="m-0 mt-5 grid list-none grid-cols-1 gap-3 p-0 min-[340px]:grid-cols-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
+      {/* Square tiles (./CompCard): more columns as the screen widens, never wider tiles. One column below 360px, where two tiles are too small for their words at 13px and up. */}
+      <ul className="m-0 mt-5 grid list-none grid-cols-1 gap-3 p-0 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
         {records.map((r, i) => {
           const id = r.cardId!;
           return (

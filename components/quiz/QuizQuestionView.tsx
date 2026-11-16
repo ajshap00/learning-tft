@@ -17,7 +17,8 @@ const DIFFICULTY_WORDS = { 1: "One idea", 2: "Two ideas at once", 3: "Several id
 
 /**
  * One quiz question: the scene, a picture, then the answers as a radio group
- * (as in the lesson check). One answer per question: after Check, the answer
+ * (as in the lesson check), with a line saying it takes one try (the lesson
+ * check says "Keep trying until you get it"). One answer per question: after Check, the answer
  * marked, the verdict ("Correct" or "Not quite", never "wrong") with the
  * explanation, then what it teaches (QuizFeedback: the note on your pick, why
  * not the others, the takeaway, the lesson), then Next. A question answered
@@ -106,7 +107,9 @@ export function QuizQuestionView({
       )}
 
       <fieldset className="m-0 mt-6 min-w-0 border-0 p-0">
-        <legend className="mb-3 p-0 text-base font-bold text-ink-muted">Pick one answer</legend>
+        <legend className="mb-1 p-0 text-base font-bold text-ink-muted">Pick one answer</legend>
+        {/* Unlike a lesson's quick check ("Keep trying until you get it"), a quiz question takes one answer. */}
+        <p className="mb-3 text-base text-ink-muted">One try: the answer and why show after Check.</p>
         <div className={`grid gap-3 ${hasCards ? "md:grid-cols-3" : hasPictures && question.options.length > 3 ? "sm:grid-cols-2" : ""}`}>
           {question.options.map((option) => {
             const isPicked = selected === option.id;

@@ -19,7 +19,7 @@ import {
   type SearchFilter,
   type SearchPayload,
 } from "@/lib/search/match";
-import { openEntry } from "./open-entry";
+import { SEARCH_EVENT, openEntry, openSearch } from "./open-entry";
 import { SectionBarSearch } from "./SectionNav";
 
 /** Results shown at first, and how many more each "Show more" adds. */
@@ -37,6 +37,24 @@ function SearchGlyph({ className }: { className?: string }) {
       <circle cx="8" cy="8" r="5.5" />
       <path d="m12.5 12.5 3.5 3.5" />
     </svg>
+  );
+}
+
+/**
+ * A section's way into the page's one search (audit C-10): drawn like a search field, with a magnifier and
+ * the section's wording ("Find a unit"), it opens the section bar's search with that section's kind picked.
+ */
+export function FindButton({ filter, label }: { filter: Exclude<SearchFilter, "all">; label: string }) {
+  return (
+    <button
+      type="button"
+      onClick={() => openSearch(filter)}
+      aria-keyshortcuts="/"
+      className="inline-flex h-11 w-full min-w-0 cursor-pointer items-center gap-2 rounded-control border-2 border-line-strong bg-sunken px-3 text-left text-base text-ink-muted transition-colors duration-150 hover:border-ink-muted hover:text-ink sm:w-56"
+    >
+      <SearchGlyph className="shrink-0" />
+      {label}
+    </button>
   );
 }
 
@@ -179,8 +197,10 @@ const ROW =
  * else matches), and the chips count the matches per kind. A result opens its
  * entry on the page (the panel closes, the section opens its fold and the
  * entry's card); augments have no section, so an augment result unfolds its
- * full text in place. The panel opens when the field takes focus or gets
- * text, and closes on Escape, a press outside it, Tab out of it or a result;
+ * full text in place. The panel opens on typing, a click in the field, the
+ * Down arrow or a shortcut, never on focus alone, so tabbing past the field
+ * goes straight on to the section links (audit C-13). It closes on Escape, a
+ * press outside it, Tab out of it or a result;
  * the text stays for next time. Escape with the panel shut, or the clear
  * button, empties the box; the arrow keys move between results as well as Tab.
  */
@@ -205,8 +225,6 @@ export function CheatSheetSearch({
   const list = useRef<HTMLUListElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const phoneButton = useRef<HTMLButtonElement>(null);
-  // Set while Escape hands focus back to the field, so that focus does not reopen the panel it just closed.
-  const refocusing = useRef(false);
   // Set when a phone's field closes by Escape or Close: its search button takes focus once it is drawn again.
   const focusButton = useRef(false);
   const index = useMemo(() => prepare(payload.entries), [payload]);
@@ -237,9 +255,7 @@ export function CheatSheetSearch({
       focusButton.current = true;
       return;
     }
-    refocusing.current = true;
     input.current?.focus();
-    refocusing.current = false;
   };
 
   // A press anywhere outside the field and its panel closes the panel (the press still reaches what it hit).
@@ -273,20 +289,36 @@ export function CheatSheetSearch({
   }, [searching]);
 
   // "/" or Ctrl+K (Cmd+K on a Mac) anywhere on the page jumps to the search; on a phone it opens the field first.
+  // A section's "Find a unit" or "Find a word" button (openSearch) does the same with its kind picked.
   useEffect(() => {
-    const onKey = (event: globalThis.KeyboardEvent) => {
-      const slash = event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey && !typingInField(event.target);
-      const k = event.key.toLowerCase() === "k" && (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey;
-      if (!slash && !k) return;
-      event.preventDefault();
+    const jumpIn = () => {
       setOpen(true);
       if (window.matchMedia("(min-width: 40rem)").matches) {
         input.current?.focus();
         input.current?.select();
       } else setSearching(true);
     };
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      const slash = event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey && !typingInField(event.target);
+      const k = event.key.toLowerCase() === "k" && (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey;
+      if (!slash && !k) return;
+      event.preventDefault();
+      jumpIn();
+    };
+    const onAsk = (event: Event) => {
+      const asked = SEARCH_FILTERS.find((f) => f.id === (event as CustomEvent<string>).detail);
+      if (asked) {
+        setFilter(asked.id);
+        setLimit(FIRST);
+      }
+      jumpIn();
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener(SEARCH_EVENT, onAsk);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener(SEARCH_EVENT, onAsk);
+    };
   }, [setSearching]);
 
   const onBoxKey = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -371,9 +403,6 @@ export function CheatSheetSearch({
           onChange={(e) => {
             change({ query: e.target.value });
             setOpen(true);
-          }}
-          onFocus={() => {
-            if (!refocusing.current) setOpen(true);
           }}
           onClick={() => setOpen(true)}
           onKeyDown={onInputKey}

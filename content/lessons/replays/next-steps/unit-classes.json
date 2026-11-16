@@ -165,7 +165,7 @@
           "title": "Your carry's card says Specialist",
           "setup": [
             "It's 3-2, and you're trying a board for the first time. It plays a 2-cost carry that stays at level 6 and rolls.",
-            "You right-click your carry to read its card. Its role says Attack Specialist.",
+            "You right-click your carry (or press and hold it on a phone) to read its card. Its role says Attack Specialist.",
             "It holds two items, and you want to know how it fills its mana and where it should stand."
           ],
           "state": {

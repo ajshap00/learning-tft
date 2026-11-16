@@ -101,7 +101,7 @@ describe("gradebook", () => {
     const book = emptyGradebook();
     expect(practiseNext(book, { among: ["gold", "boards"] })).toBe("gold");
     expect(practiseNext(book, { among: ["gold", "boards"], exclude: "gold" })).toBe("boards");
-    expect(practiseNext(book, { exclude: "items" })).toBe("traits");
+    expect(practiseNext(book, { exclude: "decisions" })).toBe("gold");
     // The only subject left is still suggested.
     expect(practiseNext(book, { among: ["gold"], exclude: "gold" })).toBe("gold");
   });
@@ -114,16 +114,17 @@ describe("gradebook", () => {
     expect(book.answers.decisions).toEqual([at(true, null), at(true, null)]);
     for (const id of ["positioning", "shop", "augments", "boards"] as const) expect(book.answers[id]).toEqual([]);
     expect(allGrades(book)).toHaveLength(QUIZ_SUBJECTS.length);
-    expect(practiseNext(book)).toBe("items");
+    // Health and losses comes first in course order, and two answers are short of a letter.
+    expect(practiseNext(book)).toBe("decisions");
   });
 
   it("reports which subjects changed, with before and after", () => {
     const before = answers(emptyGradebook(), "gold", [true, true, true, true]);
     const after = recordAnswer(recordAnswer(before, "gold", true), "items", false);
     const changes = gradebookChanges(before, after);
-    expect(changes.map((c) => c.after.subject)).toEqual(["items", "gold"]);
-    expect(changes[1].before.letter).toBeNull();
-    expect(changes[1].after.letter).toBe("S");
+    expect(changes.map((c) => c.after.subject)).toEqual(["gold", "items"]);
+    expect(changes[0].before.letter).toBeNull();
+    expect(changes[0].after.letter).toBe("S");
     expect(gradebookChanges(after, after)).toEqual([]);
   });
 

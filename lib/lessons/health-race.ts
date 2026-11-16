@@ -187,11 +187,12 @@ export function knockedOutThisRound(state: RaceState): { name: string; place: nu
 
 /**
  * One plain line over the player list: what the last press did and what to
- * press next. Before any press it says what to do.
+ * press next. Before any press it says no fight has happened yet.
  */
 export function raceHeadline(state: RaceState): string {
   const you = state.players.find((p) => p.you)!;
-  if (state.round === 0) return "Press Win a fight or Lose a fight to play the first round.";
+  // The lesson's picture task already says which buttons to press, so the first line only sets the scene.
+  if (state.round === 0) return "No fights yet.";
   const at = `Round ${raceRound(state.round).name}`;
   const out = knockedOutThisRound(state);
   const outLine = out.map((p) => `${p.name === YOU ? "You are" : `${p.name} is`} knocked out and ${p.name === YOU ? "finish" : "finishes"} ${ordinal(p.place)}.`).join(" ");

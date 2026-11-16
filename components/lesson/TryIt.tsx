@@ -23,7 +23,7 @@ import type { StageRound } from "@/lib/game/stage-rounds";
 import type { SandboxKit, SandboxState } from "@/lib/game/sandbox";
 import type { DemoScreen } from "@/lib/sets/demo-screen";
 import { ArrowRightIcon, CheckIcon, QuestionIcon, RetryIcon } from "./icons";
-import { useStepNext, useStepReady } from "./LessonSteps";
+import { useStepNext, useStepReady, useStepStarted } from "./LessonSteps";
 import { PracticeRoundContext } from "./practice-round";
 import { usePressVerb } from "./usePressVerb";
 
@@ -102,9 +102,14 @@ function MomentWalk({ moments, kit, screen, round, closing }: { moments: Moment[
   const [at, setAt] = useState({ index: 0, variant: startVariant(moments[0]), attempt: 0 });
   const [answered, setAnswered] = useState<boolean[]>(() => moments.map(() => false));
   const finished = at.index >= moments.length;
+  const setStarted = useStepStarted();
+  const anyAnswered = answered.some(Boolean);
   useEffect(() => {
     if (finished) setReady(true);
   }, [finished, setReady]);
+  useEffect(() => {
+    if (anyAnswered) setStarted(true);
+  }, [anyAnswered, setStarted]);
   const go = (index: number) => setAt((a) => ({ index, variant: startVariant(moments[index]), attempt: a.attempt + 1 }));
 
   if (finished) return <WalkEnd moments={moments} answered={answered} go={go} closing={closing} />;
@@ -339,6 +344,8 @@ type Progress = {
   task: PracticeTask | null;
   /** The task just done, whose praise shows (one at a time only), or -1. */
   lastDone: number;
+  /** Each task's confirmation for the round as it stands (`praiseFor`, else `praise`). */
+  praises: string[];
   /** A press on another part while a "press this part" task waits: that part's name. */
   missed: string | null;
   /** Why the moment does not count yet (the task's `notQuite`), or null. */
@@ -365,17 +372,23 @@ function useProgress(
   const advanced = advance(plan, ticked, game, picked, first, press);
   if (advanced !== ticked) setTicked(advanced);
 
+  const setStarted = useStepStarted();
   const doneCount = advanced.filter(Boolean).length;
   const allDone = doneCount === total;
+  const anyDone = doneCount > 0;
   useEffect(() => {
     if (readies) setReady(allDone);
   }, [allDone, setReady, readies]);
+  useEffect(() => {
+    if (readies && anyDone) setStarted(true);
+  }, [anyDone, setStarted, readies]);
 
   const current = plan.checklist ? advanced.findIndex((t) => !t) : doneCount;
   const task = current >= 0 && current < total ? plan.tasks[current] : null;
   const missed = task?.target && picked && picked !== task.target ? SCREEN_AREAS[picked].name : null;
   const notQuite = task && !plan.checklist ? (task.notQuite?.(game, picked, first, pressFor(press, current)) ?? null) : null;
-  return { ticked: advanced, total, allDone, current, task, lastDone: plan.checklist ? -1 : doneCount - 1, missed, notQuite };
+  const praises = plan.tasks.map((t) => t.praiseFor?.(game) ?? t.praise);
+  return { ticked: advanced, total, allDone, current, task, lastDone: plan.checklist ? -1 : doneCount - 1, praises, missed, notQuite };
 }
 
 /** "Not that one: that's the shop." for a press on the wrong part. */
@@ -398,7 +411,7 @@ function Coach({
   moment: MomentView;
 }) {
   const stepNext = useStepNext();
-  const { ticked, total, allDone, current, task, lastDone, missed, notQuite } = progress;
+  const { ticked, total, allDone, current, task, lastDone, praises, missed, notQuite } = progress;
   const [hintFor, setHintFor] = useState<number | null>(null);
 
   const asking = Boolean(task?.target);
@@ -422,10 +435,10 @@ function Coach({
             {reply ? (
               <ReplyLines key={`${reply.well}|${reply.notQuite}`} reply={reply} />
             ) : allDone ? (
-              <DoneLine key="done" text={plan.tasks[total - 1].praise} />
+              <DoneLine key="done" text={praises[total - 1]} />
             ) : (
               <>
-                {lastDone >= 0 && <DoneLine key={lastDone} text={plan.tasks[lastDone].praise} />}
+                {lastDone >= 0 && <DoneLine key={lastDone} text={praises[lastDone]} />}
                 {task && (
                   <div key={current} className={`animate-rise ${lastDone >= 0 ? "mt-3" : ""}`}>
                     {total > 1 && (
@@ -484,7 +497,7 @@ function Coach({
               You did it
             </p>
             <p className="mt-2 text-base text-ink">
-              {plan.checklist ? "Every item on the list is done." : plan.tasks[total - 1].praise} Press Next for a quick
+              {plan.checklist ? "Every item on the list is done." : praises[total - 1]} Press Next for a quick
               check, or keep playing.
             </p>
             {stepNext && (
@@ -501,7 +514,7 @@ function Coach({
                 <CheckIcon size={20} className="mt-0.5 shrink-0 text-correct" />
                 <span>
                   <strong className="font-bold text-correct">Done. </strong>
-                  {plan.tasks[lastDone].praise}
+                  {praises[lastDone]}
                 </span>
               </p>
             )}
@@ -607,7 +620,7 @@ function Coach({
  */
 function CoachStrip({ plan, progress, presses, moment }: { plan: PracticePlan; progress: Progress; presses: number; moment: MomentView }) {
   const stepNext = useStepNext();
-  const { ticked, total, allDone, current, task, lastDone, missed, notQuite } = progress;
+  const { ticked, total, allDone, current, task, lastDone, praises, missed, notQuite } = progress;
   const box = useRef<HTMLDivElement>(null);
   const answer = moment?.reply ? `|${moment.reply.well}|${moment.reply.notQuite}` : "";
   const said = (allDone ? "done" : `${current}|${lastDone}|${missed ? presses : ""}|${notQuite ?? ""}`) + answer;
@@ -647,10 +660,10 @@ function CoachStrip({ plan, progress, presses, moment }: { plan: PracticePlan; p
           {reply ? (
             <ReplyLines key={`${reply.well}|${reply.notQuite}`} reply={reply} compact />
           ) : allDone ? (
-            <DoneLine key="done" text={plan.tasks[total - 1].praise} compact />
+            <DoneLine key="done" text={praises[total - 1]} compact />
           ) : (
             <>
-              {line ? <MissLine key={line.key} lead={line.lead} text={line.text} compact /> : lastDone >= 0 && <DoneLine key={lastDone} text={plan.tasks[lastDone].praise} compact />}
+              {line ? <MissLine key={line.key} lead={line.lead} text={line.text} compact /> : lastDone >= 0 && <DoneLine key={lastDone} text={praises[lastDone]} compact />}
               {task && (
                 <p key={current} className="m-0 animate-rise px-1 text-base leading-snug">
                   {total > 1 && <span className="mr-1.5 text-sm font-bold text-sky">Task {current + 1} of {total}:</span>}
@@ -689,7 +702,7 @@ function CoachStrip({ plan, progress, presses, moment }: { plan: PracticePlan; p
     : notQuite
       ? { key: `nq-${notQuite}`, tone: "no" as const, lead: "Not quite. ", text: notQuite }
       : lastDone >= 0
-        ? { key: `done-${lastDone}`, tone: "ok" as const, lead: "Done. ", text: plan.tasks[lastDone].praise }
+        ? { key: `done-${lastDone}`, tone: "ok" as const, lead: "Done. ", text: praises[lastDone] }
         : null;
   const left = ticked.filter((t) => !t).length;
 

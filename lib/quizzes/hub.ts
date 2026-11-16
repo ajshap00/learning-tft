@@ -6,7 +6,8 @@
 // or scored. Also, on the server, which lessons each subject comes from.
 import { allGrades, practiseNext, strongestAndLowest, type Gradebook, type SubjectGrade } from "./gradebook";
 import { TRACK_IDS, type TrackId } from "@/lib/lessons/types";
-import { KIND_LESSON, KIND_SUBJECT, QUIZ_SUBJECTS, SUBJECT_TRACK, type GeneratedKind, type QuizKit, type QuizLesson, type QuizSubject } from "./types";
+import type { RunChoice } from "./bank";
+import { KIND_LESSON, KIND_SUBJECT, MIX_CHOICES, QUIZ_SUBJECTS, SUBJECT_TRACK, type GeneratedKind, type QuizKit, type QuizLesson, type QuizSubject } from "./types";
 
 export interface HubSubject {
   id: QuizSubject;
@@ -144,6 +145,24 @@ export function practiceFromHash(hash: string): QuizSubject | undefined {
   if (!hash.startsWith(PRACTICE_HASH)) return undefined;
   const id = hash.slice(PRACTICE_HASH.length);
   return QUIZ_SUBJECTS.some((s) => s.id === id) ? (id as QuizSubject) : undefined;
+}
+
+/**
+ * The /quizzes hash while a quiz (or its results) is in front of the hub: "quiz=<subject or mix>". Starting or
+ * carrying on pushes it as a history entry, so Back closes the quiz to the hub and Forward opens it again. The
+ * "=" keeps it apart from the track sections' "quiz-<track>" ids and the "practice-" links.
+ */
+const RUN_HASH = "quiz=";
+
+export function runHash(choice: RunChoice): string {
+  return `${RUN_HASH}${choice}`;
+}
+
+/** The quiz a /quizzes hash (without the "#") has in front, or undefined when it names none. */
+export function runFromHash(hash: string): RunChoice | undefined {
+  if (!hash.startsWith(RUN_HASH)) return undefined;
+  const id = hash.slice(RUN_HASH.length);
+  return QUIZ_SUBJECTS.some((s) => s.id === id) || (MIX_CHOICES as readonly string[]).includes(id) ? (id as RunChoice) : undefined;
 }
 
 /**

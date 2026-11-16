@@ -16,19 +16,21 @@ import { formOnlyTraits, memberName, type TraitView, type UnitView } from "@/lib
 import { NO_UNIT_FILTER, filterUnits, isFiltering, type UnitFilter } from "@/lib/sets/unit-filter";
 import { stepTiers, TIER_WORD } from "@/lib/sets/tiers";
 import { traitAnchor, unitAnchor } from "@/lib/search/match";
+import { FindButton } from "./CheatSheetSearch";
 import { bringIntoView, useOpenEntry } from "./open-entry";
-import { SectionKind } from "./ReferenceTags";
 
 /**
  * The cheat sheet's Units and Traits sections, connected (Units first, the
  * lookup players reach for most). Each trait tile is a toggle that sets the
  * units' trait filter: while one is picked, only its units show in the list
  * above and the tile links up to them. Picking the same trait
- * again clears it. The Units section has its own filter row (find by name,
- * trait or ability; a trait menu; cost chips), one line saying what is shown,
- * and a button to clear the filters (lib/sets/unit-filter). Trait tiles show
+ * again clears it. The Units section has its own filter row (a trait menu and
+ * cost chips; "Find a unit" opens the page's one search with Units picked,
+ * audit C-10), one line saying what is shown, and a button to clear the
+ * filters (lib/sets/unit-filter). Trait tiles show
  * their unit counts beside the name, their text clamped to two lines ("Read
- * more"), and their units as faces with names; unit tiles show one sharp portrait
+ * more"), and their units as faces with names (on phones each face and name is
+ * one 44px tap target for the unit's card); unit tiles show one sharp portrait
  * per unit with its name and traits, and its card on hover or focus. The
  * data is built on the server from the set's catalogue. On phones the page
  * would be very long, so the traits after the first few wait behind "Show all"
@@ -130,24 +132,12 @@ export function TraitsAndUnits({
           id="units-heading"
           title="Units"
           aside={aside}
-          eyebrow={<SectionKind kind="tool" />}
           intro="Every unit by what it costs in the shop, with its traits. Point at a unit, tap it or tab to it to read its ability. Cheap units show up early and often; costly ones appear as your level goes up."
         />
         {learn?.units}
-        {/* The filters: find by text, a trait menu and cost chips. They narrow the list; nothing is greyed out. */}
+        {/* The filters: a trait menu and cost chips. They narrow the list; nothing is greyed out. Finding by name is the page's one search. */}
         <div role="group" aria-label="Filter the units" className="mt-5 grid grid-cols-2 gap-2 rounded-card bg-surface p-2 ring-1 ring-line sm:flex sm:flex-wrap sm:items-center sm:p-3">
-          <label className="relative min-w-0 sm:w-56">
-            <span className="sr-only">Find a unit by name, trait or ability</span>
-            <input
-              type="search"
-              value={filter.text}
-              onChange={(e) => setFilter((f) => ({ ...f, text: e.target.value }))}
-              placeholder="Find a unit"
-              autoComplete="off"
-              spellCheck={false}
-              className="block h-11 w-full rounded-control border-2 border-line-strong bg-sunken px-3 text-base text-ink placeholder:text-ink-muted hover:border-ink-muted [&::-webkit-search-cancel-button]:appearance-none"
-            />
-          </label>
+          <FindButton filter="unit" label="Find a unit" />
           <label className="min-w-0 sm:w-48">
             <span className="sr-only">Trait</span>
             <select
@@ -201,7 +191,6 @@ export function TraitsAndUnits({
                   </>
                 )}
                 {filter.cost !== null && <> that cost {filter.cost}</>}
-                {filter.text.trim() !== "" && <> matching &quot;{filter.text.trim()}&quot;</>}
               </>
             ) : (
               `${units.length} units`
@@ -267,7 +256,7 @@ export function TraitsAndUnits({
                         >
                           <UnitPortrait unit={unit} sizes="96px" edge className="size-18 shrink-0 rounded-lg sm:size-24" />
                           <p className="text-sm leading-tight font-bold sm:text-base">{unit.name}</p>
-                          <DotList items={traitWords} className="block text-xs leading-snug text-ink-muted sm:text-sm" />
+                          <DotList items={traitWords} className="block text-[0.8125rem] leading-snug text-ink-muted sm:text-sm" />
                         </HoverCard>
                       </li>
                     );
@@ -283,7 +272,6 @@ export function TraitsAndUnits({
           id="traits-heading"
           title="Traits"
           aside={aside}
-          eyebrow={<SectionKind kind="tool" />}
           intro="A trait switches on when enough different units that share it are on your board. The numbers are how many units it takes: the first switches it on, later ones make it stronger. Two copies of the same unit count once. Pick a trait to show only its units in the list above."
         />
         {learn?.traits}
@@ -357,20 +345,26 @@ export function TraitsAndUnits({
                     memberPointer.current = event.pointerType;
                   }}
                   onClick={(event) => {
+                    // A press inside an open card (drawn elsewhere on the page, but its events bubble here) is the card's own.
+                    if (!event.currentTarget.contains(event.target as Node)) return;
                     // A tap on a face opens that unit's card; anywhere else on the row picks the trait.
                     if (memberPointer.current !== "mouse" && (event.target as Element).closest("[data-face]")) return;
                     toggle(trait.id);
                   }}
-                  className="relative z-10 m-0 mt-1 flex cursor-pointer list-none flex-wrap gap-x-3 gap-y-1.5 border-t border-line p-0 pt-3 text-sm text-ink-muted"
+                  className="relative z-10 m-0 mt-1 flex cursor-pointer list-none flex-wrap gap-x-3 border-t border-line p-0 pt-1.5 text-sm text-ink-muted sm:gap-y-1.5 sm:pt-3"
                 >
-                  {/* Faces with their names written out (a phone can't hover for them). Not Tab stops: the unit tiles above take focus. */}
+                  {/*
+                    Faces with their names written out (a phone can't hover for them). The face and its name are one
+                    trigger for the unit's card, 44px tall on phones so a finger finds it. Not Tab stops: the unit
+                    tiles above take focus.
+                  */}
                   {traitUnits.map((unit) => (
-                    <li key={unit.id} className="flex items-center gap-1.5">
-                      <span data-face className="flex">
-                        <UnitPortrait unit={unit} sizes="24px" quality={75} edge keyboard={false} className="size-6 rounded-full" />
-                      </span>
-                      {/* A unit that has the trait only in one of its forms is named by that form ("Name (Form)"). */}
-                      {memberName(unit, trait.id)}
+                    <li key={unit.id} data-face className="flex">
+                      <HoverCard as="span" card={() => <UnitInfo unit={unit} />} className="inline-flex min-h-11 items-center gap-1.5 sm:min-h-0">
+                        <UnitPortrait unit={unit} card={false} sizes="24px" quality={75} edge className="size-6 shrink-0 rounded-full" />
+                        {/* A unit that has the trait only in one of its forms is named by that form ("Name (Form)"). */}
+                        {memberName(unit, trait.id)}
+                      </HoverCard>
                     </li>
                   ))}
                 </ul>

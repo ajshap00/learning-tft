@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cache, Suspense } from "react";
 import { ClaimNote } from "@/components/account/ClaimNote";
+import { GuestPrompt } from "@/components/account/GuestPrompt";
 import { LearningReport } from "@/components/grade/LearningReport";
 import { ReportCard } from "@/components/grade/ReportCard";
 import { MaskedEmail } from "@/components/matches/MaskedEmail";
@@ -55,13 +56,15 @@ export default function MatchesPage() {
   const quizzes = getReportQuizzes();
   return (
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
-      <div className="mx-auto max-w-5xl">
+      {/* Left-aligned in the shared container, so the page starts at the logo's edge like every other page. */}
+      <div className="max-w-5xl">
         <ProfileTabs>
           <Suspense fallback={<HeaderSkeleton />}>
             <ProfileTop />
           </Suspense>
           <div className="mt-8">
             <ProfileTabPanel tab="learning">
+              <GuestPrompt text="Your lessons and quiz grades are saved in this browser only." className="mb-6 sm:justify-start" />
               <LearningReport tracks={reportTracks()} subjects={quizzes.subjects} reviewLessons={quizzes.lessons} />
             </ProfileTabPanel>
             <Suspense fallback={null}>

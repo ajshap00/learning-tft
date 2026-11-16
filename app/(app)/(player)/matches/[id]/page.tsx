@@ -54,9 +54,18 @@ export default function MatchDetailPage({ params }: PageProps<"/matches/[id]">) 
   );
 }
 
+/**
+ * A Riot match ID: a platform code, an underscore and digits ("NA1_5676114372"). Checked on the raw route value
+ * before decoding (a stray "%" would make decoding throw), with no lookup, so it tells nobody whether a game exists.
+ */
+const MATCH_ID = /^[A-Z0-9]{2,6}_\d{1,20}$/;
+
 async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["params"] }) {
   const { id } = await params;
-  // Private testers only (lib/access/riot-gate.ts), checked before the game is looked up.
+  // Not a match ID at all: not found for everyone, tester or not.
+  if (!MATCH_ID.test(id)) notFound();
+  // Private testers only (lib/access/riot-gate.ts), checked before the game is looked up, so anyone else sees the
+  // same notice for a game that exists and one that doesn't.
   if (!(await getRiotTester())) return <RiotPrivateTestNotice headingLevel={1} />;
   const player = await getCurrentPlayer();
   if (!player?.riotAccount) {
@@ -76,7 +85,7 @@ async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["p
   }
 
   const [game, graded] = await Promise.all([
-    getPlayerGameDetail(getPrisma(), player.userId, decodeURIComponent(id), player.riotAccount.puuid),
+    getPlayerGameDetail(getPrisma(), player.userId, id, player.riotAccount.puuid),
     countGradedGames(getPrisma(), player.userId),
   ]);
   if (!game) notFound();

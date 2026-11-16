@@ -10,7 +10,9 @@
  * later; one without gets Plan, Early, Middle and Late.
  *
  * Short on purpose (owner, 2026-11-12: "too wordy"): each bullet is one
- * instruction with the fact that matters, within `BUDGET`. Ideas the lessons
+ * instruction with the fact that matters, within `BUDGET`; a stage keeps at
+ * most two, joining related moves into one bullet (`consolidate`, owner
+ * 2026-11-16) before anything is dropped. Ideas the lessons
  * and the glossary teach (what a win streak or a slow roll is, shop odds,
  * copies for a 3-star) are not explained here; the first use of a glossary
  * word is marked (`TextPart`) so the page can link it. When a block has more
@@ -158,7 +160,15 @@ export type TipFact =
  */
 export type TextPart = string | { term: string; text: string };
 /** `text`: the plain sentence (what the checks read); `parts`: the same words with glossary terms marked, when it has any. */
-export type TipSentence = { text: string; facts: TipFact[]; parts?: TextPart[] };
+export type TipSentence = {
+  text: string;
+  facts: TipFact[];
+  parts?: TextPart[];
+  /** A bullet joined from several (`consolidate`): each part's own facts, in order. Readers that treat a sentence as one move (who it adds, a hint) read these. */
+  clauses?: TipFact[][];
+};
+/** A bullet's facts part by part: one part unless it was joined from several. */
+export const clauseFacts = (s: Pick<TipSentence, "facts" | "clauses">): TipFact[][] => s.clauses ?? [s.facts];
 export type StageLabel = "Stages 1-2" | "Stage 3" | "Stage 4" | "Stage 5 and later";
 export type StepLabel = "Plan" | "Early" | "Middle" | "Late" | StageLabel;
 export const STAGE_LABELS: Record<StageKey, StageLabel> = { "1-2": "Stages 1-2", "3": "Stage 3", "4": "Stage 4", "5+": "Stage 5 and later" };
@@ -168,17 +178,17 @@ export type PlayStep = { label: StepLabel; text: string; sentences: TipSentence[
 /**
  * How much a card may say (owner, 2026-11-12). `checkTips` fails a card over
  * any hard limit; `bulletWords` is the target the saved boards' test holds
- * every bullet to.
+ * every single-move bullet to (a joined bullet may run to `bulletHardWords`).
  */
 export const BUDGET = {
   /** The Plan (play style) line. */
   styleWords: 16,
-  /** Bullets per stage block. */
-  bullets: 3,
+  /** Bullets per stage block (owner, 2026-11-16: two, related moves joined in one). */
+  bullets: 2,
   /** Target words per bullet. */
   bulletWords: 14,
-  /** Hard cap per bullet. */
-  bulletHardWords: 18,
+  /** Hard cap per bullet, and the most a joined bullet may run (`consolidate`). */
+  bulletHardWords: 21,
   /** Plan and every block together. */
   cardWords: 110,
 } as const;
@@ -191,7 +201,8 @@ export const GLOSSARY_TERMS = { fastLevel: "fast", rerollBoard: "reroll board", 
 
 /** Bullet importance: when a block or card is over budget, the highest rank goes first (core is never dropped). */
 const RANK = { core: 0, aim: 1, fallback: 2, extra: 3 } as const;
-type Draft = TipSentence & { rank: number };
+/** `joined`: the bullets a joined one was made from (`consolidate`), so the card-wide trim can still drop one part alone. */
+type Draft = TipSentence & { rank: number; joined?: Draft[] };
 
 export const wordCount = (text: string) => text.split(/\s+/).filter(Boolean).length;
 
@@ -396,11 +407,11 @@ function fillLines(fill: TipUnit[], leaving: TipUnit[]): Draft[] {
   return [{ text, facts: [...addFacts, ...outFacts], rank: RANK.core }];
 }
 
-/** "Keep buying A: this board wants it at 3 stars." for 3-star units no roll looks for, or null. */
+/** "Keep buying A until it's 3-star." for 3-star units no roll looks for, or null. */
 function keepBuyingLine(units: TipUnit[]): Draft | null {
   if (units.length === 0) return null;
   return {
-    text: `Keep buying ${names(units)}: this board wants ${units.length > 1 ? "them" : "it"} at 3 stars.`,
+    text: `Keep buying ${names(units)} until ${units.length > 1 ? "they're" : "it's"} 3-star.`,
     facts: [...unitFacts(units), ...units.map((u): TipFact => ({ kind: "three-star", id: u.id }))],
     rank: RANK.aim,
   };
@@ -472,7 +483,8 @@ export function droppedSteps(input: Pick<TipInput, "board" | "traits">, swap: { 
  */
 export function swapWritten(text: string, inName: string, outName: string, phrase: "if you miss" | "can replace"): boolean {
   for (const m of text.matchAll(/(.*?)(if you miss|can replace) ([^,;.]+)/g)) {
-    const names = m[1].replace(/^[;,]?\s*(Play\s+)?/, "");
+    // A joined bullet ("Level to 9; play Rakan if you miss Taric") starts the clause after its last semicolon.
+    const names = m[1].replace(/^.*;\s*/, "").replace(/^,?\s*([Pp]lay\s+)?/, "");
     if (m[2] === phrase && m[3].trim() === outName && names.split(/,\s*|\s+or\s+/).map((n) => n.trim()).includes(inName)) return true;
   }
   return false;
@@ -666,6 +678,83 @@ function requiredKeys(sentence: TipSentence, board: TipUnit[]): string[] {
   return keys;
 }
 
+/** Words that open an instruction: lowercased when the bullet becomes the second half of a joined one (a unit's name never is). */
+const OPENING_VERB = /^(Level|Add|Play|Then|Once|Slow|At|Roll|Swap|Look|Keep|Save|Buy|If|Aim)\b/;
+
+/** "A." and "B." as one bullet, "A; b.", with the facts in order and the more protected rank. */
+function joinBullets(a: Draft, b: Draft): Draft {
+  const marked = b.text.startsWith(TERM_START) ? b.text.indexOf(TERM_MID) + 1 : 0;
+  const rest = b.text.slice(marked);
+  let second = OPENING_VERB.test(rest) ? b.text.slice(0, marked) + rest.charAt(0).toLowerCase() + rest.slice(1) : b.text;
+  // "Level to 7 ...; then slow roll at level 7 for ...": the level is already said, so the slow roll drops it.
+  const level = second.match(/slow roll\u0003? at level (\d+)/);
+  if (level && new RegExp(`\\bto ${level[1]}\\b`).test(a.text)) second = second.replace(` at level ${level[1]}`, "");
+  // "Level to 7 around 4-1, roll for 2-star X, then slow roll for 3-star ...": one move in steps reads as one sentence.
+  const then = /^then\b/.test(second);
+  const first = a.text.replace(/\.$/, "");
+  return {
+    text: then ? `${first.replace(" and roll for ", ", roll for ")}, ${second}` : `${first}; ${second}`,
+    facts: [...a.facts, ...b.facts],
+    clauses: [...clauseFacts(a), ...clauseFacts(b)],
+    rank: Math.min(a.rank, b.rank),
+    joined: [...(a.joined ?? [a]), ...(b.joined ?? [b])],
+  };
+}
+
+/**
+ * Joins neighbouring bullets of a block until it has at most `max` (owner,
+ * 2026-11-16: two bullets a stage, related moves combined rather than
+ * dropped). Only neighbours join, in order ("Then roll ..." stays after its
+ * level), and only while the joined bullet is within `BUDGET.bulletHardWords`;
+ * the shortest join goes first. A protected fill line (rank -1) is rebuilt by
+ * its caller, so it joins nothing. What still does not fit is left to `trim`.
+ */
+function consolidate(block: Draft[], max: number) {
+  const words = (d: Draft) => wordCount(splitTerms(d.text, new Set()).text);
+  /** A bullet with no round, level or roll in it, and nothing after it that leans on it ("Then ..."): it may move up to join an earlier one. */
+  const movable = (j: number) => block[j].facts.every((f) => MOVABLE_FACTS.has(f.kind)) && !/^Then\b/.test(block[j + 1]?.text ?? "");
+  while (block.length > max) {
+    let best = null as [number, number] | null;
+    let bestWords = Infinity;
+    // Neighbours first; a movable bullet joins a farther one only when no neighbours fit.
+    for (const near of [true, false]) {
+      for (let i = 0; i + 1 < block.length; i++) {
+        for (let j = i + 1; j < (near ? i + 2 : block.length); j++) {
+          if (block[i].rank < 0 || block[j].rank < 0 || (!near && (j === i + 1 || !movable(j)))) continue;
+          const joined = joinBullets(block[i], block[j]);
+          const n = words(joined);
+          // One semicolon a bullet at most: "Add A; swap out B" joined to another move would read as a list of three.
+          if ((joined.text.match(/;/g) ?? []).length > 1) continue;
+          if (n <= BUDGET.bulletHardWords && n < bestWords) {
+            best = [i, j];
+            bestWords = n;
+          }
+        }
+      }
+      if (best) break;
+    }
+    if (!best) return;
+    const [i, j] = best;
+    const joined = joinBullets(block[i], block[j]);
+    block.splice(j, 1);
+    block.splice(i, 1, joined);
+  }
+}
+
+/**
+ * The card-wide word trim, on the bullets as written before any join (a joined
+ * bullet takes its most protected part's rank, which would shield a minor part
+ * beside a core one), then the blocks joined again.
+ */
+function trimCard(blocks: Draft[][], board: TipUnit[], absorb: boolean, words: number) {
+  for (const block of blocks) block.splice(0, block.length, ...block.flatMap((d) => d.joined ?? [d]));
+  trim(blocks, board, null, 0, absorb, words);
+  for (const block of blocks) consolidate(block, BUDGET.bullets);
+}
+
+/** Facts that tie a bullet to no point in the stage order (units, 3-stars, swaps), so it can join an earlier bullet. */
+const MOVABLE_FACTS = new Set<TipFact["kind"]>(["unit", "three-star", "swap", "cost", "leaves"]);
+
 /**
  * Drops the least important bullets from `blocks[index]` until it has at
  * most `max`, or from the whole card while it is over `words` when
@@ -700,9 +789,11 @@ function trim(blocks: Draft[][], board: TipUnit[], index: number | null, max: nu
 export function namedUnits(sentences: TipSentence[]): Set<string> {
   const ids = new Set<string>();
   for (const s of sentences) {
-    const swapped = new Set(s.facts.flatMap((f) => (f.kind === "swap" ? [f.in, f.out] : [])));
-    const holder = s.facts.find((f) => f.kind === "holds");
-    for (const f of s.facts) if (f.kind === "unit" && !swapped.has(f.id) && (!holder || f.id === holder.id)) ids.add(f.id);
+    for (const facts of clauseFacts(s)) {
+      const swapped = new Set(facts.flatMap((f) => (f.kind === "swap" ? [f.in, f.out] : [])));
+      const holder = facts.find((f) => f.kind === "holds");
+      for (const f of facts) if (f.kind === "unit" && !swapped.has(f.id) && (!holder || f.id === holder.id)) ids.add(f.id);
+    }
   }
   return ids;
 }
@@ -771,8 +862,10 @@ export function playSteps(input: TipInput): PlayStep[] {
 
   // Trim, then name in Middle the board units nothing else names, with the early units that leave.
   const blocks = [early, middle, late];
-  trim(blocks, board, 0, BUDGET.bullets, true);
-  trim(blocks, board, 2, BUDGET.bullets, true);
+  for (const bi of [0, 2]) {
+    consolidate(blocks[bi], BUDGET.bullets);
+    trim(blocks, board, bi, BUDGET.bullets, true);
+  }
   const leaving = earlyUnits.filter((u) => !boardIds.has(u.id));
   for (let pass = 0; pass < 6; pass++) {
     for (let at = middle.findIndex((s) => s.rank === -1); at >= 0; at = middle.findIndex((s) => s.rank === -1)) middle.splice(at, 1);
@@ -780,13 +873,15 @@ export function playSteps(input: TipInput): PlayStep[] {
     const fill = fillLines(board.filter((u) => !named.has(u.id)).sort(byCost), leaving);
     // The fill lines go after the roll, protected (rank -1) while the block is trimmed.
     middle.splice(Math.min(1, middle.length), 0, ...fill.map((f) => ({ ...f, rank: -1 })));
+    consolidate(middle, BUDGET.bullets);
     if (middle.length <= BUDGET.bullets) break;
     const before = middle.length;
     trim(blocks, board, 1, middle.length - 1, true);
     if (middle.length === before) break;
   }
   middle.forEach((s) => s.rank === -1 && (s.rank = RANK.core));
-  trim(blocks, board, null, 0, true, BUDGET.cardWords - wordCount(splitTerms(plan.text, new Set()).text));
+  consolidate(middle, BUDGET.bullets);
+  trimCard(blocks, board, true, BUDGET.cardWords - wordCount(splitTerms(plan.text, new Set()).text));
 
   return finish([
     { label: "Plan", sentences: [plan] },
@@ -802,7 +897,7 @@ function finish(steps: { label: StepLabel; sentences: TipSentence[] }[]): PlaySt
   return steps
     .filter((s) => s.sentences.length > 0)
     .map((s) => {
-      const sentences = s.sentences.map(({ text, facts }) => ({ ...splitTerms(text, seen), facts }));
+      const sentences = s.sentences.map(({ text, facts, clauses }) => ({ ...splitTerms(text, seen), facts, ...(clauses ? { clauses } : {}) }));
       return { label: s.label, sentences, text: sentences.map((x) => x.text).join(" ") };
     });
 }
@@ -1160,13 +1255,17 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
   five.push(...swapLines(input, searched), ...extraLines(input, spaces));
 
   // Trim the other stages, then fill Stage 4 with the board units nothing names and the early units that leave.
-  for (const bi of [0, 1, 3]) trim(blocks, board, bi, BUDGET.bullets, true);
+  for (const bi of [0, 1, 3]) {
+    consolidate(blocks[bi], BUDGET.bullets);
+    trim(blocks, board, bi, BUDGET.bullets, true);
+  }
   const leaving = earlyUnits.filter((u) => !boardIds.has(u.id));
   const s4 = blocks[2];
   for (let pass = 0; pass < 6; pass++) {
     for (let at = s4.findIndex((s) => s.rank === -1); at >= 0; at = s4.findIndex((s) => s.rank === -1)) s4.splice(at, 1);
     const named = namedUnits(blocks.flat());
     s4.push(...fillLines(board.filter((u) => !named.has(u.id)).sort(byCost), leaving).map((f) => ({ ...f, rank: -1 })));
+    consolidate(s4, BUDGET.bullets);
     if (s4.length <= BUDGET.bullets) break;
     const before = s4.length;
     // The fill line is protected (rank -1); drop the least important other bullet, then rebuild the fill.
@@ -1174,13 +1273,14 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
     if (s4.length === before) break;
   }
   s4.forEach((s) => s.rank === -1 && (s.rank = RANK.core));
+  consolidate(s4, BUDGET.bullets);
   // Every board says something for stage 5 (docs/rules/spending.md rule 6): with nothing else to say, spend on
   // whichever makes the board stronger now, a level toward the guide's stage 5 level or its real upgrades. Added
   // after the Stage 4 fill, so the units it names are still added in Stage 4.
   if (blocks[3].length === 0 || (leave && blocks[3].length === 1 && blocks[3][0] === leave)) {
     blocks[3].push(stageFiveLine(input, board, carry, spaces, targets, leave ? stay + 1 : null));
   }
-  trim(blocks, board, null, 0, false, BUDGET.cardWords - wordCount(splitTerms(plan.text, new Set()).text));
+  trimCard(blocks, board, false, BUDGET.cardWords - wordCount(splitTerms(plan.text, new Set()).text));
 
   return finish([{ label: "Plan", sentences: [plan] }, ...STAGE_KEYS.map((k, bi) => ({ label: STAGE_LABELS[k], sentences: blocks[bi] }))]);
 }

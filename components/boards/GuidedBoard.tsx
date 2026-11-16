@@ -11,9 +11,10 @@ import { baseName } from "@/lib/sets/catalog";
 
 /**
  * A recommended board's positioning, guided (lib/boards/positioning-text builds
- * what it shows): the board with name tags and its Front and Back edges, and a
- * "Build it in 3 steps" control (the front line, then the carry and its cover,
- * then the rest, each step's units appearing with the step's one-line reason).
+ * what it shows): the board with name tags and its Front and Back edges, and,
+ * docked under it in the same frame, a "Build it in 3 steps" control (the
+ * front line, then the carry and its cover, then the rest, each step's units
+ * appearing with the step's one-line reason).
  *
  * It opens with every unit shown and the steps as a control: the Boards panel
  * is a reference players come back to for the finished board, so the full
@@ -59,7 +60,7 @@ function tagSpan(hexes: Hex[], taken: ReadonlySet<string>): number {
 
 const pick = (on: boolean) =>
   `min-h-11 rounded-control px-3 py-1.5 text-left text-sm leading-tight font-bold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
-    on ? "bg-raised text-ink ring-2 ring-accent" : "bg-sunken text-ink-muted ring-1 ring-line hover:bg-raised hover:text-ink"
+    on ? "bg-raised text-ink ring-2 ring-accent" : "bg-surface text-ink-muted ring-1 ring-line hover:bg-raised hover:text-ink"
   }`;
 
 export function GuidedBoard({
@@ -116,84 +117,84 @@ export function GuidedBoard({
 
   return (
     <div className="@container flex min-w-0 flex-col gap-3">
-      {/* The steps sit above the board, so a press changes what is right below it. */}
-      <div role="group" aria-labelledby={`${id}-steps`} className="min-w-0">
-        <p id={`${id}-steps`} className="m-0 mb-1.5 text-sm font-bold text-ink">
-          Build it in 3 steps
-        </p>
-        <div className="grid grid-cols-2 gap-1.5 @xl:grid-cols-4">
-          {guide.steps.map((s, i) => (
-            <button key={s.id} type="button" aria-pressed={step === i} onClick={() => choose(i)} className={`${pick(step === i)} flex items-center gap-2`}>
-              <span
-                aria-hidden="true"
-                className={`flex size-6 shrink-0 items-center justify-center rounded-full text-xs tabular ${step !== null && i <= step ? "bg-accent text-on-accent" : "bg-paper text-ink-muted"}`}
-              >
-                {i + 1}
-              </span>
-              <span className="min-w-0">{s.title}</span>
-            </button>
-          ))}
-          <button type="button" aria-pressed={step === null} onClick={() => choose(null)} className={`${pick(step === null)} flex items-center justify-center`}>
-            Show all
-          </button>
-        </div>
-      </div>
-
-      <figure className="m-0 min-w-0">
-        <div className="arena rounded-card px-1.5 pt-2 pb-2.5 shadow-lift sm:px-4">
-          <p aria-hidden="true" className={`${edge} mb-1.5`}>
-            <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" className="shrink-0">
-              <path d="M5 1 9.5 8.5h-9z" />
-            </svg>
-            Front (enemy side)
-          </p>
-          <div aria-hidden="true" className="relative">
-            <HexBoard pieces={hexPieces} cardFocus={false} fade />
-            {/* Name tags: as wide as the row leaves free, so tags in a row never touch. */}
-            {guide.units.map((u) => {
-              const hidden = !shownSet.has(u.piece);
-              return (
-                <span
-                  key={`tag-${u.piece}`}
-                  style={{
-                    left: `${midX(u.hexes) * SPACE_W}%`,
-                    top: `${(u.hexes[0].row * 0.75 + TAG_AT) * SPACE_H}%`,
-                    maxWidth: `calc(${SPACE_W * tagSpan(u.hexes, taken)}% - 2px)`,
-                    fontSize: `clamp(0.625rem, calc(100cqw / ${COLS + 0.5} * 0.135), 0.75rem)`,
-                  }}
-                  className={`pointer-events-none absolute z-30 w-max -translate-x-1/2 truncate rounded-sm bg-paper/90 px-px leading-[1.35] font-bold tracking-tighter text-ink shadow-card transition-opacity duration-300 ${hidden ? "opacity-0" : ""}`}
-                >
-                  {name(u.piece)}
-                </span>
-              );
-            })}
-          </div>
-          <p aria-hidden="true" className={`${edge} mt-4`}>
-            Back
-          </p>
-        </div>
-        <figcaption className="sr-only">
-          <span>Positioning, front row first. </span>
-          <ul>
-            {rows.map((r) => (
-              <li key={r.row}>
-                {ROW_WORD[r.row]}: {r.units.join(", ")}.
-              </li>
-            ))}
-          </ul>
-        </figcaption>
-      </figure>
-
-      {/* The step's one-line reason, under the board: folds open with a step and away with "Show all". */}
-      <div aria-live="polite">
-        <Collapse open={step !== null}>
-          <div className="rounded-control bg-sunken px-3.5 py-2.5 text-base leading-snug">
-            <p className="m-0 text-sm font-bold text-accent">
-              Step {(step ?? lastStep) + 1} of 3: {shownStep.title}
+      {/* The board and its build steps as one framed piece: the board on top (the focus), the steps docked right under it. */}
+      <div className="min-w-0 overflow-hidden rounded-card shadow-lift">
+        <figure className="m-0 min-w-0">
+          <div className="arena px-1.5 pt-2 pb-2.5 sm:px-4">
+            <p aria-hidden="true" className={`${edge} mb-1.5`}>
+              <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor" className="shrink-0">
+                <path d="M5 1 9.5 8.5h-9z" />
+              </svg>
+              Front (enemy side)
             </p>
-            <p className="m-0 mt-0.5 text-ink">{shownStep.line}</p>
+            <div aria-hidden="true" className="relative">
+              <HexBoard pieces={hexPieces} cardFocus={false} fade />
+              {/* Name tags: as wide as the row leaves free, so tags in a row never touch. */}
+              {guide.units.map((u) => {
+                const hidden = !shownSet.has(u.piece);
+                return (
+                  <span
+                    key={`tag-${u.piece}`}
+                    style={{
+                      left: `${midX(u.hexes) * SPACE_W}%`,
+                      top: `${(u.hexes[0].row * 0.75 + TAG_AT) * SPACE_H}%`,
+                      maxWidth: `calc(${SPACE_W * tagSpan(u.hexes, taken)}% - 2px)`,
+                      fontSize: `clamp(0.625rem, calc(100cqw / ${COLS + 0.5} * 0.135), 0.75rem)`,
+                    }}
+                    className={`pointer-events-none absolute z-30 w-max -translate-x-1/2 truncate rounded-sm bg-paper/90 px-px leading-[1.35] font-bold tracking-tighter text-ink shadow-card transition-opacity duration-300 ${hidden ? "opacity-0" : ""}`}
+                  >
+                    {name(u.piece)}
+                  </span>
+                );
+              })}
+            </div>
+            <p aria-hidden="true" className={`${edge} mt-4`}>
+              Back
+            </p>
           </div>
-        </Collapse>
+          <figcaption className="sr-only">
+            <span>Positioning, front row first. </span>
+            <ul>
+              {rows.map((r) => (
+                <li key={r.row}>
+                  {ROW_WORD[r.row]}: {r.units.join(", ")}.
+                </li>
+              ))}
+            </ul>
+          </figcaption>
+        </figure>
+        <div role="group" aria-labelledby={`${id}-steps`} className="min-w-0 border-t border-line bg-sunken p-2 sm:px-3">
+          <p id={`${id}-steps`} className="m-0 mb-1.5 px-0.5 text-sm font-bold text-ink">
+            Build it in 3 steps
+          </p>
+          <div className="grid grid-cols-2 gap-1.5 @xl:grid-cols-4">
+            {guide.steps.map((s, i) => (
+              <button key={s.id} type="button" aria-pressed={step === i} onClick={() => choose(i)} className={`${pick(step === i)} flex items-center gap-2`}>
+                <span
+                  aria-hidden="true"
+                  className={`flex size-6 shrink-0 items-center justify-center rounded-full text-xs tabular ${step !== null && i <= step ? "bg-accent text-on-accent" : "bg-paper text-ink-muted"}`}
+                >
+                  {i + 1}
+                </span>
+                <span className="min-w-0">{s.title}</span>
+              </button>
+            ))}
+            <button type="button" aria-pressed={step === null} onClick={() => choose(null)} className={`${pick(step === null)} flex items-center justify-center`}>
+              Show all
+            </button>
+          </div>
+          {/* The step's one-line reason, under the buttons: folds open with a step and away with "Show all", below the press so nothing moves under the pointer. */}
+          <div aria-live="polite">
+            <Collapse open={step !== null}>
+              <div className="mt-2 rounded-control bg-surface px-3 py-2 text-base leading-snug">
+                <p className="m-0 text-sm font-bold text-accent">
+                  Step {(step ?? lastStep) + 1} of 3: {shownStep.title}
+                </p>
+                <p className="m-0 mt-0.5 text-ink">{shownStep.line}</p>
+              </div>
+            </Collapse>
+          </div>
+        </div>
       </div>
 
       <p className="m-0 text-sm text-ink-muted">

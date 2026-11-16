@@ -82,9 +82,10 @@ describe("the stage walk", () => {
     expect(textOf(steps, "Plan")).toBe("A fast 8 board: level up first, roll later.");
   });
 
-  it("says what to play first in Stages 1-2, keeping three bullets: the missing-items fallback goes first", () => {
-    expect(textOf(steps, "Stages 1-2")).toBe("Play Unit A, Unit B and Unit X early. Play your strongest board to build a win streak. Unit A holds items until you find Unit E.");
-    expect(steps[1].sentences[1].parts).toEqual(["Play your strongest board to build a ", { term: "streak", text: "win streak" }, "."]);
+  it("says what to play first in Stages 1-2, in two bullets: related moves joined, the item holder kept", () => {
+    expect(textOf(steps, "Stages 1-2")).toBe("Play Unit A, Unit B and Unit X early; play your strongest board to build a win streak. Unit A holds items until you find Unit E.");
+    expect(steps[1].sentences[0].parts).toEqual(["Play Unit A, Unit B and Unit X early; play your strongest board to build a ", { term: "streak", text: "win streak" }, "."]);
+    expect(steps[1].sentences[0].clauses).toHaveLength(2);
   });
 
   it("gives a trait goal with a shop reason and the level in Stage 3; the save goes when the card runs long", () => {
@@ -92,11 +93,11 @@ describe("the stage walk", () => {
   });
 
   it("joins a level and a roll at the same round, with no other upgrades first, then 3-stars to keep buying, the rest and the leavers in Stage 4", () => {
-    expect(textOf(steps, "Stage 4")).toBe("Level to 8 around 4-2 and roll for 2-star Unit E first. Keep buying Unit C: this board wants it at 3 stars. Add Unit F; swap out Unit X.");
+    expect(textOf(steps, "Stage 4")).toBe("Level to 8 around 4-2 and roll for 2-star Unit E first; keep buying Unit C until it's 3-star. Add Unit F; swap out Unit X.");
   });
 
   it("finishes with the last level and the 5-costs, then the swaps, in Stage 5, and never says a fact twice", () => {
-    expect(textOf(steps, "Stage 5 and later")).toBe("Level to 9 around 5-2 once Unit E is 2-star. Add Unit G when you find one. Play Unit H if you miss Unit G.");
+    expect(textOf(steps, "Stage 5 and later")).toBe("Level to 9 around 5-2 once Unit E is 2-star. Add Unit G when you find one; play Unit H if you miss Unit G.");
   });
 
   it("rolls for upgrades in order, with each star level beside its unit", () => {
@@ -106,8 +107,8 @@ describe("the stage walk", () => {
     });
     const out = playSteps(ordered);
     expect(checkTips(ordered, out)).toEqual([]);
-    // Over the bullet's 14 words together ("Unit C" is two words), so the level and the roll take a bullet each.
-    expect(textOf(out, "Stage 4")).toBe("Level to 8 around 4-2. Then roll for 3-star Unit C, then 2-star Unit E. Add Unit D and Unit F; swap out Unit X.");
+    // Over the bullet's 14 words together ("Unit C" is two words), so the level and the roll are built apart, then joined to keep the stage at two bullets.
+    expect(textOf(out, "Stage 4")).toBe("Level to 8 around 4-2, then roll for 3-star Unit C, then 2-star Unit E. Add Unit D and Unit F; swap out Unit X.");
   });
 
   it("names a slow roll (linked to the glossary, not explained), a losing carry's fallback by a round and a save for a stage", () => {
@@ -131,11 +132,11 @@ describe("the stage walk", () => {
     const out = playSteps(reroll);
     expect(checkTips(reroll, out)).toEqual([]);
     expect(textOf(out, "Plan")).toBe("A reroll board: stay at a low level and roll there for 3-star key units.");
-    expect(textOf(out, "Stage 3")).toBe("Level to 6 around 3-2. If your health is low at 3-2, stop saving and stabilize. Save gold toward 50 for stage 4.");
+    expect(textOf(out, "Stage 3")).toBe("Level to 6 around 3-2; if your health is low at 3-2, stop saving and stabilize. Save gold toward 50 for stage 4.");
     // A 2-cost carry slow rolled from the start: when to roll down instead comes next (docs/rules/spending.md rule 3), ahead of the backup.
-    expect(textOf(out, "Stage 4")).toBe("Slow roll at level 6 for 3-star Unit C. Roll down if health gets low. Add Unit D and Unit F as you find them.");
-    expect(out.find((s) => s.label === "Stage 4")!.sentences[0].parts).toEqual([{ term: "slow roll", text: "Slow roll" }, " at level 6 for 3-star Unit C."]);
-    expect(textOf(out, "Stage 5 and later")).toMatch(/^Once the 3-stars are done or you settle for 2-stars, level to 7\. Add Unit E and Unit G for 4 Wide\./);
+    expect(textOf(out, "Stage 4")).toBe("Slow roll at level 6 for 3-star Unit C; roll down if health gets low. Add Unit D and Unit F as you find them.");
+    expect(out.find((s) => s.label === "Stage 4")!.sentences[0].parts).toEqual([{ term: "slow roll", text: "Slow roll" }, " at level 6 for 3-star Unit C; ", { term: "roll down", text: "roll down" }, " if health gets low."]);
+    expect(textOf(out, "Stage 5 and later")).toMatch(/^Once the 3-stars are done or you settle for 2-stars, level to 7\. Add Unit E and Unit G for 4 Wide[.;]/);
   });
 });
 
@@ -260,7 +261,7 @@ describe("usual timings", () => {
     expect(checkTips(input, out)).toEqual([]);
     expect(out.map((s) => s.label)).toEqual(["Plan", "Stages 1-2", "Stage 3", "Stage 4", "Stage 5 and later"]);
     expect(textOf(out, "Stage 3")).toBe("Level to 6 around 3-2, 7 around 3-5.");
-    expect(textOf(out, "Stage 4")).toMatch(/^Level to 8 around 4-2 and roll for Unit E\./);
+    expect(textOf(out, "Stage 4")).toMatch(/^Level to 8 around 4-2 and roll for Unit E[.;]/);
   });
 
   it("give a 2-cost reroll board a slow roll at its reroll level with when to roll down, and a 3-cost one a roll for its carry at 2 stars first", () => {
@@ -270,7 +271,7 @@ describe("usual timings", () => {
     const out = playSteps(input);
     expect(checkTips(input, out)).toEqual([]);
     // docs/rules/spending.md rule 3: slow roll while healthy; roll down if health gets low or the window (late stage 3) ends with the carry 1-star.
-    expect(textOf(out, "Stage 3")).toBe("Level to 6 around 3-2. Slow roll at level 6 for 3-star Unit C. Roll down if health gets low, or Unit C isn't 2-star late in stage 3.");
+    expect(textOf(out, "Stage 3")).toBe("Level to 6 around 3-2; slow roll for 3-star Unit C. Roll down if health gets low, or Unit C isn't 2-star late in stage 3.");
     // The levelling guide's reroll round wins over the round the level is reached when it is later (level 5 rolls around 3-1).
     const five = { ...base, rollLevel: 5 };
     const late = derivedNotes(five, timings, { 5: "3-1" })!;
@@ -282,7 +283,7 @@ describe("usual timings", () => {
     const threeNotes = derivedNotes(three, timings)!;
     const threeOut = playSteps({ ...three, notes: threeNotes });
     expect(checkTips({ ...three, notes: threeNotes }, threeOut)).toEqual([]);
-    expect(textOf(threeOut, "Stage 4")).toMatch(/^Level to 7 around 4-1 and roll for 2-star Unit D\. Then slow roll at level 7 for 3-star Unit C\./);
+    expect(textOf(threeOut, "Stage 4")).toMatch(/^Level to 7 around 4-1, roll for 2-star Unit D, then slow roll for 3-star Unit C\b/);
     // No pattern timings, or no reroll level: no derived plan.
     expect(derivedNotes({ ...base, rollLevel: null }, timings)).toBeUndefined();
     expect(derivedNotes(base, {})).toBeUndefined();
@@ -378,7 +379,7 @@ describe("long stage lines", () => {
     expect(checkTips(input, out)).toEqual([]);
     const s4 = out.find((s) => s.label === "Stage 4")!.sentences.map((x) => x.text);
     expect(s4).toContain("Swap out Unit X, Unit Y, Unit Z, Unit W and Unit V.");
-    expect(s4.some((t) => t.startsWith("Add ") && !t.includes("swap out"))).toBe(true);
+    expect(s4.some((t) => /\b[Aa]dd Unit/.test(t) && !t.includes("swap out"))).toBe(true);
   });
 
   it("gives swaps for one unit one clause, and checks it the right way round", () => {

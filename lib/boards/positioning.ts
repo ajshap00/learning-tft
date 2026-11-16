@@ -19,14 +19,21 @@ import type { RoleJob } from "@/lib/sets/roles";
  *   the back corner on the carry side with a sturdy unit beside it (a tank
  *   the front line can spare, a fighter, or a unit holding defensive items);
  *   with none, another back-line unit stands beside it, not called sturdy.
- * - Assassins have no fixed spot: a leap to the farthest or lowest-health
- *   enemy starts on the far flank of the second row; a rush into a group
- *   starts in the middle of the second row, close to the fight. An assassin
- *   carry is placed by its ability too, in the second row on the carry side.
- * - Supports (abilities that shield or heal allies) stand touching the
- *   carry. Trait or item text about adjacent allies is honored.
+ *   One back-line unit that does not need to stand near anyone (a support
+ *   whose ability reaches allies anywhere, else the one holding the fewest
+ *   damage items) takes the far back corner, so one dive or blast cannot
+ *   reach the whole back line.
+ * - Divers have no fixed spot: a leap to the farthest or lowest-health
+ *   enemy starts in the second row at the carry side's edge; a rush into a
+ *   group starts in the middle of the second row, close to the fight. A
+ *   diving carry is placed by the same reading.
+ * - Supports whose ability reaches allies nearby stand touching the carry.
+ *   A unit whose trait or item rewards adjacent allies stays in its own rows
+ *   and stands touching the carry if it can, else touching the most allies.
  * - Every layout has one carry side (left unless asked otherwise), never a
  *   centred block, and the same board always gives the same layout.
+ * - The rules, their reasons and their order when they conflict are written
+ *   out in docs/rules/positioning.md.
  *
  * Pure: the caller passes plain unit facts (`layoutUnit` builds them from
  * catalogue views). Nothing is named, so a new set needs no change here.
@@ -45,7 +52,9 @@ export type ReasonCode =
   | "PROTECT_CARRY"
   | "BACK_RANGED"
   | "ASSASSIN_BY_ABILITY"
+  | "DIVER_BY_ABILITY"
   | "SUPPORT_NEAR_CARRY"
+  | "BACK_FAR_CORNER"
   | "POSITION_EFFECT"
   | "FILL";
 
@@ -192,6 +201,19 @@ const SUPPORT = /\b(shield|shields|heal|heals|healing)\b[^.]*\b(ally|allies)\b|\
 /** The ability shields or heals allies. */
 export const supportsAllies = (ability: string | null) => Boolean(ability && SUPPORT.test(ability));
 
+/** Words that tie the allies an ability helps to where the caster stands: allies nearby, adjacent allies, allies within some hexes. */
+const NEAR_ALLY = /\b(ally|allies)\s+(nearby|around|within \d+ hex(es)?)\b|\b(nearby|adjacent|surrounding)\s+(\w+\s+)?(ally|allies)\b/i;
+/**
+ * How far a support's help reaches, read from the sentence of its ability that shields or heals allies:
+ * "near" when that sentence ties the allies to where the unit stands, "anywhere" when it does not, null for no support.
+ */
+export function supportReach(ability: string | null): "near" | "anywhere" | null {
+  if (!ability) return null;
+  const sentences = ability.split(/(?<=[.!?])\s+|\n/).filter((t) => SUPPORT.test(t));
+  if (sentences.length === 0) return null;
+  return sentences.some((t) => NEAR_ALLY.test(t)) ? "near" : "anywhere";
+}
+
 const NO_NEIGHBORS = /\bno adjacent allies\b/i;
 const WITH_NEIGHBORS = /\badjacent allies\b/i;
 
@@ -235,6 +257,8 @@ const BACK_ROWS = (): number[] => [...jobRows("marksman"), LAYOUT_ROWS.third].fi
 const FRONT_ROWS = (): number[] => [...jobRows("tank"), LAYOUT_ROWS.second].filter((r, i, a) => a.indexOf(r) === i);
 /** Fighters stand in the role chart's front rows, the second row first (the first hit is the tanks'). */
 const SECOND_ROWS = (): number[] => [...[...jobRows("fighter")].sort((a, b) => b - a), LAYOUT_ROWS.third].filter((r, i, a) => a.indexOf(r) === i);
+/** A leaping diver starts in the second row (it fills its mana by attacking, so it stays near the fight), else the third. */
+const DIVE_ROWS = (): number[] => [LAYOUT_ROWS.second, LAYOUT_ROWS.third];
 
 function planOf(u: LayoutUnit): Plan {
   const wish = positionWish(u);
@@ -242,17 +266,30 @@ function planOf(u: LayoutUnit): Plan {
   if (u.job === "assassin") {
     const dive = diveOf(u.ability);
     // An assassin whose text reads neither way stands by its range (the test over the set fails on it).
-    if (dive) return { reason: "ASSASSIN_BY_ABILITY", rows: SECOND_ROWS(), dive, wish };
+    if (dive) return { reason: "ASSASSIN_BY_ABILITY", rows: dive === "leap" ? DIVE_ROWS() : SECOND_ROWS(), dive, wish };
     return u.ranged ? { reason: "FILL", rows: BACK_ROWS(), wish } : { reason: "FILL", rows: SECOND_ROWS(), wish };
   }
   if (!u.ranged && defensiveItems(u) > 0 && defensiveItems(u) > damageItems(u)) return { reason: "FRONT_SOAK", rows: FRONT_ROWS(), wish };
   // Specialists vary by unit (no rows in the role chart): one whose ability rushes or leaps in fights up close; else by range.
+  // A melee fighter whose ability leaps onto a far or weak enemy dives like an assassin that leaps.
+  if (u.job === "fighter" && !u.ranged && diveOf(u.ability) === "leap") return { reason: "DIVER_BY_ABILITY", rows: DIVE_ROWS(), dive: "leap", wish };
   if (u.job === "specialist" && diveOf(u.ability)) return { reason: "SECOND_FIGHTER", rows: SECOND_ROWS(), wish };
   const rows = u.job ? jobRows(u.job) : [];
   if (rows.length > 0 && Math.max(...rows) <= LAYOUT_ROWS.second) return { reason: "SECOND_FIGHTER", rows: SECOND_ROWS(), wish };
-  if (rows.length > 0) return { reason: supportsAllies(u.ability) ? "SUPPORT_NEAR_CARRY" : "BACK_RANGED", rows: BACK_ROWS(), wish };
-  if (u.ranged) return { reason: supportsAllies(u.ability) ? "SUPPORT_NEAR_CARRY" : "BACK_RANGED", rows: BACK_ROWS(), wish };
+  if (rows.length > 0 || u.ranged) return { reason: backReason(u.ability), rows: BACK_ROWS(), wish };
   return { reason: "SECOND_FIGHTER", rows: SECOND_ROWS(), wish };
+}
+
+/** A back-line unit's plan by its ability: a support that helps allies nearby stands by the carry; one whose help reaches anywhere takes the far corner. */
+function backReason(ability: string | null): ReasonCode {
+  const reach = supportReach(ability);
+  return reach === "near" ? "SUPPORT_NEAR_CARRY" : reach === "anywhere" ? "BACK_FAR_CORNER" : "BACK_RANGED";
+}
+
+/** The rows a unit's job asks for, without the fallback rows a full board spills into: where a position effect is honored. */
+function homeRows(plan: Plan): number[] {
+  if (plan.reason === "BACK_RANGED" || plan.reason === "SUPPORT_NEAR_CARRY" || plan.reason === "BACK_FAR_CORNER") return plan.rows;
+  return plan.rows.filter((r) => r !== LAYOUT_ROWS.third);
 }
 
 /** Sturdy enough to stand beside the carry: a tank, a fighter, or a unit holding defensive items. */
@@ -279,6 +316,8 @@ const STEP_OF: Record<ReasonCode, BuildStepId> = {
   SECOND_FIGHTER: "rest",
   BACK_RANGED: "rest",
   ASSASSIN_BY_ABILITY: "rest",
+  DIVER_BY_ABILITY: "rest",
+  BACK_FAR_CORNER: "rest",
   POSITION_EFFECT: "rest",
   FILL: "rest",
 };
@@ -377,6 +416,8 @@ function place(units: readonly LayoutUnit[], side: Side, carry: number | null): 
     }
     sturdyCover = protector !== null;
     if (protector === null) protector = sturdiest(indexes.filter((i) => free(i) && back(i)));
+    // Last resort: a support whose help reaches anywhere, so the carry is never left alone in its corner.
+    if (protector === null) protector = sturdiest(indexes.filter((i) => free(i) && plans[i].reason === "BACK_FAR_CORNER"));
     frontOrder = frontOrder.filter((i) => i !== protector);
   }
   // The main tank stands one in from the carry side's edge, in front of the carry; the line grows toward the middle, then takes the edge.
@@ -393,12 +434,13 @@ function place(units: readonly LayoutUnit[], side: Side, carry: number | null): 
     const u = units[carry];
     const tankAt = placedAt(mainTank);
     const tankId = mainTank === null ? null : units[mainTank].unitId;
-    const dive = plans[carry].reason === "ASSASSIN_BY_ABILITY" ? plans[carry].dive : undefined;
+    const diver = plans[carry].reason === "ASSASSIN_BY_ABILITY" || plans[carry].reason === "DIVER_BY_ABILITY";
+    const dive = diver ? plans[carry].dive : undefined;
     if (dive) {
       // A leap reaches the enemy back line from the carry side's flank; a rush starts touching the front line, on the carry side of the middle.
       const nearFront = (h: Hex) => (frontOrder.some((i) => out[i] && hexesTouch(h, out[i]!)) ? 0 : 1);
       const score = dive === "leap" ? (h: Hex) => [fromSide(h.col, side), touching(h, tankAt)] : (h: Hex) => [sideOf(h.col) === side ? 0 : 1, nearFront(h), fromMiddle(h.col)];
-      put(carry, [LAYOUT_ROWS.second, LAYOUT_ROWS.third], score, "ASSASSIN_BY_ABILITY", { dive, step: "carry", neighbor: tankId });
+      put(carry, [LAYOUT_ROWS.second, LAYOUT_ROWS.third], score, plans[carry].reason, { dive, step: "carry", neighbor: tankId });
     } else if (!ranged) {
       put(carry, [LAYOUT_ROWS.second, LAYOUT_ROWS.third], (h) => [touching(h, tankAt), fromSide(h.col, side)], "SECOND_MELEE_CARRY", { neighbor: tankId });
     } else {
@@ -418,28 +460,49 @@ function place(units: readonly LayoutUnit[], side: Side, carry: number | null): 
     if (carryAt) put(i, plans[i].rows, nearScore, "SUPPORT_NEAR_CARRY", { neighbor: carryId }, true);
     else put(i, plans[i].rows, (h) => [fromSide(h.col, side)], "BACK_RANGED");
   }
-  // A unit whose trait or item rewards adjacent allies stands touching the carry when a space in its own rows does.
-  for (const i of indexes.filter((i) => !out[i] && plans[i].wish === "together" && carryAt)) {
-    const spot = plans[i].rows.some((row) => neighborsOf(carryAt!).some((n) => n.row === row && run(n) !== null));
-    if (spot) put(i, plans[i].rows.filter((row) => neighborsOf(carryAt!).some((n) => n.row === row && run(n) !== null)), nearScore, "POSITION_EFFECT", { neighbor: carryId }, true);
+  // A unit whose trait or item rewards adjacent allies keeps to its own rows (its job comes first): touching the
+  // carry when a free space there does, else where it touches the most allies already placed.
+  const allies = (h: Hex) => neighborsOf(h).filter((n) => taken.has(key(n))).length;
+  for (const i of indexes.filter((i) => !out[i] && !isCarry(i) && i !== protector && plans[i].wish === "together")) {
+    const home = homeRows(plans[i]);
+    const byCarry = carryAt ? home.filter((row) => neighborsOf(carryAt).some((n) => n.row === row && run(n) !== null)) : [];
+    if (byCarry.length > 0) put(i, byCarry, nearScore, "POSITION_EFFECT", { neighbor: carryId }, true);
+    else if (home.some((row) => Array.from({ length: BOARD_COLS }, (_, col) => ({ row, col })).some((h) => run(h) !== null && allies(h) > 0)))
+      put(i, home, (h) => [-allies(h), fromMiddle(h.col), fromSide(h.col, side)], "POSITION_EFFECT", {}, true);
   }
 
   // 4. Fighters: the second row, touching the front line, from the middle toward the carry side.
   const touchesFront = (h: Hex) => (frontOrder.some((i) => out[i] && hexesTouch(h, out[i]!)) ? 0 : 1);
   for (const i of pending("SECOND_FIGHTER")) put(i, plans[i].rows, (h) => [touchesFront(h), fromMiddle(h.col), fromSide(h.col, side)], "SECOND_FIGHTER");
 
-  // 5. Assassins by ability: a leap starts on the far flank (away from the carry), a rush in the middle near the fight.
-  for (const i of pending("ASSASSIN_BY_ABILITY")) {
+  // 5. Divers by ability: a leap starts in the second row at the carry side's edge (beside the corner enemy divers
+  // aim for, away from the middle where the first blows land); a rush in the middle, touching the front line.
+  for (const i of [...pending("ASSASSIN_BY_ABILITY"), ...pending("DIVER_BY_ABILITY")]) {
     const dive = plans[i].dive!;
-    const score = dive === "leap" ? (h: Hex) => [-fromSide(h.col, side)] : (h: Hex) => [touchesFront(h), fromMiddle(h.col)];
-    put(i, plans[i].rows, score, "ASSASSIN_BY_ABILITY", { dive });
+    const score = dive === "leap" ? (h: Hex) => [fromSide(h.col, side)] : (h: Hex) => [touchesFront(h), fromMiddle(h.col)];
+    put(i, plans[i].rows, score, plans[i].reason, { dive });
   }
 
   // 6. Units that want no allies beside them: a spot with no neighbours if one is free.
   const lonely = (h: Hex) => neighborsOf(h).filter((n) => taken.has(key(n))).length;
   for (const i of indexes.filter((i) => !out[i] && plans[i].wish === "alone")) put(i, plans[i].rows, (h) => [lonely(h), fromMiddle(h.col)], "POSITION_EFFECT");
 
-  // 7. The rest of the back line, from the carry side inward; then anything left by its rows.
+  // 7. The far back corner: a support whose help reaches allies anywhere, else (when two or more back-line units
+  // are left, so one still stands by the carry) the one holding the fewest damage items, ties the last listed.
+  // One dive or blast then cannot reach the whole back line. Only behind a ranged carry in the back row.
+  const farSide = (h: Hex) => [-fromSide(h.col, side)];
+  const backRowCarry = ranged && carryAt !== null && carryAt.row === LAYOUT_ROWS.back;
+  for (const i of pending("BACK_FAR_CORNER")) {
+    if (backRowCarry) put(i, plans[i].rows, farSide, "BACK_FAR_CORNER");
+    else put(i, plans[i].rows, (h) => [touching(h, carryAt), fromSide(h.col, side)], "BACK_RANGED");
+  }
+  const leftBack = pending("BACK_RANGED");
+  if (backRowCarry && leftBack.length >= 2 && !out.some((p) => p?.reason === "BACK_FAR_CORNER")) {
+    const pick = leftBack.reduce((best, i) => (damageItems(units[i]) <= damageItems(units[best]) ? i : best));
+    put(pick, plans[pick].rows, farSide, "BACK_FAR_CORNER");
+  }
+
+  // 8. The rest of the back line, from the carry side inward; then anything left by its rows.
   for (const i of pending("BACK_RANGED")) put(i, plans[i].rows, (h) => [touching(h, carryAt), fromSide(h.col, side)], "BACK_RANGED");
   for (const i of indexes.filter((i) => !out[i])) put(i, plans[i].rows, (h) => [fromMiddle(h.col)], plans[i].reason === "FILL" ? "FILL" : plans[i].reason);
 
@@ -450,7 +513,7 @@ function place(units: readonly LayoutUnit[], side: Side, carry: number | null): 
 
 /** A carry that fights up close: melee, or planned in the front or second rows by its job. */
 function meleeCarry(u: LayoutUnit, plan: Plan): boolean {
-  return !u.ranged || plan.reason === "SECOND_FIGHTER" || plan.reason === "FRONT_TANK" || plan.reason === "FRONT_SOAK" || plan.reason === "ASSASSIN_BY_ABILITY";
+  return !u.ranged || plan.reason === "SECOND_FIGHTER" || plan.reason === "FRONT_TANK" || plan.reason === "FRONT_SOAK" || plan.reason === "ASSASSIN_BY_ABILITY" || plan.reason === "DIVER_BY_ABILITY";
 }
 
 function compare(a: number[], b: number[]): number {
@@ -470,7 +533,9 @@ function compare(a: number[], b: number[]): number {
  * unit too); no hex used twice; the team spaces (a two-space unit counts 2) fit `level`; the
  * carry never in the front row (a melee carry in the second row on the carry
  * side); a tank in front when the board has one besides the carry; a carry side, never a
- * centred carry. Empty when the layout is sound.
+ * centred carry; a ranged carry with no melee unit behind it (in a row nearer the back
+ * edge, within one column of it); every unit whose trait or item rewards adjacent allies
+ * touching at least one ally. Empty when the layout is sound.
  */
 export function checkLayout(units: readonly LayoutUnit[], layout: Layout, level?: number): string[] {
   const problems: string[] = [];
@@ -502,6 +567,19 @@ export function checkLayout(units: readonly LayoutUnit[], layout: Layout, level?
   // A tank that is the carry itself stands as the carry does; any other tank holds the front.
   const tanks = layout.placements.filter((p) => units[p.index]?.job === "tank" && p.unitId !== layout.carryId);
   if (tanks.length > 0 && !tanks.some((p) => p.row === LAYOUT_ROWS.front)) say("the board has a tank but none stands in front");
+  // A ranged carry stands with nothing melee between it and the back edge: no melee unit in a row behind it, within one column.
+  if (carry && carry.reason === "CARRY_BACK_SIDE") {
+    for (const p of layout.placements) {
+      const u = units[p.index];
+      if (p !== carry && u && !u.ranged && p.row > carry.row && Math.abs(p.col - carry.col) <= 1) say(`the melee unit ${p.unitId} stands behind the ranged carry ${carry.unitId}`);
+    }
+  }
+  // A unit whose trait or item rewards adjacent allies touches at least one (any ally gains from it).
+  for (const p of layout.placements) {
+    const u = units[p.index];
+    if (!u || positionWish(u) !== "together" || layout.placements.length < 2) continue;
+    if (!layout.placements.some((q) => q !== p && hexesTouch(p.hexes[0], q.hexes[0]))) say(`${p.unitId} rewards adjacent allies but touches none`);
+  }
   // Without a carry, the front line still leans to the layout's side: never a centred block.
   const main = layout.placements.find((p) => p.unitId === layout.tankId);
   if (!carry && main && sideOf(main.col) !== layout.side) say(`the main tank ${main.unitId} is not on the layout's side (${layout.side})`);

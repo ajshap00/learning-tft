@@ -54,6 +54,13 @@ describe("build steps", () => {
     expect(guide.units.map((u) => u.step)).toEqual(["front", "carry", "carry", "rest", "rest"]);
     expect(guide.steps.map((s) => s.title)).toEqual(["Set your front line", "Protect your carry", "Fill the rest"]);
     expect(guide.steps[1].line).toBe("Archie holds the damage items, so it goes in a back corner with a sturdy unit beside it.");
+    expect(guide.steps[2].line).toBe("Everyone else goes where their job wants them: fighters close behind the tanks, ranged units in the back.");
+  });
+
+  it("mentions the far corner when a back-line unit takes it", () => {
+    const { layout, guide } = board([...specs, { id: "g", name: "Gunny", job: "marksman", ranged: true, cost: 2, items: [DAMAGE] }]);
+    expect(layout.placements.find((p) => p.unitId === "m")!.reason).toBe("BACK_FAR_CORNER");
+    expect(guide.steps[2].line).toMatch(/one in the far corner so a single attack can't reach them all\.$/);
   });
 
   it("never calls a cover sturdy unless it is a tank, a fighter or holds defensive items", () => {

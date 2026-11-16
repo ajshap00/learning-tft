@@ -1,5 +1,5 @@
 import type { BoardView } from "@/lib/boards/derive";
-import type { TipFact } from "@/lib/boards/tips";
+import { clauseFacts, type TipFact } from "@/lib/boards/tips";
 
 /**
  * The /boards card's stage walk read back from the card itself (the facts on
@@ -10,7 +10,8 @@ import type { TipFact } from "@/lib/boards/tips";
  * - A unit arrives in the first sentence that adds it: a unit fact in a sentence that is not a
  *   hint about it (the "holds items until you find" line names the carry, swaps and backups name
  *   alternatives, a "shops offer more" goal names examples, an "extra room" line names a unit off
- *   the board, a fallback names the carry). A sentence's level is the highest level it states.
+ *   the board, a fallback names the carry). A sentence's level is the highest level it states. A
+ *   bullet joined from several (`clauses`) counts as its parts.
  * - A unit leaves in the stage whose sentence lists it as leaving.
  * - A roll target or key unit at N stars reaches N stars after its stage.
  */
@@ -38,8 +39,8 @@ export function walkOf(view: BoardView): Walk | null {
     const stage = STAGE_OF_LABEL[step.label];
     if (stage === undefined) continue;
     staged = true;
-    for (const sentence of step.sentences) {
-      const facts = sentence.facts;
+    // A bullet joined from two moves ("Play A early; A holds items until you find B") is read part by part.
+    for (const facts of step.sentences.flatMap((s) => clauseFacts(s))) {
       for (const f of facts) {
         if (f.kind === "timing") levels.push({ level: f.level, stage: STAGE_KEY_INDEX[f.stage], ...(f.round ? { round: f.round } : {}) });
         if (f.kind === "room") levels.push({ level: f.level, stage });

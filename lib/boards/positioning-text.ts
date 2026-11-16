@@ -58,7 +58,7 @@ export function stepLines(units: readonly (GuidedUnit & { reason: ReasonCode })[
   const cover = units.find((u) => u.reason === "PROTECT_CARRY");
   const tank = units.find((u) => u.role === "tank");
   const tankFacts = tank ? facts(tank.piece) : null;
-  const dive = carry && carry.reason === "ASSASSIN_BY_ABILITY" ? diveOf(facts(carry.piece).ability) : null;
+  const dive = carry && (carry.reason === "ASSASSIN_BY_ABILITY" || carry.reason === "DIVER_BY_ABILITY") ? diveOf(facts(carry.piece).ability) : null;
   const carryLine = !carry
     ? // No damage carry: when the main tank holds the items (the Items list marks it "Tank"), say so rather than "no carry".
       tankFacts && tankFacts.damageItems + tankFacts.defensiveItems > 0
@@ -80,7 +80,13 @@ export function stepLines(units: readonly (GuidedUnit & { reason: ReasonCode })[
       line: front.length > 0 ? "Tanks and sturdy units go in front, so they take the first hits." : "No unit here is built to tank, so the fighters take the first hits.",
     },
     { id: "carry", title: "Protect your carry", line: carryLine },
-    { id: "rest", title: "Fill the rest", line: "Everyone else goes where their job wants them: fighters close behind the tanks, ranged units in the back." },
+    {
+      id: "rest",
+      title: "Fill the rest",
+      line: units.some((u) => u.reason === "BACK_FAR_CORNER")
+        ? "Everyone else goes where their job wants them: fighters close behind the tanks, ranged units in the back, with one in the far corner so a single attack can't reach them all."
+        : "Everyone else goes where their job wants them: fighters close behind the tanks, ranged units in the back.",
+    },
   ];
 }
 

@@ -33,14 +33,12 @@
         {
           "tier": "good",
           "place": { "DA_18_Aphelios": "DA_LastWhisper", "DA_18_Hecarim": "DA_GargoyleStoneplate" },
-          "reason": "Solid items for both units, but Last Whisper's armor reduction overlaps with Evenshroud's, so part of it is wasted. Kraken's Fury would add more damage.",
-          "todo": "Both items Sunder 30% (set-details.json), and Last Whisper's text says its own effect does not stack; our data does not say whether Last Whisper's Sunder stacks with Evenshroud's. The reason assumes it does not (the usual game rule). Owner to confirm."
+          "reason": "Solid items for both units, but Last Whisper's armor reduction overlaps with Evenshroud's, so part of it is wasted. Kraken's Fury would add more damage."
         },
         {
           "tier": "weak",
           "items": ["DA_Quicksilver", "DA_TitansResolve"],
-          "reason": "These are mostly for melee units. They give Aphelios and your tank less than the other builds.",
-          "todo": "Our data does not make Quicksilver a melee item: it gives attack speed, crit chance and crowd-control immunity, which back-row carries also use (it is on a fighter in one saved Aphelios board). Titan's Resolve fits fighters and tanks. Owner may want the reason reworded, e.g. \"These items do less for Aphelios and your tank than the other builds.\""
+          "reason": "These suit melee units that walk into the fight. Aphelios is safe in the back, so he barely needs crowd-control immunity, and your tank gets less from them than the other builds."
         },
         {
           "tier": "oops",

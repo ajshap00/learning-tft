@@ -23,11 +23,11 @@ const LABEL = "text-sm font-bold text-ink-muted";
 
 /**
  * The comp at a glance on a wide card (from 64rem): the board on the left, its item cards and traits
- * beside it, then "When to play it" across the width. The page order (board, items, traits, when) is the
- * reading order on phones and for screen readers, and the areas follow it column by column.
+ * beside it. The page order (board, items, traits) is the reading order on phones and for screen
+ * readers, and the areas follow it column by column.
  */
 const TOP_LAYOUT =
-  "@5xl:grid-cols-2 @5xl:grid-rows-[auto_1fr_auto] @5xl:[grid-template-areas:'board_items'_'board_traits'_'when_when']";
+  "@5xl:grid-cols-2 @5xl:grid-rows-[auto_1fr] @5xl:[grid-template-areas:'board_items'_'board_traits']";
 
 type Step = BoardDetail["steps"][number];
 type Line = BoardDetail["when"]["play"][number];
@@ -122,12 +122,13 @@ function BlockLabel({ step }: { step: Step }) {
  * (our name for it, its tier chip and the source's difficulty; no numbers:
  * they are internal only, owner 2026-11-15), then "How to play it" first
  * (audit B-16: the step-by-step plan is what a beginner needs most): the Plan
- * line and the board's stage blocks in order, each at most two short bullets
- * (one column on narrow cards, two balanced columns, then one row on wide
- * ones), then the carousel and augment priority rows (./PriorityRows). Then the comp: the board
- * ("Positioning": the guided board, components/boards/GuidedBoard, with name
- * tags and its build steps docked under it), the units' items, the traits and
- * "When to play it" (play and skip; TOP_LAYOUT), and "Good
+ * line, then "When to play it" (play and skip, owner 2026-11-16: right under
+ * the plan), then the board's stage blocks in order, each at most two short
+ * bullets (one column on narrow cards, two balanced columns, then one row on
+ * wide ones), then the carousel and augment priority rows (./PriorityRows).
+ * Then the comp: the board ("Positioning": the guided board,
+ * components/boards/GuidedBoard, with name tags and its build steps docked
+ * under it), the units' items and the traits (TOP_LAYOUT), and "Good
  * augments" across the width. Glossary words link to the cheat sheet.
  * Everything is laid out by the card's own width (container queries), so it
  * fits the details panel at any screen size.
@@ -138,6 +139,26 @@ export function BoardCard({ board }: { board: BoardDetail }) {
   const { anchors } = board;
   const plan = board.steps.find((s) => s.label === "Plan");
   const blocks = board.steps.filter((s) => s.label !== "Plan");
+  const hasSteps = board.steps.length > 0;
+  // Inside "How to play it" its (screen-reader) heading sits one level down; without a plan it stands alone.
+  const WhenHeading = hasSteps ? "h4" : "h3";
+  const when = (board.when.play.length > 0 || board.when.skip.length > 0) && (
+    <section aria-labelledby={`${headingId}-when`} className="@container min-w-0 rounded-control bg-sunken px-4 py-3 shadow-card">
+      {/* The two halves carry their own visible headings, so this one is for screen readers only. */}
+      <WhenHeading id={`${headingId}-when`} className="sr-only">
+        When to play it
+      </WhenHeading>
+      {/* Laid out by the box's own width: stacked when narrow; "Play it when" and "Skip it when" in two equal columns with a hairline between them once each half has room for its lines. */}
+      <div className="grid gap-3 @md:grid-cols-2 @md:gap-x-0">
+        <div className="min-w-0 @md:pr-5">
+          <WhenList title="Play it when" lines={board.when.play} tone="play" id={`${headingId}-play`} anchors={anchors} />
+        </div>
+        <div className="min-w-0 border-t border-line pt-3 empty:hidden @md:border-t-0 @md:border-l @md:pt-0 @md:pl-5">
+          <WhenList title="Skip it when" lines={board.when.skip} tone="skip" id={`${headingId}-skip`} anchors={anchors} />
+        </div>
+      </div>
+    </section>
+  );
   return (
     <article
       id={board.id}
@@ -156,12 +177,13 @@ export function BoardCard({ board }: { board: BoardDetail }) {
         </div>
       </header>
 
-      {board.steps.length > 0 && (
+      {hasSteps ? (
         <section aria-labelledby={`${headingId}-how`}>
           <h3 id={`${headingId}-how`} className={`mb-2 ${LABEL}`}>
             How to play it
           </h3>
           {plan && <p className="m-0 mb-3 max-w-prose text-lg leading-snug">{plan.text}</p>}
+          {when && <div className="mb-3">{when}</div>}
 
           {/* The stages: one column on phones (each is at most two short bullets, so nothing needs folding), two balanced columns from tablet width, a row of four in the wide panel. */}
           <ol className="m-0 grid list-none gap-2 p-0 @2xl:grid-cols-2 @2xl:gap-3 @5xl:grid-flow-col @5xl:grid-cols-none @5xl:auto-cols-fr" aria-label="Stage by stage">
@@ -177,15 +199,16 @@ export function BoardCard({ board }: { board: BoardDetail }) {
 
           <PriorityRows board={board} idBase={headingId} />
         </section>
+      ) : (
+        when
       )}
 
       {/*
         The comp at a glance, laid out by the card's own width (container queries, so the same card fits the
         details panel at any size). The order on the page is the reading order on phones and tablets: the
-        board, the item cards, the traits, when to play it. On a narrow card they stack (the board capped and
-        centred on wide tablets so it stays whole on screen). From a 64rem card (laptops and up) the board
-        sits on the left with the item cards and traits beside it, and "When to play it" runs across under
-        both (TOP_LAYOUT).
+        board, the item cards, the traits. On a narrow card they stack (the board capped and centred on wide
+        tablets so it stays whole on screen). From a 64rem card (laptops and up) the board sits on the left
+        with the item cards and traits beside it (TOP_LAYOUT).
       */}
       <div className={`grid gap-4 border-t border-line pt-4 @5xl:gap-x-6 @5xl:gap-y-6 ${TOP_LAYOUT}`}>
         <section aria-labelledby={`${headingId}-positioning`} className="min-w-0 @5xl:self-start @5xl:[grid-area:board]">
@@ -214,24 +237,6 @@ export function BoardCard({ board }: { board: BoardDetail }) {
             ))}
           </ul>
         </section>
-
-        {(board.when.play.length > 0 || board.when.skip.length > 0) && (
-          <section aria-labelledby={`${headingId}-when`} className="@container min-w-0 rounded-control bg-sunken px-4 py-3 shadow-card @5xl:[grid-area:when]">
-            {/* The two halves carry their own visible headings, so this one is for screen readers only. */}
-            <h3 id={`${headingId}-when`} className="sr-only">
-              When to play it
-            </h3>
-            {/* Laid out by the box's own width: stacked when narrow; "Play it when" and "Skip it when" in two equal columns with a hairline between them once each half has room for its lines. */}
-            <div className="grid gap-3 @md:grid-cols-2 @md:gap-x-0">
-              <div className="min-w-0 @md:pr-5">
-                <WhenList title="Play it when" lines={board.when.play} tone="play" id={`${headingId}-play`} anchors={anchors} />
-              </div>
-              <div className="min-w-0 border-t border-line pt-3 empty:hidden @md:border-t-0 @md:border-l @md:pt-0 @md:pl-5">
-                <WhenList title="Skip it when" lines={board.when.skip} tone="skip" id={`${headingId}-skip`} anchors={anchors} />
-              </div>
-            </div>
-          </section>
-        )}
       </div>
 
       {board.augments.length > 0 && (

@@ -131,10 +131,11 @@ export function LessonPlayer({ lessonId, idea, situations, tryIt, check, more, r
           />
         ),
       },
-      { id: "practice", label: situations ? "Situations" : "Practice", shortLabel: situations ? "Situations" : "Practice", content: replay.practice, waitsForReady: true },
+      // The second step is "Try it" in every lesson; a replay that also has the practice round calls its situations "Situations".
+      { id: "practice", label: tryIt ? "Situations" : "Try it", shortLabel: tryIt ? "Situations" : "Try it", content: replay.practice, waitsForReady: true },
     );
     if (tryIt) steps.push({ id: "try", label: "Try it", shortLabel: "Try it", content: tryIt, waitsForReady: true });
-    steps.push({ id: "check", label: "Quick check", shortLabel: "Check", content: replay.check });
+    steps.push({ id: "check", label: "Quick check", shortLabel: "Check", content: replay.check, waitsForReady: true });
   } else {
     steps.push({
       id: "idea",
@@ -153,9 +154,10 @@ export function LessonPlayer({ lessonId, idea, situations, tryIt, check, more, r
       ),
       nextInContent: true,
     });
-    if (situations) steps.push({ id: "situations", label: "Situations", shortLabel: "Situations", content: situations, waitsForReady: true });
+    // Situations or the practice round: either way the second step is "Try it" (a lesson has one or the other, or neither).
+    if (situations) steps.push({ id: "situations", label: "Try it", shortLabel: "Try it", content: situations, waitsForReady: true });
     if (tryIt) steps.push({ id: "try", label: "Try it", shortLabel: "Try it", content: tryIt, waitsForReady: true });
-    steps.push({ id: "check", label: "Quick check", shortLabel: "Check", content: check });
+    steps.push({ id: "check", label: "Quick check", shortLabel: "Check", content: check, waitsForReady: true });
   }
   steps.push({ id: "more", label: "Read more", shortLabel: "More", content: more, optional: true });
 

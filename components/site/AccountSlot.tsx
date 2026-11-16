@@ -6,10 +6,12 @@ import { AccountMenu, SignInLink } from "./AccountMenu";
 
 /**
  * Same box while loading and after, so the header never shifts: 48px on
- * phones (left of Menu; a guest's "Sign in" is in the Menu panel there), 9rem
- * from `sm` (right of the navigation).
+ * phones (a guest's "Sign in" is in the Menu panel there), 9rem from `sm`.
+ * Below laptop width it sits left of Menu, so Menu keeps the header's right
+ * edge and "Sign in" or Account sits right beside it; from `lg` it follows
+ * the inline navigation.
  */
-const SLOT = "order-first flex h-12 w-12 shrink-0 items-center justify-end sm:order-last sm:w-36";
+const SLOT = "order-first flex h-12 w-12 shrink-0 items-center justify-end sm:w-36 lg:order-last";
 
 /**
  * The account corner of the header on every page: "Sign in" for guests, the

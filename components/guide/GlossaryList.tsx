@@ -1,16 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useState, type MouseEvent } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { flushSync } from "react-dom";
 import { PlusIcon } from "@/components/lesson/icons";
-import type { Glossary, GlossaryEntry } from "@/lib/glossary";
+import type { Glossary } from "@/lib/glossary";
+import { FindButton } from "./CheatSheetSearch";
 import { useOpenEntry } from "./open-entry";
-
-function matches(entry: GlossaryEntry, query: string): boolean {
-  if (query === "") return true;
-  return [entry.term, ...entry.alsoCalled, entry.meaning, entry.example ?? ""].some((text) => text.toLowerCase().includes(query));
-}
 
 /** Opens the fold around a word (its group's <details>) and scrolls to it. Returns the fold's group name. */
 function reveal(anchor: string): string | undefined {
@@ -38,38 +34,27 @@ function withGroup(prev: ReadonlySet<string>, name: string, isOpen: boolean): Re
 /**
  * The cheat sheet's glossary: every word in its group, each group a fold
  * (only the first open at first, so the list stays short on a phone), a short
- * example under the words that need one, with a search box
- * that filters as you type (term, other names and meaning) and opens every
- * group with a match, plus a live count. The full list is rendered on the
+ * example under the words that need one. Finding a word is the page's one
+ * search (the section bar's, with Game terms picked: audit C-10), so this
+ * section keeps no box of its own. The full list is rendered on the
  * server inside native <details>, so it reads fine without JavaScript; the
  * browser's own find reaches every word (Ctrl+F or Cmd+F, and printing, open
  * every group; Chrome and Edge also open a closed group for a match). A link to a word
  * (`#word-...`, from a "See" link, a board card or a lesson) opens its group
- * first; "See", a cheat sheet search result and an arriving address also
- * clear the search if needed.
+ * first.
  */
 export function GlossaryList({ glossary }: { glossary: Glossary }) {
-  const [query, setQuery] = useState("");
   const [lit, setLit] = useState<string | null>(null);
   // The first group (the basics a beginner meets first) starts open; the rest wait folded.
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set(glossary.groups.slice(0, 1).map((g) => g.name)));
-  const inputId = useId();
-  const q = query.trim().toLowerCase();
-  const groups = glossary.groups
-    .map((g) => ({ ...g, entries: g.entries.filter((e) => matches(e, q)) }))
-    .filter((g) => g.entries.length > 0);
-  const shown = groups.reduce((n, g) => n + g.entries.length, 0);
+  const groups = glossary.groups;
 
   const setGroupOpen = (name: string, isOpen: boolean) => setOpen((prev) => withGroup(prev, name, isOpen));
 
   // Arriving at, or moving to, a word's address (or a search result for it) opens its group and brings the word into view.
   useOpenEntry((anchor) => {
     if (!anchor.startsWith("word-")) return;
-    // Clear the search first, so the word is on the page to scroll to.
-    flushSync(() => {
-      setQuery("");
-      setLit(anchor);
-    });
+    flushSync(() => setLit(anchor));
     // The browser may already have opened the fold for the address before this page came alive.
     const group = reveal(anchor);
     if (group) setOpen((prev) => withGroup(prev, group, true));
@@ -92,11 +77,7 @@ export function GlossaryList({ glossary }: { glossary: Glossary }) {
 
   const jump = (event: MouseEvent<HTMLAnchorElement>, anchor: string) => {
     event.preventDefault();
-    // Clear the search first, so the word is on the page to scroll to.
-    flushSync(() => {
-      setQuery("");
-      setLit(anchor);
-    });
+    flushSync(() => setLit(anchor));
     const group = reveal(anchor);
     if (group) setGroupOpen(group, true);
     window.history.pushState(null, "", `#${anchor}`);
@@ -104,38 +85,10 @@ export function GlossaryList({ glossary }: { glossary: Glossary }) {
 
   return (
     <div className="mt-5">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:gap-4">
-        <div className="w-full sm:max-w-sm">
-          <label htmlFor={inputId} className="block text-base font-bold">
-            Find a word
-          </label>
-          <input
-            id={inputId}
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="For example: slow roll"
-            autoComplete="off"
-            className="mt-2 block min-h-12 w-full rounded-control border-2 border-line-strong bg-surface px-4 text-base text-ink placeholder:text-ink-muted hover:border-ink-muted"
-          />
-        </div>
-        <p aria-live="polite" className="text-base text-ink-muted tabular sm:pb-3">
-          {q === "" ? `${glossary.count} words` : `Showing ${shown} of ${glossary.count} words`}
-        </p>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <FindButton filter="term" label="Find a word" />
+        <p className="m-0 text-base text-ink-muted tabular">{glossary.count} words</p>
       </div>
-
-      {shown === 0 && (
-        <div className="mt-5 rounded-card bg-surface p-5 shadow-card">
-          <p className="text-base">No words match &quot;{query.trim()}&quot;. Try a shorter part of the word.</p>
-          <button
-            type="button"
-            onClick={() => setQuery("")}
-            className="mt-3 inline-flex min-h-12 cursor-pointer items-center rounded-control bg-raised px-4 text-base font-bold text-ink hover:bg-sunken"
-          >
-            Clear the search
-          </button>
-        </div>
-      )}
 
       <div className="mt-6 space-y-3">
         {groups.map((group) => (
@@ -144,13 +97,8 @@ export function GlossaryList({ glossary }: { glossary: Glossary }) {
             data-group={group.name}
             // The browser opens a fold for a #word-... address or a find match, sometimes before hydration.
             suppressHydrationWarning
-            open={q !== "" || open.has(group.name)}
-            // While searching, every group with a match is open for the search only; the folds remember the rest.
-            onToggle={(event) => {
-              if (q === "") setGroupOpen(group.name, event.currentTarget.open);
-            }}
-            // Folds opened by a search open at once; a press on a fold opens or closes it smoothly.
-            data-motion={q !== "" ? "instant" : undefined}
+            open={open.has(group.name)}
+            onToggle={(event) => setGroupOpen(group.name, event.currentTarget.open)}
             className="motion-details group/words rounded-card bg-surface shadow-card"
           >
             <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 rounded-card px-4 py-3 hover:bg-raised sm:px-5 [&::-webkit-details-marker]:hidden">
@@ -195,7 +143,7 @@ export function GlossaryList({ glossary }: { glossary: Glossary }) {
                         {entry.lesson && (
                           <Link
                             href={entry.lesson.href}
-                            className="inline-flex min-h-12 items-center font-bold text-primary underline underline-offset-2 hover:text-ink"
+                            className="inline-flex min-h-12 items-center text-ink underline decoration-ink-muted underline-offset-2 hover:decoration-ink"
                           >
                             Learn it: {entry.lesson.title}
                           </Link>

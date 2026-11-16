@@ -107,10 +107,19 @@ export function LevelFigure({ view }: { view: View<"level"> }) {
   );
 }
 
-/** Shop odds as one cost-coloured bar per level; a picked cost stays bright and shows its share. */
+/** Shop odds as one cost-coloured bar per level; a picked cost stays bright and shows its share, named in a line on top. */
 export function OddsFigure({ view }: { view: View<"odds"> }) {
+  const cost = view.cost;
   return (
     <div className="flex flex-col gap-2">
+      {cost && (
+        <p className="m-0 text-sm font-bold text-ink">
+          {cost}-cost units in the shop:{" "}
+          <span className="tabular">
+            {view.rows.map((row, i) => `${row.percents[cost - 1]}% at ${i === 0 ? "level " : ""}${row.level}`).join(" → ")}
+          </span>
+        </p>
+      )}
       {view.rows.map((row) => (
         <div key={row.level} className="flex items-center gap-2">
           <span className="w-12 shrink-0 font-display text-sm text-ink">Lvl {row.level}</span>

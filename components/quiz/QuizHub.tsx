@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { LaneGround } from "@/components/hub/Hub";
-import { LevelMeter, ProgressBar } from "@/components/hub/Hub";
+import { MeterDone, ProgressBar } from "@/components/hub/Hub";
 import { HubLinks } from "@/components/hub/HubLinks";
 import { lookOf, type LaneLook } from "@/components/hub/looks";
 import { ArrowRightIcon, BookIcon, CheckIcon, ChevronDownIcon, RetryIcon, SheetIcon } from "@/components/lesson/icons";
@@ -19,7 +19,7 @@ import { Collapse } from "@/components/ui/Collapse";
 import { QUIZ, QUIZ_SELECTION } from "@/config/quiz";
 import { LETTER_LABELS } from "@/content/grading";
 import { listWords, timeAgo } from "@/lib/format";
-import { hubState, levelProgress, type LevelProgress } from "@/lib/lessons/hub";
+import { hubState, levelProgress } from "@/lib/lessons/hub";
 import { isCompleted } from "@/lib/lessons/progress";
 import { LESSONS_HREF, TRACK_IDS, type LessonIconName, type TrackId } from "@/lib/lessons/types";
 import { attemptScore, type QuizAttempt } from "@/lib/quizzes/attempt";
@@ -226,9 +226,7 @@ export function QuizHub(props: Props) {
           <TrackPractice
             key={track.id}
             track={track}
-            level={level}
-            levelReady={settled}
-            pill={recommended ? (lessonHub.done === 0 && !started ? "Start here" : "Up next") : null}
+            pill={recommended ? "Up next" : null}
             open={isOpen(track.id)}
             instant={!settled}
             onToggle={() => toggle(track.id)}
@@ -289,14 +287,12 @@ export function QuizHub(props: Props) {
 }
 
 /**
- * A track's start button, the same width in every level row so the three line up. `filled` (the recommended
- * level): the track's colour with a darker key edge, pressed in on click. `tint`: the track's tint with its
- * colour for text, for the other levels still to finish. `quiet`: an outlined tile for a level whose lessons
- * are all done, so going again never looks like first-time progress. A link with `href`.
+ * A track's start button, the same width in every level row so the three line up: one quiet style for every
+ * level (the site's secondary press look), with the level's colour only as an edge on its left side, so the
+ * colour names the level and never reads as a status. Pressed in on click. A link with `href`.
  */
 function TrackButton({
   look,
-  tone = "filled",
   href,
   disabled = false,
   className = "",
@@ -304,7 +300,6 @@ function TrackButton({
   ...rest
 }: {
   look: LaneLook;
-  tone?: "filled" | "tint" | "quiet";
   href?: string;
   disabled?: boolean;
   className?: string;
@@ -314,17 +309,13 @@ function TrackButton({
   onFocus?: () => void;
   "aria-busy"?: boolean;
 }) {
-  const tones = {
-    filled: `${look.bg} text-on-accent shadow-[0_4px_0_0_var(--key)] hover:brightness-110 active:translate-y-1 active:shadow-none`,
-    tint: `${look.tint} ${look.text} ring-1 ${look.ringSoft} shadow-[0_3px_0_0_var(--key)] hover:brightness-125 active:translate-y-[3px] active:shadow-none`,
-    quiet: "border-2 border-line-strong bg-surface text-ink shadow-press-quiet hover:border-ink-muted active:translate-y-[3px] active:shadow-none",
-  };
-  const cls = `inline-flex min-h-14 select-none items-center justify-center gap-2.5 rounded-control px-5 py-3 text-lg leading-tight font-bold no-underline transition-[translate,box-shadow,filter,border-color,background-color,color] duration-fast ease-snap ${
-    disabled ? "cursor-not-allowed border-2 border-line-strong bg-sunken text-ink-muted" : `cursor-pointer ${tones[tone]}`
+  const cls = `inline-flex min-h-14 select-none items-center justify-center gap-2.5 rounded-control border-2 border-l-[6px] px-5 py-3 text-lg leading-tight font-bold no-underline transition-[translate,box-shadow,border-color,background-color] duration-fast ease-snap ${
+    disabled
+      ? "cursor-not-allowed border-line-strong bg-sunken text-ink-muted"
+      : "cursor-pointer border-line-strong bg-surface text-ink shadow-press-quiet hover:border-ink-muted hover:bg-raised active:translate-y-[3px] active:shadow-none"
   } ${className}`;
-  const style = {
-    "--key": `color-mix(in srgb, ${look.color} ${tone === "tint" ? 30 : 50}%, black)`,
-  } as CSSProperties;
+  // The left edge keeps the level's colour on hover; disabled, it goes grey with the rest.
+  const style = disabled ? undefined : ({ borderLeftColor: look.color } as CSSProperties);
   if (href) {
     return (
       <Link href={href} className={cls} style={style}>
@@ -389,20 +380,18 @@ function PausedBanner({
 /**
  * One lesson track's practice as a card. Folded, its header reads in one
  * line on wide screens: the number tile, the level in its colour with an
- * "Up next" pill on the recommended level, the level's lessons-done meter
+ * "Up next" pill on the recommended level (from lesson progress), the level's
+ * subjects-graded meter (a check on the tile once every subject has a grade)
  * under it, the main quiz button in a fixed-width column (the same place on
  * every card) and the open-and-close chevron (the whole header toggles,
  * except the start button). The recommended level gets a soft ring in its
- * colour, a faint ground and the filled button; other levels to finish get a
- * tinted button; a level whose lessons are all done gets a quiet "go again"
- * button. Open, it shows the track title, what its quizzes cover, the "best
+ * colour and a faint ground; every level's button has the same quiet look
+ * ("Take it again" once that quiz was taken on this device). Open, it shows the track title, what its quizzes cover, the "best
  * after" line and each subject as a smaller button that starts that
  * subject's quiz.
  */
 function TrackPractice({
   track,
-  level,
-  levelReady,
   pill,
   open,
   instant,
@@ -419,11 +408,7 @@ function TrackPractice({
   onPrefetch,
 }: {
   track: QuizTrackInfo;
-  /** The level's lessons done, for its meter and look. */
-  level: LevelProgress;
-  /** Lesson progress has loaded (the meter and pill wait for it). */
-  levelReady: boolean;
-  /** "Start here" or "Up next" on the recommended level, else null. */
+  /** "Up next" on the recommended level (as on /lessons), else null. */
   pill: string | null;
   open: boolean;
   /** Before the stored open sections are known: a track opening then does so without animation. */
@@ -452,11 +437,12 @@ function TrackPractice({
   const failedHere = failed !== null && choiceTrack(failed) === track.id ? failed : null;
   const id = `quiz-${track.id}`;
   const recommended = pill !== null;
-  const complete = levelReady && level.state === "complete";
-  const tone = recommended ? "filled" : complete ? "quiet" : "tint";
+  // The level's quiz status: its subjects with a grade (lessons done shows on /lessons, not here).
+  const graded = lane?.graded ?? 0;
+  const allGraded = ready && list.length > 0 && graded === list.length;
   // "Again" only when this quiz really was taken before on this device.
   const takenBefore = ready && main !== null && (history.results[main]?.length ?? 0) > 0;
-  const label = main === null ? "" : complete && takenBefore ? "Take it again" : isMix(main) ? "Start a mixed quiz" : `Start the ${choiceName(main)} quiz`;
+  const label = main === null ? "" : takenBefore ? "Take it again" : isMix(main) ? "Start a mixed quiz" : `Start the ${choiceName(main)} quiz`;
 
   return (
     <section
@@ -474,7 +460,7 @@ function TrackPractice({
             className={`relative inline-flex size-11 shrink-0 items-center justify-center rounded-control font-display text-xl ${look.tint} ${look.text}`}
           >
             {t + 1}
-            {complete && (
+            {allGraded && (
               <span className="absolute -right-1.5 -bottom-1.5 inline-flex size-5 items-center justify-center rounded-full bg-correct text-on-accent ring-2 ring-surface">
                 <CheckIcon size={11} />
               </span>
@@ -485,13 +471,12 @@ function TrackPractice({
               <span className={`font-display text-2xl leading-none font-normal ${look.text}`}>{track.level}</span>
               {pill && <span className={`rounded-full px-2 py-0.5 font-sans text-sm leading-tight font-bold text-on-accent ${look.bg}`}>{pill}</span>}
             </h2>
-            <LevelMeter t={t} progress={level} ready={levelReady} className="mt-2" />
+            <SubjectsMeter t={t} graded={graded} total={list.length} ready={ready} className="mt-2" />
           </div>
         </div>
         {main && (
           <TrackButton
             look={look}
-            tone={tone}
             className="relative z-10 order-last col-span-2 w-full sm:order-none sm:col-span-1"
             disabled={busy !== null}
             aria-busy={loading || undefined}
@@ -571,6 +556,23 @@ function TrackPractice({
         </div>
       </Collapse>
     </section>
+  );
+}
+
+/**
+ * A level's quiz status as a bar in its accent and a short count: "No grades yet · 7 subjects", "2 of 7
+ * subjects graded", or a green check with "All 7 subjects graded". Blank, at its height, until the gradebook is read.
+ */
+function SubjectsMeter({ t, graded, total, ready, className = "" }: { t: number; graded: number; total: number; ready: boolean; className?: string }) {
+  if (total === 0) return null;
+  const subjects = `${total} ${total === 1 ? "subject" : "subjects"}`;
+  return (
+    <span className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 ${className}`}>
+      <ProgressBar share={graded / total} fill={lookOf(t).bg} ready={ready} className="w-20 shrink-0 sm:w-32" />
+      <span className="min-h-5 text-sm leading-tight font-bold whitespace-nowrap text-ink-muted tabular">
+        {!ready ? "" : graded === total ? <MeterDone>All {subjects} graded</MeterDone> : graded > 0 ? `${graded} of ${subjects} graded` : `No grades yet · ${subjects}`}
+      </span>
+    </span>
   );
 }
 

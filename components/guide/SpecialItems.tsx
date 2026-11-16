@@ -66,7 +66,7 @@ export function SpecialItems({ items, label }: { items: ItemView[]; label: strin
                 {item.stats && item.stats.length > 0 && <ItemStats stats={item.stats} size={14} className="mt-1" />}
                 {item.description && <p className="m-0 mt-1 line-clamp-2 text-sm text-ink-muted">{item.description.replace(/\n+/g, " ")}</p>}
                 {item.radiantOf && (
-                  <p className="m-0 mt-1.5 flex items-center gap-1.5 text-xs text-ink-muted">
+                  <p className="m-0 mt-1.5 flex items-center gap-1.5 text-[0.8125rem] text-ink-muted">
                     Upgrades
                     <ItemPicture item={item.radiantOf} size={18} />
                     <span className="text-ink">{item.radiantOf.name}</span>

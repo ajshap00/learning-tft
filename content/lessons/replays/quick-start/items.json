@@ -276,7 +276,7 @@
         {
           "question": "You're holding a component in a game. How do you find out what it makes?",
           "options": [
-            { "id": "a", "text": "Point at the component" },
+            { "id": "a", "text": "Point at or tap the component" },
             { "id": "b", "text": "Combine it and see" },
             { "id": "c", "text": "Look it up on the cheat sheet after the game" }
           ],
@@ -285,7 +285,7 @@
             "b": "Combining uses up the component on whatever item it makes, so you learn the answer only after it's too late to choose.",
             "c": "The cheat sheet helps you learn recipes between games, but this choice is in front of you now."
           },
-          "explanation": "Point at a component in the game to see what it makes. The cheat sheet on this site shows every pair too."
+          "explanation": "Point at or tap a component in the game to see what it makes. The cheat sheet on this site shows every pair too."
         }
       ],
       "figures": {

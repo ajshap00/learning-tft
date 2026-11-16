@@ -83,7 +83,7 @@ describe.runIf(sheet)("cheat sheet search over the real set", () => {
     expect(search(index, trait.name, "unit").hits.every((h) => h.c === "unit")).toBe(true);
   });
 
-  it("filters units by trait, cost and text", () => {
+  it("filters units by trait and cost", () => {
     const trait = s.traits[0];
     const members = filterUnits(s.units, s.traits, { ...NO_UNIT_FILTER, trait: trait.id });
     expect(members.length).toBeGreaterThan(0);
@@ -91,11 +91,9 @@ describe.runIf(sheet)("cheat sheet search over the real set", () => {
     expect(members.length).toBe(s.units.filter((u) => trait.unitIds.includes(u.id)).length);
     const cheap = filterUnits(s.units, s.traits, { ...NO_UNIT_FILTER, trait: trait.id, cost: members[0].cost });
     expect(cheap.every((u) => u.cost === members[0].cost && trait.unitIds.includes(u.id))).toBe(true);
-    const named = filterUnits(s.units, s.traits, { ...NO_UNIT_FILTER, text: s.units[0].name.toUpperCase() });
-    expect(named.map((u) => u.id)).toContain(s.units[0].id);
     expect(filterUnits(s.units, s.traits, NO_UNIT_FILTER)).toHaveLength(s.units.length);
     expect(isFiltering(NO_UNIT_FILTER)).toBe(false);
-    expect(isFiltering({ ...NO_UNIT_FILTER, text: " x " })).toBe(true);
+    expect(isFiltering({ ...NO_UNIT_FILTER, cost: 1 })).toBe(true);
   });
 });
 

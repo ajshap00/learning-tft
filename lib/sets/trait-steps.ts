@@ -84,3 +84,27 @@ export function tidyTraitSteps(summary: string, steps: TraitStep[]): TraitStep[]
   const own = ownUnits(summary);
   return mergeSameCount(steps).map((step) => ({ units: step.units, text: tidyText(step.text, summary, own) }));
 }
+
+/**
+ * A summary with labelled parts written one after another ("... in different ways. Yorick: +30% Health Azir:
+ * +20% Damage", "Shred: Reduce Magic Resist Sunder: Reduce Armor"): the game files set each "Label: value" on
+ * its own line, which is lost once the text is flattened, so each label runs into the value before it. A label
+ * that follows a value (not the end of a sentence) gets a " · " before it. The label is the longest of `names`
+ * (the set's unit names) that ends just before the colon, else the one capitalised word there. The data files
+ * stay as fetched.
+ */
+export function tidyTraitSummary(summary: string, names: readonly string[] = []): string {
+  const known = [...new Set(names)].filter(Boolean).sort((a, b) => b.length - a.length);
+  let out = "";
+  let from = 0;
+  for (const colon of summary.matchAll(/:(?=\s)/g)) {
+    const at = colon.index;
+    const before = summary.slice(from, at);
+    from = at + 1;
+    const name = known.find((n) => before.endsWith(n) && /(?:^|\s)$/.test(before.slice(0, -n.length)));
+    const label = name ?? before.match(/(?<=^|\s)[A-Z][\w'’-]*$/)?.[0];
+    const value = label ? before.slice(0, -label.length).trimEnd() : "";
+    out += value.trim() && !/[.!?;:·]$/.test(value) ? `${value} · ${label}:` : `${before}:`;
+  }
+  return out + summary.slice(from);
+}

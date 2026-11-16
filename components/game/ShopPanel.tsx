@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { CoinIcon } from "@/components/lesson/icons";
 import type { UnitView } from "@/lib/sets/catalog";
 import { HoverCard } from "./HoverCard";
@@ -330,8 +330,8 @@ export function ShopCard({
   deal?: number;
   /**
    * For a phone (the game screen picture in lessons and the cheat sheet): in a card narrower than 6.5rem a one-word
-   * name never breaks mid-word; one too long for the card's width is set smaller and a little tighter to fit. Wider
-   * cards (and pictures that leave it out) look as before.
+   * name is set a little tighter; one still too long for the card wraps with a hyphen, never smaller than the card's
+   * own text. Wider cards (and pictures that leave it out) look as before.
    */
   fit?: boolean;
 }) {
@@ -374,13 +374,8 @@ export function ShopCard({
       <span
         className={`flex flex-1 flex-wrap items-center justify-between gap-x-1 border-t border-ink/20 bg-gradient-to-r to-game-deep px-1 py-1 text-[0.6875rem] leading-tight font-extrabold text-ink @[6.5rem]:px-1.5 @[6.5rem]:text-sm ${COST_DEEP[unit.cost] ?? COST_DEEP[1]}`}
       >
-        {/* The name is never cut short: a small card sets it a little smaller, and when it and the cost do not fit on one line, the cost moves under it. A one-word name too long for a phone's narrow card is hyphenated where the browser can. */}
-        <span
-          className={`min-w-0 break-words hyphens-auto ${squeeze ? "@max-[6.5rem]:text-(length:--name-fit) @max-[6.5rem]:tracking-tight @max-[6.5rem]:break-normal" : ""}`}
-          // Sized from the card's width and the name's length (0.6em a letter: the widest measured is 0.58em), never above the
-          // card's own size; never broken inside the word, so the cost moves under a name that fills the line.
-          style={squeeze ? ({ "--name-fit": `min(0.6875rem, calc((100cqw - 0.5rem) / ${(unit.name.length * 0.6).toFixed(2)}))` } as CSSProperties) : undefined}
-        >
+        {/* The name is never cut short or set below the card's own size: when it and the cost do not fit on one line, the cost moves under it, and a one-word name too long for a phone's narrow card wraps with a hyphen. */}
+        <span className={`min-w-0 break-words hyphens-auto ${squeeze ? "@max-[6.5rem]:tracking-tight" : ""}`}>
           {unit.name}
         </span>
         <span className={`ml-auto flex shrink-0 items-center gap-0.5 text-xs tabular ${short ? "rounded-full bg-game-deep px-1 text-game-short" : ""}`}>

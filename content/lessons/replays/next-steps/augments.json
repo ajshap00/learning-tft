@@ -22,7 +22,8 @@
             "level": 4
           },
           "scene": {
-            "plan": "reroll"
+            "plan": "fast-level",
+            "noItems": true
           },
           "question": "Which augment do you take?",
           "options": [

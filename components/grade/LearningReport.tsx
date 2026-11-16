@@ -73,7 +73,7 @@ export function LearningReport({
   return (
     <Sheet id="learning-report" aria-labelledby="learning-report-heading" className="scroll-mt-6">
       <header className="px-5 pt-5 sm:px-6 sm:pt-6">
-        <p className={SHEET_LABEL}>Lessons and quizzes · private to you</p>
+        <p className={SHEET_LABEL}>Lessons and quizzes</p>
         <h2 id="learning-report-heading" className="mt-1.5 text-2xl sm:text-3xl">
           Report card
         </h2>
@@ -185,7 +185,7 @@ function ProgressItem({ label, value, of, note }: { label: string; value: number
       <dd className="col-span-2 m-0 mt-2">
         <GradeBar value={(value / Math.max(1, of)) * 100} fill="bg-ink/70" />
       </dd>
-      {note && <dd className="col-span-2 m-0 mt-1 text-xs text-ink-muted">{note}</dd>}
+      {note && <dd className="col-span-2 m-0 mt-1 text-sm text-ink-muted">{note}</dd>}
     </div>
   );
 }
@@ -261,7 +261,7 @@ function LevelRow({ track, t, started }: { track: ReportTrackState; t: number; s
   return (
     <li
       style={{ "--d": `${200 + t * 120}ms` } as CSSProperties}
-      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-t border-line py-3.5 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,13rem)_minmax(4rem,1fr)_auto_minmax(0,11rem)_minmax(0,10rem)] lg:gap-x-5"
+      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-t border-line py-3.5 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto] min-[68.75rem]:grid-cols-[minmax(0,11rem)_minmax(3rem,1fr)_6.5rem_16rem_14rem] min-[68.75rem]:gap-x-5"
     >
       <div className="col-span-2 md:col-span-1">{name}</div>
       {/* The level's own colour, matching its name and the lessons page: lesson progress, never a grade. */}
@@ -269,7 +269,7 @@ function LevelRow({ track, t, started }: { track: ReportTrackState; t: number; s
       <span className="text-sm text-ink-muted tabular">
         <span className="font-bold text-ink">{track.done}</span> / {track.total} lessons
       </span>
-      <div className="col-span-2 grid gap-1 text-sm leading-snug sm:grid-cols-2 sm:gap-x-4 md:col-span-3 lg:contents">
+      <div className="col-span-2 grid gap-1 text-sm leading-snug sm:grid-cols-2 sm:gap-x-4 md:col-span-3 min-[68.75rem]:contents min-[68.75rem]:*:whitespace-nowrap">
         <FinalLine track={track} />
         <p className="text-ink-muted">
           <span className="font-bold text-ink">Practice quizzes</span> ·{" "}

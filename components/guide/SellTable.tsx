@@ -25,11 +25,11 @@ export function SellTable() {
           <caption className="sr-only">Gold you get back for selling a unit, by its cost and star level</caption>
           <thead>
             <tr>
-              <th scope="col" className="py-2 pr-1 pl-1.5 text-left text-xs font-bold whitespace-nowrap text-ink-muted sm:px-2 sm:text-base">
+              <th scope="col" className="py-2 pr-1 pl-1.5 text-left text-[0.8125rem] font-bold whitespace-nowrap text-ink-muted sm:px-2 sm:text-base">
                 Unit
               </th>
               {STARS.map((s) => (
-                <th key={s} scope="col" className="px-1 py-2 text-xs font-bold whitespace-nowrap text-ink-muted sm:text-base">
+                <th key={s} scope="col" className="px-1 py-2 text-[0.8125rem] font-bold whitespace-nowrap text-ink-muted sm:text-base">
                   {s}-star
                 </th>
               ))}

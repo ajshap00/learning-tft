@@ -52,7 +52,7 @@
       "lines": [
         "A few special components work differently. One special component with a normal component makes an emblem, which gives the unit holding it an extra trait.",
         "Two special components together make an item that lets one more unit fight on your board.",
-        "In the game, point at a component to see what it makes."
+        "In the game, point at or tap a component to see what it makes."
       ],
       "figure": {"kind": "recipe", "item": "emblem"}
     },
@@ -90,7 +90,7 @@
     }
   ],
   "inGame": [
-    "In the game, right-click a unit to read its card and see what its ability does.",
+    "In the game, right-click a unit (or press and hold it on a phone) to read its card and see what its ability does.",
     "Try it next game: combine your first two components on a unit you're using, instead of waiting for the perfect item."
   ],
   "mistake": "Leaving components unbuilt on the bench wastes them, because a component on the bench does nothing in a fight. Combine them instead, so they help you win fights now.",

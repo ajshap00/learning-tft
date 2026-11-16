@@ -23,6 +23,12 @@ function CoinPile({ lit }: { lit: boolean }) {
   );
 }
 
+/** "1 full 10", "3 full 10s", "no full 10s": how many whole interest steps the gold holds. */
+function fullTens(gold: number): string {
+  const steps = Math.floor(gold / rules.interestPerGold);
+  return `${steps === 0 ? "no" : steps} full ${rules.interestPerGold}${steps === 1 ? "" : "s"}`;
+}
+
 /**
  * Gold as the game shows it: the coin and number on the gold tab above the
  * shop, and a coin pile for every step of interest at the side of the board
@@ -38,7 +44,8 @@ export function InterestCalculator({ alt }: { alt: string }) {
   const interest = interestFor(gold, rules);
   const income = rules.baseIncome + interest;
   const interestChange = useChange(interest);
-  const max = rules.maxInterestGold + 30;
+  // The track ends one step past the most interest, so its last mark sits at its end.
+  const max = rules.maxInterestGold + rules.interestPerGold;
   /** The last choice, said under the controls: what it did to the gold. */
   const [said, setSaid] = useState<{ key: number; text: string } | null>(null);
 
@@ -75,7 +82,7 @@ export function InterestCalculator({ alt }: { alt: string }) {
       caption={
         gold >= rules.maxInterestGold
           ? `At ${rules.maxInterestGold} gold or more you get the most interest, +${rules.maxInterest}. Gold above ${rules.maxInterestGold} earns no extra interest, but it still pays for leveling and your big roll.`
-          : `${gold} gold holds ${Math.floor(gold / rules.interestPerGold)} full ${rules.interestPerGold}${Math.floor(gold / rules.interestPerGold) === 1 ? "" : "s"}, so interest is +${interest}. Another ${
+          : `${gold} gold = ${fullTens(gold)}, so +${interest} interest. Another ${
               rules.interestPerGold - (gold % rules.interestPerGold)
             } gold reaches the next +${rules.interestPerStep}.`
       }
@@ -128,7 +135,7 @@ export function InterestCalculator({ alt }: { alt: string }) {
       />
       {/* Marks follow the thumb's centre, which travels from half a thumb (8px) in from each end. */}
       <div aria-hidden="true" className="relative -mt-2 h-5 text-xs text-ink-muted">
-        {Array.from({ length: rules.maxInterest + 1 }, (_, i) => i * rules.interestPerGold).map((mark) => (
+        {Array.from({ length: max / rules.interestPerGold + 1 }, (_, i) => i * rules.interestPerGold).map((mark) => (
           <span key={mark} className="absolute -translate-x-1/2 tabular" style={{ left: `calc(8px + (100% - 16px) * ${mark / max})` }}>
             {mark}
           </span>

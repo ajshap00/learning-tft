@@ -139,7 +139,7 @@ export function TraitBadge({
     if (count !== undefined && count >= n) reached = i;
   });
   const stepLine = ladder && (
-    <span className="flex items-center text-xs whitespace-nowrap tabular text-ink-muted">
+    <span className="flex items-center text-[0.8125rem] whitespace-nowrap tabular text-ink-muted">
       {ladder.map((n, i) => (
         <span key={n} className="flex items-center">
           {i > 0 && <span className="px-0.5 opacity-60">›</span>}

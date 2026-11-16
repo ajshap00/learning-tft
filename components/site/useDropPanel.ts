@@ -11,6 +11,14 @@ import { useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent
  * The panel stays drawn with data-state="open" or "closed" and `inert` while
  * closed, so it fades in and out (`motion-pop` in globals.css).
  */
+/**
+ * A panel row for the page you are on: a lit row with a thin yellow marker at
+ * its left edge (plus "You are here" in words), not a solid yellow fill,
+ * which means "the next step" (docs/design-system.md). Not a yellow ring
+ * either: that is the keyboard focus ring.
+ */
+export const PANEL_ITEM_CURRENT = "bg-raised text-ink shadow-[inset_4px_0_0_0_var(--color-accent)]";
+
 export function useDropPanel(pathname: string | null) {
   const [openOn, setOpenOn] = useState<string | null | undefined>(undefined);
   const open = openOn !== undefined && openOn === pathname;

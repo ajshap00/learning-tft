@@ -9,8 +9,8 @@ import { itemAnchor, normalize, prepare, scoreEntry } from "@/lib/search/match";
 import { bringIntoView, openEntry, useOpenEntry } from "./open-entry";
 
 /**
- * Item recipes, a tool panel: one row of the set's components (four across on
- * a phone, so every name fits on its lines; five on a tablet; all ten in one
+ * Item recipes, a tool panel: one row of the set's components (three across on
+ * a phone, so every name fits at 13px; five on a tablet; all ten in one
  * row from `lg`), each a toggle; pick one and the grid under it shows what it
  * makes with every component, each tile read as "[other component] then
  * [finished item]". Pointing at or focusing a tile rings its other component
@@ -68,7 +68,7 @@ export function RecipePicker({
         </p>
         <FinishedItemFinder items={recipes} shorthand={shorthand} className="order-1 w-full sm:order-2 sm:w-72" />
       </div>
-      <div role="group" aria-labelledby="recipe-pick-label" className="mt-2 grid grid-cols-4 gap-1 sm:grid-cols-5 sm:gap-1.5 lg:grid-cols-10">
+      <div role="group" aria-labelledby="recipe-pick-label" className="mt-2 grid grid-cols-3 gap-1 sm:grid-cols-5 sm:gap-1.5 lg:grid-cols-10">
         {components.map((part) => {
           const selected = part.id === picked;
           const paired = !selected && part.id === partner;
@@ -80,14 +80,14 @@ export function RecipePicker({
                 id={itemAnchor(part.id)}
                 aria-pressed={selected}
                 onClick={() => setPicked(part.id)}
-                className={`flex h-full min-h-12 w-full cursor-pointer flex-col items-center gap-1 rounded-control px-0.5 pt-1.5 pb-2 text-center text-[0.625rem] leading-tight min-[360px]:text-xs font-bold transition-[background-color,color,scale] duration-fast ease-snap active:scale-[0.97] sm:text-sm ${
+                className={`flex h-full min-h-12 w-full cursor-pointer flex-col items-center gap-1 rounded-control px-0.5 pt-1.5 pb-2 text-center text-[0.8125rem] leading-tight font-bold transition-[background-color,color,scale] duration-fast ease-snap active:scale-[0.97] sm:text-sm ${
                   selected
                     ? "bg-accent text-on-accent"
                     : `bg-raised text-ink hover:bg-sunken ${paired ? "ring-2 ring-sky ring-inset" : ""}`
                 }`}
               >
                 <ItemPicture item={part} size={36} />
-                {/* Breaks only between words, never mid-word (the type steps down below 360px so the longest word still fits). */}
+                {/* Breaks only between words, never mid-word (13px on phones, three across so the longest word fits). */}
                 <span className="max-w-full [overflow-wrap:normal] break-normal">{part.name}</span>
               </button>
             </HoverCard>
@@ -137,7 +137,7 @@ export function RecipePicker({
                 <span className="mt-0.5 block text-sm leading-tight text-ink-muted">
                   with {other.name}
                   {item.category && item.category !== "finished" && item.categoryLabel && (
-                    <span className="ml-1.5 inline-block rounded-full bg-surface px-1.5 text-xs font-bold text-sky">{item.categoryLabel}</span>
+                    <span className="ml-1.5 inline-block rounded-full bg-surface px-1.5 text-[0.8125rem] font-bold text-sky">{item.categoryLabel}</span>
                   )}
                 </span>
               </span>
@@ -323,7 +323,7 @@ function FinishedItemFinder({ items, shorthand, className = "" }: { items: ItemV
                           <ItemPicture item={item} size={28} />
                           <span className="min-w-0 flex-1 truncate font-bold">{item.name}</span>
                           {item.recipe && (
-                            <span className="flex shrink-0 items-center gap-0.5 text-xs text-ink-muted">
+                            <span className="flex shrink-0 items-center gap-0.5 text-[0.8125rem] text-ink-muted">
                               <span className="sr-only">made from {item.recipe[0].name} and {item.recipe[1].name}</span>
                               <span aria-hidden="true" className="flex items-center gap-0.5">
                                 <ItemPicture item={item.recipe[0]} size={18} />

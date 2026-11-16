@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { SignOutButton } from "@/components/site/AccountMenu";
 import { CheckIcon } from "@/components/lesson/icons";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { StatusNotice } from "@/components/ui/StatusNotice";
-import { YourData } from "@/components/site/YourData";
+import { YOUR_DATA_HREF, YourData } from "@/components/site/YourData";
 import { SIGN_IN_PROVIDERS, providerReady, safeNext, signInErrorMessage } from "@/lib/auth/sign-in";
 import { LESSONS_HREF } from "@/lib/lessons/types";
 import { getSessionUser } from "@/lib/player/session";
@@ -21,8 +22,9 @@ const KEEPS = ["Lessons you have finished", "Your quiz grades and final quiz res
  * Sign in with Google or Discord. The first sign-in creates the account, so
  * there is no separate sign-up page. The query and the session are read per
  * request, so that part sits inside Suspense (Cache Components rule); the
- * heading, the list of what an account keeps and the "Your data" section
- * (the footer links there) render at once.
+ * heading and the list of what an account keeps render at once, leading,
+ * with what we fetch from Riot (for invited testers) folded below them. The
+ * footer's "Your data" link goes to its own page (app/(auth)/your-data).
  */
 export default function SignInPage({ searchParams }: { searchParams: SearchParams }) {
   return (
@@ -50,7 +52,7 @@ export default function SignInPage({ searchParams }: { searchParams: SearchParam
           </Suspense>
         </div>
       </div>
-      <YourData settingsLink />
+      <YourData settingsLink open={false} />
     </Container>
   );
 }
@@ -113,9 +115,9 @@ async function SignInOptions({ searchParams }: { searchParams: SearchParams }) {
       )}
       <p className="m-0 text-base text-ink-muted">
         The first sign-in makes your account. From Google or Discord we keep only your email address and their ID for your account.{" "}
-        <a href="#your-data" className="font-bold text-primary underline underline-offset-4 hover:text-ink">
-          What we fetch from Riot
-        </a>
+        <Link href={YOUR_DATA_HREF} className="-my-3 inline-block py-3 font-bold text-primary underline underline-offset-4 hover:text-ink">
+          More about your data
+        </Link>
       </p>
       <Button href={LESSONS_HREF} variant="ghost" fullWidth>
         Learn without an account

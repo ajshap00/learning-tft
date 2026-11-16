@@ -21,7 +21,7 @@
       "figure": {"kind": "units", "pick": "board"}
     },
     {
-      "heading": "Opening: stage 1",
+      "heading": "Stage 1: the opening",
       "lines": [
         "In stage 1, buy units that pair up, so they're on their way to becoming 2-stars.",
         "Lesson 4 showed why: early on, a cheap 2-star often outfights a pricier 1-star.",
@@ -31,7 +31,7 @@
       "figure": {"kind": "bench", "show": "pairs"}
     },
     {
-      "heading": "Early and mid game",
+      "heading": "Stages 2 and 3: saving",
       "lines": [
         "In stages 2 and 3, the early and mid game, save toward {{maxInterestGold}} gold so you earn full interest.",
         "Level up at a steady pace at the same time: a common pace is level 6 around {{level6Round}} and level 7 around {{level7Round}}.",
@@ -41,9 +41,9 @@
       "figure": {"kind": "gold", "show": "interest", "gold": 50}
     },
     {
-      "heading": "The big roll: stage 4",
+      "heading": "Stage 4: roll your savings",
       "lines": [
-        "Stage 4 starts the late game. Reach level 8, around {{level8Round}}, then spend your savings on rerolls to upgrade your team.",
+        "Stage 4 starts the late game. Reach level 8, around {{level8Round}}, then do your big roll: reroll again and again, spending your savings to upgrade your team.",
         "Look for copies of your carry and main tank first, because they hold your best items, and stop once your board looks able to win.",
         "Two kinds of plan work differently, as lesson 7 showed: cheap-unit plans roll earlier at a low level, and 5-cost carry plans level to 9 before their big roll.",
         "For most plans, this big roll at level 8 is where your savings become a stronger team."
@@ -51,7 +51,7 @@
       "figure": {"kind": "level", "level": 8}
     },
     {
-      "heading": "Finish strong: stage 5 on",
+      "heading": "Stage 5+: finish strong",
       "lines": [
         "From stage 5, spend freely on upgrades and levels, because few rounds are left for saved gold to earn interest.",
         "Pick whichever makes your board stronger now. 2-starring your carry or main tank beats a level that only adds a weak unit. Level 9 pays off once a 5-cost unit or an extra trait piece is ready to add.",

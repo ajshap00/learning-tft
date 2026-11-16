@@ -163,7 +163,7 @@ export function BoardSearch({ filters, pool, noun, onChange }: { filters: Filter
           onBlur={(e) => {
             if (!box.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
           }}
-          placeholder="Search units, traits…"
+          placeholder="Units, traits…"
           className="min-h-12 w-full min-w-0 rounded-control bg-sunken pr-3 pl-10 text-base text-ink placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-focus"
         />
       </label>

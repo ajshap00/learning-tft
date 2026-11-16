@@ -46,10 +46,13 @@ export function buildSearchIndex({ sheet, augments, glossary, shorthand = {} }: 
   if (sheet) {
     for (const unit of sheet.units) {
       const traits = unit.traits.map((t) => t.name);
+      // Its ability's name finds it too (what the Units section's own box used to find; audit C-10).
+      const ability = unit.ability?.name && unit.ability.name !== unit.name ? unit.ability.name : null;
       entries.push({
         c: "unit",
         id: unit.id,
         name: unit.name,
+        ...(ability ? { also: [ability] } : {}),
         meta: `${unit.cost}-cost`,
         ...(traits.length > 0 ? { tags: traits } : {}),
         icon: { kind: "unit", url: unit.portraitUrl ?? unit.splashUrl, cost: unit.cost },

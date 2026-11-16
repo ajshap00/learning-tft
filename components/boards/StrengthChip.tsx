@@ -16,7 +16,7 @@ const LOOK: Record<RatedStrength, { bars: number; chip: string; bar: string }> =
  * boards page's section headings. Draws nothing for a board with no play
  * numbers ("unrated"): the boards page leaves those boards off.
  */
-const SIZE = { sm: "gap-1.5 px-2 py-0.5 text-xs", md: "gap-1.5 px-2.5 py-0.5 text-sm", lg: "gap-2 px-3.5 py-1 text-lg" } as const;
+const SIZE = { sm: "gap-1.5 px-2 py-0.5 text-[0.8125rem]", md: "gap-1.5 px-2.5 py-0.5 text-sm", lg: "gap-2 px-3.5 py-1 text-lg" } as const;
 
 export function StrengthChip({ strength, size = "md" }: { strength: Strength; size?: keyof typeof SIZE }) {
   if (strength === "unrated") return null;

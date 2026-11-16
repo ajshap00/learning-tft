@@ -22,8 +22,9 @@ const QUIET_BUTTON =
   "inline-flex min-h-12 cursor-pointer items-center justify-center rounded-control border-2 border-line-strong bg-surface px-5 text-base font-bold text-ink shadow-press-quiet transition-colors duration-150 hover:border-ink-muted";
 
 /**
- * Settings (spec screen 13): who you are signed in as and how, the Riot ID,
- * signing out here or everywhere, and deleting the account. A guest with
+ * Settings (spec screen 13): what the account keeps, who you are signed in
+ * as and how, the Riot ID, signing out here or everywhere, what we fetch from
+ * Riot (folded, open at first for invited testers), and deleting the account. A guest with
  * data on this site can sign in or delete it; with neither a session nor
  * guest data there is nothing to set, so it goes to sign in. Reads cookies,
  * so the content streams in inside Suspense.
@@ -62,7 +63,7 @@ async function SettingsContent() {
             Sign in
           </Button>
         </section>
-        <YourData />
+        <YourData open={false} />
         <DeleteSection
           title="Delete my data on this site"
           text={`Deletes your Riot ID link, your games and their coaching grades from our database, and the lessons, quiz grades and final quiz results saved in this browser. ${SHARED_GAMES} This cannot be undone.`}
@@ -78,7 +79,11 @@ async function SettingsContent() {
   return (
     <>
       <section aria-labelledby="account-heading" className="mt-10">
-        <SectionHeading id="account-heading" title="Your account" />
+        <SectionHeading
+          id="account-heading"
+          title="Your account"
+          intro="Your account keeps your lessons, quiz grades and final quiz results, so they follow you to any device you sign in on."
+        />
         <Card className="mt-5">
           <dl className="m-0 grid gap-4 sm:grid-cols-[10rem_minmax(0,1fr)] sm:items-baseline sm:gap-x-6">
             <dt className="text-base text-ink-muted">Email</dt>
@@ -114,7 +119,7 @@ async function SettingsContent() {
         </div>
       </section>
 
-      <YourData />
+      <YourData open={riotAccess} />
 
       <DeleteSection
         title="Delete account"

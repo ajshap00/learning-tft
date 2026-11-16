@@ -65,8 +65,10 @@ export type SceneSpec = {
   pairs?: number;
   /** The next unit the board's walk adds waits on the bench, ready for a level up. */
   waiting?: true;
-  /** Item parts on the bench: the parts of the carry's saved items it does not hold yet. */
+  /** Components on the bench: the components of the carry's saved items it does not hold yet. */
   parts?: number;
+  /** No unit holds an item (an opening before any item is built). */
+  noItems?: true;
   highlight?: SceneHighlight;
   /** The board's trait list beside it. */
   traits?: true;
@@ -279,6 +281,10 @@ export function validateScenario(
     if (!isWhole(rawScene.parts, 0, 4)) fail(`"${at}.scene.parts" must be 0 to 4`);
     scene.parts = rawScene.parts as number;
   }
+  if (rawScene.noItems !== undefined) {
+    if (rawScene.noItems !== true) fail(`"${at}.scene.noItems" must be true (or left out)`);
+    scene.noItems = true;
+  }
   if (rawScene.highlight !== undefined) {
     if (!SCENE_HIGHLIGHTS.includes(rawScene.highlight as SceneHighlight)) fail(`"${at}.scene.highlight" must be one of ${SCENE_HIGHLIGHTS.join(", ")}`);
     scene.highlight = rawScene.highlight as SceneHighlight;
@@ -288,7 +294,7 @@ export function validateScenario(
     scene.traits = true;
   }
   for (const key of Object.keys(rawScene)) {
-    if (!["plan", "carryCost", "upgraded", "carryStars", "pairs", "waiting", "parts", "highlight", "traits"].includes(key)) fail(`"${at}.scene" has an unknown key "${key}"`);
+    if (!["plan", "carryCost", "upgraded", "carryStars", "pairs", "waiting", "parts", "noItems", "highlight", "traits"].includes(key)) fail(`"${at}.scene" has an unknown key "${key}"`);
   }
   if (state.copies && !scene.carryCost) fail(`"${at}.state.copies" needs "scene.carryCost", so the pool size is known`);
   // The bench holds the pairs' copies, the waiting unit and nothing else of the board's.

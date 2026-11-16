@@ -3,7 +3,8 @@ import { emptyGradebook, practiseNext, recordAnswer, type Gradebook } from "@/li
 import { gradebookSummary, lastAnswered, quizHubState, reviewLessons, subjectLessons } from "@/lib/quizzes/hub";
 import type { QuizKit, QuizScenarioData, QuizSubject } from "@/lib/quizzes/types";
 
-const OFFERED: QuizSubject[] = ["items", "traits", "positioning", "shop", "levelling", "gold", "decisions", "boards", "augments", "item-decisions", "game-decisions"];
+// In QUIZ_SUBJECTS (course) order, as offeredSubjects gives them.
+const OFFERED: QuizSubject[] = ["decisions", "gold", "shop", "traits", "items", "levelling", "positioning", "boards", "augments", "game-decisions", "item-decisions"];
 
 /** A book with these answers ("1" right, "0" not) per subject, timed from `at` up, one second apart. */
 function book(answers: Partial<Record<QuizSubject, string>>, at = 1_000_000): Gradebook {
@@ -19,7 +20,7 @@ function book(answers: Partial<Record<QuizSubject, string>>, at = 1_000_000): Gr
 describe("quizHubState", () => {
   it("starts a new visitor at the first subject, nothing graded", () => {
     const s = quizHubState(OFFERED, emptyGradebook());
-    expect(s).toMatchObject({ graded: 0, total: 11, answered: 0, allGraded: false, next: { lane: 0, index: 0, subject: "items" } });
+    expect(s).toMatchObject({ graded: 0, total: 11, answered: 0, allGraded: false, next: { lane: 0, index: 0, subject: "decisions" } });
     expect(s.lanes.map((l) => [l.track, l.total])).toEqual([
       ["quick-start", 7],
       ["next-steps", 2],
@@ -28,8 +29,8 @@ describe("quizHubState", () => {
   });
 
   it("suggests the first subject still short of a letter, in level order", () => {
-    const s = quizHubState(OFFERED, book({ items: "11011", traits: "1111101111", positioning: "101" }));
-    expect(s.next).toEqual({ lane: 0, index: 2, subject: "positioning" });
+    const s = quizHubState(OFFERED, book({ decisions: "11011", gold: "1111101111", shop: "101" }));
+    expect(s.next).toEqual({ lane: 0, index: 2, subject: "shop" });
     expect(s.lanes[0].graded).toBe(2);
     expect(s.answered).toBe(18);
   });
@@ -41,7 +42,7 @@ describe("quizHubState", () => {
     expect(s.allGraded).toBe(true);
     expect(s.next.subject).toBe("gold");
     expect(s.next.subject).toBe(practiseNext(b, { among: OFFERED }));
-    expect(s.next).toMatchObject({ lane: 0, index: 5 });
+    expect(s.next).toMatchObject({ lane: 0, index: 1 });
   });
 
   it("lists only the subjects that can ask questions, dropping an empty track", () => {
@@ -56,7 +57,7 @@ describe("quizHubState", () => {
     const fundamentals = Object.fromEntries(OFFERED.slice(0, 7).map((id) => [id, "11111"]));
     expect(quizHubState(OFFERED, book(fundamentals)).next).toEqual({ lane: 1, index: 0, subject: "boards" });
     const throughBoards = Object.fromEntries(OFFERED.slice(0, 9).map((id) => [id, "11111"]));
-    expect(quizHubState(OFFERED, book(throughBoards)).next).toEqual({ lane: 2, index: 0, subject: "item-decisions" });
+    expect(quizHubState(OFFERED, book(throughBoards)).next).toEqual({ lane: 2, index: 0, subject: "game-decisions" });
   });
 });
 

@@ -948,7 +948,7 @@ export function GameScreen({
               <span className="text-ink-muted">
                 {playing
                   ? "Press a shop card to buy it. Drag a unit to move it or onto the shop to sell it, and drag an item onto a unit."
-                  : "Press a part of the picture, or a button above it, to learn what it does. Point at a unit, a trait or an item to read about it."}
+                  : "Press a part of the picture, or a button above it, to learn what it does. Tap or point at a unit, a trait or an item to read about it."}
               </span>
             )}
           </p>

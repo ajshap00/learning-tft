@@ -16,6 +16,17 @@ export function openEntry(anchor: string) {
   window.dispatchEvent(new CustomEvent<string>(OPEN_EVENT, { detail: anchor }));
 }
 
+/** The event that opens the section bar's search, with a kind chip picked (`detail`: a lib/search filter id). */
+export const SEARCH_EVENT = "cheat-sheet:search";
+
+/**
+ * Opens the section bar's search (components/guide/CheatSheetSearch) with one kind picked: the Units and
+ * TFT words sections send their readers to the page's one search instead of keeping boxes of their own.
+ */
+export function openSearch(filter: string) {
+  window.dispatchEvent(new CustomEvent<string>(SEARCH_EVENT, { detail: filter }));
+}
+
 /**
  * Lets a section open its own entries: `handle` gets every anchor asked for
  * (from a search result, a changed address, or the address the page arrived
@@ -53,7 +64,9 @@ export function bringIntoView(anchor: string, focus?: string) {
   const el = document.getElementById(anchor);
   if (!el) return;
   // An instant jump: a smooth scroll would still be moving while the focused card opens, and cards close or move on scroll.
-  el.scrollIntoView({ block: "center", behavior: "instant" });
+  // To the top, just under the sticky section bar (the entry's scroll margin): a unit's card then opens below
+  // the tile, never up over the bar's search and section links (audit C-12).
+  el.scrollIntoView({ block: "start", behavior: "instant" });
   const target = el.matches("[tabindex], button, a[href]") ? el : el.querySelector<HTMLElement>(focus ?? "[tabindex], button, a[href]");
   if (!target) return;
   // A moment later: after the jump, a mouse left resting where the result was may open the card of

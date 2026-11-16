@@ -307,7 +307,7 @@ describe("runs", () => {
   it("every subject sits in one section, and old subject ids are unchanged", () => {
     const ids = QUIZ_SUBJECTS.map((s) => s.id);
     for (const old of ["items", "traits", "positioning", "shop", "levelling", "gold", "decisions", "augments", "boards"]) expect(ids).toContain(old);
-    expect(QUIZ_SUBJECTS.filter((s) => s.section === "advanced").map((s) => s.id)).toEqual(["augments", "item-decisions", "game-decisions"]);
+    expect(QUIZ_SUBJECTS.filter((s) => s.section === "advanced").map((s) => s.id)).toEqual(["augments", "game-decisions", "item-decisions"]);
     // Fundamentals come first, so the suggested subject is a fundamental until all of them have a letter.
     const firstAdvanced = QUIZ_SUBJECTS.findIndex((s) => s.section === "advanced");
     expect(QUIZ_SUBJECTS.slice(firstAdvanced).every((s) => s.section === "advanced")).toBe(true);

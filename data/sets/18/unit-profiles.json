@@ -1,0 +1,637 @@
+{
+  "_verified": {
+    "patch": "18.6",
+    "checkedOn": "2026-11-16",
+    "scope": "patch",
+    "notes": "Where each unit tends to stand when it is not the carry, generalised in zone words from many strong 18.6 boards (counts in evidence). Used only to flag placements for review; never moves a unit. Units seen on fewer than 5 boards as a non-carry have no entry."
+  },
+  "patch": "18.6",
+  "_note": "Per-unit placement profiles, in zone words only: rows (front, second, third, back), sides relative to the carry (carry, middle, far), edge (an edge column), farCorner (the back corner on the far side). preferred: where the unit stands on most of those boards (a placement outside is a soft flag); allowed: where it stands at all, each zone seen on more than 15% of its boards (outside is a strong flag); a part left out means any. byBuild: a preferred zone per build for a unit whose ability works differently by build. lib/boards/profiles.ts checks placements against these and only reports; docs/rules/positioning.md, \"Unit profiles\". No coordinate, row number or column is ever stored here.",
+  "profiles": {
+    "DA_18_Lillia": {
+      "preferred": {
+        "rows": [
+          "front"
+        ],
+        "sides": [
+          "far",
+          "carry"
+        ],
+        "edge": true
+      },
+      "allowed": {
+        "rows": [
+          "front"
+        ],
+        "sides": [
+          "carry",
+          "far"
+        ]
+      },
+      "confidence": "high",
+      "why": "Her butterflies hit the enemies near her and put them to sleep, and she is built to take hits, so she holds the front row; from an edge hex she meets the enemies coming down that side while the rest of the wall covers the middle.",
+      "evidence": "Not the carry, 16 strong boards: front row 13, second 1, third 2, back 0; carry side 6, middle 0, far side 10; an edge column 12; the far back corner 0."
+    },
+    "DA_18_Diana": {
+      "preferred": {
+        "rows": [
+          "second"
+        ],
+        "sides": [
+          "middle"
+        ]
+      },
+      "allowed": {
+        "rows": [
+          "front",
+          "second"
+        ]
+      },
+      "confidence": "high",
+      "why": "Her shield and moonlight orbs work on enemies within 2 hexes, so she starts just behind the tank, toward the middle where the enemy front line arrives, rather than out on the carry's flank.",
+      "evidence": "Not the carry, 13 strong boards: front row 3, second 9, third 0, back 1; carry side 2, middle 8, far side 3; an edge column 0; the far back corner 0."
+    },
+    "DA_18_Yorick": {
+      "preferred": {
+        "rows": [
+          "third"
+        ],
+        "sides": [
+          "far"
+        ]
+      },
+      "allowed": {
+        "rows": [
+          "front",
+          "third"
+        ],
+        "sides": [
+          "far"
+        ]
+      },
+      "confidence": "high",
+      "why": "When he dies, his Spirit Walker taunts the enemies around it. Standing on the far side, he draws that fight away from the carry's side, and the taunt still buys time after he falls.",
+      "evidence": "Not the carry, 10 strong boards: front row 3, second 0, third 6, back 1; carry side 0, middle 0, far side 10; an edge column 5; the far back corner 1."
+    },
+    "DA_18_Ivern": {
+      "preferred": {
+        "rows": [
+          "back"
+        ],
+        "sides": [
+          "far"
+        ],
+        "edge": true,
+        "farCorner": true
+      },
+      "allowed": {
+        "rows": [
+          "back"
+        ],
+        "sides": [
+          "far"
+        ]
+      },
+      "confidence": "high",
+      "why": "His shields and damage amp reach allies anywhere, so he needs no neighbor, and the far back corner keeps him casting longest.",
+      "evidence": "Not the carry, 6 strong boards: front row 0, second 0, third 0, back 6; carry side 0, middle 0, far side 6; an edge column 5; the far back corner 5."
+    },
+    "DA_18_GnarSmall": {
+      "preferred": {
+        "rows": [
+          "second",
+          "third"
+        ],
+        "sides": [
+          "middle",
+          "carry"
+        ]
+      },
+      "allowed": {
+        "rows": [
+          "second",
+          "third"
+        ],
+        "sides": [
+          "carry",
+          "middle"
+        ]
+      },
+      "confidence": "high",
+      "evidence": "Not the carry, 11 strong boards: front row 0, second 6, third 4, back 1; carry side 5, middle 6, far side 0; an edge column 0; the far back corner 0."
+    },
+    "DA_KogMaw18_AD": {
+      "preferred": {
+        "rows": [
+          "back"
+        ],
+        "sides": [
+          "carry"
+        ]
+      },
+      "allowed": {
+        "rows": [
+          "back"
+        ],
+        "sides": [
+          "carry"
+        ]
+      },
+      "confidence": "medium",
+      "evidence": "Not the carry, 6 strong boards: front row 0, second 0, third 0, back 6; carry side 6, middle 0, far side 0; an edge column 1; the far back corner 0."
+    },
+    "DA_Nidalee18_AP": {
+      "preferred": {
+        "rows": [
+          "back"
+        ],
+        "sides": [
+          "carry"
+        ],
+        "edge": true
+      },
+      "allowed": {
+        "rows": [
+          "third",
+          "back"
+        ],
+        "sides": [
+          "carry"
+        ]
+      },
+      "confidence": "medium",
+      "why": "Built for ability power she throws javelins from range, so she stands in the back; built for attack damage she becomes a melee cougar but still starts back on the carry side, out of the opening attacks, rather than in front.",
+      "evidence": "Not the carry, 6 strong boards: front row 0, second 0, third 2, back 4; carry side 6, middle 0, far side 0; an edge column 4; the far back corner 0.",
+      "byBuild": {
+        "AP": {
+          "preferred": {
+            "rows": [
+              "back"
+            ]
+          },
+          "confidence": "low",
+          "evidence": "Built for ability power, 3 boards: back row 3 of 3 (too few boards to stand alone; the unit-wide zones cover both builds)."
+        },
+        "AD": {
+          "preferred": {
+            "rows": [
+              "third"
+            ]
+          },
+          "confidence": "low",
+          "evidence": "Built for attack damage, 3 boards: third row 2, back row 1 (too few boards to stand alone; the unit-wide zones cover both builds)."
+        }
+      }
+    },
+    "DA_18_Sivir": {
+      "preferred": {
+        "rows": [
+          "back"
+        ],
+        "sides": [
+          "carry"
+        ]
+      },
+      "allowed": {
+        "rows": [
+          "back"
+        ],
+        "sides": [
+          "carry",
+          "far"
+        ]
+      },
+      "confidence": "medium",
+      "evidence": "Not the carry, 6 strong boards: front row 0, second 0, third 0, back 6; carry side 5, middle 0, far side 1; an edge column 0; the far back corner 0."
+    },
+    "DA_18_Soraka": {
+      "preferred": {
+        "rows": [
+          "back"
+        ],
+        "sides": [
+          "carry"
+        ]
+      },
+      "allowed": {
+        "rows": [
+          "back"
+        ],
+        "sides": [
+          "carry",
+          "far"
+        ]
+      },
+      "confidence": "medium",
+      "evidence": "Not the carry, 7 strong boards: front row 0, second 0, third 1, back 6; carry side 4, middle 1, far side 2; an edge column 0; the far back corner 0."
+    },
+    "DA_Brambleback18": {
+      "preferred": {
+        "rows": [
+          "third"
+        ],
+        "sides": [
+          "carry"
+        ]
+      },
+      "allowed": {
+        "rows": [
+          "second",
+          "third"
+        ],
+        "sides": [
+          "carry",
+          "middle"
+        ]
+      },
+      "confidence": "medium",
+      "evidence": "Not the carry, 6 strong boards: front row 0, second 1, third 5, back 0; carry side 5, middle 1, far side 0; an edge column 3; the far back corner 0."
+    },
+    "DA_18_Hecarim": {
+      "preferred": {
+        "rows": [
+          "front"
+        ],
+        "sides": [
+          "middle",
+          "carry"
+        ]
+      },
+      "allowed": {
+        "rows": [
+          "front",
+          "second",
+          "third"
+        ],
+        "sides": [
+          "carry",
+          "middle"
+        ]
+      },
+      "confidence": "medium",
+      "evidence": "Not the carry, 13 strong boards: front row 9, second 2, third 2, back 0; carry side 5, middle 7, far side 1; an edge column 1; the far back corner 0."
+    },
+    "DA_Amumu18": {
+      "preferred": {
+        "rows": [
+          "front"
+        ],
+        "sides": [
+          "carry"
+        ]
+      },
+      "allowed": {
+        "rows": [
+          "front"
+        ],
+        "sides": [
+          "carry",
+          "far"
+        ]
+      },
+      "confidence": "medium",
+      "evidence": "Not the carry, 15 strong boards: front row 11, second 2, third 2, back 0; carry side 10, middle 2, far side 3; an edge column 0; the far back corner 0."
+    },
+    "DA_Taric18": {
+      "preferred": {
+        "rows": [
+          "front"
+        ],
+        "sides": [
+          "far"
+        ]
+      },
+      "allowed": {
+        "rows": [
+          "front"
+        ],
+        "sides": [
+          "carry",
+          "far"
+        ]
+      },
+      "confidence": "medium",
+      "evidence": "Not the carry, 11 strong boards: front row 9, second 1, third 1, back 0; carry side 3, middle 1, far side 7; an edge column 0; the far back corner 0."
+    },
+    "DA_18_Alistar": {
+      "preferred": {
+        "rows": [
+          "front"
+        ],
+        "sides": [
+          "far"
+        ]
+      },
+      "allowed": {
+        "rows": [
+          "front"
+        ],
+        "sides": [
+          "carry",
+          "far"
+        ]
+      },
+      "confidence": "medium",
+      "evidence": "Not the carry, 8 strong boards: front row 7, second 0, third 1, back 0; carry side 2, middle 1, far side 5; an edge column 0; the far back corner 0."
+    },
+    "DA_18_Rakan": {
+      "preferred": {
+        "rows": [
+          "front"
+        ],
+        "sides": [
+          "far"
+        ]
+      },
+      "allowed": {
+        "rows": [
+          "front",
+          "second",
+          "third"
+        ],
+        "sides": [
+          "middle",
+          "far"
+        ]
+      },
+      "confidence": "medium",
+      "evidence": "Not the carry, 16 strong boards: front row 9, second 4, third 3, back 0; carry side 1, middle 5, far side 10; an edge column 1; the far back corner 0."
+    },
+    "DA_Fiddlesticks18": {
+      "preferred": {
+        "rows": [
+          "front",
+          "third"
+        ]
+      },
+      "allowed": {
+        "rows": [
+          "front",
+          "third"
+        ]
+      },
+      "confidence": "medium",
+      "evidence": "Not the carry, 13 strong boards: front row 8, second 0, third 5, back 0; carry side 2, middle 5, far side 6; an edge column 1; the far back corner 0."
+    },
+    "DA_18_Kennen": {
+      "preferred": {
+        "rows": [
+          "front"
+        ]
+      },
+      "allowed": {
+        "rows": [
+          "front",
+          "third"
+        ]
+      },
+      "confidence": "low",
+      "why": "He rushes through a nearby group of enemies, so where he starts matters less than for most units; strong boards split between the front row and further back, so this profile is weak.",
+      "evidence": "Not the carry, 8 strong boards: front row 4, second 1, third 2, back 1; carry side 3, middle 3, far side 2; an edge column 0; the far back corner 0."
+    },
+    "DA_18_Shen": {
+      "preferred": {
+        "rows": [
+          "front"
+        ],
+        "sides": [
+          "middle"
+        ]
+      },
+      "allowed": {
+        "rows": [
+          "front",
+          "third"
+        ],
+        "sides": [
+          "middle"
+        ]
+      },
+      "confidence": "medium",
+      "evidence": "Not the carry, 7 strong boards: front row 5, second 0, third 2, back 0; carry side 1, middle 5, far side 1; an edge column 0; the far back corner 0."
+    },
+    "DA_Vi18": {
+      "preferred": {
+        "rows": [
+          "front"
+        ],
+        "sides": [
+          "middle"
+        ]
+      },
+      "allowed": {
+        "rows": [
+          "front",
+          "second"
+        ]
+      },
+      "confidence": "medium",
+      "evidence": "Not the carry, 12 strong boards: front row 9, second 2, third 1, back 0; carry side 3, middle 7, far side 2; an edge column 0; the far back corner 0."
+    },
+    "DA_18_Sett": {
+      "preferred": {
+        "rows": [
+          "front"
+        ],
+        "sides": [
+          "carry"
+        ]
+      },
+      "allowed": {
+        "rows": [
+          "front"
+        ],
+        "sides": [
+          "carry",
+          "far"
+        ]
+      },
+      "confidence": "medium",
+      "evidence": "Not the carry, 10 strong boards: front row 8, second 1, third 1, back 0; carry side 6, middle 1, far side 3; an edge column 3; the far back corner 0."
+    },
+    "DA_18_Rammus": {
+      "preferred": {
+        "rows": [
+          "front"
+        ],
+        "sides": [
+          "carry"
+        ]
+      },
+      "allowed": {
+        "rows": [
+          "front",
+          "third"
+        ]
+      },
+      "confidence": "medium",
+      "evidence": "Not the carry, 6 strong boards: front row 5, second 0, third 1, back 0; carry side 4, middle 1, far side 1; an edge column 0; the far back corner 0."
+    },
+    "DA_18_Kobuko": {
+      "preferred": {
+        "rows": [
+          "third"
+        ],
+        "sides": [
+          "far",
+          "middle"
+        ]
+      },
+      "allowed": {
+        "rows": [
+          "front",
+          "third"
+        ],
+        "sides": [
+          "middle",
+          "far"
+        ]
+      },
+      "confidence": "medium",
+      "evidence": "Not the carry, 5 strong boards: front row 1, second 0, third 4, back 0; carry side 0, middle 2, far side 3; an edge column 0; the far back corner 0."
+    },
+    "DA_18_Ezreal": {
+      "preferred": {
+        "rows": [
+          "back"
+        ],
+        "sides": [
+          "carry"
+        ]
+      },
+      "allowed": {
+        "rows": [
+          "back"
+        ],
+        "sides": [
+          "carry"
+        ]
+      },
+      "confidence": "medium",
+      "evidence": "Not the carry, 5 strong boards: front row 0, second 0, third 0, back 5; carry side 5, middle 0, far side 0; an edge column 1; the far back corner 0."
+    },
+    "DA_18_Xayah": {
+      "preferred": {
+        "rows": [
+          "back"
+        ],
+        "sides": [
+          "carry",
+          "far"
+        ]
+      },
+      "allowed": {
+        "rows": [
+          "back"
+        ],
+        "sides": [
+          "carry",
+          "far"
+        ]
+      },
+      "confidence": "high",
+      "evidence": "Not the carry, 8 strong boards: front row 0, second 0, third 0, back 8; carry side 5, middle 0, far side 3; an edge column 3; the far back corner 3."
+    },
+    "DA_18_Zyra": {
+      "preferred": {
+        "rows": [
+          "back"
+        ],
+        "sides": [
+          "carry",
+          "far"
+        ]
+      },
+      "allowed": {
+        "rows": [
+          "back"
+        ],
+        "sides": [
+          "carry",
+          "far"
+        ]
+      },
+      "confidence": "high",
+      "evidence": "Not the carry, 7 strong boards: front row 0, second 0, third 0, back 7; carry side 4, middle 0, far side 3; an edge column 4; the far back corner 2."
+    },
+    "DA_18_Azir": {
+      "preferred": {
+        "rows": [
+          "back"
+        ],
+        "edge": true
+      },
+      "allowed": {
+        "rows": [
+          "back"
+        ]
+      },
+      "confidence": "medium",
+      "evidence": "Not the carry, 5 strong boards: front row 0, second 0, third 0, back 5; carry side 2, middle 1, far side 2; an edge column 4; the far back corner 2."
+    },
+    "DA_18_Varus": {
+      "preferred": {
+        "rows": [
+          "back"
+        ],
+        "sides": [
+          "far"
+        ],
+        "edge": true,
+        "farCorner": true
+      },
+      "allowed": {
+        "rows": [
+          "back"
+        ]
+      },
+      "confidence": "medium",
+      "evidence": "Not the carry, 5 strong boards: front row 0, second 0, third 0, back 5; carry side 1, middle 1, far side 3; an edge column 4; the far back corner 3."
+    },
+    "DA_18_Kayle": {
+      "preferred": {
+        "rows": [
+          "back"
+        ],
+        "sides": [
+          "far",
+          "carry"
+        ]
+      },
+      "allowed": {
+        "rows": [
+          "back"
+        ],
+        "sides": [
+          "carry",
+          "far"
+        ]
+      },
+      "confidence": "medium",
+      "evidence": "Not the carry, 5 strong boards: front row 0, second 0, third 0, back 5; carry side 2, middle 0, far side 3; an edge column 1; the far back corner 1."
+    },
+    "DA_Scuttlecrab18": {
+      "preferred": {
+        "rows": [
+          "front"
+        ],
+        "sides": [
+          "carry",
+          "far"
+        ]
+      },
+      "allowed": {
+        "rows": [
+          "front",
+          "third"
+        ],
+        "sides": [
+          "carry",
+          "far"
+        ]
+      },
+      "confidence": "medium",
+      "evidence": "Not the carry, 5 strong boards: front row 4, second 0, third 1, back 0; carry side 3, middle 0, far side 2; an edge column 0; the far back corner 0."
+    }
+  }
+}

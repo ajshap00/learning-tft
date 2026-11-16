@@ -141,7 +141,7 @@ describe("When to play it: the box from the board's facts", () => {
       // Hold to the interest cap until the roll; the plan then levels to 9 at 5-2.
       "PLAY You can hold 50 gold, the interest cap, until 4-2, then reach level 9 at 5-2.",
       // The plan's own fallback: no upgrade asked for, only the roll it would otherwise save for.
-      "SKIP Low on health at 3-2: play a 4-cost carry instead of saving for the 4-2 roll.",
+      "SKIP Low on health at 3-2: the 4-2 roll comes too late; stop saving and stabilize.",
       // Unit C is a 3-star on the board: one rival already makes it much harder (docs/rules/spending.md rule 3b), so it
       // bears contest worse than the carry, a 4-cost 2-star that bears two rivals (config contestSpare).
       "SKIP Another player contests Unit C: two 3-stars need 18 of 25 copies.",
@@ -225,7 +225,7 @@ describe("When to play it: the box from the board's facts", () => {
     // A fallback before the roll already says what to do when losing: no low-health line beside it.
     const shaky = ctx({ ...spread }, { ...reroll3, notes: { ...reroll3.notes!, stages: { ...reroll3.notes!.stages, "3": [{ do: "level", to: 6, at: "3-2" }, { do: "fallback", if: "shaky", by: "3-2", then: "four-cost-board" }] } } });
     expect(texts(shaky).filter((l) => l.startsWith("SKIP"))).toEqual([
-      "SKIP Low on health at 3-2: play a 4-cost carry instead of saving for the 4-1 roll.",
+      "SKIP Low on health at 3-2: the 4-1 roll comes too late; stop saving and stabilize.",
       "SKIP Another player contests Unit D: two 3-stars would use all 18 copies.",
     ]);
     expect(checkWhen(shaky, whenLines(shaky, whenSignals(shaky)))).toEqual([]);
@@ -254,7 +254,7 @@ describe("When to play it: the box from the board's facts", () => {
       "PLAY Your early components include a Bow: Big Blade and Long Bow use one.",
       "PLAY You hold a Bloom Emblem: on the carry it takes Bloom to 3.",
       "SKIP No Wide Emblem by 4-2: without it Wide stops short of 4.",
-      "SKIP Low on health at 3-2: play a 4-cost carry instead of saving for the 4-2 roll.",
+      "SKIP Low on health at 3-2: the 4-2 roll comes too late; stop saving and stabilize.",
       "SKIP Another player contests Unit C: two 3-stars need 18 of 25 copies.",
     ]);
     expect(checkWhen(held, whenLines(held, whenSignals(held)))).toEqual([]);

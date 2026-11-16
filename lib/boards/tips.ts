@@ -919,9 +919,12 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
       } else if (step.do === "holdItems") {
         if (holder) out.push(holderLine(holder, holdsFor));
       } else if (step.do === "fallback") {
-        // Leaving the plan depends on health, not on losing alone (docs/rules/spending.md rules 5 and 7).
-        const when = step.if === "items-missing" ? `If your early items don't suit ${carry.name}` : `If your health is low${step.by ? ` at ${step.by}` : ""}`;
-        const then = step.then === "other-board" ? "play another board" : "play a 4-cost carry instead";
+        // Leaving the plan depends on health, not on losing alone (docs/rules/spending.md rules 5 and 7). Low health
+        // stops the saving and stabilizes (rule 7): another board's save would cost the same fights, and a 2-star
+        // carry before the plan's own roll for it is no baseline (owner, 2026-11-14).
+        const shaky = step.if === "shaky";
+        const when = shaky ? `If your health is low${step.by ? ` at ${step.by}` : ""}` : `If your early items don't suit ${carry.name}`;
+        const then = shaky ? "stop saving and stabilize" : step.then === "other-board" ? "play another board" : "play a 4-cost carry instead";
         out.push({
           text: `${when}, ${then}.`,
           facts: [...(step.if === "items-missing" ? [{ kind: "unit", id: carry.id } as TipFact] : []), { kind: "fallback", stage, ...(step.by ? { round: step.by } : {}) }],

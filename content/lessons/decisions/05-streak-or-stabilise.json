@@ -230,7 +230,7 @@
         },
         {
           "if": "On a board that levels to 8 first",
-          "then": "Level when a strong unit on your bench is ready for the board. Otherwise spend a roll or two on the pairs at most, and keep the rest for your levels and the big roll at 8."
+          "then": "Level when a strong unit on your bench is ready for the board, once the level is due on the winning timings or a round early with gold above {{maxInterestGold}}. Otherwise spend a roll or two on the pairs at most, and keep the rest for your levels and the big roll at 8."
         }
       ],
       "exception": "If the streak came from lucky matchups, weak opponents you happened to meet, rather than a strong board, it isn't worth protecting. Let it end, keep the interest and plan your own spike.",

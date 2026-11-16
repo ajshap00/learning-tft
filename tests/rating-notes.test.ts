@@ -48,7 +48,7 @@ describe("team notes", () => {
     const me = player({ units: [carry, tank, ...units(6, 3, 2)] });
     const stayAt = getLevelling().reroll.find((r) => r.cost === 2)!.stayAt;
     expect(teamNotes(input(me))).toEqual([
-      `Your carry Camille was a 2-star 2-cost unit. Low-cost carries usually need 3 stars to keep up late: the leveling guide's plan for 2-cost carries is to stay at level ${stayAt} and slow roll until they reach 3 stars, rolling down if your health gets low.`,
+      `Your carry Camille was a 2-star 2-cost unit. Low-cost carries usually need 3 stars to keep up late: the leveling guide's plan for 2-cost carries is to stay at level ${stayAt} and slow roll until they reach 3 stars, rolling down if your health gets low or the plan's window ends with the carry still 1-star.`,
     ]);
   });
 

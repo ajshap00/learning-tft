@@ -342,7 +342,7 @@
             { "id": "c", "text": "Roll a few times for upgrades instead" }
           ],
           "correctOptionId": "b",
-          "explanation": "On a win streak the winning level timings apply, and level 5 is due around {{level5Round}}. One more unit helps keep the streak, which pays more than the coin of interest you give up. With no pairs on the bench, a few rolls rarely find an upgrade.",
+          "explanation": "On a win streak the winning level timings apply, and level 5 is due around {{level5RoundWinning}}. One more unit helps keep the streak, which pays more than the coin of interest you give up. With no pairs on the bench, a few rolls rarely find an upgrade.",
           "optionNotes": {
             "a": "Holding for the step suits a saving opening, but a winning board levels on the winning timings, and the streak pays more than that coin of interest.",
             "c": "With no pairs to finish, a few rolls rarely find an upgrade, while a level adds a unit to every fight."

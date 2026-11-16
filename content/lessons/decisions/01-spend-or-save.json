@@ -57,7 +57,7 @@
       "lines": [
         "Sort your health into a health band, high, medium or low, judged against the other players. The picture walks you through each band's questions.",
         "High health can pay for a few losses while you hold gold. A board that levels puts its gold above {{maxInterestGold}} toward the next level and the big roll at 8, or 9 for a 5-cost carry.",
-        "A reroll board, one that stays low on purpose, rolls only the gold above {{maxInterestGold}} at its level. It rolls down when its window ends with the carry still 1-star.",
+        "A reroll board, one that stays low on purpose, rolls only the gold above {{maxInterestGold}} at its level. It rolls down when its window ends with the carry still 1-star, or for the 2-star once a 3-cost board reaches its level.",
         "On a long win streak, a roll or two can finish pairs that keep you winning."
       ],
       "figure": {
@@ -71,7 +71,7 @@
       "heading": "Medium health: level or save",
       "lines": [
         "Medium health can pay for a loss or two, but not a long run of them.",
-        "On a board that levels, level up when a strong unit is ready for the board. Otherwise save toward your next level and the big roll, where pairs often finish.",
+        "On a board that levels, level up when a strong unit is ready for the board, once that level is due or a round early with gold above {{maxInterestGold}}. Otherwise save toward your next level and the big roll, where pairs often finish.",
         "With a steady board and an augment round next, waiting a round to see the augments can beat leveling now."
       ],
       "figure": {

@@ -513,7 +513,7 @@
       ],
       "answer": "slow",
       "explanation": "This board stays at 6 on purpose, so it doesn't need its gold for levels. That's why it slow rolls: the gold above {{maxInterestGold}} goes to rerolls each round, while the {{maxInterestGold}} you keep pays the full +{{maxInterest}} interest. Each round buys a few looks at the level where 2-cost units are most common, and two pairs mean every shop has units worth buying. A roll-down is for low health, or for the end of stage 3 if your carry is still 1-star; at 3-3 with high health, a few rounds of slow rolling find the same copies more cheaply.",
-      "takeaway": "High health on a reroll plan? Keep {{maxInterestGold}} gold and roll only what's above it.",
+      "takeaway": "High health on a reroll plan? Keep {{maxInterestGold}} gold and roll only what's above it, unless its window is ending with your carry still 1-star.",
       "lesson": { "track": "decisions", "id": "roll-down-or-save" }
     },
     {

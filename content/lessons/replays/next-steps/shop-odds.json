@@ -60,7 +60,7 @@
           "why": [
             "To find a particular unit, reroll at a level where its cost is common. For 1-cost units, that means a low level.",
             "Your streak is worth keeping, and your pairs give each reroll real chances to upgrade something.",
-            "A board that stays low rolls only the gold above {{maxInterestGold}} each round, so your interest stays at its most while you look."
+            "While healthy, a board that stays low rolls only the gold above {{maxInterestGold}} each round, so your interest stays at its most while you look. It rolls down if health gets low or its window ends with the carry still 1-star."
           ],
           "changes": [
             {

@@ -409,7 +409,7 @@ const CLAIMS: Record<string, (v: Seen, s: LessonScenario) => boolean> = {
   // transitions-and-holders
   "aim-the-rolls": (v) => v.carry?.cost === 4 && v.carry.stars === 1 && v.carry.items === 2 && v.pairs.length === 2 && v.pairs[0].isCarry && v.pairs[1].cost === 1,
   "carry-before-the-level": (v) => !v.carry && v.waitingIsCarry && v.waiting?.cost === 5 && v.holderItems === 2,
-  "collect-then-swap": (v) => v.carry?.cost === 2 && v.carry.stars === 1 && v.carry.items === 2 && v.pairs.length === 0 && !v.waiting,
+  "collect-then-swap": (v) => v.carry?.cost === 2 && v.carry.stars === 2 && v.carry.items === 2 && v.pairs.length === 0 && !v.waiting,
   // item-calls
   "late-emblem": (v) => v.carry?.cost === 3 && v.carry.stars === 3 && v.carry.items === 3 && v.tank?.items === 3,
   "carry-jumped": (v) => v.carry?.cost === 4 && v.carry.items === 2 && v.tank?.items === 1,

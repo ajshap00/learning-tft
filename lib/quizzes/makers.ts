@@ -378,7 +378,7 @@ export const makeKeepInterest: Maker = (kit, rng) => {
   const step = capped ? `Interest stops at +${r.maxInterest} once you hold ${r.maxInterestGold} gold` : `${gold} gold pays +${interest}, one for each full ${r.interestPerGold}`;
   const fits =
     buys === 0
-      ? `Even one buy takes you to ${after(1)} gold, which pays +${interestFor(after(1), r)}. Wait for next round's income, then buy.`
+      ? `Even one buy takes you to ${after(1)} gold, which pays +${interestFor(after(1), r)}. With your level due, buying anyway is fine: staying on pace is worth giving up ${interest - interestFor(after(1), r)} gold of interest.`
       : `Keep ${keep}, and the ${spare} above it pays for ${buys === 1 ? "one buy" : "two buys"} at ${r.xpCost} gold each. ${buys === 1 ? "A second buy" : "A third buy"} would take you to ${after(buys + 1)} and +${interestFor(after(buys + 1), r)}.`;
   return {
     key: `keep-interest:${gold}`,

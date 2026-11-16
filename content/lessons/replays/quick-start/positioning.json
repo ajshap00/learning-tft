@@ -1,6 +1,6 @@
 {
   "lessonId": "positioning",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
+  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Positioning lines vs docs/rules/positioning.md and positioning.ts layouts; role targeting vs set-details." },
   "track": "quick-start",
   "replays": [
     {

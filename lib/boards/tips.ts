@@ -882,9 +882,13 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
   };
   /** Units a roll has looked for so far. */
   const rolled = new Set<string>();
+  /** The 3-star targets of the latest roll that had any (a reroll board's `afterThreeStars` level waits for them). */
+  let lastThreeStars: TipUnit[] = [];
   const rollFacts = (step: Extract<NoteStep, { do: "roll" }>, stage: StageKey, units: TipUnit[], withRoll = true): TipFact[] => {
     units.forEach((u, i) => targets.set(u.id, step.for[i].stars));
     units.forEach((u) => rolled.add(u.id));
+    const three = units.filter((_, i) => step.for[i].stars === 3);
+    if (three.length > 0) lastThreeStars = three;
     return [
       ...(withRoll ? [{ kind: "roll", level: step.level, stage, ...(step.at ? { round: step.at } : {}) } as TipFact] : []),
       ...unitFacts(units),
@@ -953,7 +957,10 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
         const lead = widePrefix ?? "Level";
         // Stage 5's level names the last 5-costs: in the roll it is followed by, or as units to add.
         const lateHere = stage === "5+" && !lateSaid && late.length > 0;
-        if (next?.do === "roll" && next.level === step.to && (!next.at || next.at === step.at) && !next.slow) {
+        if (step.afterThreeStars && lastThreeStars.length > 0) {
+          // Rule 3's exit: the level waits for the roll's 3-stars (or settling for 2-stars), not for a round.
+          out.push({ text: `Level to ${step.to} once ${names(lastThreeStars)} are 3-star or you settle.`, facts: [...unitFacts(lastThreeStars), timing(step.to)], rank: RANK.core });
+        } else if (next?.do === "roll" && next.level === step.to && (!next.at || next.at === step.at) && !next.slow) {
           const units = next.for.map((t) => unitOf(t.unit));
           const plainTargets = next.for.every((t) => t.stars <= 1) && !next.ordered;
           const extra = lateHere && plainTargets ? late : [];

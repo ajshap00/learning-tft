@@ -16,7 +16,7 @@
       "lines": [
         "Scouting means looking at other players' boards. You do it by selecting a player in the player list, at the side of the screen.",
         "You'll see their board, bench and items. Selecting your own row brings you back.",
-        "Do it in the planning time between fights."
+        "The planning time between fights is the best moment for it."
       ],
       "figure": {"kind": "health", "show": "lobby"},
       "focus": "players"

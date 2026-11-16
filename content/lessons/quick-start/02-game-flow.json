@@ -44,8 +44,7 @@
       "lines": [
         "On a carousel round, choices circle in the middle of the map, and every player grabs one.",
         "The players with the least health pick first, {{carouselPickGroup}} at a time. Then the next {{carouselPickGroup}} pick, and so on. This gives players who are behind a chance to catch up.",
-        "The first carousel is at 2-{{carouselRound}}. From then on, every stage has one in round {{carouselRound}}.",
-        "Look at the items before the units, because the item a unit holds usually matters more to your team, unless the unit finishes an upgrade you need."
+        "The first carousel is at 2-{{carouselRound}}. From then on, every stage has one in round {{carouselRound}}."
       ],
       "figure": {"kind": "stages", "stage": "2-4", "focus": "carousel"}
     },
@@ -71,7 +70,7 @@
     },
     {
       "term": "carousel",
-      "meaning": "A round where every player picks a unit holding an item."
+      "meaning": "A shared round: everyone picks a choice circling the middle."
     },
     {
       "term": "encounter",
@@ -131,13 +130,13 @@
         },
         {
           "id": "c",
-          "text": "A pick from the units circling in the middle"
+          "text": "A pick from the choices circling in the middle"
         }
       ],
       "correctOptionId": "a",
       "optionNotes": {
         "b": "Augments come only at {{augmentRounds}}, and none of those is a monster round.",
-        "c": "Picking from the units circling in the middle is the carousel, which comes on round {{carouselRound}} of every stage from 2 on."
+        "c": "Picking from the choices circling in the middle is the carousel, which comes on round {{carouselRound}} of every stage from 2 on."
       },
       "explanation": "Monsters drop components and gold, which is why monster rounds help you build your team. Augments and the carousel come on rounds of their own."
     },

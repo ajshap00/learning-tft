@@ -181,7 +181,7 @@
         "board-transitions"
       ],
       "kind": "decision",
-      "question": "It's 3-1 and your bench has room. A 4-cost unit from your board's plan shows up in the shop at 1 star, and you own no other copy. It would replace your 2-star 2-cost unit with the same job, which has been one of your strongest units in recent fights, and no trait would switch off. What usually fits?",
+      "question": "It's 3-1, your bench has room, and you hold enough gold above your last full {{interestPerGold}} to buy a 4-cost unit. One from your board's plan shows up in the shop at 1 star, and you own no other copy. It would replace your 2-star 2-cost unit with the same job, which has been one of your strongest units in recent fights, and no trait would switch off. What usually fits?",
       "options": [
         {
           "id": "a",
@@ -200,7 +200,7 @@
       "explanation": "Early on, an upgraded cheap unit often beats a 1-star expensive one, because each star adds a lot of health and damage, and your 2-star has been one of your strongest units. So collect the new unit on your bench and swap once it's clearly stronger, for example when you find more copies. Swapping now usually weakens the board, and leaving it in the shop skips a unit your plan needs.",
       "optionNotes": {
         "a": "Your 2-star has been one of your strongest units, and a lone 1-star 4-cost usually doesn't beat it at 3-1.",
-        "b": "It's a unit from your plan and the bench has room, so buying it now saves finding it later."
+        "b": "It's a unit from your plan, and gold above your last full {{interestPerGold}} pays for it without losing interest, so you won't need to find it later."
       }
     },
     {
@@ -361,11 +361,11 @@
         "shop-odds"
       ],
       "kind": "scenario",
-      "question": "You've won four in a row at 3-2 with high health, and your 2-star carry holds two items. Your board stays at level 6 on purpose and rolls for cheap 3-stars, two pairs sit on your bench, your last two wins were close, and most players you'll meet level to 8 before they roll. Do you spend to keep the streak or save?",
+      "question": "You've won four in a row at 3-2 with high health and a few gold over {{maxInterestGold}}, and your 2-star carry holds two items. Your board stays at level 6 on purpose and rolls for cheap 3-stars, two pairs sit on your bench, your last two wins were close, and most players you'll meet level to 8 before they roll. Do you spend to keep the streak or save?",
       "options": [
         {
           "id": "a",
-          "text": "Hold your gold and save toward {{maxInterestGold}}"
+          "text": "Hold all your gold and keep earning interest"
         },
         {
           "id": "b",
@@ -381,7 +381,7 @@
         }
       ],
       "correctOptionId": "d",
-      "explanation": "Boards built on cheap 3-stars often get strong early in stage 3, while boards that level to 8 first usually get strong at the start of stage 4, so this is your strong moment. You have items on an upgraded carry and close fights that a finished pair could decide, which is when a small spend to keep a win streak pays. Holding lets the streak slip in the stage your board is strongest, leveling up would make your cheap units show up less often, and rolling below {{maxInterestGold}} is for low health or a window that's ending.",
+      "explanation": "Boards built on cheap 3-stars often get strong early in stage 3, while boards that level to 8 first usually get strong at the start of stage 4, so this is your strong moment. You have items on an upgraded carry and close fights that a finished pair could decide, which is when a small spend to keep a win streak pays, and rolling only the gold above {{maxInterestGold}} keeps your interest. Holding lets the streak slip in the stage your board is strongest, leveling up would make your cheap units show up less often, and rolling below {{maxInterestGold}} is for low health or a window that's ending.",
       "optionNotes": {
         "a": "This is your board's strong moment and your fights are close, so a small spend to keep the streak pays.",
         "b": "Your board stays at level 6 on purpose; leveling makes your cheap units show up less often.",
@@ -1297,7 +1297,7 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Scout before you spend a lot on rerolls: seven of the {{poolCopiesCost4}} copies were gone before the first reroll, and no amount of rolling brings them back. Checking first lets you line up a carry with the same job as a backup, or move to it before you spend. Rolling at the usual time is right with one rival, not two. They were already at level 8, where 4-cost units are common, and racing two players only chases the few copies left.",
+      "explanation": "Scout before you spend a lot on rerolls: seven of the {{poolCopiesCost4}} copies were gone before the first reroll, and no amount of rolling brings them back. Checking first lets you line up a carry with the same job as a backup, or move to it before you spend. With one rival, rolling at the usual time is fine; with two, line up a backup first and pivot if the roll misses. They were already at level 8, where 4-cost units are common, and racing two players only chases the few copies left.",
       "optionNotes": {
         "a": "They were already at level 8, where 4-cost units show up often; the copies were missing, not the odds.",
         "c": "Two players were collecting the carry; on a standard board, scouting and a backup beat racing them.",

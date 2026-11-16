@@ -12,8 +12,8 @@
           "title": "A new unit for a full board",
           "setup": [
             "It's 3-3. Your board stays at level 6 and rolls for a 2-cost carry. Three traits are switched on.",
-            "A 3-cost unit from your board's plan sits on your bench, ready for the board once you level up.",
-            "Every space on the board is taken, and two of your units are 2-star. Your 1-cost front-row unit is 1-star and shares a trait with the new one."
+            "A 3-cost unit from your board's plan sits on your bench. The plan has it replace one of your 1-cost front-row units.",
+            "Every space on the board is taken, and two of your units are 2-star. That 1-cost unit is 1-star and shares a trait with the new one. Its other traits aren't switched on."
           ],
           "state": {
             "stage": "3-3",
@@ -38,7 +38,7 @@
             },
             {
               "id": "swap-weak",
-              "text": "Swap it in for your 1-star 1-cost front-row unit",
+              "text": "Swap it in now for that 1-star 1-cost unit",
               "risk": "The cheap unit leaves the board, so check first that no trait it kept on would switch off."
             },
             {
@@ -51,7 +51,7 @@
           "matters": [
             "Your board is full, so the new unit can only go on by taking another unit's space.",
             "Two of your units are 2-star. Early on, an upgraded cheap unit often beats a 1-star more expensive one.",
-            "Your 1-star 1-cost front-row unit is your weakest. The new unit shares a trait with it, so that trait keeps its count."
+            "That 1-star 1-cost unit is your weakest. The new unit shares a trait with it, so that trait keeps its count, and its other traits were off anyway."
           ],
           "why": [
             "In stage 3, replace your weakest unit with a stronger one that shares a trait, one swap at a time.",
@@ -164,7 +164,7 @@
           "id": "transitions-stage-5-gold",
           "title": "Gold saved and a unit ready at 5-2",
           "setup": [
-            "It's 5-2. Your board rolled early for a 1-cost carry. Your carry, your main tank and two more units are now 3-star.",
+            "It's 5-2. Your board rolled early for a 1-cost carry. Your carry, your main tank and three more units are now 3-star.",
             "You've saved up plenty of gold. A strong 3-cost unit sits on your bench, ready for the board once you level up.",
             "Your health has slipped to medium over the last few stages."
           ],

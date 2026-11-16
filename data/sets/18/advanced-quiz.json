@@ -688,7 +688,7 @@
       "subject": "game-decisions",
       "kind": "game-tempo",
       "difficulty": 2,
-      "facts": { "round": "2-1", "level": 4, "health": 100, "gold": 12 },
+      "facts": { "round": "2-1", "level": 4, "health": 100, "gold": 4 },
       "board": [
         { "unitId": "DA_18_Ornn", "stars": 1 },
         { "unitId": "DA_18_Shen", "stars": 1 },
@@ -969,7 +969,7 @@
       "subject": "game-decisions",
       "kind": "game-late",
       "difficulty": 2,
-      "facts": { "round": "5-2", "level": 9, "health": 46, "gold": 54, "xp": 20 },
+      "facts": { "round": "5-5", "level": 9, "health": 46, "gold": 54, "xp": 20 },
       "board": [
         { "unitId": "DA_18_Alistar", "stars": 2 },
         { "unitId": "DA_Amumu18", "stars": 1, "itemIds": ["DA_WarmogsArmor", "DA_GargoyleStoneplate", "DA_SpiritVisage"] },
@@ -986,7 +986,7 @@
         { "unitId": "DA_Amumu18", "stars": 1 }
       ],
       "prompt": "You're level 9 with every unit of your final board. Where does your gold go?",
-      "context": "Round 5-2, medium health. Your carry {{unit:DA_Draven18}} and your main tank {{unit:DA_Amumu18}} are both 1-star with a second copy on the bench, and both hold their items. Level {{maxLevel}} costs 48 gold from where you are, leaving 6.",
+      "context": "Round 5-5, medium health. Your carry {{unit:DA_Draven18}} and your main tank {{unit:DA_Amumu18}} are both 1-star with a second copy on the bench, and both hold their items. Level {{maxLevel}} costs 48 gold from where you are, leaving 6.",
       "options": [
         { "id": "roll", "text": "Roll at 9 for {{unit:DA_Draven18}} and {{unit:DA_Amumu18}}", "note": "Upgrading the two units the board stands on does more than one more unit in a flex slot." },
         { "id": "level", "text": "Level to {{maxLevel}} for one more unit", "note": "It would leave 6 gold, so no rolls for the 1-star carry and tank: a bigger board with a weak core." },

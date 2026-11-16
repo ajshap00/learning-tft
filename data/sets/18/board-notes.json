@@ -223,7 +223,8 @@
           {
             "do": "level",
             "to": 6,
-            "at": "4-1"
+            "at": "4-1",
+            "afterThreeStars": true
           },
           {
             "do": "roll",

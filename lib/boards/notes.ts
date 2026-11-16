@@ -33,8 +33,12 @@ export type NoteStep =
   | { do: "fallback"; if: "items-missing" | "shaky"; by?: string; then: "other-board" | "four-cost-board" }
   /** Aim for a trait step; `why: "shops"` when that step's game text is about shops, `for` units whose copies it helps find. */
   | { do: "trait"; trait: string; count: number; why?: "shops"; for?: string[] }
-  /** Level to `to`, at round `at` when given; `ifWinning` when only worth it while winning. */
-  | { do: "level"; to: number; at?: string; ifWinning?: true }
+  /**
+   * Level to `to`, at round `at` when given; `ifWinning` when only worth it while winning. `afterThreeStars`: a reroll
+   * board leaving its level once the last roll's 3-stars are done or it settles (docs/rules/spending.md rule 3); the card
+   * says that condition instead of the round, and `at` only places the level in the board's stage walk.
+   */
+  | { do: "level"; to: number; at?: string; ifWinning?: true; afterThreeStars?: true }
   /** Reroll at `level` (at round `at` when given) for units at star levels; `slow` = slow roll; `ordered` = in priority order. */
   | { do: "roll"; level: number; at?: string; slow?: true; ordered?: true; for: { unit: string; stars: number }[] }
   /** Save gold (and health) for a later roll: a round ("4-2") or a stage ("4"). */

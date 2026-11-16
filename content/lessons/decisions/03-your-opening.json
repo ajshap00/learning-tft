@@ -139,7 +139,7 @@
   ],
   "checks": [
     {
-      "question": "It's 2-5. You've just built an item that suits one 3-cost unit, and you hold two copies of it, a core unit of a board you know. Your other units are cheap and fit no plan. What do you do?",
+      "question": "It's 2-5. You've just built an item that suits one 3-cost unit, and you hold two copies of that unit, a core unit of a board you know. Your other units are cheap and fit no plan. What do you do?",
       "options": [
         {
           "id": "a",

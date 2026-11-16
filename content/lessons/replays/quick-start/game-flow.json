@@ -21,13 +21,13 @@
           "options": [
             {
               "id": "item",
-              "text": "Plan to take the unit whose item helps your team most",
-              "risk": "The flashiest choice may not fit your team; pick the one that makes your team stronger now."
+              "text": "Look over every choice and plan to take what your team needs most",
+              "risk": "It takes a moment of planning, but you pick early, so the choice you want is likely still there."
             },
             {
               "id": "flashy",
-              "text": "Plan to grab the flashiest unit, whatever it holds",
-              "risk": "The item a unit holds usually matters more to your team, so a flashy unit with a poor item helps less."
+              "text": "Plan to grab the flashiest choice, whatever your team needs",
+              "risk": "The flashiest choice may not fit your team, so it can help less than the one your team needs."
             },
             {
               "id": "none",
@@ -43,13 +43,13 @@
           ],
           "why": [
             "Picking early is how the carousel helps players who are behind catch up, so make the most of it.",
-            "Look at the items before the units, and take the one your team needs most."
+            "A choice that fits your team helps more than the flashiest one."
           ],
           "changes": [
-            { "if": "With high health", "then": "You'd pick late, when the best items may be gone, so have a second choice ready." },
+            { "if": "With high health", "then": "You'd pick late, when the best choices may be gone, so have a second choice ready." },
             { "if": "If this round were 4-6", "then": "The next round would be a monster round, which drops gold and components, not a carousel." }
           ],
-          "figure": { "kind": "stages", "stage": "4-4", "focus": "carousel" }
+          "figure": { "kind": "stages", "stage": "4-3", "focus": "carousel" }
         }
       ],
       "checks": [
@@ -149,7 +149,7 @@
             { "id": "c", "text": "An augment round" }
           ],
           "correctOptionId": "a",
-          "optionNotes": { "b": "Monster rounds come at round {{monsterRound}} of each stage, and the round after 5-3 is only round 4.", "c": "Augments come only at {{augmentRounds}}, so stage 5 has none." },
+          "optionNotes": { "b": "From stage 2 on, monster rounds come at round {{monsterRound}} of each stage, and the round after 5-3 is only round 4.", "c": "Augments come only at {{augmentRounds}}, so stage 5 has none." },
           "explanation": "Every stage from 2 on has a carousel in round {{carouselRound}}, so 5-{{carouselRound}} is a carousel."
         },
         {
@@ -196,8 +196,8 @@
           "options": [
             {
               "id": "late",
-              "text": "A late pick, so keep a few items in mind",
-              "risk": "The item you'd like most may be gone by your turn, so you might settle for your second choice."
+              "text": "A late pick, so keep a few choices in mind",
+              "risk": "The pick you'd like most may be gone by your turn, so you might settle for your second choice."
             },
             {
               "id": "first",
@@ -214,11 +214,11 @@
           "matters": [
             "The players with the least health pick first, {{carouselPickGroup}} at a time, so with full health you'll choose near the end.",
             "There's no carousel in stage 1, so this is the first pick of the game.",
-            "The item a unit holds usually matters more to your team than the unit itself."
+            "Look at every choice on the carousel, not just the flashiest one, and take what your team needs."
           ],
           "why": [
             "Picking late is the price of winning early, because the carousel helps the players who are behind.",
-            "Pick out two or three items your team could use, so you're ready whichever are left."
+            "Pick out two or three choices your team could use, so you're ready whichever are left."
           ],
           "changes": [
             { "if": "With the least health in the game", "then": "You'd pick in the first group of {{carouselPickGroup}} and could take the choice you want most." },

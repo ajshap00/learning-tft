@@ -33,10 +33,10 @@
         }
       ],
       "correctOptionId": "b",
-      "explanation": "Level 8 is on time for a winning board at 4-2, and the strong unit goes straight in. Your carry is already found and upgraded, and the board already wins, so there's nothing a big roll must find: roll a little for the pairs and stop once it looks safe, keeping the rest to rebuild interest. Rolling down nearly everything is for a must-win round, when one more loss could knock you out or you're ending a long loss streak. Rolling at 7 rarely shows 4-cost units and leaves the strong unit on the bench, and holding keeps a winning board weaker just as the lobby gets stronger.",
+      "explanation": "Level 8 is on time for a winning board at 4-2, and the strong unit goes straight in. Your carry is already found and upgraded, and the board already wins, so there's nothing a big roll must find: roll a little for the pairs and stop once it looks safe, keeping the rest to rebuild interest. Rolling down nearly everything is for a must-win round, when one more loss could knock you out or you're ending a long loss streak. Rolling at 7 leaves the strong unit on the bench, and holding keeps a winning board weaker just as the lobby gets stronger.",
       "optionNotes": {
         "a": "Rolling down nearly everything is for a must-win round; this board is winning at medium health, and its carry is already 2-star.",
-        "c": "Rolling at 7 rarely shows 4-cost units, and the strong unit waits on the bench for a slot level 8 would give it now.",
+        "c": "Level 8 is on time now, and rolling at 7 first keeps the strong unit on the bench for another fight, waiting for the slot level 8 gives.",
         "d": "Holding keeps a winning board a unit short just as the lobby gets stronger, and level 8 is on time now."
       }
     },
@@ -162,8 +162,8 @@
       "correctOptionId": "d",
       "explanation": "The front line falls first, so the tank gets the item. Against a mix of attack and magic damage, health helps against both, while armor covers only attacks and magic resist only spells. A third damage item would be the call if the front line held, but here the carry loses its protection before it can use it.",
       "optionNotes": {
-        "a": "Armor only blunts attack damage, and half the damage that beat your tank was magic.",
-        "b": "Magic resist only blunts magic, and half the damage that beat your tank came from attacks.",
+        "a": "Armor only blunts attack damage, and part of the damage that beat your tank was magic.",
+        "b": "Magic resist only blunts magic, and part of the damage that beat your tank came from attacks.",
         "c": "Your tank falls early, so the carry loses its cover before a third damage item can matter."
       }
     },
@@ -274,7 +274,7 @@
         "item-calls"
       ],
       "kind": "decision",
-      "question": "It's 2-3. Your strongest unit is a 2-star 2-cost holding a finished item that suits it well, and that unit is the carry of a board that rolls at level 6. Your health is high at 88. What fits best?",
+      "question": "It's 2-3. Your strongest unit is a 2-star 2-cost unit holding a finished item that suits it well, and that unit is the carry of a board that rolls at level 6. Your health is high at 88. What fits best?",
       "options": [
         {
           "id": "a",
@@ -943,7 +943,7 @@
       "options": [
         {
           "id": "a",
-          "text": "It's impossible while they keep those copies"
+          "text": "It's impossible from the shop while they keep those copies"
         },
         {
           "id": "b",
@@ -1208,9 +1208,9 @@
         }
       ],
       "correctOptionId": "c",
-      "explanation": "Late gold goes first to what the final board lacks, and here it's a front line that holds, so the main tank's upgrade is the buy. Level 9 takes {{xpToLevel9}} experience, a big spend at 44 gold, for one unit while the front line still falls, and saving for it leaves this round's board losing as it is; it comes next, once the tank is upgraded. Flex-slot upgrades come after the core units, and the main tank is one.",
+      "explanation": "Late gold goes first to what the final board lacks, and here it's a front line that holds, so the main tank's upgrade is the buy. Level 9 takes {{xpToLevel9}} experience, more than your 44 gold buys, for one unit while the front line still falls, and saving for it leaves this round's board losing as it is; it comes next, once the tank is upgraded. Flex-slot upgrades come after the core units, and the main tank is one.",
       "optionNotes": {
-        "a": "Level 9 takes {{xpToLevel9}} experience, a big spend at 44 gold, and adds one unit while your front line still falls.",
+        "a": "Level 9 takes {{xpToLevel9}} experience, more than your 44 gold buys, and it would add only one unit while your front line still falls.",
         "b": "Flex slots come after the core; your 1-star main tank is why the front line falls.",
         "d": "Saving for next round leaves this round's front line falling; the tank upgrade comes first."
       }

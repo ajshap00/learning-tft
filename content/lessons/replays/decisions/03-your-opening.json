@@ -254,7 +254,7 @@
           "id": "saving-through-stage-2",
           "title": "Four losses while you save",
           "setup": [
-            "It's 2-6 and you chose to save this stage, so you've lost four in a row while holding your gold.",
+            "It's 2-6 and you chose to save this stage. You've lost four in a row while holding your gold.",
             "One early unit holds two items, but nothing on your board is 2-star. Your plan levels high in stage 4 for a 4-cost carry.",
             "Your health is still high."
           ],

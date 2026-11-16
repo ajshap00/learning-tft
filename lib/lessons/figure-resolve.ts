@@ -375,15 +375,39 @@ function figureTrait(t: TraitView): FigureTrait {
   return { name: t.name, iconUrl: t.iconUrl, breakpoints: t.breakpoints, tiers: stepTiers(t) };
 }
 
-function resolveTrait(ctx: Context, show: "members" | "bench" | "ladder"): FigureView | null {
-  const b = ctx.boards["trait-tracker"];
-  const trio = b ? traitTrio(b) : null;
+/**
+ * In a worked situation whose picture lists its traits, the trait figure draws that picture's own trait: the
+ * switched-on trait with the most units that the board's final team keeps, and the units carrying it there.
+ * Null when the picture has none (the figure then falls back to the usual example board).
+ */
+function sceneTrait(ctx: Context, scene: FigureScene): { board: ExampleBoard; trait: TraitView; units: UnitView[]; count: number } | null {
+  if (!scene.spec.traits) return null;
+  const view = resolveScene(scene.spec, scene.state);
+  const b = sceneBoard(scene.spec);
+  if (!view?.traitList || !b) return null;
+  const kept = new Set(b.final.traits.map((t) => t.id));
+  const best = view.traitList
+    .filter((t) => t.tier !== "inactive")
+    .map((t) => ({ count: t.count, trait: ctx.catalog.traits.find((c) => c.name === t.trait.name) }))
+    .filter((x): x is { count: number; trait: TraitView } => Boolean(x.trait && kept.has(x.trait.id)))
+    .sort((x, y) => y.count - x.count)[0];
+  if (!best) return null;
+  const units = view.pieces
+    .map((p) => ctx.catalog.units.find((u) => u.name === p.face.name))
+    .filter((u): u is UnitView => Boolean(u && u.traits.some((t) => t.id === best.trait.id)));
+  return { board: b, trait: best.trait, units, count: best.count };
+}
+
+function resolveTrait(ctx: Context, show: "members" | "bench" | "ladder", scene?: FigureScene): FigureView | null {
+  const own = scene && show !== "bench" ? sceneTrait(ctx, scene) : null;
+  const b = own?.board ?? ctx.boards["trait-tracker"];
+  const trio = own ? { traitId: own.trait.id, units: own.units } : b ? traitTrio(b) : null;
   const trait = trio && ctx.catalog.traits.find((t) => t.id === trio.traitId);
   if (!b || !trio || !trait) return null;
   const members = trio.units.filter((u) => u.traits.some((t) => t.id === trait.id)).slice(0, 3);
   const unit = (u: UnitView): FigureUnit => ({ face: face(u), stars: 1 });
   const ft = figureTrait(trait);
-  const label = boardLabel(b, PICTURE_WHAT.units);
+  const label = own ? `${PICTURE} · the trait in the picture above` : boardLabel(b, PICTURE_WHAT.units);
   if (show === "bench") {
     const first = trait.breakpoints[0];
     return {
@@ -398,7 +422,7 @@ function resolveTrait(ctx: Context, show: "members" | "bench" | "ladder"): Figur
       bench: [unit(members[1])],
     };
   }
-  const count = show === "ladder" ? (b.final.traits.find((t) => t.id === trait.id)?.count ?? members.length) : members.length;
+  const count = show === "ladder" ? (own?.count ?? b.final.traits.find((t) => t.id === trait.id)?.count ?? members.length) : members.length;
   const tier = tierAt(trait, count);
   return {
     kind: "trait",
@@ -407,7 +431,7 @@ function resolveTrait(ctx: Context, show: "members" | "bench" | "ladder"): Figur
     alt:
       show === "ladder"
         ? `${PICTURE}: the ${trait.name} trait's steps at ${list(trait.breakpoints.map(String))} units, with ${count} on the board lighting the ${tier} step.`
-        : `${PICTURE}: ${list(members.map((u) => u.name))} all carry the ${trait.name} trait, so together they switch it on.`,
+        : `${PICTURE}: ${list(members.map((u) => u.name))} ${members.length === 2 ? "both" : "all"} carry the ${trait.name} trait, so together they switch it on.`,
     trait: ft,
     count,
     tier,
@@ -938,7 +962,7 @@ export function resolveFigure(spec: FigureSpec, scene?: FigureScene): FigureView
     case "shop":
       return resolveShop(ctx, spec.show, spec.level);
     case "trait":
-      return resolveTrait(ctx, spec.show);
+      return resolveTrait(ctx, spec.show, scene);
     case "recipe":
       return resolveRecipe(ctx, spec.item, scene);
     case "items":

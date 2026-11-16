@@ -1,7 +1,0 @@
-{
-  "_verified": {"patch": "18.6", "checkedOn": "2026-11-15", "scope": "patch", "notes": "Gargoyle Stoneplate's effect checked against data/sets/18/set-details.json (DA_GargoyleStoneplate: Gain Armor and Magic Resist for each enemy targeting the holder)."},
-  "_note": "One-line notes under the Boards page's positioning board, keyed by item id. A note shows when a board puts exactly one unit in the front row and that unit holds the item (owner, 2026-11-15: the lone Gargoyle tank layouts are intentional; explain them in one line). {unit} and {item} are filled from the set data. Read by lib/boards/detail.ts.",
-  "loneFront": {
-    "DA_GargoyleStoneplate": "{unit} stands alone in front on purpose: {item} gives its holder Armor and Magic Resist for each enemy targeting it, so one tank soaks up the enemy's attention."
-  }
-}

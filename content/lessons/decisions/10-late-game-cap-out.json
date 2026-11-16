@@ -1,6 +1,6 @@
 {
   "id": "late-game-cap-out",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
+  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Level 9/10 XP, per-unit shop odds at 9 (4-cost vs 5-cost), stage 5 spend and late placement lines checked against set-details shopOdds, rules.json and spending.md." },
   "track": "decisions",
   "order": 10,
   "title": "Win the late game",

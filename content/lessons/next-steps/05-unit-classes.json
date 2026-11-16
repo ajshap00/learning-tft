@@ -1,6 +1,6 @@
 {
   "id": "unit-classes",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
+  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Unit roles (no Hybrid in set 18), mana (Kayle has none), example units by role and checks checked against set-details units and the resolved pictures." },
   "track": "next-steps",
   "order": 5,
   "title": "Know your unit roles",

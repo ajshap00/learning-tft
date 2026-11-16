@@ -234,6 +234,15 @@ describe("the generator's rules (made-up boards)", () => {
     const layout = generateLayout(units);
     expect(checkLayout(units, layout)).toEqual([]);
     expect(at(layout, "global")).toMatchObject({ row: 3, col: 6, reason: "BACK_FAR_CORNER" });
+    // Holding damage items does not make it a secondary carry: it still takes the far corner.
+    const armed = unit({ unitId: "armed", job: "caster", ranged: true, range: 3, ability: "Grant allies Shield and Damage Amp for a short time.", items: [damage, damage] });
+    const withItems = generateLayout([tank, tank2, archer, armed]);
+    expect(at(withItems, "armed")).toMatchObject({ row: 3, col: 6, reason: "BACK_FAR_CORNER" });
+    // A damage dealer is never sent to the far corner just to fill it.
+    const bare = generateLayout([tank, tank2, unit({ unitId: "tank3", job: "tank" }), archer, mage]);
+    expect(checkLayout([tank, tank2, unit({ unitId: "tank3", job: "tank" }), archer, mage], bare)).toEqual([]);
+    expect(bare.placements.some((p) => p.reason === "BACK_FAR_CORNER")).toBe(false);
+    expect(at(bare, "mage")).not.toMatchObject({ row: 3, col: 6 });
     expect(supportReach("Restore Health and shield allies nearby.")).toBe("near");
     expect(supportReach("Grant allies Shield and Damage Amp. Then deal damage to enemies adjacent to them.")).toBe("anywhere");
     expect(supportReach("Passive: On death, split in two. Active: Roll into the target. On death, Shield allies for max Health.")).toBeNull();

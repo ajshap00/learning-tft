@@ -363,8 +363,12 @@ export function partOf(u: LayoutUnit): Part {
   return "back";
 }
 
-/** Damage dealers besides the carry: two damage items or more, or one on a 3-star unit. */
-const isSecondary = (u: LayoutUnit) => dealsDamage(u) && (damageItems(u) >= 2 || u.stars >= 3);
+/**
+ * Damage dealers besides the carry: two damage items or more, or one on a 3-star unit. A unit whose help reaches allies
+ * anywhere is a support first, whatever it holds: it takes the far back corner (step 10 in `build`), not a secondary
+ * carry's spot beside the carry.
+ */
+const isSecondary = (u: LayoutUnit) => dealsDamage(u) && (damageItems(u) >= 2 || u.stars >= 3) && supportReach(u.ability) !== "anywhere";
 
 // ---------------------------------------------------------------------------
 // Scoring weights (docs/rules/positioning.md, "How a formation is scored", says why each is set where it is)
@@ -742,12 +746,12 @@ function build(r: Reading, c: Choice): Built | null {
   // 9. Units that want no neighbors: the free hex in their rows with the fewest.
   for (const i of left((i) => r.wish[i] === "alone")) place(i, ownRows(i), (h) => [neighborsOf(h).filter((n) => taken.has(key(n))).length, fromMiddle(h.col)], "POSITION_EFFECT");
 
-  // 10. The far back corner: a support whose help reaches anywhere, else the back-line unit holding the fewest damage items (ties: the last listed).
-  const backLeft = left((i) => r.parts[i] === "back" && r.wish[i] !== "together");
-  if (c.far && carryAt && carryAt.row === LAYOUT_ROWS.back && backLeft.length > 0) {
-    const anywhere = backLeft.filter((i) => r.reach[i] === "anywhere");
-    const pool = anywhere.length > 0 ? anywhere : backLeft;
-    const pick = pool.reduce((b, i) => (damageItems(units[i]) <= damageItems(units[b]) ? i : b));
+  // 10. The far back corner: only a support whose help reaches allies anywhere (ties: the fewest damage items, then the
+  // last listed). Its help does not need it near anyone, and the corner keeps it casting longest. A damage dealer is never
+  // sent there just to fill it: it stays with the rest of the back line, nearer the carry's side.
+  const anywhere = left((i) => r.parts[i] === "back" && r.wish[i] !== "together" && r.reach[i] === "anywhere");
+  if (c.far && carryAt && carryAt.row === LAYOUT_ROWS.back && anywhere.length > 0) {
+    const pick = anywhere.reduce((b, i) => (damageItems(units[i]) <= damageItems(units[b]) ? i : b));
     place(pick, [LAYOUT_ROWS.back], (h) => [-fromSide(h.col, side)], "BACK_FAR_CORNER");
   }
 

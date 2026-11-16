@@ -136,8 +136,9 @@ export function stepLines(units: readonly LineUnit[], facts: (index: number) => 
   }
   if (seconds.length > 0) carryLine += ` ${listNames(seconds.map(name))} also ${seconds.length === 1 ? "deals" : "deal"} damage, so ${seconds.length === 1 ? "it stands" : "they stand"} where ${seconds.length === 1 ? "it" : "they"} can hit early.`;
 
+  const farCorner = units.find((u) => u.reason === "BACK_FAR_CORNER");
   const extras = [
-    units.some((u) => u.reason === "BACK_FAR_CORNER") ? "one in the far corner so a single attack can't reach them all" : null,
+    farCorner ? `${name(farCorner)} in the far back corner, since its help reaches allies from anywhere and the corner keeps it safe longest` : null,
     units.some((u) => u.reason === "POSITION_EFFECT") ? "units whose trait or item helps their neighbors stand where the most allies gain from it" : null,
   ].filter((x): x is string => x !== null);
   const restLine = `Everyone else goes where they help most: fighters close behind the front line, ranged units spread out in the back${extras.length > 0 ? `, ${extras.join(", and ")}` : ""}.`;

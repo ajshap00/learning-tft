@@ -1,4 +1,4 @@
-import { toItemView, toUnitView, type Catalog, type ItemView, type UnitView } from "@/lib/sets/catalog";
+import { toItemView, toUnitView, unitInBuild, type Catalog, type ItemView, type UnitView } from "@/lib/sets/catalog";
 import type { SetLookup } from "@/lib/sets/lookup";
 import { traitRows } from "@/lib/sets/trait-rows";
 import { boardTank, emblemTraits, unitEffects, type BoardView, type LevelGuideRows, type MetaBoardsFile } from "./derive";
@@ -180,13 +180,11 @@ export function toExampleBoards({ file, views, lookup, catalog, itemsPerUnit, le
       const problems: string[] = [];
 
       // The final board: its saved units, on the spaces the /boards card draws (our positioning rules, in the board's unit order).
-      const finalPieces: ExamplePiece[] = units.map(({ entry, unit }, i) => ({
-        unit: unit!,
-        row: view.pieces[i].row,
-        col: view.pieces[i].col,
-        stars: entry.stars ?? 1,
-        items: known(entry.items.map(itemView)),
-      }));
+      const finalPieces: ExamplePiece[] = units.map(({ entry, unit }, i) => {
+        const items = known(entry.items.map(itemView));
+        // A unit whose ability works differently by build is the build its items decide (lib/sets/builds), as on /boards.
+        return { unit: unitInBuild(unit!, items), row: view.pieces[i].row, col: view.pieces[i].col, stars: entry.stars ?? 1, items };
+      });
       const spaces = new Set(finalPieces.map((p) => `${p.row}-${p.col}`));
       if (spaces.size !== finalPieces.length) problems.push("two units share a space");
 
@@ -211,7 +209,8 @@ export function toExampleBoards({ file, views, lookup, catalog, itemsPerUnit, le
       // The guide's early board: units the final board keeps on their final spaces, the rest placed by the same
       // rules (the item holder as the carry), each kept clear of every final space: the walk can keep them while final units arrive.
       const guideEarly = (board.guide?.early ?? []).flatMap((e) => {
-        const unit = unitView(e.unit);
+        // A unit the final board keeps plays the same build as there (lib/sets/builds), even before it holds the items.
+        const unit = finalPieces.find((p) => p.unit.id === e.unit)?.unit ?? unitView(e.unit);
         return unit ? [{ entry: e, unit, items: e.holdsItems ? known((e.items ?? []).map(itemView)) : [] }] : [];
       });
       const holder = guideEarly.find((e) => e.entry.holdsItems) ?? null;

@@ -10,7 +10,7 @@ import rules from "@/data/rules.json";
 import { BUDGET, GLOSSARY_TERMS, checkTips, wordCount, type PlayStep } from "@/lib/boards/tips";
 import glossary from "@/content/glossary.json";
 import { getRecommendedBoards } from "@/lib/boards";
-import { TRAIT_TERM_PREFIX, WHEN_LIMITS, WHEN_TERMS, carryComponents, checkWhen, contestFact, earlyUnits, lineWords, openerOf } from "@/lib/boards/when";
+import { EARLY_COST, TRAIT_TERM_PREFIX, WHEN_LIMITS, WHEN_TERMS, boardPath, carryComponents, checkWhen, contestFact, earlyUnits, lineWords } from "@/lib/boards/when";
 import { traitCounts } from "@/lib/boards/tips";
 import { BOARD_FIT } from "@/config/boards";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
@@ -355,38 +355,74 @@ describe("the saved boards' cards stay short", () => {
     expect(said).toBeGreaterThan(10);
   });
 
-  it("names the board's opener: a trait most early units share that stays on in the final board, else the defining trait, else the damage type", () => {
+  // Owner, 2026-11-16: a board is recommended by the natural way from an early opener into it.
+  it("derives each board's path: carry when the carry is found early, trait when an opener trait leads in, else item", () => {
+    const counts = { carry: 0, trait: 0, item: 0 };
     for (const b of boards) {
       const ctx = whenContextOf(b)!;
-      const opener = openerOf(ctx);
+      const path = boardPath(ctx);
+      counts[path.kind]++;
+      const carry = b.tipInput.board.find((u) => u.id === b.tipInput.carryId)!;
+      // Carry path: the carry costs 3 or less and the plan plays it early or rolls it to 3 stars (not the plan style alone).
+      const early = earlyUnits(ctx);
+      const threeStar = carry.stars >= 3 || Object.values(b.tipInput.notes?.stages ?? {}).flat().some((st) => st.do === "roll" && st.for.some((f) => f.unit === carry.id && f.stars >= 3));
+      expect(path.kind === "carry", b.id).toBe(carry.cost <= EARLY_COST + 1 && (early.some((u) => u.id === carry.id) || threeStar));
       const line = b.when.play.find((l) => l.kind === "opener");
-      expect(Boolean(line), b.id).toBe(opener !== null);
-      if (!line || !opener) continue;
-      if (opener.kind === "damage") {
-        expect(line.text, b.id).toContain(opener.damage === "magic" ? "strong AP opener" : "strong attack damage opener");
-        continue;
+      if (!line) continue;
+      if (path.kind === "item") {
+        // An item-path board names no trait as its opener.
+        expect(line.text, b.id).toMatch(/^Any strong /);
+        for (const t of b.tipInput.traits) expect(line.text, b.id).not.toContain(`${t.name} opener`);
+      } else if (path.trait) {
+        const trait = b.tipInput.traits.find((t) => t.id === path.trait!.id)!;
+        expect(line.text, b.id).toContain(`${trait.name} opener`);
+        // Switched on in the final board, and never a final-only trait: one of the plan's early units carries it
+        // (a board without a saved early board: one of its 1- and 2-cost units, the ones found early).
+        expect(traitCounts(b.tipInput.board).get(trait.id) ?? 0, `${b.id} ${trait.name}`).toBeGreaterThanOrEqual(trait.breakpoints[0]);
+        const own = (u: (typeof early)[number]) => u.traitIds.filter((id) => !(u.emblemTraitIds ?? []).includes(id));
+        if (early.length > 0) expect(early.some((u) => own(u).includes(trait.id)), `${b.id} ${trait.name}: an early unit has it`).toBe(true);
+        else expect(b.tipInput.board.some((u) => u.cost <= EARLY_COST && own(u).includes(trait.id)), `${b.id} ${trait.name}: a cheap unit has it`).toBe(true);
       }
-      const trait = b.tipInput.traits.find((t) => t.id === opener.traitId)!;
-      // Switched on in the final board.
-      expect(traitCounts(b.tipInput.board).get(trait.id) ?? 0, `${b.id} ${trait.name}`).toBeGreaterThanOrEqual(trait.breakpoints[0]);
-      expect(line.text, b.id).toMatch(new RegExp(`^You have an? ${trait.name} opener that turns into this board easily\\.$`));
-      if (opener.from === "early") expect(earlyUnits(ctx).filter((u) => u.traitIds.includes(trait.id)).length, b.id).toBeGreaterThanOrEqual(2);
-      else expect(b.name, b.id).toContain(trait.name);
+      if (path.kind === "carry") expect(line.text, b.id).toContain(`early ${carry.name} copies`);
+      // The fallback opener (any opener of the carry's damage type) only where the carry runs on items, outside the trait.
+      if (path.alternative) expect(path.trait?.carryHasIt || carry.cost <= EARLY_COST + 1, b.id).toBe(false);
     }
+    // No class swallows the rest: each is used, and no more than half the boards are item-path.
+    for (const n of Object.values(counts)) expect(n).toBeGreaterThan(0);
+    expect(counts.item).toBeLessThanOrEqual(boards.length / 2);
   });
 
-  // The owner's target lines for fast 9 Alune (2026-11-16).
-  it("writes Vanguard Alune exactly as the owner asked", () => {
+  // The owner's three examples (2026-11-16), from the general rule.
+  it("writes Vanguard Alune as an item-path board: any strong AP opener, no Vanguard units needed", () => {
     const alune = boards.find((x) => x.id === "da-18-alune");
     expect(alune, "the Alune board is saved").toBeDefined();
-    if (alune) expect(box(alune)).toEqual([
+    if (!alune) return;
+    expect(boardPath(whenContextOf(alune)!).kind).toBe("item");
+    expect(box(alune)).toEqual([
       "PLAY You can safely reach level 9 with gold left to spend.",
-      "PLAY You have a Vanguard opener that turns into this board easily.",
+      "PLAY Any strong AP opener works; Vanguard units aren't needed early.",
       "SKIP Your health or gold is too low to push for level 9.",
       "SKIP Your items don't fit: this board needs Tears and Rods for its carry.",
     ]);
     // Blue Buff, Archangel's Staff and Jeweled Gauntlet on Alune: Tear, Rod, Gloves (owner's worked example).
-    if (alune) expect(alune.carouselPriority.map((c) => c.short)).toEqual(["Tear", "Rod", "Gloves"]);
+    expect(alune.carouselPriority.map((c) => c.short)).toEqual(["Tear", "Rod", "Gloves"]);
+  });
+
+  it("writes Elderwood Draven as a trait-path board: ideally Elderwood, not just any attack damage opener", () => {
+    const draven = boards.find((x) => x.id === "da-draven18");
+    expect(draven, "the Draven board is saved").toBeDefined();
+    if (!draven) return;
+    expect(boardPath(whenContextOf(draven)!)).toMatchObject({ kind: "trait", trait: { name: "Elderwood" }, alternative: true });
+    expect(box(draven)).toContain("PLAY Ideal: an Elderwood opener; an attack damage opener with the right items can work.");
+  });
+
+  it("writes Sprykin Azir as a carry-path board: early Azir or a Blackthorn opener, not Executioner", () => {
+    const azir = boards.find((x) => x.id === "da-18-azir");
+    expect(azir, "the Azir board is saved").toBeDefined();
+    if (!azir) return;
+    expect(boardPath(whenContextOf(azir)!)).toMatchObject({ kind: "carry", trait: { name: "Blackthorn" } });
+    expect(box(azir)).toContain("PLAY Ideal: early Azir copies or a Blackthorn opener.");
+    expect(box(azir).join(" ")).not.toMatch(/Executioner/);
   });
 
   it("says a contest line only at the carry's own threshold: one rival for a 3-star target, two for a 2-star", () => {
@@ -451,8 +487,8 @@ describe("the saved boards' cards stay short", () => {
     if (!b) return;
     expect(box(b)).toEqual([
       "PLAY You can safely reach level 9 with gold left to spend.",
-      // Pebbles, Murkwolf and Scuttlecrab open, and Riftbeast stays on in the final board.
-      "PLAY You have a Riftbeast opener that turns into this board easily.",
+      // Pebbles, Murkwolf and Scuttlecrab open, Pebbles and Murkwolf stay, and the carry is a Riftbeast too.
+      "PLAY Ideal: a Riftbeast opener; Brambleback shares that trait.",
       "SKIP Your health or gold is too low to push for level 9.",
       "SKIP Your items don't fit: this board needs Bows and Rods for its carry.",
     ]);
@@ -472,8 +508,9 @@ describe("the saved boards' cards stay short", () => {
     const b = boards.find((x) => x.id === "da-18-masteryi-ad");
     if (!b) return;
     expect(box(b)).toEqual([
-      "PLAY You find early copies of Master Yi and can roll at level 7.",
-      "PLAY You have a Blossom opener that turns into this board easily.",
+      "PLAY You can stay at level 7 and roll there for Master Yi.",
+      // A 3-cost carry the plan plays early: its copies, or its own Blossom trait (Yorick stays).
+      "PLAY Ideal: early Master Yi copies or a Blossom opener.",
       "SKIP Your health is too low to wait for Master Yi copies.",
       // A 3-star target: one rival collecting it is enough (docs/rules/spending.md rule 3b).
       "SKIP Another player is already going for Master Yi.",

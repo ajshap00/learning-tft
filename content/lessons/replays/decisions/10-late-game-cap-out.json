@@ -1,6 +1,6 @@
 {
   "lessonId": "late-game-cap-out",
-  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Level 9/10 XP costs, shop odds, loss damage, scene boards and check answers vs rules.json, set-details.json shopOdds and spending.md 6, 7." },
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified", "notes": "Level 9/10 XP costs, shop odds, loss damage, scene boards and check answers were checked on 18.6 (2026-11-16); two notes that named back-line jumpers were then reworded (owner, 2026-11-16: no opponent-specific placements). Needs a fresh check." },
   "track": "decisions",
   "replays": [
     {
@@ -148,7 +148,7 @@
           "explanation": "With few players left you know who you'll meet, so position against their board, not against boards in general.",
           "optionNotes": {
             "b": "The strongest board might not be your next opponent, and with few players left you know who you'll meet, so place against them.",
-            "c": "A layout that won one fight wasn't built for this board; check where this opponent's damage and jumpers went and place against that."
+            "c": "A layout that won one fight wasn't built for this board; check where this opponent's strongest units stand and place against that."
           }
         }
       ]
@@ -436,8 +436,8 @@
           "correctOptionId": "b",
           "explanation": "With few players left you know who you'll meet, so position against that board. The right layout depends on who you meet.",
           "optionNotes": {
-            "a": "A layout that beat last round's board may lose to this one, since each opponent's damage and jumpers come from different spots.",
-            "c": "The far corner isn't safe against every board; units that jump to the back corner would find your carry waiting there."
+            "a": "A layout that beat last round's board may lose to this one, since each opponent's damage comes from different spots.",
+            "c": "A back corner is a good start, but it isn't safest against every board: scout who you'll meet and move your carry away from where they attack."
           }
         }
       ]

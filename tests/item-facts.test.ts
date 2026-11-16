@@ -369,11 +369,19 @@ describe("Best on agrees with recommended items for the current set", () => {
   const file = loadSetFile<UnitItemsFile>("unit-items.json");
   it("lists every unit that recommends an item, unless five units rank it higher or as high", () => {
     const misses: string[] = [];
-    for (const [unitId, ids] of Object.entries(file.units ?? {})) {
-      ids.forEach((itemId, rank) => {
+    // A unit with build profiles ranks an item by its build lists (lib/sets/builds): its best rank in either, or none.
+    const rankOf = (unitId: string, itemId: string) => {
+      if (!lookup.unit(unitId)?.builds) return (file.units?.[unitId] ?? []).indexOf(itemId);
+      const ranks = (["AD", "AP"] as const).map((k) => lookup.buildItems(unitId, k).indexOf(itemId)).filter((r) => r >= 0);
+      return ranks.length > 0 ? Math.min(...ranks) : -1;
+    };
+    for (const unitId of Object.keys(file.units ?? {})) {
+      const ids = lookup.unit(unitId)?.builds ? [...new Set([...lookup.buildItems(unitId, "AD"), ...lookup.buildItems(unitId, "AP")])] : (file.units?.[unitId] ?? []);
+      ids.forEach((itemId) => {
+        const rank = rankOf(unitId, itemId);
         const users = lookup.itemUsers(itemId);
         if (users.includes(unitId)) return;
-        const keptRanks = users.map((u) => (file.units?.[u] ?? []).indexOf(itemId));
+        const keptRanks = users.map((u) => rankOf(u, itemId));
         if (users.length < MAX_UNIT_ITEMS || keptRanks.some((r) => r < 0 || r > rank)) misses.push(`${itemId} misses ${unitId}`);
       });
     }

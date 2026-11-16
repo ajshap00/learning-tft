@@ -57,6 +57,7 @@ import { FRAME_COLOURS, frameOverlay, hasBakedFrame } from "./lib/icon-frame.mjs
 import { buildRoleRules } from "./lib/role-rules.mjs";
 import { fallbackValues, resolveAbility, starValues } from "./lib/ability-numbers.mjs";
 import { unitStats } from "./lib/unit-stats.mjs";
+import { unitBuilds } from "./lib/unit-builds.mjs";
 import gameRules from "../data/rules.json" with { type: "json" };
 import { metaTftUnits, rawRoleFromSite, siteAbilityValues, siteStarAttackDamage } from "./lib/site-facts.mjs";
 
@@ -286,6 +287,10 @@ function buildSetDetails(cdragon, setNumber, saved, extraItemIds = [], fromSite 
       // Replaced by true or false once the portrait is downloaded.
       icon: typeof unit.squareIcon === "string" ? unit.squareIcon : null,
     };
+    // Build profiles (scripts/lib/unit-builds.mjs): an ability with one line per build (attack damage or ability power),
+    // read from the fact site's tooltip markers, with the range and role each build line states. Marked with its source.
+    const builds = unitBuilds(fromSite.get(unit.apiName), units[unit.apiName]);
+    if (builds) units[unit.apiName].builds = { ...builds, source: "site", site: FACT_SITE.name };
   }
 
   const byId = new Map(cdragon.items.map((item) => [item.apiName, item]));

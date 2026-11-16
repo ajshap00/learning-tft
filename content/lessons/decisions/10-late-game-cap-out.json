@@ -1,6 +1,6 @@
 {
   "id": "late-game-cap-out",
-  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Level 9/10 XP, per-unit shop odds at 9 (4-cost vs 5-cost), stage 5 spend and late placement lines checked against set-details shopOdds, rules.json and spending.md." },
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified", "notes": "Level 9/10 XP, per-unit shop odds at 9, stage 5 spend and late placement lines were checked on 18.6 (2026-11-16); the matchup situation was then reworded from back-line jumpers and a sturdy neighbor to plain scouting (owner, 2026-11-16: no opponent-specific placements). Needs a fresh check." },
   "track": "decisions",
   "order": 10,
   "title": "Win the late game",
@@ -13,7 +13,7 @@
     "contested-boards"
   ],
   "visual": "situations",
-  "visualAlt": "Three worked late-game situations: rolling or leveling at level 9, positioning against a board that jumps to your back line, and playing for 1st place with three players left. Each shows the moment's stage, health, gold and level as fact tiles. There's also a picture of your board, built from a recommended board. Then come three moves to choose from and a walkthrough of which move fits and why.",
+  "visualAlt": "Three worked late-game situations: rolling or leveling at level 9, positioning against a board whose strength lines up on your carry's side, and playing for 1st place with three players left. Each shows the moment's stage, health, gold and level as fact tiles. There's also a picture of your board, built from a recommended board. Then come three moves to choose from and a walkthrough of which move fits and why.",
   "pictureTask": "Pick a move in each one, then read the walkthrough to see what decides the late game.",
   "sections": [
     {
@@ -75,7 +75,7 @@
       "heading": "Play the matchup",
       "lines": [
         "With few players left, you know who you'll meet, so scout them and position against their board, not against boards in general.",
-        "Look at where their damage comes from and where their units jumped last time. Then move your carry and tank to meet it.",
+        "Look at which side their strongest units stand on, and where they broke through last time. Then move your carry away from that side, with your tanks still in front.",
         "Places are decided now, and the difference between finishing 2nd and 1st is often a positioning change."
       ],
       "figure": {
@@ -260,10 +260,10 @@
     },
     {
       "id": "matchup",
-      "title": "A board that jumps your carry",
+      "title": "A board that hits your carry's side",
       "setup": [
         "It's 5-5 and four players are left. Your board is capped at level 9.",
-        "Your next opponent's strongest units jump to the back line, and last time you met they landed right on your carry.",
+        "Your next opponent's strongest units all stand on one side, and last time you met they broke through on your carry's side.",
         "Your health is low and your gold is nearly spent."
       ],
       "state": {
@@ -285,11 +285,11 @@
         {
           "id": "nothing",
           "text": "Change nothing; the board is capped",
-          "risk": "The same jump lands on the same carry, and a stage 5 loss costs {{stageDamage}} plus the enemy units left."
+          "risk": "Their strongest units break through on the same side again, and a stage 5 loss costs {{stageDamage}} plus the enemy units left."
         },
         {
           "id": "move",
-          "text": "Move the carry along the back row, next to a sturdy unit",
+          "text": "Move the carry to the back corner on the other side",
           "risk": "The units you move leave gaps, so check that the rest of the board still covers its weak side."
         },
         {
@@ -305,14 +305,14 @@
         "Your health is low, so this fight matters a lot."
       ],
       "why": [
-        "Last time they landed on your carry, so moving it away along the back row, next to a sturdy unit, gives it time to fight.",
-        "With a sturdy unit next to it, your other units can turn on the jumpers before they finish the carry.",
+        "Last time they broke through on your carry's side, so moving it to the other back corner makes them get through more of your team before they reach it.",
+        "Your tanks stay in front, so the carry keeps the front line between it and the enemy in its new corner.",
         "Scouting this matchup each round, and changing your board for it, is what a capped board has left to do."
       ],
       "changes": [
         {
-          "if": "If their damage came from one side",
-          "then": "Move the carry to the other side and the tank into the path of that damage."
+          "if": "If their strength were spread evenly",
+          "then": "Keep your usual layout, with the carry in a back corner behind your front line, and watch which of your units get hit first."
         },
         {
           "if": "If you'd meet a different player next",
@@ -323,7 +323,7 @@
           "then": "Use it on an upgrade first, then position: a stronger unit and a better layout both help."
         }
       ],
-      "exception": "If the jumping units aim for whatever stands furthest back, a sturdy unit there can take the jump instead of your carry. Watch what they target before you choose."
+      "exception": "If they've moved their strongest units since last time, your carry's corner may already be the safe one. Scout their board again before you move it."
     },
     {
       "id": "go-for-first",

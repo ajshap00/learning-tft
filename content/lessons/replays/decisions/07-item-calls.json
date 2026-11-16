@@ -1,6 +1,6 @@
 {
   "lessonId": "item-calls",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified", "notes": "2026-11-16: the 'sturdy unit beside the carry' placement removed from round r2 (owner: no opponent-specific placements)." },
   "track": "decisions",
   "replays": [
     {
@@ -186,7 +186,7 @@
             },
             {
               "id": "protect",
-              "text": "Put a sturdy unit beside the carry, then build it a defensive item",
+              "text": "Build the carry a defensive item that keeps it alive",
               "risk": "The carry deals a little less than it would with a third damage item, so some fights take longer."
             }
           ],
@@ -198,7 +198,7 @@
           ],
           "why": [
             "Build for the part of the board that gives way first, and here that's the carry itself.",
-            "Moving it along the back row, next to a sturdy unit, costs nothing and gives it time. A defensive item buys it a little more.",
+            "A defensive item on the carry buys it the time its two damage items need.",
             "Once the carry survives the jump, its third damage item becomes the next call."
           ],
           "changes": [

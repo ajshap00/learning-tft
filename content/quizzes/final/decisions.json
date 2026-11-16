@@ -1,9 +1,9 @@
 {
   "_verified": {
-    "patch": "18.6",
-    "checkedOn": "2026-11-16",
-    "scope": "set",
-    "notes": "45 questions: every key vs spending.md (big roll at 8 for 4-cost, reroll slow roll, 3b contest, low health, stage 5-6 spend, win-streak roll); pool/XP/streak/interest arithmetic."
+    "patch": null,
+    "checkedOn": null,
+    "scope": "unverified",
+    "notes": "2026-11-16: dc-jumpers-take-the-furthest replaced by dc-scout-the-same-opponent (owner: no opponent-specific placements); needs a fresh check. Before that, 45 questions were checked on 18.6: every key vs spending.md (big roll at 8 for 4-cost, reroll slow roll, 3b contest, low health, stage 5-6 spend, win-streak roll); pool/XP/streak/interest arithmetic."
   },
   "track": "decisions",
   "questions": [
@@ -1270,21 +1270,21 @@
       }
     },
     {
-      "id": "dc-jumpers-take-the-furthest",
+      "id": "dc-scout-the-same-opponent",
       "lessons": [
         "late-game-cap-out",
         "contested-boards"
       ],
       "kind": "decision",
-      "question": "It's 5-5, your board is capped and you'll meet the same opponent again. Last time their jumping units landed on your carry in your back corner, and you noticed they go for whichever unit stands furthest back. What do you change?",
+      "question": "It's 5-5, your board is capped and you'll meet the same opponent again. Last time their strongest units all lined up on your carry's side and broke through there. What do you change?",
       "options": [
         {
           "id": "a",
-          "text": "Move the carry into the other back corner instead"
+          "text": "Move the carry to the back corner on the other side, behind your front line"
         },
         {
           "id": "b",
-          "text": "Keep the carry in the corner, a sturdy unit beside it"
+          "text": "Pull a tank back to stand beside the carry"
         },
         {
           "id": "c",
@@ -1292,15 +1292,15 @@
         },
         {
           "id": "d",
-          "text": "Put a sturdy unit in the corner, carry beside it"
+          "text": "Change nothing, since the board is capped"
         }
       ],
-      "correctOptionId": "d",
-      "explanation": "If jumping units aim for whatever stands furthest back, a sturdy unit in the corner can take the jump instead of your carry, and the carry beside it holds out longer. With the carry still in a corner, either one, it's still the unit furthest back, so they'd land on it again. Spreading out helps against area damage, not a single jumper.",
+      "correctOptionId": "a",
+      "explanation": "Their strength comes in on your carry's side, so moving the carry to the other back corner makes those units get through more of your team before they reach it, with your tanks still in front. Pulling a tank back opens a gap in the front line, and spreading out doesn't move the carry away from where they attack.",
       "optionNotes": {
-        "a": "The other back corner is still furthest back, so the jumpers land on your carry there too.",
-        "b": "With the carry still in the corner, it's still the unit furthest back, so the jumpers land on it.",
-        "c": "Spreading out answers area damage; jumpers that pick the furthest unit still find the carry."
+        "b": "A tank pulled back leaves a gap in your front line, and enemies walk through it toward your back row.",
+        "c": "Spreading out helps against area damage, but your carry would still stand on the side they attack.",
+        "d": "A capped board can still change its layout, and moving units between fights is free; unchanged, they break through on the same side again."
       }
     }
   ]

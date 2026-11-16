@@ -1,6 +1,6 @@
 {
   "id": "item-calls",
-  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Components, item kinds, emblem rule, scene boards and check answers vs rules.json and set-details.json items and roles." },
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified", "notes": "Components, item kinds, emblem rule, scene boards and check answers were checked on 18.6 (2026-11-16); the 'next to a sturdy unit' placement was then removed from the carry-safety lines and check (owner, 2026-11-16). Needs a fresh check." },
   "track": "decisions",
   "order": 7,
   "title": "Choose items your board needs",
@@ -47,7 +47,7 @@
       "lines": [
         "As Front line or back line? showed, when two items both look good, build the one that fixes the side that gives way first.",
         "Read how it gives way, though. If enemies jump past your front line and your carry dies while your tanks still stand, a tank item won't stop that.",
-        "Then the fix is your carry's own safety: an item that keeps it alive, or a back-row spot next to a sturdy unit.",
+        "Then the fix is your carry's own safety: an item that keeps it alive.",
         "And once the front line holds, the call flips back to the carry's next damage item."
       ],
       "figure": {
@@ -111,7 +111,7 @@
       "options": [
         {
           "id": "a",
-          "text": "The item that keeps your carry alive, and keep it in the back row next to a sturdy unit"
+          "text": "The item that keeps your carry alive"
         },
         {
           "id": "b",

@@ -1,5 +1,6 @@
 import { BOARD_FIT } from "@/config/boards";
-import { baseName, componentShortName, toItemView, toUnitView, type Catalog, type ItemView, type TraitRef, type UnitView } from "@/lib/sets/catalog";
+import { buildFromItems } from "@/lib/sets/builds";
+import { baseName, componentShortName, toItemView, toUnitView, unitInBuild, type Catalog, type ItemView, type TraitRef, type UnitView } from "@/lib/sets/catalog";
 import type { SetAugment, SetLookup } from "@/lib/sets/lookup";
 import { isTankRole, parseRole } from "@/lib/sets/roles";
 import { itemDamageLean } from "@/lib/game/item-fit";
@@ -390,7 +391,13 @@ export function toBoardViews(
     // A unit that takes the item carry's place must be able to use its items (audit B-19: a magic unit for a carry
     // holding three attack items): its own recommended items include at least `holderSharedItems` of them.
     const carryHeld = new Set(views.find((v) => v.entry.unit === (itemsCarry ?? carryId))?.items.map((i) => i.id) ?? []);
-    const takesItems = (unit: string) => lookup.recommendedItems(unit).filter((id) => carryHeld.has(id)).length >= Math.min(BOARD_FIT.holderSharedItems, carryHeld.size);
+    // A unit with build profiles (lib/sets/builds) is judged by the build the carry's items would give it.
+    const itemsFor = (unit: string) => {
+      const builds = lookup.unit(unit)?.builds;
+      if (!builds) return lookup.recommendedItems(unit);
+      return lookup.buildItems(unit, buildFromItems(builds, [...carryHeld].map((id) => (lookup.item(id)?.statValues ?? []).map((st) => st.key))));
+    };
+    const takesItems = (unit: string) => itemsFor(unit).filter((id) => carryHeld.has(id)).length >= Math.min(BOARD_FIT.holderSharedItems, carryHeld.size);
     const tipInput: TipInput = {
       board: known(views.map((v) => tipUnit(v.entry.unit, starsOf(v.entry), v.items))),
       carryId,
@@ -440,6 +447,9 @@ export function toBoardViews(
         return { id, name: view.name, component: item.isComponent, parts: item.recipe ? [...item.recipe] : [], stats: (view.stats ?? []).map((st) => st.key), lean: itemDamageLean(view) };
       },
       roleOf: (unitId) => {
+        // A unit on this board plays the build its items decide (lib/sets/builds), with that build's role.
+        const shown = views.find((v) => v.entry.unit === unitId)?.view.role;
+        if (shown && !shown.estimated) return { damage: shown.damage, job: shown.job };
         const role = parseRole(lookup.unit(unitId)?.role);
         return role === "unknown" ? undefined : { damage: role.damage, job: role.job };
       },
@@ -447,6 +457,16 @@ export function toBoardViews(
       pool: [rules.poolCopiesCost1, rules.poolCopiesCost2, rules.poolCopiesCost3, rules.poolCopiesCost4, rules.poolCopiesCost5].map((n) => n ?? 0),
       copiesToUpgrade: rules.copiesToUpgrade ?? null,
       emblemRequired,
+      // Every unit in the set with a trait, once per name (the When box judges which openers the set allows).
+      traitMembers: (traitId) => {
+        const members = new Map<string, { id: string; name: string; cost: number }>();
+        for (const id of catalog.traits.find((t) => t.id === traitId)?.unitIds ?? []) {
+          const set = lookup.unit(id);
+          const name = baseName(set?.name ?? id);
+          if (set && !members.has(name)) members.set(name, { id, name, cost: set.cost });
+        }
+        return [...members.values()];
+      },
     };
     return {
       steps: playSteps(tipInput),
@@ -465,14 +485,14 @@ export function toBoardViews(
     .flatMap((board) => {
       const units = board.units.map((u) => ({ entry: u, set: lookup.unit(u.unit) }));
       if (units.some((u) => !u.set)) return [];
-      const views = units.map(({ entry, set }) => ({
-        entry,
-        view: toUnitView(set!, lookup),
-        items: entry.items.flatMap((id) => {
+      const views = units.map(({ entry, set }) => {
+        const items = entry.items.flatMap((id) => {
           const item = lookup.item(id);
           return item ? [toItemView(item, lookup)] : [];
-        }),
-      }));
+        });
+        // A unit whose ability works differently by build is shown as the build its items decide (lib/sets/builds).
+        return { entry, view: unitInBuild(toUnitView(set!, lookup), items), items };
+      });
       const carry = views.find((v) => v.entry.unit === board.carry);
       if (!carry) return [];
 

@@ -5,11 +5,15 @@
  *
  * - plan: fast 8, fast 9 or a reroll at level N (`fastLevelOf`, so the line
  *   agrees with the card's Plan line; `rollLevelOf` for a reroll);
- * - the opener (`openerOf`): the trait most of the plan's early units share
- *   that is still switched on in the final board; else the board's defining
- *   trait (the one in its name); else the carry's damage type (`carryDamage`:
- *   from its role and the components its shown items are built from, only
- *   when the two agree clearly). The trait name links to its cheat-sheet entry;
+ * - the opener (`boardPath`, owner 2026-11-16): how the board is reached from
+ *   an early board. A carry-path board names the carry's early copies (and a
+ *   trait beside it), a trait-path board names its opener trait (with an
+ *   opener of the carry's damage type as the fallback when the carry runs on
+ *   items), an item-path board says any strong opener of the carry's damage
+ *   type works (`carryDamage`: from its role and the components its shown
+ *   items are built from, only when the two agree clearly). Final traits are
+ *   never opener requirements unless early units carry them. Trait names
+ *   link to their cheat-sheet entries;
  * - items that don't fit: the carry's two most needed components (`carryComponents`);
  * - contest: `contestFact`, said when one other player is enough to hurt
  *   (a 3-star target: docs/rules/spending.md rule 3b); a 2-star target's
@@ -52,6 +56,8 @@ export type WhenContext = {
   emblemRequired: string[];
   /** The trait the board is named after (its defining trait), when known. */
   definingTraitId?: string | null;
+  /** Every unit in the set with a trait, once per name; absent in tests that don't need it. */
+  traitMembers?(traitId: string): TraitMember[];
 };
 
 export type WhenKind = "plan" | "emblem" | "opener" | "health" | "contest" | "misfit";
@@ -211,33 +217,160 @@ export function earlyUnits(ctx: WhenContext): TipUnit[] {
   return [...new Map([...t.early, ...played].map((u) => [u.id, u as TipUnit])).values()];
 }
 
-/** The opener the play list names: a trait (from the early units, or the board's name) or the carry's damage type. */
-export type Opener = { kind: "trait"; traitId: string; name: string; from: "early" | "name" } | { kind: "damage"; damage: "attack" | "magic" };
+/** The most a unit may cost to count as findable early: shops below level 6 offer mostly 1- and 2-cost units. */
+export const EARLY_COST = 2;
+
+/** How many more units leading in another trait needs to be named beside an early carry instead of the carry's own trait. */
+export const CARRY_TRAIT_LEAD_MARGIN = 2;
+
+/** A unit as the opener rule sees it: a set member of a trait. */
+export type TraitMember = { id: string; name: string; cost: number };
 
 /**
- * The board's opener, by the owner's rule (2026-11-16): (1) the trait shared by the most early units
- * (two or more) that is still switched on in the final board (a trait more than one unit in the set
- * carries, first step 2 or more; ties by the higher count on the final board, then by name); (2) else the
- * board's defining trait, when it is switched on; (3) else the carry's damage type (AP or attack damage).
- * Null when none of these is known.
+ * How the board is reached from an early opener (owner, 2026-11-16: recommend a board by the natural way from an
+ * early board into the final one; final traits need not be on early):
+ *
+ * - "carry": finding the carry early matters: it costs `EARLY_COST` + 1 or less and the plan plays it early
+ *   (one of its early units) or rolls it to 3 stars. A trait is named beside it when one qualifies: the carry's
+ *   own trait, unless another has `CARRY_TRAIT_LEAD_MARGIN` or more units leading in than it;
+ * - "trait": a specific opener trait leads into the board (`openerTraits`);
+ * - "item": neither: any strong opener works when it holds the carry's items (named by damage type when known).
+ *
+ * `alternative`: a trait-path board whose carry sits outside the opener trait and is bought late (cost above
+ * `EARLY_COST` + 1) runs on its items, so an opener of the carry's damage type with the right items can work too.
  */
-export function openerOf(ctx: WhenContext): Opener | null {
+export type BoardPath = {
+  kind: "carry" | "trait" | "item";
+  trait: { id: string; name: string; carryHasIt: boolean } | null;
+  damage: "attack" | "magic" | null;
+  alternative: boolean;
+};
+
+/** A trait the opener could name, with the facts that ranked it. */
+export type OpenerTrait = { id: string; name: string; lead: number; share: number; final: number; score: number; carryHasIt: boolean };
+
+const isTank = (ctx: WhenContext, id: string) => ctx.roleOf(id)?.job === "tank";
+
+/** A unit's own traits, without those an emblem it holds gives. */
+const ownTraits = (u: TipUnit) => u.traitIds.filter((id) => !(u.emblemTraitIds ?? []).includes(id));
+
+/**
+ * The units that can name an opener trait: the plan's early units (the carry among them when it is one), or, for a
+ * board without a saved early board, the final board's units costing `EARLY_COST` or less. A trait none of them
+ * carries is a final-only trait and is never named as an opener.
+ */
+export function earlyCarriers(ctx: WhenContext): TipUnit[] {
+  const early = earlyUnits(ctx);
+  return early.length > 0 ? early : ctx.tipInput.board.filter((u) => u.cost <= EARLY_COST);
+}
+
+/** Whether the carry is findable early: cheap enough, and played early or rolled to 3 stars. */
+export function carryFoundEarly(ctx: WhenContext): boolean {
+  const t = ctx.tipInput;
+  const carry = t.board.find((u) => u.id === t.carryId);
+  if (!carry || carry.cost > EARLY_COST + 1) return false;
+  return earlyUnits(ctx).some((u) => u.id === carry.id) || targetStars(ctx, carry.id) >= 3;
+}
+
+/**
+ * Traits an opener can be built on that lead into this board, best first. A trait qualifies when:
+ * - it is switched on in the final board, its first step needs two or more units, and more than one unit carries it;
+ * - the set lets you open with it: at least its first step's worth of units cost `EARLY_COST` or less;
+ * - a unit leads from the early board into the final one through it (`lead`: early units that stay, or 1- and
+ *   2-cost units of the final board, the carry left out), or two or more of the plan's early units share it
+ *   (`share`, the carry left out);
+ * - one of the `earlyCarriers` has it (never a trait only the final board carries);
+ * - it matters in the final board: three or more units carry it there, or the leading units (with the carry, when it
+ *   is found early) switch it on by themselves;
+ * - a trait most of whose set members are tanks (a frontline trait) qualifies only in that last way: tanks alone don't
+ *   win the early fights, so a frontline trait leads in only when the units that stay switch it on.
+ * Ranked by twice `lead`, plus `share`, plus one for the board's defining trait and one when the carry has it;
+ * ties by the count in the final board, then name.
+ */
+export function openerTraits(ctx: WhenContext): OpenerTrait[] {
   const t = ctx.tipInput;
   const board = traitCounts(t.board);
-  const active = t.traits.filter((tr) => tr.members > 1 && (tr.breakpoints[0] ?? 0) >= 2 && (board.get(tr.id) ?? 0) >= tr.breakpoints[0]);
-  const early = earlyUnits(ctx);
-  const best = active
-    .map((tr) => ({ tr, n: early.filter((u) => u.traitIds.includes(tr.id)).length, final: board.get(tr.id) ?? 0 }))
-    .filter((x) => x.n >= 2)
-    .sort((a, b) => b.n - a.n || b.final - a.final || a.tr.name.localeCompare(b.tr.name))[0];
-  if (best) return { kind: "trait", traitId: best.tr.id, name: best.tr.name, from: "early" };
-  const defining = ctx.definingTraitId ? t.traits.find((tr) => tr.id === ctx.definingTraitId) : undefined;
-  if (defining && (board.get(defining.id) ?? 0) >= (defining.breakpoints[0] ?? 1)) return { kind: "trait", traitId: defining.id, name: defining.name, from: "name" };
-  const damage = carryDamage(ctx);
-  return damage === "attack" || damage === "magic" ? { kind: "damage", damage } : null;
+  const early = earlyUnits(ctx).filter((u) => u.id !== t.carryId);
+  const finalIds = new Set(t.board.map((u) => u.id));
+  const carry = t.board.find((u) => u.id === t.carryId);
+  const carryEarly = carryFoundEarly(ctx);
+  const out: OpenerTrait[] = [];
+  for (const tr of t.traits) {
+    const final = board.get(tr.id) ?? 0;
+    const first = tr.breakpoints[0] ?? 0;
+    if (tr.members <= 1 || first < 2 || final < first) continue;
+    const members = ctx.traitMembers?.(tr.id);
+    if (members && members.filter((m) => m.cost <= EARLY_COST).length < first) continue;
+    const frontline = members ? members.filter((m) => isTank(ctx, m.id)).length * 2 > members.length : false;
+    const leaders = new Set([
+      ...early.filter((u) => finalIds.has(u.id) && u.traitIds.includes(tr.id)).map((u) => u.id),
+      ...t.board.filter((u) => u.id !== t.carryId && u.cost <= EARLY_COST && u.traitIds.includes(tr.id)).map((u) => u.id),
+    ]);
+    const lead = leaders.size;
+    const share = early.filter((u) => u.traitIds.includes(tr.id)).length;
+    const carryHasIt = Boolean(carry && ownTraits(carry).includes(tr.id));
+    if (lead < 1 && share < 2) continue;
+    if (!earlyCarriers(ctx).some((u) => ownTraits(u).includes(tr.id))) continue;
+    const switchesOn = lead + (carryEarly && carryHasIt ? 1 : 0) >= first;
+    if (!switchesOn && (frontline || final < 3)) continue;
+    const score = 2 * lead + share + (tr.id === ctx.definingTraitId ? 1 : 0) + (carryHasIt ? 1 : 0);
+    out.push({ id: tr.id, name: tr.name, lead, share, final, score, carryHasIt });
+  }
+  return out.sort((a, b) => b.score - a.score || b.final - a.final || a.name.localeCompare(b.name));
+}
+
+/** The board's path from an opener: carry, trait or item (see `BoardPath`). */
+export function boardPath(ctx: WhenContext): BoardPath {
+  const t = ctx.tipInput;
+  const carry = t.board.find((u) => u.id === t.carryId);
+  const damageType = carryDamage(ctx);
+  const damage = damageType === "attack" || damageType === "magic" ? damageType : null;
+  const traits = openerTraits(ctx);
+  if (carryFoundEarly(ctx)) {
+    // The carry's own trait first (an opener in it keeps working once the carry joins), unless another trait has
+    // clearly more units leading into the final board.
+    const own = traits.find((x) => x.carryHasIt);
+    const best = traits[0];
+    const pick = own && best && best.lead - own.lead < CARRY_TRAIT_LEAD_MARGIN ? own : best;
+    return { kind: "carry", trait: pick ? { id: pick.id, name: pick.name, carryHasIt: pick.carryHasIt } : null, damage, alternative: false };
+  }
+  const pick = traits[0];
+  if (pick) {
+    const alternative = !pick.carryHasIt && damage !== null && (carry?.cost ?? 0) > EARLY_COST + 1;
+    return { kind: "trait", trait: { id: pick.id, name: pick.name, carryHasIt: pick.carryHasIt }, damage, alternative };
+  }
+  return { kind: "item", trait: null, damage, alternative: false };
+}
+
+/** The board's defining trait (the one in its name), when it is switched on in the final board. */
+function definingTrait(ctx: WhenContext) {
+  const t = ctx.tipInput;
+  const tr = ctx.definingTraitId ? t.traits.find((x) => x.id === ctx.definingTraitId) : undefined;
+  return tr && (traitCounts(t.board).get(tr.id) ?? 0) >= (tr.breakpoints[0] ?? 1) ? tr : undefined;
 }
 
 type Draft = { kind: WhenKind; lead: string; rest: string };
+
+/** The play list's opener line, by the board's path. */
+function openerLine(ctx: WhenContext, path: BoardPath, carryName: string): Draft {
+  const openerWord = term(WHEN_TERMS.opener, "opener");
+  const traitWord = (tr: { id: string; name: string }) => article(tr.name).replace(tr.name, term(traitTerm(tr.id), tr.name));
+  const damageWord = (d: "attack" | "magic") => term(WHEN_TERMS[d], DAMAGE_WORDS[d]);
+  if (path.kind === "carry") {
+    if (path.trait?.carryHasIt) return { kind: "opener", lead: `Ideal: early ${carryName} copies or ${traitWord(path.trait)} ${openerWord}`, rest: "." };
+    if (path.trait) return { kind: "opener", lead: `Ideal: early ${carryName} copies`, rest: ` with ${traitWord(path.trait)} ${openerWord} around them.` };
+    return { kind: "opener", lead: `Ideal: early ${carryName} copies`, rest: path.damage ? ` holding ${damageWord(path.damage)} items from the start.` : " holding its items from the start." };
+  }
+  if (path.kind === "trait" && path.trait) {
+    const lead = `Ideal: ${traitWord(path.trait)} ${openerWord}`;
+    if (path.alternative && path.damage) return { kind: "opener", lead, rest: `; ${article(DAMAGE_WORDS[path.damage]).replace(DAMAGE_WORDS[path.damage], damageWord(path.damage))} opener with the right items can work.` };
+    if (path.trait.carryHasIt) return { kind: "opener", lead, rest: `; ${carryName} shares that trait.` };
+    return { kind: "opener", lead, rest: ": its units lead straight into this board." };
+  }
+  const lead = path.damage ? `Any strong ${damageWord(path.damage)} ${openerWord} works` : `Any strong ${openerWord} works`;
+  const defining = definingTrait(ctx);
+  return { kind: "opener", lead, rest: defining ? `; ${term(traitTerm(defining.id), defining.name)} units aren't needed early.` : "; the carry's items matter more than traits." };
+}
 
 /** The box's lines, built from the board's facts. */
 export function whenBox(ctx: WhenContext): WhenBox {
@@ -245,22 +378,18 @@ export function whenBox(ctx: WhenContext): WhenBox {
   const carry = t.board.find((u) => u.id === t.carryId) as TipUnit | undefined;
   const name = carry?.name ?? "the carry";
   const plan = planOf(ctx);
-  const opener = openerOf(ctx);
+  const path = boardPath(ctx);
 
   const play: Draft[] = [];
   if (plan.kind === "fast" && plan.level >= 9) play.push({ kind: "plan", lead: `You can safely reach level ${plan.level}`, rest: " with gold left to spend." });
   else if (plan.kind === "fast") play.push({ kind: "plan", lead: `You can reach level ${plan.level}`, rest: ` with enough gold to roll for ${name}.` });
-  else play.push({ kind: "plan", lead: `You find early copies of ${name}`, rest: plan.level ? ` and can roll at level ${plan.level}.` : " and can roll for them." });
+  else play.push({ kind: "plan", lead: plan.level ? `You can stay at level ${plan.level}` : "You can stay at a low level", rest: ` and roll there for ${name}.` });
   for (const id of ctx.emblemRequired) {
     const emblem = ctx.item(id);
     if (emblem) play.push({ kind: "emblem", lead: `You have ${article(emblem.name)}`, rest: "." });
   }
-  const openerWord = term(WHEN_TERMS.opener, "opener");
-  if (opener?.kind === "trait") {
-    play.push({ kind: "opener", lead: `You have ${article(opener.name).replace(opener.name, term(traitTerm(opener.traitId), opener.name))} ${openerWord}`, rest: " that turns into this board easily." });
-  } else if (opener) {
-    play.push({ kind: "opener", lead: `You have a strong ${term(WHEN_TERMS[opener.damage], DAMAGE_WORDS[opener.damage])} ${openerWord}`, rest: " that turns into this board easily." });
-  }
+  // A tank carry holding its own tank items has no opener line: its path is its copies and its tank items.
+  if (path.kind !== "item" || path.damage || carryDamage(ctx) !== "tank") play.push(openerLine(ctx, path, name));
 
   const skip: Draft[] = [];
   if (plan.kind === "fast" && plan.level >= 9) skip.push({ kind: "health", lead: "Your health or gold is too low", rest: ` to push for level ${plan.level}.` });
@@ -294,18 +423,40 @@ export function lineWords(text: string, unitNames: string[]): number {
 }
 
 /**
+ * Problems in an opener line: it says the board's path (the carry's copies on a carry-path board, the trait on a
+ * trait-path board, "any strong opener" on an item-path board), and every trait it names as an opener is one an
+ * early unit carries (`earlyCarriers`) and is switched on in the final board. An item-path line names no opener trait.
+ */
+export function openerProblems(ctx: WhenContext, path: BoardPath, text: string): string[] {
+  const t = ctx.tipInput;
+  const problems: string[] = [];
+  const carry = t.board.find((u) => u.id === t.carryId);
+  if (path.kind === "carry" && carry && !text.includes(`early ${carry.name} copies`)) problems.push("a carry-path line without the carry's early copies");
+  if (path.kind === "item" && !text.startsWith("Any strong ")) problems.push("an item-path line that does not say any strong opener works");
+  if (path.trait && !text.includes(` ${path.trait.name} opener`)) problems.push(`not the board's opener trait (${path.trait.name})`);
+  const fielded = earlyCarriers(ctx);
+  const board = traitCounts(t.board);
+  for (const tr of t.traits) {
+    if (!text.includes(` ${tr.name} opener`)) continue;
+    if (path.kind === "item") problems.push(`an item-path line names ${tr.name} as the opener`);
+    if (!fielded.some((u) => ownTraits(u).includes(tr.id))) problems.push(`${tr.name} is named as the opener but no early unit carries it`);
+    if ((board.get(tr.id) ?? 0) < (tr.breakpoints[0] ?? Infinity)) problems.push(`${tr.name} is not switched on in the final board`);
+  }
+  return problems;
+}
+
+/**
  * Problems in a board's box: line counts, the word budget, no rounds, gold
  * amounts or copy counts, no commit or pivot lines, an opener line that
- * names the opener the rule picks (a trait switched on in the final board,
- * or the carry's damage type), and a misfit line that names the carry's
- * most needed components.
+ * says the board's path (`openerProblems`), and a misfit line that names the
+ * carry's most needed components.
  */
 export function checkWhen(ctx: WhenContext, box: WhenBox): string[] {
   const problems: string[] = [];
   const keys = Object.keys(box).sort().join();
   if (keys !== "play,skip") problems.push(`box sections are ${keys}, not play and skip`);
   const names = [...ctx.tipInput.board, ...ctx.tipInput.early].map((u) => u.name);
-  const opener = openerOf(ctx);
+  const path = boardPath(ctx);
   const parts = carryComponents(ctx).slice(0, 2).map(pluralShortName);
   for (const [list, lines] of [["play", box.play], ["skip", box.skip]] as const) {
     if (lines.length < WHEN_LIMITS.lines[0] || lines.length > WHEN_LIMITS.lines[1]) problems.push(`${list}: ${lines.length} lines`);
@@ -322,11 +473,7 @@ export function checkWhen(ctx: WhenContext, box: WhenBox): string[] {
       if (/\brank|\bmmr\b|\belo\b|\bclimb|hand-written|tier list|metatft|tactics\.tools|tft academy/i.test(l.text)) problems.push(`${at}: banned wording`);
       if (/[.?!]\s+\S/.test(l.text.replace(/\b[A-Z]\.[A-Z]\./g, ""))) problems.push(`${at}: more than one sentence`);
       if (/\b(no|without)\s+(a\s+)?[23]-star\b/i.test(l.text)) problems.push(`${at}: names a missing upgrade as the reason`);
-      if (l.kind === "opener") {
-        const want = !opener ? null : opener.kind === "trait" ? ` ${opener.name} opener` : `strong ${DAMAGE_WORDS[opener.damage]} opener`;
-        if (!want || !l.text.includes(want)) problems.push(`${at}: not the board's opener`);
-        if (opener?.kind === "trait" && (traitCounts(ctx.tipInput.board).get(opener.traitId) ?? 0) < (ctx.tipInput.traits.find((tr) => tr.id === opener.traitId)?.breakpoints[0] ?? Infinity)) problems.push(`${at}: the opener's trait is not switched on in the final board`);
-      }
+      if (l.kind === "opener") problems.push(...openerProblems(ctx, path, l.text).map((p) => `${at}: ${p}`));
       if (l.kind === "misfit" && (parts.length === 0 || !l.text.endsWith(`needs ${parts.join(" and ")} for its carry.`))) problems.push(`${at}: not the carry's components`);
     }
   }

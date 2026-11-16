@@ -278,14 +278,14 @@ describe("practice plans for the quick-start lessons", () => {
     expect(progress(plan, swapped, null, s0)).toBe(2);
   });
 
-  it("guarded: a back-row carry with a melee unit in front or beside, on the same side", () => {
+  it("guarded: a back-row carry with a melee unit in front of it, on the same side (a tank pulled back beside it does not count)", () => {
     const [tank, carry] = [example.early.pieces.find((p) => !p.unit.ranged)!.unit, example.early.pieces.find((p) => p.unit.ranged)!.unit];
     const at = (t: [number, number], c: [number, number]) =>
       createSandbox(kit, { gold: 0, level: 2, board: [{ unit: tank, row: t[0], col: t[1] }, { unit: carry, row: c[0], col: c[1] }] }, seededRng(1));
     expect(guarded(at([0, 3], [3, 3]), carry.id)).toBe(true); // straight behind
     expect(guarded(at([0, 3], [3, 4]), carry.id)).toBe(true); // next column
     expect(guarded(at([0, 0], [3, 2]), carry.id)).toBe(true); // same half
-    expect(guarded(at([3, 5], [3, 6]), carry.id)).toBe(true); // beside, same row
+    expect(guarded(at([3, 5], [3, 6]), carry.id)).toBe(false); // a tank pulled back beside it (owner, 2026-11-16)
     expect(guarded(at([0, 1], [3, 6]), carry.id)).toBe(false); // the other side
     expect(guarded(at([0, 3], [3, 6]), carry.id)).toBe(false); // middle tank, far corner
     expect(guarded(at([3, 3], [2, 3]), carry.id)).toBe(false); // tank behind the carry

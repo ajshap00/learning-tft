@@ -132,9 +132,10 @@ describe("the generator's rules (made-up boards)", () => {
     }
   });
 
-  it("puts a sturdy back-line unit beside the carry when there is no secondary carry, and calls it sturdy", () => {
+  it("never sets a sturdy back-line unit beside the carry as a guard: the front line protects it (owner, 2026-11-16)", () => {
     const layout = generateLayout([archer, tank, tank2, sturdy, mage]);
-    expect(at(layout, "sturdy")).toMatchObject({ reason: "PROTECT_CARRY", sturdy: true, row: 3, neighbor: "archer" });
+    expect(at(layout, "sturdy").neighbor).toBeNull();
+    expect(at(layout, "archer")).toMatchObject({ row: 3, col: 0, reason: "CARRY_BACK_SIDE" });
   });
 
   it("lets melee fighters join the front row when the board is short on tanks, rather than leaving a thin front", () => {

@@ -1,6 +1,6 @@
 {
   "lessonId": "contested-boards",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified", "notes": "2026-11-16: back-line jumper question replaced by a default-layout question (owner: no opponent-specific placements)." },
   "track": "decisions",
   "replays": [
     {
@@ -88,26 +88,26 @@
       ],
       "checks": [
         {
-          "question": "Your next opponent has units that jump to your back line. Where should your carry stand?",
+          "question": "You scout your next opponent, and their units are spread evenly across their board. What do you do with your layout?",
           "options": [
             {
               "id": "a",
-              "text": "Alone in the far corner"
+              "text": "Pull a tank back beside your carry, just in case"
             },
             {
               "id": "b",
-              "text": "In the back row, next to a sturdy unit"
+              "text": "Keep your usual layout: the carry in a back corner, behind your front line"
             },
             {
               "id": "c",
-              "text": "In the front row"
+              "text": "Move your carry to the front row, so it attacks first"
             }
           ],
           "correctOptionId": "b",
-          "explanation": "If units jump to your back line, keep the carry in the back row, next to a sturdy unit. Then your other units can turn on the jumpers before they finish it. If the jumpers go for whatever stands furthest back, put a sturdy unit there instead.",
+          "explanation": "Scouting showed no side to avoid, so your usual layout stands: tanks in front, the carry in a back corner behind them. The front line is what protects the carry. Watch which of your units get hit first, then adjust.",
           "optionNotes": {
-            "a": "A lone corner carry is an easy target for jumpers, since no sturdy unit stands close enough to turn on them.",
-            "c": "In the front row your carry takes the first hits from every enemy, so dodging the jumpers this way gets it killed early anyway."
+            "a": "A tank pulled back leaves a gap in your front line, and enemies walk through it toward your back row.",
+            "c": "In the front row your carry takes the first hits from every enemy, so it can fall before it does much damage."
           }
         },
         {
@@ -257,7 +257,7 @@
           "explanation": "Scouting tells you how the boards you'll meet attack, so the right layout depends on who you meet next, not on who you met last.",
           "optionNotes": {
             "a": "Last round's layout was set for a board you won't face, so working once says little about the next fight.",
-            "c": "A corner suits some opponents, but against jumpers it leaves the carry alone, so the safe spot depends on who you meet."
+            "c": "A back corner is a good place to start, but where enemies attack changes with each opponent, so scout who you'll meet and move the carry away from their attack."
           }
         },
         {

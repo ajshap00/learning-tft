@@ -1,6 +1,6 @@
 {
   "id": "starter-boards",
-  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Starter board units, costs, traits, items and holder text vs set data and rendered board." },
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified", "notes": "Starter board units, costs, traits, items and holder text were checked on 18.6 (2026-11-16); the 'tank beside the carry' fix was then replaced (owner, 2026-11-16: never pull tanks beside carries). Needs a fresh check." },
   "track": "next-steps",
   "order": 1,
   "title": "Master two go-to boards",
@@ -66,7 +66,7 @@
       "lines": [
         "After each game, write down where the board felt weak and which items worked on your carry and your tank.",
         "Next game, try one fix, so you can tell whether it helped.",
-        "Say your carry kept falling before it did much damage. Next game, put a tank right beside it and see whether it lasts longer."
+        "Say your carry kept falling before it did much damage. Next game, give it an item that keeps it alive and see whether it lasts longer."
       ],
       "figure": {"kind": "checklist", "title": "After each game", "items": ["Where did the board feel weak?", "Which items worked on your carry?", "Which items worked on your tank?", "One fix to try next game"]}
     },
@@ -141,7 +141,7 @@
       "options": [
         {
           "id": "a",
-          "text": "Play it again and try one fix, like a tank beside the carry"
+          "text": "Play it again and try one fix, like an item that keeps the carry alive"
         },
         {
           "id": "b",

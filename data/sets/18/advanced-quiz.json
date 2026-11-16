@@ -1019,7 +1019,7 @@
       "context": "Round 5-5, four players left, low health. Your board is capped at level 9 and your gold is nearly spent.",
       "options": [
         { "id": "shift", "text": "Swap {{unit:DA_Sentinel18}} into the right end of your front row, and {{unit:DA_18_Alune}} into the left corner", "note": "Your toughest tank now stands in their carry's path, and your carry is as far from it as it can be." },
-        { "id": "beside", "text": "Swap {{unit:DA_18_Alune}} and {{unit:DA_18_Ivern}}, so {{unit:DA_18_Ivern}} takes the corner beside your carry", "note": "That answers units that jump onto your carry. This opponent has none: the damage comes from one side, and both units would still stand on it." },
+        { "id": "beside", "text": "Swap {{unit:DA_18_Alune}} and {{unit:DA_18_Ivern}}, so {{unit:DA_18_Ivern}} takes the corner beside your carry", "note": "Their damage comes from one side, and both units would still stand on it, so your carry stays in its path." },
         { "id": "front", "text": "Move {{unit:DA_18_Alune}} to the right end of your front row, to reach their carry sooner", "note": "Units mostly attack the nearest enemy, so a back-line carry in front takes the first hits from their whole board, not just their carry." }
       ],
       "answer": "shift",

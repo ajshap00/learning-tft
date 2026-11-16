@@ -15,6 +15,7 @@ import {
 } from "@/lib/lessons/spend-or-save";
 import { JOB_PLACE } from "@/lib/lessons/role-chart";
 import type { ItemView } from "@/lib/sets/catalog";
+import { buildFromItems } from "@/lib/sets/builds";
 import { ROLE_DAMAGE_NAME, ROLE_JOB_NAME, roleName, type RoleDamage, type RoleJob } from "@/lib/sets/roles";
 import {
   KIND_SUBJECT,
@@ -1226,7 +1227,8 @@ function lookups(kit: QuizKit) {
   const boards = kit.boards.flatMap((b) => {
     const pieces = b.pieces.flatMap((p) => {
       const u = unit.get(p.unitId);
-      return u ? [{ unit: u, row: p.row, col: p.col, stars: p.stars, items: p.itemIds.flatMap((id) => item.get(id) ?? []) }] : [];
+      const items = p.itemIds.flatMap((id) => item.get(id) ?? []);
+      return u ? [{ unit: quizUnitInBuild(u, items), row: p.row, col: p.col, stars: p.stars, items }] : [];
     });
     // A board with a unit or item missing from the kit is left out rather than shown wrong.
     const whole = pieces.length === b.pieces.length && pieces.every((p, i) => p.items.length === b.pieces[i].itemIds.length);
@@ -1235,6 +1237,16 @@ function lookups(kit: QuizKit) {
   const out = { boards, unit, item };
   looked.set(kit, out);
   return out;
+}
+
+/**
+ * A unit as it plays with these items: for a unit with build profiles (lib/sets/builds), the build the items decide,
+ * with that build's range, role and usual items; any other unit unchanged.
+ */
+function quizUnitInBuild(u: QuizUnit, items: readonly ItemView[]): QuizUnit {
+  if (!u.builds) return u;
+  const b = u.builds[buildFromItems(u.builds, items.map((i) => i.stats?.map((s) => s.key)))];
+  return { ...u, ranged: b.ranged, ...(b.role ? { role: b.role } : {}), ...(b.usualItems ? { usualItems: b.usualItems } : {}) };
 }
 
 /** The saved boards with their units and items. */

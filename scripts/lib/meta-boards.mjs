@@ -3,10 +3,12 @@
  * into one plain board shape, then merge the boards the sites agree on.
  * No network and no files here, so tests can feed small made-up fixtures.
  *
- * A source board: { units: [{ unit, stars?, items, hex? }], carry, order }.
+ * A source board: { units: [{ unit, stars?, items }], carry, order }.
  * `unit`, `carry` and item ids are the game's api names, the same ids the
  * set catalogue (data/sets/<set>) uses. Only facts are read: which units,
- * which items on which unit, board positions. No text, names or tier labels.
+ * which items on which unit. No positions (owner, 2026-11-16: where units
+ * stand is worked out by our own rules, lib/boards/positioning), and no
+ * text, names or tier labels.
  */
 
 import { readMetaTft, readTacticsTools, readTftAcademy, METATFT_MIN_SHARE } from "./sources/fetched.mjs";
@@ -14,7 +16,7 @@ import { DIFFICULTIES, parseStyle, rerollLevelOf } from "./sources/record.mjs";
 
 export { METATFT_MIN_SHARE, parseStyle, rerollLevelOf };
 
-/** @typedef {{ unit: string, stars?: number, items: string[], hex?: { row: number, col: number } }} SourceUnit */
+/** @typedef {{ unit: string, stars?: number, items: string[] }} SourceUnit */
 /**
  * A guide's structured facts (TFT Academy only), raw as the source gives them:
  * style string, difficulty word, early units (with the items they hold),
@@ -231,7 +233,7 @@ export function styleKey(style, rollLevel) {
 /**
  * Groups the boards the sources agree on. `sources` is a list of
  * { name, boards, totalGames? } in priority order (the first source's version of a board
- * is preferred: it carries board positions). `catalog` answers
+ * is preferred: it carries the guide's structured facts). `catalog` answers
  * `unit(id)` -> { key, cost, melee } | undefined (key: the unit's name, so
  * two forms of one unit match) and `item(id)` -> boolean.
  *
@@ -419,7 +421,6 @@ export function mergeBoards(
         unit: u.unit,
         ...(u.stars ? { stars: u.stars } : {}),
         items: keepItems(u.unit) ? u.items : [],
-        ...(u.hex ? { hex: u.hex } : {}),
       })),
       carry: board.carry,
       seenOn,

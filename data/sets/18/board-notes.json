@@ -1,7 +1,12 @@
 {
-  "_verified": {"patch": "18.6", "checkedOn": "2026-11-12", "scope": "patch", "notes": "Stage plans from a hand-written tier list for patch 18.6."},
-  "_note": "Hand-entered stage plans for the Recommended boards page, keyed by meta-boards.json board id. Entered by hand from our own-words notes on a hand-written tier list (never fetched); only structured fields, no source sentences. Rounds and levels for steps the notes give without a round come from the same author's usual level timings for the board's pattern; `timings` holds those timings (levelling guide, 'Usual level timings': fast 8/9 uses the mixed-results column's first round, which also fits a win streak except level 6, given per board where it differs), used for levels a board's notes leave out and for boards with no notes (reroll-1 stops at level 5: a 1-cost board levels again once its 3-stars are done, data/levelling.json). Refreshed only when the owner pastes a new version; npm run fetch-meta-boards and fetch-set-data never touch this file. Shape: lib/boards/notes.ts.",
-  "source": "hand-written tier list for patch 18.6, pasted by the owner 2026-11-12",
+  "_verified": {
+    "patch": "18.6",
+    "checkedOn": "2026-11-12",
+    "scope": "patch",
+    "notes": "Kept equal to the file's patch and checkedOn (tests/content-review.test.ts). The da-karma18 plan was rewritten 2026-11-16 and still needs an independent check."
+  },
+  "_note": "Hand-entered stage plans for the Recommended boards page, keyed by meta-boards.json board id, only where the plan built from the usual timings (lib/boards/tips derivedNotes) gets a board wrong. Plans are our own, built from docs/rules/spending.md and the units on the shown board; no guide's wording or step order (owner rule 2026-11-16). `timings` holds the usual level timings per pattern (data/levelling.json `normal` and `reroll` rows: fast 8/9 uses the mixed-results column's first round), used for levels a board's notes leave out and for boards with no notes (reroll-1 stops at level 5: a 1-cost board levels again once its 3-stars are done). npm run fetch-meta-boards and fetch-set-data never touch this file. Shape: lib/boards/notes.ts.",
+  "source": "our own stage plans from docs/rules/spending.md; augment kinds in priority order from a hand-written tier list for patch 18.6, pasted by the owner 2026-11-12",
   "patch": "18.6",
   "checkedOn": "2026-11-12",
   "timings": {
@@ -83,21 +88,12 @@
     ]
   },
   "dropped": [
-    "da-brambleback18: the carry's second required item (described only as a spell-shield item) matches no single item in the catalogue. Camille and Akali are kept as itemHolders but not shown: the saved guide's holder, Murkwolf, is on the shown board, so the card names Murkwolf.",
-    "da-18-masteryi-ad: Rengar (not on the shown board) as an early boost, second carry and roll target.",
-    "da-18-ahri: the named augment that lifts the board (augments are not in our catalogue); Gnar in the final board (not on the shown board); advice on which side to place Ahri; augment timing at 2-1 and 3-2 (augment rounds are unverified for this set).",
-    "da-18-ahri-2: Krug as a stand-in until Gnar (on neither the early nor the shown board); Ashe at level 9 (the saved guide and the shown board use Alune); Yorick giving way to 5-costs (Yorick stays on the shown board).",
-    "da-karma18: adding Azir at level 6 in Stage 3 (the notes add Azir again at level 8, which fits the 8-space board).",
-    "da-crimsonraptor18: not matched. The notes flag the Elderwood entry as doubtful; its carry is Ezreal, and the shown board is a 3-cost reroll around Mama Beak with no Ezreal.",
-    "da-18-aphelios: not matched. The notes' Aphelios entry is built on Sentinel, Nidalee and Brambleback, none of which is on the shown Elderwood board; the Elderwood entry's carry is Ezreal, not Aphelios.",
-    "da-18-alune: no entry in the notes.",
-    "da-brambleback18: '7 Riftbeast in Stage 4' (the notes reach it with Riftbeast units not on our boards; the shown board reaches the 7-unit step only with Elder Dragon in Stage 5, which the card says there). Level 6 at 3-1 is the levelling guide's win-streak timing, since the notes play this board on a win streak.",
-    "da-karma18: Leona is not in the notes' rolls (the notes roll for Karma and Yorick at 5 and the 2-cost 3-stars at 6); the card tells the player to keep buying Leona copies instead of listing it among the 2-cost rolls.",
-    "da-18-masteryi-ad: the Stage 4 roll for a 2-star Master Yi at 4-1 before the slow roll is from the levelling guide's 3-cost reroll timing ('find the carry at 2 stars to steady, then slow roll').",
-    "'Play it when / Skip it when' (owner, 2026-11-12): signals rewritten as checkable go / no-go lines. Not turned into signals: da-brambleback18's spell-shield item (no single catalogue item); da-18-masteryi-ad's early Rengar or special item (Rengar is not on the shown board; 'special item' names nothing); da-18-ahri's 'Bronze for Life' augment (augments are not conditions here) and 'lots of items' (not checkable on screen); da-karma18's 'two sets of carry items' (no item list to check against).",
-    "bestAugments (owner, 2026-11-12): da-18-ahri's notes name the 'Bronze for Life' augment; the set has Bronze For Life I and II, and II is the one the board's other guide marks as its main augment, so II is used. No other matched entry names an augment.",
-    "'Play it when / Skip it when' (owner, 2026-11-13: 'the tips should be actual real conditions'): item lines only where the carry's two main items share a part (lib/boards/when partDependency), emblem lines only where the data backs them, a contested carry only when it needs 3 stars or carries alone, and no augment lines. Removed: da-brambleback18's Guinsoo's Rageblade play and skip lines, its item-or-combat augment line and its 'if your early items don't suit' step; da-18-masteryi-ad's two-Recurve-Bow line; da-18-ahri's Jeweled Gauntlet play and skip lines and its 'if your early items don't suit' step; da-18-ahri-2's item augment line and its contested Ahri line (Zyra holds a second full set of damage items). Added: da-brambleback18's level 9 by 5-2 (its plan levels to 9 at 5-2).",
-    "'Play it when / Skip it when' (owner, 2026-11-13, later: judge the game state, not a checklist): the box is now built for every board from its facts (lib/boards/when whenSignals), so the hand-entered `when` lines are gone. Lost hand facts with no data to rebuild them: da-karma18's '3 Blossom units by 2-5 help pay for the rolling' and 'low on health at 3-2: needs time to come online' (its plan rolls in stage 3, so the box now says it stabilises early); da-18-ahri's 'low on health at 3-5' (now 'low on health before 4-2', its roll); da-18-masteryi-ad's '2-star Master Yi by 3-2', 'nobody else collects Master Yi or Vi at 3-2' and 'low on health at 4-1: weak from behind' (now its 3-2 fallback, contest odds and 'low on health before 4-1'); da-18-ahri-2's '3 Blossom units by 2-5'. Kept through the plan: da-brambleback18's win streak (its streak step) and Krug's 3-star roll."
+    "2026-11-16 (owner rule: no plan that follows one guide's structure): the hand-entered plans for da-brambleback18, da-18-masteryi-ad and da-18-ahri-2 were removed. Their cards now use the plan built from the usual timings (derivedNotes), which gives the same level rounds and roll levels. Their augment priorities (kept facts) stay as notes with no stages (lib/boards/notes.ts allows that since 2026-11-16): da-brambleback18 item, combat, economy; da-18-masteryi-ad item, reroll, economy, combat; da-18-ahri-2 economy or item, combat.",
+    "Steps removed with the rewrite because only the guide gave them: the ordered roll priority, 'buy every copy' and backup tips, 'no luxury upgrades', the stage 3 fallback and save steps, the win-streak opening, the 5-unit trait goals for shops, the 'level at 2-1 only if winning' step and da-18-ahri's named best augment.",
+    "da-18-ahri kept a short note, rebuilt from spending.md rule 2: derivedNotes rolls at 8 for the carry alone and adds the other 4-cost units as they come, which leaves the lesson scenes that draw this board without its carry at level 7. The note rolls at 8 for the 2-star carry, main tank and second carry (rule 2: roll until the carry and main tank are upgraded), with the other levels from the usual timings.",
+    "da-karma18 kept a note, rebuilt from rule 3: derivedNotes would slow roll at level 5 from 3-1 and then level to 6 at 3-2, because this board 3-stars both 1-cost and 2-cost units. The note puts the main tank in during stage 3, rolls for the 1-cost 3-stars at level 5 (rule 3, 1-cost row), moves to level 6 for the 2-cost 3-stars once those are done, then levels again on rule 3's exit rule; Kayle and Azir fill the last two slots.",
+    "No notes for the other boards (da-crimsonraptor18, da-18-aphelios, da-18-alune and the rest): they use derivedNotes.",
+    "'Play it when / Skip it when' (owner, 2026-11-13): the box is built for every board from its facts (lib/boards/when whenBox); no hand-entered lines."
   ],
   "_sources": {
     "emblemRequired": "MetaTFT comps page '<Trait> Emblem required' (owner paste 2026-11-13, .cache/reference/sources/paste-extras-2026-11-13.txt), kept only where the Requires rule backs the flag (lib/boards/requirements.ts `requiredEmblems`: a stats site sees the emblem in at least config/boards.ts BOARD_REQUIRES.emblemShare of the comp's games; tests/boards-requirements.test.ts keeps this list equal to the rule): 'Elderwood Ezreal Aphelios ... Elderwood Emblem required' (da-18-aphelios, 82% of games). Removed 2026-11-14 (owner: 'stronger with', no skip line): 'Fae Tristana Sivir ... Fae Emblem required' (da-18-tristana, 58%) and 'Adaptor Master Yi ... Brawler Emblem required' (da-18-masteryi-ad, 50%, and the saved board shows no Brawler Emblem)."
@@ -110,213 +106,23 @@
   "boards": {
     "da-brambleback18": {
       "pattern": "fast-8-9",
-      "itemHolders": [
-        "DA_18_Camille",
-        "DA_18_Akali_AD"
-      ],
-      "stages": {
-        "1-2": [
-          {
-            "do": "streak"
-          },
-          {
-            "do": "holdItems"
-          }
-        ],
-        "3": [
-          {
-            "do": "level",
-            "to": 6,
-            "at": "3-1"
-          },
-          {
-            "do": "trait",
-            "trait": "DA_Riftbeast18",
-            "count": 5,
-            "why": "shops",
-            "for": [
-              "DA_Krug18"
-            ]
-          },
-          {
-            "do": "level",
-            "to": 7,
-            "at": "3-5"
-          }
-        ],
-        "4": [
-          {
-            "do": "level",
-            "to": 8,
-            "at": "4-2"
-          },
-          {
-            "do": "roll",
-            "at": "4-2",
-            "level": 8,
-            "ordered": true,
-            "for": [
-              {
-                "unit": "DA_Krug18",
-                "stars": 3
-              },
-              {
-                "unit": "DA_Sentinel18",
-                "stars": 2
-              }
-            ]
-          },
-          {
-            "do": "key",
-            "unit": "DA_Brambleback18",
-            "stars": 2
-          }
-        ],
-        "5+": [
-          {
-            "do": "level",
-            "to": 9,
-            "at": "5-2"
-          },
-          {
-            "do": "roll",
-            "level": 9,
-            "for": [
-              {
-                "unit": "DA_18_ElderDragon",
-                "stars": 1
-              },
-              {
-                "unit": "DA_Taric18",
-                "stars": 1
-              }
-            ]
-          }
-        ]
-      },
-      "augmentPriority": [
-        [
-          "ITEMS"
-        ],
-        [
-          "COMBAT"
-        ],
-        [
-          "ECON"
-        ]
-      ]
+      "itemHolders": [],
+      "augmentPriority": [["ITEMS"], ["COMBAT"], ["ECON"]]
     },
     "da-18-masteryi-ad": {
       "pattern": "reroll-3",
-      "itemHolders": [
-        "DA_18_MasterYi_AD",
-        "DA_KogMaw18_AD"
-      ],
-      "stages": {
-        "1-2": [
-          {
-            "do": "level",
-            "to": 4,
-            "at": "2-1"
-          },
-          {
-            "do": "level",
-            "to": 5,
-            "at": "2-5"
-          }
-        ],
-        "3": [
-          {
-            "do": "level",
-            "to": 6,
-            "at": "3-2"
-          },
-          {
-            "do": "fallback",
-            "if": "shaky",
-            "by": "3-2",
-            "then": "four-cost-board"
-          },
-          {
-            "do": "save",
-            "for": "4"
-          }
-        ],
-        "4": [
-          {
-            "do": "level",
-            "to": 7,
-            "at": "4-1"
-          },
-          {
-            "do": "roll",
-            "at": "4-1",
-            "level": 7,
-            "for": [
-              {
-                "unit": "DA_18_MasterYi_AD",
-                "stars": 2
-              }
-            ]
-          },
-          {
-            "do": "roll",
-            "level": 7,
-            "slow": true,
-            "for": [
-              {
-                "unit": "DA_18_MasterYi_AD",
-                "stars": 3
-              },
-              {
-                "unit": "DA_KogMaw18_AD",
-                "stars": 3
-              },
-              {
-                "unit": "DA_Vi18",
-                "stars": 3
-              }
-            ]
-          },
-          {
-            "do": "backup",
-            "unit": "DA_Nidalee18_AP",
-            "stars": 2,
-            "for": "DA_KogMaw18_AD"
-          }
-        ],
-        "5+": [
-          {
-            "do": "level",
-            "to": 8
-          },
-          {
-            "do": "trait",
-            "trait": "DA_18_Adaptor",
-            "count": 4
-          }
-        ]
-      },
-      "augmentPriority": [
-        [
-          "ITEMS"
-        ],
-        [
-          "REROLL"
-        ],
-        [
-          "ECON"
-        ],
-        [
-          "COMBAT"
-        ]
-      ]
+      "itemHolders": [],
+      "augmentPriority": [["ITEMS"], ["REROLL"], ["ECON"], ["COMBAT"]]
+    },
+    "da-18-ahri-2": {
+      "pattern": "fast-8-9",
+      "itemHolders": [],
+      "augmentPriority": [["ECON", "ITEMS"], ["COMBAT"]]
     },
     "da-18-ahri": {
       "pattern": "fast-8-9",
       "itemHolders": [
-        "DA_Karma18",
-        "DA_18_Sentry"
+        "DA_Karma18"
       ],
       "stages": {
         "1-2": [
@@ -324,17 +130,7 @@
             "do": "holdItems"
           }
         ],
-        "3": [
-          {
-            "do": "level",
-            "to": 7,
-            "at": "3-5"
-          },
-          {
-            "do": "save",
-            "for": "4-2"
-          }
-        ],
+        "3": [],
         "4": [
           {
             "do": "level",
@@ -351,11 +147,11 @@
                 "stars": 2
               },
               {
-                "unit": "DA_18_Morgana",
+                "unit": "DA_Sentinel18",
                 "stars": 2
               },
               {
-                "unit": "DA_Sentinel18",
+                "unit": "DA_18_Morgana",
                 "stars": 2
               }
             ]
@@ -380,90 +176,6 @@
         [
           "COMBAT"
         ]
-      ],
-      "bestAugments": [
-        "DA_BronzeForLifeII"
-      ]
-    },
-    "da-18-ahri-2": {
-      "pattern": "fast-8-9",
-      "itemHolders": [
-        "DA_Karma18",
-        "DA_18_Yorick"
-      ],
-      "stages": {
-        "1-2": [
-          {
-            "do": "holdItems"
-          }
-        ],
-        "3": [
-          {
-            "do": "trait",
-            "trait": "DA_18_Blossom",
-            "count": 5
-          },
-          {
-            "do": "level",
-            "to": 7,
-            "at": "3-5"
-          }
-        ],
-        "4": [
-          {
-            "do": "level",
-            "to": 8,
-            "at": "4-2"
-          },
-          {
-            "do": "roll",
-            "at": "4-2",
-            "level": 8,
-            "for": [
-              {
-                "unit": "DA_18_Ahri",
-                "stars": 2
-              },
-              {
-                "unit": "DA_18_Sett",
-                "stars": 2
-              }
-            ]
-          },
-          {
-            "do": "skipLuxury"
-          }
-        ],
-        "5+": [
-          {
-            "do": "level",
-            "to": 9,
-            "at": "5-2"
-          },
-          {
-            "do": "roll",
-            "level": 9,
-            "for": [
-              {
-                "unit": "DA_18_GnarSmall",
-                "stars": 1
-              },
-              {
-                "unit": "DA_Taric18",
-                "stars": 1
-              }
-            ]
-          }
-        ]
-      },
-      "augmentPriority": [
-        [
-          "ECON",
-          "ITEMS"
-        ],
-        [
-          "COMBAT"
-        ]
       ]
     },
     "da-karma18": {
@@ -476,15 +188,7 @@
       "stages": {
         "1-2": [
           {
-            "do": "level",
-            "to": 4,
-            "at": "2-1",
-            "ifWinning": true
-          },
-          {
-            "do": "level",
-            "to": 5,
-            "at": "2-5"
+            "do": "holdItems"
           }
         ],
         "3": [
@@ -502,6 +206,10 @@
             "for": [
               {
                 "unit": "DA_Karma18",
+                "stars": 3
+              },
+              {
+                "unit": "DA_18_Leona",
                 "stars": 3
               },
               {
@@ -523,11 +231,11 @@
             "slow": true,
             "for": [
               {
-                "unit": "DA_18_Yunara",
+                "unit": "DA_18_Sejuani",
                 "stars": 3
               },
               {
-                "unit": "DA_18_Sejuani",
+                "unit": "DA_18_Yunara",
                 "stars": 3
               }
             ]

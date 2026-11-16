@@ -22,8 +22,8 @@ const FALLBACK_TOP_LEVEL = 10;
  * XP works; Level up / Level down jump a whole level. The board is one
  * recommended board at each level (lib/boards/example-steps `stepAt`), as
  * its own stage walk on /boards has it while it holds that level: its
- * guide's early units first, then the units the walk adds, on their saved
- * spaces, until the saved final board.
+ * guide's early units first, then the units the walk adds, on the spaces our
+ * positioning rules give them, until the saved final board.
  */
 export function LevelSlots({ alt, levels, board }: { alt: string; levels: number[][] | null; board: ExampleBoard | null }) {
   // The highest level is rules.maxLevel, never the number of odds rows.

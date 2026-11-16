@@ -313,10 +313,17 @@ describe("board-notes.json", () => {
     expect(validateBoardNotes(file(), cat)).toEqual([]);
   });
 
+  it("accepts a note with no stages (augment facts only), but not one with a stage missing", () => {
+    expect(validateBoardNotes(file({ stages: undefined }), cat)).toEqual([]);
+    const partial: Partial<NonNullable<BoardNote["stages"]>> = { ...note.stages! };
+    delete partial["3"];
+    expect(validateBoardNotes(file({ stages: partial as BoardNote["stages"] }), cat)).toEqual([expect.stringMatching(/stage 3 is missing/)]);
+  });
+
   it("rejects unknown ids, bad rounds, falling levels, wrong steps and repeated augment kinds", () => {
     expect(validateBoardNotes(file({}, "nope"), cat)).toEqual([expect.stringMatching(/not a saved board/)]);
     expect(validateBoardNotes(file({ itemHolders: ["Z"] }), cat)).toEqual([expect.stringMatching(/unit Z is not in the catalogue/)]);
-    const bad = (stage: StageKey, steps: NoteStep[]) => validateBoardNotes(file({ stages: { ...note.stages, [stage]: steps } }), cat);
+    const bad = (stage: StageKey, steps: NoteStep[]) => validateBoardNotes(file({ stages: { ...note.stages!, [stage]: steps } }), cat);
     expect(bad("3", [{ do: "level", to: 7, at: "3-9" }])).toEqual([expect.stringMatching(/not stage-round/)]);
     expect(bad("3", [{ do: "level", to: 7, at: "4-1" }])).toEqual(expect.arrayContaining([expect.stringMatching(/not in stage 3/)]));
     expect(bad("5+", [{ do: "level", to: 6, at: "5-2" }])).toEqual([expect.stringMatching(/level 6 comes after level 8/)]);

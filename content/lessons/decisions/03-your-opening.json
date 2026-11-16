@@ -4,7 +4,7 @@
   "track": "decisions",
   "order": 3,
   "title": "Your opening: win or save?",
-  "subtitle": "Finding a team plan, your first item, and whether to play for wins.",
+  "subtitle": "Strongest board first, then a plan: win now or save.",
   "icon": "dawn",
   "goal": "read your opening and choose whether to play for wins or save gold while you play your strongest board.",
   "buildsOn": [
@@ -15,12 +15,12 @@
   "pictureTask": "Tick and untick the four boxes, and watch how the answer and what it sets up change.",
   "sections": [
     {
-      "heading": "The opening finds your plan",
+      "heading": "Start with the strongest board",
       "lines": [
-        "In stages 1 and 2, your main job is finding your team plan. That's the team you'll build this game.",
-        "Augments are offered at {{augmentRounds}}, so your first one arrives at the very start of stage 2.",
-        "A clear signal is an early copy of a core unit plus an item it can use, or an augment that points one way.",
-        "Play the strongest board the shop gives you, and commit to one plan when the game hands you a clear signal."
+        "In stage 1, buy units freely and field the strongest board you can, because gold is low and interest has barely started.",
+        "Your opening, the first two stages, is for finding your team plan: the team you'll build this game. Augments come at {{augmentRounds}}, so the first arrives right at the start of stage 2.",
+        "A signal points to one plan: an early copy of a core unit with an item it can use, or an augment that powers a trait you field.",
+        "Once you have a signal, pick that plan and keep it for a few rounds. Until then, keep fielding your strongest units."
       ],
       "figure": {
         "kind": "stages",
@@ -30,43 +30,11 @@
       "focus": "board"
     },
     {
-      "heading": "Build an item early",
+      "heading": "Four boxes for a streak",
       "lines": [
-        "Building an item early on an upgraded unit is the most reliable way to start winning.",
-        "An item you can use now also tells you what to play, because the carry that wants it becomes your plan.",
-        "If you can't make the exact item you wanted, one that does the same job is fine."
-      ],
-      "figure": {
-        "kind": "recipe",
-        "item": "opening"
-      },
-      "focus": "parts"
-    },
-    {
-      "heading": "Build first, keep second",
-      "lines": [
-        "Every item takes {{componentsPerItem}} components. So when you hold three, you choose which two to combine and which one to keep.",
-        "Pick the pair first: the item that makes a unit on your board stronger right now, for the job it does.",
-        "When two pairs help about equally, look at the component left over. Once your carry is set, keep the one its most important item still needs.",
-        "Until then, prefer a component that makes strong items for many boards, so the next one you pick up is more likely to finish something useful."
-      ],
-      "figure": {
-        "kind": "checklist",
-        "title": "Before you combine two components",
-        "items": [
-          "Which item helps a unit on my board most now?",
-          "If two items tie, which component is left over?",
-          "Keep one for your set carry, or one many boards use"
-        ]
-      },
-      "focus": "parts"
-    },
-    {
-      "heading": "When to play for wins",
-      "lines": [
-        "Play for a win streak when most of these are true. You have an item on a 2-star unit, some upgrades, and clear wins in your fights so far.",
-        "Each win against another player pays +{{pvpWinGold}} gold. On top of that, a streak pays bonus gold from {{streakStep1Length}} wins in a row, up to +{{maxStreakGold}} gold a round at {{streakStep3Length}} or more.",
-        "Then scout the next opponents. They should look beatable, because a streak you can't keep pays little."
+        "Spending to keep winning pays only while you keep winning. So check four boxes first: an item on a 2-star unit, some upgrades, clear wins so far, and next opponents that look beatable.",
+        "Each win against another player pays +{{pvpWinGold}} gold. A streak adds bonus gold from {{streakStep1Length}} wins in a row, up to +{{maxStreakGold}} a round at {{streakStep3Length}} or more.",
+        "With most boxes ticked, play for wins. With few, save while you keep fielding your strongest board."
       ],
       "figure": {
         "kind": "streak",
@@ -78,8 +46,9 @@
       "heading": "Check before you commit",
       "lines": [
         "Say it's 2-3. You have an item on a 2-star unit and some upgrades, and you won both fights this stage with units to spare.",
-        "That's three boxes, so scout before you commit. If the next opponents look beatable, every box is ticked, so play for wins with your strongest board. If the streak grows long and a pair of a unit you'll keep could finish, a roll or two can help keep it. Keep the rest of your gold saving toward your levels.",
-        "If they look stronger, keep saving while you play your strongest board, and scout again, because a win streak you can't keep pays little."
+        "That's three boxes, so scout for the fourth. If the next opponents look beatable, play for wins with your strongest board, and keep the rest of your gold saving toward your levels.",
+        "If the streak grows long and a pair of a unit you'll keep could finish, a roll or two can help keep it going.",
+        "If the opponents look stronger, keep saving and scout again next round, because a streak that breaks at once pays almost nothing."
       ],
       "figure": {
         "kind": "checklist",
@@ -99,11 +68,11 @@
       "focus": "checklist"
     },
     {
-      "heading": "When to save instead",
+      "heading": "Saving: cheap now, due later",
       "lines": [
-        "Saving suits an opening with no clear plan, few upgrades and lost fights. You hold your gold while still playing your strongest board, never losing on purpose.",
-        "It's cheapest early. A stage 2 loss with two enemy units left costs {{lossStage2With2Units}} health, while {{maxInterestGold}} gold earns +{{maxInterest}} a round and a long loss streak adds up to +{{maxStreakGold}}.",
-        "Spend around {{level8RoundLosing}} (stage 3 for a reroll board of 1-cost or 2-cost units), or earlier if your health drops. A stage 4 loss with three enemy units left costs {{lossStage4With3Units}}, and from far behind there's no reliable way back.",
+        "Saving suits an opening with no clear plan, few upgrades and lost fights. You hold your gold but still field your strongest board, never losing on purpose.",
+        "Early on it costs little. A stage 2 loss with two enemy units left costs {{lossStage2With2Units}} health, while {{maxInterestGold}} gold earns +{{maxInterest}} a round and a long loss streak adds up to +{{maxStreakGold}}.",
+        "The bill comes in stage 4, where a loss with three enemy units left costs {{lossStage4With3Units}}. So spend around {{level8RoundLosing}}, in stage 3 for a 1-cost or 2-cost reroll board, or earlier if your health drops.",
         "As Win streaks and loss streaks showed, mixed results pay least, so one surprise win or loss doesn't change your plan."
       ],
       "figure": {
@@ -111,6 +80,38 @@
         "results": "LLLL"
       },
       "focus": "plans"
+    },
+    {
+      "heading": "The box you can tick",
+      "lines": [
+        "Of the four boxes, the item is the one your components can tick. Early fights are short, so one finished item on a 2-star unit often decides them.",
+        "The item also points somewhere: the carry that wants it can become your team plan.",
+        "If your components can't make the exact item, take one that gives the carry the same kind of stat. It still helps from the next fight."
+      ],
+      "figure": {
+        "kind": "recipe",
+        "item": "opening"
+      },
+      "focus": "parts"
+    },
+    {
+      "heading": "Choosing which two to combine",
+      "lines": [
+        "Every item takes {{componentsPerItem}} components, so with three on your bench you pick a pair to combine and one to keep.",
+        "Pick the pair first: the item that makes a unit on your board stronger right now, for the job it does.",
+        "When two pairs help about equally, look at the leftover. Once your carry is set, keep the component its most important item still needs.",
+        "Until then, keep one that makes strong items for many boards, so the next one you pick up is more likely to finish something useful."
+      ],
+      "figure": {
+        "kind": "checklist",
+        "title": "Before you combine two components",
+        "items": [
+          "Which item helps a unit on my board most now?",
+          "If two items tie, which component is left over?",
+          "Keep one for your set carry, or one many boards use"
+        ]
+      },
+      "focus": "parts"
     }
   ],
   "terms": [

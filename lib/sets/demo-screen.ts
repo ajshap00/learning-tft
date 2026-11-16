@@ -1,6 +1,7 @@
 import rules from "@/data/rules.json";
 import { getExampleBoards } from "@/lib/boards";
 import { offeredAt, pickExample, type ExampleBoard, type ExampleNeed, type ExamplePiece, type ExampleStepId } from "@/lib/boards/examples";
+import { generateLayout, layoutUnit } from "@/lib/boards/positioning";
 import { rollShop, seededRng, shopOddsFor, xpToNextLevel, type SandboxKit } from "@/lib/game/sandbox";
 import { stageRounds, withResults, type StageRound } from "@/lib/game/stage-rounds";
 import { tacticianPictures } from "@/lib/player/companion";
@@ -119,13 +120,10 @@ export function teachingBoards(lookup: SetLookup): ExampleBoard[] {
   return madeUp ? [madeUp] : [];
 }
 
-/** The old made-up scene, kept only for `madeUpExampleBoard`. */
+/** The old made-up scene, kept only for `madeUpExampleBoard`: its level, its units' most front and back, and their highest cost. */
 const MADE_UP = {
   level: 6,
-  frontCols: [3, 2, 4, 1, 5],
-  backCols: [0, 6, 3, 1, 5],
-  frontRow: 0,
-  backRow: 3,
+  most: 5,
   maxCost: 4,
 } as const;
 
@@ -193,8 +191,9 @@ export function toSandboxKit(lookup: SetLookup): SandboxKit {
 
 /**
  * The fallback for a set with no saved boards at all: a made-up board picked
- * by cost, range and shared traits (`pickTeam`), tough units in front and
- * ranged units behind, the dearest of each holding items. `madeUp` is set,
+ * by cost, range and shared traits (`pickTeam`), the dearest melee and
+ * ranged units holding items, placed by our positioning rules
+ * (lib/boards/positioning). `madeUp` is set,
  * so pictures label it "Example board". Null without the set's details.
  */
 export function madeUpExampleBoard(lookup: SetLookup): ExampleBoard | null {
@@ -206,25 +205,17 @@ export function madeUpExampleBoard(lookup: SetLookup): ExampleBoard | null {
   const finished = catalog.recipes.filter((item) => item.imageUrl);
   const carryItems = finished.slice(0, rules.itemsPerUnit);
   const tankItems = finished.slice(rules.itemsPerUnit, rules.itemsPerUnit + 1);
-  const pieces: ExamplePiece[] = [
-    ...front.slice(0, MADE_UP.frontCols.length).map((unit, i) => ({
-      unit: toUnitView(unit, lookup),
-      row: MADE_UP.frontRow,
-      col: MADE_UP.frontCols[i],
-      stars: i === 0 ? 2 : 1,
-      items: i === 0 ? tankItems : [],
-      savedHex: false,
-    })),
-    ...back.slice(0, MADE_UP.backCols.length).map((unit, i) => ({
-      unit: toUnitView(unit, lookup),
-      row: MADE_UP.backRow,
-      col: MADE_UP.backCols[i],
-      stars: i === 0 ? 2 : 1,
-      items: i === 0 ? carryItems : [],
-      savedHex: false,
-    })),
+  const lineup: Omit<ExamplePiece, "row" | "col">[] = [
+    ...front.slice(0, MADE_UP.most).map((unit, i) => ({ unit: toUnitView(unit, lookup), stars: i === 0 ? 2 : 1, items: i === 0 ? tankItems : [] })),
+    ...back.slice(0, MADE_UP.most).map((unit, i) => ({ unit: toUnitView(unit, lookup), stars: i === 0 ? 2 : 1, items: i === 0 ? carryItems : [] })),
   ];
-  const carry = pieces.find((p) => p.unit.ranged) ?? pieces[0];
+  const named = lineup.find((p) => p.unit.ranged) ?? lineup[0];
+  const layout = generateLayout(
+    lineup.map((p) => layoutUnit(p.unit, p.items, catalog.traits, { stars: p.stars })),
+    { carryId: named.unit.id },
+  );
+  const pieces: ExamplePiece[] = layout.placements.map((spot) => ({ ...lineup[spot.index], row: spot.row, col: spot.col }));
+  const carry = pieces.find((p) => p.unit.id === named.unit.id)!;
   const tank = pieces.find((p) => !p.unit.ranged && p !== carry) ?? null;
   const step = (id: ExampleStepId, list: ExamplePiece[]) => ({
     id,

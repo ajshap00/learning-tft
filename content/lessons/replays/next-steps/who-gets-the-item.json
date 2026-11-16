@@ -1,6 +1,6 @@
 {
   "lessonId": "who-gets-the-item",
-  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Scene boards, item recipes and holders, and every check key and option note checked against set 18 data and unit-items." },
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "next-steps",
   "replays": [
     {
@@ -399,7 +399,7 @@
             "b": "Your board already has plenty of armor from the trait, so more of it adds less than a stat it lacks.",
             "c": "A damage item does little for a tank, whose job is taking hits rather than dealing damage."
           },
-          "explanation": "If a trait already gives plenty of one stat, items that add something else help more. Build what the board lacks."
+          "explanation": "When a trait already supplies plenty of one stat, an item with a different stat adds more, so build toward the gap."
         },
         {
           "question": "Your carry fights up close and keeps falling quickly. What kind of item helps it most?",

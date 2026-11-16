@@ -1,24 +1,27 @@
-import { BOARD_DECIDE } from "@/config/boards";
+import { BOARD_FIT } from "@/config/boards";
 import { baseName, toItemView, toUnitView, type Catalog, type ItemView, type TraitRef, type UnitView } from "@/lib/sets/catalog";
 import type { SetAugment, SetLookup } from "@/lib/sets/lookup";
-import { isTankRole } from "@/lib/sets/roles";
+import { isTankRole, parseRole } from "@/lib/sets/roles";
+import { itemDamageLean } from "@/lib/game/item-fit";
 import { traitRows, type DemoTrait } from "@/lib/sets/trait-rows";
 import { augmentPriorityLine, type BoardNote, type BoardNotesFile, type NotesCatalogue, type StageKey } from "./notes";
+import { generateLayout, layoutUnit, type Layout } from "./positioning";
 import { itemsCarryId } from "./present";
 import { boardStrength, type Strength } from "./strength";
 import { styleGroup, type StyleGroup } from "./styles";
-import { pivotBoard, pivotFact, whenLines, whenSignals, type WhenBox, type WhenContext } from "./when";
+import { whenBox, type WhenBox, type WhenContext } from "./when";
 import { derivedNotes, factLines, fastLevelOf, fillTimings, playSteps, spacesOf, traitCounts, type PlayStep, type StyleFacts, type TextPart, type TipInput, type TipNotes, type TipUnit } from "./tips";
 
 export type { PlayStep, TextPart } from "./tips";
 
 /**
  * Everything the Recommended boards page says about a board beyond the raw
- * facts in data/sets/<set>/meta-boards.json (which units, which items, where
- * they stand, which sites show it, and the source guide's structured
- * fields), plus the hand-entered stage plans in board-notes.json (./notes),
+ * facts in data/sets/<set>/meta-boards.json (which units, which items,
+ * which sites show it, and the source guide's structured fields), plus the hand-entered stage plans in board-notes.json (./notes),
  * is worked out here and in ./tips from the set catalogue, in our own words.
- * So it stays right after a refresh and never copies a site's text. Pure:
+ * Where the units stand is worked out by our own rules (./positioning); no
+ * position is saved. So it stays right after a refresh and never copies a
+ * site's text or layout. Pure:
  * the caller passes the files, the lookup and the rules.
  */
 
@@ -29,7 +32,7 @@ export type MetaBoardsFile = {
   sources: { name: string; url: string; how: "fetched" | "read by hand" }[];
   boards: {
     id: string;
-    units: { unit: string; stars?: number; items: string[]; hex?: { row: number; col: number } }[];
+    units: { unit: string; stars?: number; items: string[] }[];
     carry: string;
     seenOn: string[];
     popularity: number;
@@ -58,7 +61,7 @@ export type GuideFacts = {
   from: string;
   style: StyleFacts | null;
   difficulty: Difficulty | null;
-  /** The guide's early board: its units, and the items the holder carries (item ids). Early units have no saved spaces. */
+  /** The guide's early board: its units, and the items the holder carries (item ids). Early units are placed by our positioning rules too. */
   early: { unit: string; holdsItems?: true; items?: string[] }[];
   lateUpgrades: ({ unit: string; replaces: string } | { unit: string; atLevel: number })[];
   carousel: string[];
@@ -116,8 +119,6 @@ export function levelGuideRounds(rows: LevelGuideRows | undefined): Record<numbe
   );
 }
 
-const COLS = 7;
-const ROWS = 4;
 /** Most traits a board's trait list shows: inactive ones only fill up to this; every active trait is always listed (traitRows). */
 const TRAIT_LIMIT = 8;
 
@@ -138,7 +139,10 @@ export type BoardView = {
   variation: string | null;
   /** For a main board, its variations' ids, in saved order. */
   variants: string[];
+  /** The units where our positioning rules (./positioning) stand them. */
   pieces: BoardPiece[];
+  /** The layout behind `pieces`: each unit's hexes and reason, the carry side, the divers variant and the build order (./positioning). */
+  layout: Layout;
   /** Traits the units carry, switched-on first (lib/sets/trait-rows). */
   traits: DemoTrait[];
   /** How many traits are switched on: what a player has to keep track of. */
@@ -155,7 +159,7 @@ export type BoardView = {
    * left out.
    */
   steps: PlayStep[];
-  /** "Play it when" / "Skip it when" lines, then the commit and pivot lines (./when), built from the board's facts and the other saved boards. */
+  /** "Play it when" / "Skip it when" lines (./when), built from the board's facts. */
   when: WhenBox;
   /** Carousel and augment-kind lines, when the guide gives them (at most two). */
   facts: string[];
@@ -200,62 +204,6 @@ export function variationLabel(main: { units: string[]; traits: string[] }, vari
 }
 
 /**
- * Where units stand when the source gave no spaces, laid out like a real
- * board. Front row: melee units in a centred block, the sturdiest (dearest
- * melee unit that is not the carry) in the middle and the rest alternating
- * right and left of it, a melee carry right beside it. Back row: ranged
- * units in one block from a corner, the carry in the corner and the others
- * next to it, dearest first (centred when the carry is melee). More than
- * seven spill into the row behind the front (or in front of the back).
- * Deterministic: ties keep the input order.
- */
-export function placeUnits<T extends { ranged: boolean; cost?: number; carry?: boolean }>(
-  units: T[],
-): { row: number; col: number; unit: T }[] {
-  const byCost = (list: T[]) =>
-    list
-      .map((unit, i) => ({ unit, i }))
-      .sort((a, b) => (b.unit.cost ?? 0) - (a.unit.cost ?? 0) || a.i - b.i)
-      .map((x) => x.unit);
-  const melee = units.filter((u) => !u.ranged);
-  const ranged = units.filter((u) => u.ranged);
-
-  // Front: the sturdiest first, a melee carry next, then the rest by cost.
-  const meleeCarry = melee.filter((u) => u.carry);
-  const meleeOthers = byCost(melee.filter((u) => !u.carry));
-  const front = meleeOthers.length > 0 ? [meleeOthers[0], ...meleeCarry, ...meleeOthers.slice(1)] : meleeCarry;
-  // Back: the carry first (into the corner), then the rest by cost.
-  const rangedCarry = ranged.filter((u) => u.carry);
-  const back = [...rangedCarry, ...byCost(ranged.filter((u) => !u.carry))];
-
-  const out: { row: number; col: number; unit: T }[] = [];
-  /**
-   * Centred block, filled middle-out: the first unit on the middle space,
-   * then either side in turn (right first for an odd count, left first for
-   * an even one, so the block stays whole).
-   */
-  const centred = (list: T[], row: number) => {
-    const start = Math.floor((COLS - list.length) / 2);
-    const even = list.length % 2 === 0;
-    const centre = start + (even ? list.length / 2 : (list.length - 1) / 2);
-    const first = even ? -1 : 1;
-    list.forEach((unit, i) => {
-      const step = Math.ceil(i / 2);
-      const col = i === 0 ? centre : i % 2 === 1 ? centre + first * step : centre - first * step;
-      out.push({ row, col, unit });
-    });
-  };
-  const fromCorner = (list: T[], row: number) => list.forEach((unit, i) => out.push({ row, col: i, unit }));
-
-  centred(front.slice(0, COLS), 0);
-  if (front.length > COLS) centred(front.slice(COLS, COLS * 2), 1);
-  const backLay = rangedCarry.length > 0 ? fromCorner : centred;
-  backLay(back.slice(0, COLS), 3);
-  if (back.length > COLS) backLay(back.slice(COLS, COLS * 2), 2);
-  return out;
-}
-
-/**
  * The board's tank, as the Recommended boards page names it: of the units
  * that are not the carry and hold an item, the one whose game role is a tank
  * with the most items (the first in saved order on a tie); on a board with no
@@ -268,9 +216,6 @@ export function boardTank<T extends { items: readonly unknown[] }>(units: readon
   if (tanks.length > 0) return tanks.reduce((best, u) => (u.items.length > best.items.length ? u : best));
   return holders.find((u) => !unitOf(u).ranged) ?? null;
 }
-
-const onBoard = (hex: { row: number; col: number } | undefined) =>
-  hex !== undefined && hex.row >= 0 && hex.row < ROWS && hex.col >= 0 && hex.col < COLS;
 
 /** Words in game text that mean a unit, trait step or item changes team size or slots. */
 const TEAM_SIZE_WORDS = /team slot|team size/i;
@@ -404,13 +349,6 @@ export function toBoardViews(
       ...(gained.length > 0 ? { emblemTraitIds: gained.map((t) => t.id) } : {}),
     };
   };
-  // Every unit of the set with its recommended items, for the stop line's item holder (./when `holderFact`); built once.
-  let holders: (TipUnit & { items: string[] })[] | null = null;
-  const holderPool = () =>
-    (holders ??= lookup.setUnits().flatMap((u) => {
-      const unit = tipUnit(u.id);
-      return unit ? [{ ...unit, items: lookup.recommendedItems(u.id) }] : [];
-    }));
   const guideParts = (
     board: MetaBoardsFile["boards"][number],
     views: { entry: { unit: string; stars?: number }; view: UnitView; items: ItemView[] }[],
@@ -422,8 +360,8 @@ export function toBoardViews(
     const known = <T,>(list: (T | null)[]) => list.filter((x): x is T => x !== null);
     const noteUnits = (n: BoardNote) => {
       const ids = new Set<string>();
-      for (const key of Object.keys(n.stages) as StageKey[]) {
-        for (const step of n.stages[key]) {
+      for (const key of Object.keys(n.stages ?? {}) as StageKey[]) {
+        for (const step of n.stages?.[key] ?? []) {
           if (step.do === "roll") step.for.forEach((t) => ids.add(t.unit));
           if (step.do === "trait") (step.for ?? []).forEach((id) => ids.add(id));
           if (step.do === "backup") [step.unit, step.for].forEach((id) => ids.add(id));
@@ -433,7 +371,8 @@ export function toBoardViews(
       }
       return known([...ids].map((id) => tipUnit(id, views.find((v) => v.entry.unit === id)?.entry.stars ?? 1)));
     };
-    const handNotes: TipNotes | undefined = note
+    // A note without stages carries only augment facts: the plan then comes from the usual timings.
+    const handNotes: TipNotes | undefined = note?.stages
       ? {
           pattern: note.pattern,
           stages: fillTimings(note.stages, notes?.timings?.[note.pattern]),
@@ -450,13 +389,13 @@ export function toBoardViews(
     // A unit that takes the item carry's place must be able to use its items (audit B-19: a magic unit for a carry
     // holding three attack items): its own recommended items include at least `holderSharedItems` of them.
     const carryHeld = new Set(views.find((v) => v.entry.unit === (itemsCarry ?? carryId))?.items.map((i) => i.id) ?? []);
-    const takesItems = (unit: string) => lookup.recommendedItems(unit).filter((id) => carryHeld.has(id)).length >= Math.min(BOARD_DECIDE.holderSharedItems, carryHeld.size);
+    const takesItems = (unit: string) => lookup.recommendedItems(unit).filter((id) => carryHeld.has(id)).length >= Math.min(BOARD_FIT.holderSharedItems, carryHeld.size);
     const tipInput: TipInput = {
       board: known(views.map((v) => tipUnit(v.entry.unit, starsOf(v.entry), v.items))),
       carryId,
       ...(itemsCarry && itemsCarry !== carryId ? { itemsCarryId: itemsCarry } : {}),
       style: guide?.style ?? null,
-      rollLevel: rerollLevel(board, views.find((v) => v.entry.unit === carryId)?.view.cost ?? 0, note !== undefined),
+      rollLevel: rerollLevel(board, views.find((v) => v.entry.unit === carryId)?.view.cost ?? 0, note?.stages !== undefined),
       early: known((guide?.early ?? []).map((e) => {
         const u = tipUnit(e.unit);
         return u ? { ...u, ...(e.holdsItems ? { holdsItems: true } : {}) } : null;
@@ -498,25 +437,16 @@ export function toBoardViews(
         const item = lookup.item(id);
         if (!item) return null;
         const view = toItemView(item, lookup);
-        const m = EMBLEM.exec(view.name);
-        const emblemTrait = m ? catalog.traits.find((t) => t.name.toLowerCase() === m[1].trim().toLowerCase()) : undefined;
-        return { id, name: view.name, component: item.isComponent, parts: item.recipe ? [...item.recipe] : [], ...(emblemTrait ? { emblemTraitId: emblemTrait.id } : {}) };
+        return { id, name: view.name, component: item.isComponent, parts: item.recipe ? [...item.recipe] : [], stats: (view.stats ?? []).map((st) => st.key), lean: itemDamageLean(view) };
       },
-      trait: (id) => {
-        const t = lookup.trait(id);
-        return t ? { name: t.name, breakpoints: t.breakpoints } : null;
+      roleOf: (unitId) => {
+        const role = parseRole(lookup.unit(unitId)?.role);
+        return role === "unknown" ? undefined : { damage: role.damage, job: role.job };
       },
-      carryItems: views.find((v) => v.entry.unit === carryId)?.items.map((i) => i.id) ?? [],
-      recommended: lookup.recommendedItems(carryId),
-      emblems: views.flatMap((v) => v.items.filter((i) => EMBLEM.test(i.name)).map((i) => ({ item: i.id, holder: v.entry.unit }))),
       heldItems: views.flatMap((v) => v.items.map((i) => ({ item: i.id, holder: v.entry.unit }))),
       pool: [rules.poolCopiesCost1, rules.poolCopiesCost2, rules.poolCopiesCost3, rules.poolCopiesCost4, rules.poolCopiesCost5].map((n) => n ?? 0),
       copiesToUpgrade: rules.copiesToUpgrade ?? null,
       emblemRequired: notes?.emblemRequired?.[board.id] ?? [],
-      strength: boardStrength(board.stats),
-      lifts: (board.lifts ?? []).map(({ kind, items, unit, count, avgPlace, base }) => ({ kind, items, ...(unit ? { unit } : {}), count, avgPlace, base })),
-      holderPool: holderPool(),
-      itemUsers: (id) => lookup.itemUsers(id),
     };
     return {
       steps: playSteps(tipInput),
@@ -547,17 +477,14 @@ export function toBoardViews(
       const carry = views.find((v) => v.entry.unit === board.carry);
       if (!carry) return [];
 
-      const allPlaced = views.every((v) => onBoard(v.entry.hex));
-      const spots = allPlaced
-        ? views.map((v) => ({ row: v.entry.hex!.row, col: v.entry.hex!.col, unit: v }))
-        : placeUnits(views.map((v) => ({ ...v, ranged: v.view.ranged, cost: v.view.cost, carry: v === carry })));
-      const pieces: BoardPiece[] = spots.map(({ row, col, unit: v }) => ({
-        row,
-        col,
-        unit: v.view,
-        ...(v.entry.stars ? { stars: v.entry.stars } : {}),
-        items: v.items,
-      }));
+      const layout = generateLayout(
+        views.map((v) => layoutUnit(v.view, v.items, catalog.traits, { slots: unitEffects(v.view, catalog.traits).slots, stars: v.entry.stars ?? 1 })),
+        { carryId: board.carry },
+      );
+      const pieces: BoardPiece[] = layout.placements.map((p) => {
+        const v = views[p.index];
+        return { row: p.row, col: p.col, unit: v.view, ...(v.entry.stars ? { stars: v.entry.stars } : {}), items: v.items };
+      });
 
       // The trait list counts what the picture really gives: emblem traits, and a unit's own
       // trait bonus (traitRows counts each listed trait once per unit, so a bonus of 2 is listed twice more).
@@ -601,11 +528,12 @@ export function toBoardViews(
             // and a fast board's actual level (the plan's roll for its carry), as its panel's Plan line does.
             style: styleGroup(
               board.guide?.style?.kind === "reroll" ? { ...board.guide.style, carryCost: carry.view.cost } : board.guide?.style,
-              rerollLevel(board, carry.view.cost, notes?.boards[board.id] !== undefined),
+              rerollLevel(board, carry.view.cost, notes?.boards[board.id]?.stages !== undefined),
               fastLevelOf(guided.tipInput),
             ),
             strength: boardStrength(board.stats),
             pieces,
+            layout,
             traits,
             activeTraitCount: active.length,
             level: spacesOf(views.map((v) => ({ id: v.entry.unit, slots: unitEffects(v.view, catalog.traits).slots }))),
@@ -638,18 +566,12 @@ export function toBoardViews(
     labels.set(d.board.id, variationLabel({ units: main.unitNames, traits: main.traitNames }, { units: d.unitNames, traits: d.traitNames }, taken));
     takenFor.set(main.board.id, [...taken, ...d.traitNames.slice(0, 2)]);
   }
-  // The pivot line weighs every saved board, so it is worked out once all are built and named.
-  const pivotBoards = drafts.map((d, i) => pivotBoard(d.view.whenContext, { id: d.board.id, name: names[i], variant: mainOf(d) !== undefined, popularity: d.board.popularity }));
   return drafts.map((d, i) => {
-    const { whenContext: base, ...rest } = d.view;
-    const pivot = pivotFact(pivotBoards[i], pivotBoards);
-    const pivotCarry = pivot ? pivotBoards.find((b) => b.id === pivot.board)?.carry : undefined;
-    const rerollCarries = [...new Set(pivotBoards.filter((b) => b.rerolls).map((b) => b.carry))];
-    const whenContext: WhenContext = { ...base, pivot, rerollCarries, ...(pivotCarry ? { pivotCarry } : {}) };
+    const { whenContext, ...rest } = d.view;
     const main = mainOf(d);
     const view: BoardView = {
       ...rest,
-      when: whenLines(whenContext, whenSignals(whenContext)),
+      when: whenBox(whenContext),
       name: names[i],
       variantOf: main ? main.board.id : null,
       variation: main ? (labels.get(d.board.id) ?? null) : null,

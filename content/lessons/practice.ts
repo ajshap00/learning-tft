@@ -688,7 +688,7 @@ type Team = NonNullable<ReturnType<typeof team>>;
 /**
  * The mid-game board both stage 3 moments share: the early units on their
  * early spaces, then the first units the board's stage walk adds that the shop
- * offers at that level, on their saved spaces, until it fills `level`.
+ * offers at that level, on the spaces our positioning rules give them, until it fills `level`.
  */
 function midBoard(ctx: PracticeContext, level: number): Spot[] | null {
   const ex = ctx.example;
@@ -1098,7 +1098,7 @@ function levelMoment(ctx: PracticeContext): Moment | null {
   return { id: "level-or-roll", title: `Stage ${s}: level up or roll`, recalls: "Lessons 3, 5 and 7", variants, twist: variants.length > 1 ? ["Same moment, other bench", "Same moment, other bench"] : undefined, seeded: true };
 }
 
-/** The late board: the final board's units at 1 star on their saved spaces, one short when it has more than `level` 8 allows. */
+/** The late board: the final board's units at 1 star on the spaces our positioning rules give them, one short when it has more than `level` 8 allows. */
 function lateBoard(ctx: PracticeContext): { board: Spot[]; carry: UnitView; tank: UnitView } | null {
   const ex = ctx.example;
   if (!ex) return null;
@@ -1117,7 +1117,7 @@ function positionMoment(ctx: PracticeContext): Moment | null {
   if (!late) return null;
   const { carry, tank } = late;
   const saved = late.board.find((p) => p.unit.id === carry.id)!;
-  // The marker goes on the side the carry's saved space is not on.
+  // The marker goes on the side the carry's space is not on.
   const side: "left" | "right" = half(saved.col) < 0 ? "right" : "left";
   const near = side === "left" ? [0, 1, 2] : [6, 5, 4];
   const others = late.board.filter((p) => p.unit.id !== carry.id && p.unit.id !== tank.id);

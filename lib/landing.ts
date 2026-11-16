@@ -7,10 +7,11 @@ import type { BoardTile } from "@/lib/boards/filters";
 import { seededRng } from "@/lib/game/sandbox";
 import { TRACK_IDS, getLessons, getTrack, type Lesson, type TrackId } from "@/lib/lessons";
 import { getQuizKit } from "@/lib/quizzes/load";
-import { makePartsMake } from "@/lib/quizzes/makers";
+import { makeCarryItem } from "@/lib/quizzes/makers";
 import type { QuizQuestion } from "@/lib/quizzes/types";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog, type ItemView, type UnitView } from "@/lib/sets/catalog";
+import { roleName } from "@/lib/sets/roles";
 
 /**
  * The real content the landing page previews, read from the same sources as
@@ -19,9 +20,9 @@ import { getCatalog, type ItemView, type UnitView } from "@/lib/sets/catalog";
  */
 
 export type PreviewTrack = { id: TrackId; level: string; levelLine: string; count: number };
-/** One real quiz question with item pictures, trimmed to what the hero's card draws. */
+/** One real quiz question with item pictures, trimmed to what the hero's card draws: the carry's face and role, items as answers. */
 export type HeroQuestion = Pick<QuizQuestion, "subject" | "prompt" | "options" | "correctOptionId" | "explanation" | "optionNotes" | "takeaway"> & {
-  parts: [ItemView, ItemView];
+  carry: Pick<UnitView, "name" | "cost" | "portraitUrl" | "splashUrl"> & { role: string };
 };
 export type BoardPicture = { row: number; col: number; marked?: boolean; unit: UnitView & { stars?: number; items?: ItemView[] } }[];
 
@@ -34,7 +35,7 @@ export type LandingPreview = {
   recipe: { item: ItemView; parts: [ItemView, ItemView] } | null;
   /** One unit per cost, cheapest first, for the "units by cost" strip. */
   byCost: UnitView[];
-  /** A real Items question ("what do these two components make?"), the same every build. */
+  /** A real "which item belongs on your carry?" question (the carry-item quiz), the same every build. */
   question: HeroQuestion | null;
   /** A few recommended boards that differ in play style and difficulty (never picked or labelled by strength). */
   boardPicks: BoardTile[];
@@ -42,8 +43,14 @@ export type LandingPreview = {
 
 /** How many boards the home page shows. */
 const BOARD_PICKS = 4;
-/** The seed for the hero's question, so every build asks the same one. */
-const QUESTION_SEED = 7;
+/**
+ * The seed for the hero's question, so every build asks the same one. 51 picks a
+ * clear-cut one a newcomer can reason out from the role: a well-known Magic
+ * Caster with one ability power item among an attack item, a tank item and a
+ * mostly-toughness item (checked blind 2026-11-16). Its explanation and notes
+ * do not lean on the board the quiz shows, which the hero leaves out.
+ */
+const QUESTION_SEED = 51;
 
 /** A unit for a picture with a card: the catalogue view without its long extras (item suggestions, other forms). */
 const cardUnit = (u: UnitView): UnitView => ({ ...u, recommendedItems: undefined, forms: undefined });
@@ -87,18 +94,21 @@ export function getLandingPreview(): LandingPreview {
   });
 
   const kit = getQuizKit();
-  const made = kit ? makePartsMake(kit, seededRng(QUESTION_SEED)) : null;
+  const made = kit ? makeCarryItem(kit, seededRng(QUESTION_SEED)) : null;
+  const carry = made?.picture?.type === "board" ? made.picture.focus?.unit : undefined;
+  const role = carry?.role ? roleName(carry.role) : null;
   const question: HeroQuestion | null =
-    made && made.picture?.type === "parts"
+    made && carry && role
       ? {
           subject: made.subject,
-          prompt: made.prompt,
+          // The quiz's own prompt points at the board picture; the hero shows the carry alone, so it says the same without it.
+          prompt: `Your carry, ${carry.name}, is ${/^[aeiou]/i.test(role) ? "an" : "a"} ${role}. Which item belongs on it?`,
           options: made.options.map(({ id, text, item }) => ({ id, text, item: item && lightItem(item) })),
           correctOptionId: made.correctOptionId,
           explanation: made.explanation,
           optionNotes: made.optionNotes,
           takeaway: made.takeaway,
-          parts: [lightItem(made.picture.parts[0]), lightItem(made.picture.parts[1])],
+          carry: { name: carry.name, cost: carry.cost, portraitUrl: carry.portraitUrl, splashUrl: carry.splashUrl, role },
         }
       : null;
 

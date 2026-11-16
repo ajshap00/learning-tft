@@ -20,7 +20,8 @@ import type { ItemStat } from "@/lib/sets/lookup";
 import type { UnitRole } from "@/lib/sets/roles";
 import { SCENARIO_KINDS, KIND_SUBJECT, type Difficulty, type QuizSubject, type ScenarioKind } from "./types";
 
-export type ScenarioPiece = { unitId: string; row: number; col: number; stars: number; itemIds?: string[] };
+/** A unit on a scenario's board. Where it stands is never entered: lib/boards/positioning places the board by our rules. */
+export type ScenarioPiece = { unitId: string; stars: number; itemIds?: string[] };
 export type ScenarioBenchUnit = { unitId: string; stars: number };
 export type ScenarioOption = { id: string; text?: string; itemId?: string; unitId?: string; note: string };
 
@@ -32,6 +33,12 @@ export type AdvancedScenario = {
   /** `xp`: experience already gained towards the next level (shown with what that level takes). */
   facts: { round: string; level: number; health: number; gold: number; streak?: number; xp?: number };
   board: ScenarioPiece[];
+  /**
+   * The side the board's carry stands on, for a moment about where units
+   * stand (the text names that side); the board is still placed by our rules
+   * (lib/boards/positioning). Left when not given.
+   */
+  carrySide?: "left" | "right";
   bench?: ScenarioBenchUnit[];
   /** Item parts on the bench. */
   components?: string[];
@@ -96,8 +103,6 @@ export const SCENARIO_SUBJECTS: readonly QuizSubject[] = ["item-decisions", "gam
 /** Kinds whose item options must each be built from the scenario's held parts. */
 const FROM_PARTS: ReadonlySet<ScenarioKind> = new Set(["item-from-parts", "item-slam"]);
 
-export const BOARD_ROWS = 4;
-export const BOARD_COLS = 7;
 const ROUND = /^[1-9]-[1-9]$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const TOKEN = /\{\{(unit|item|trait|parts|left):([^}]+)\}\}/g;
@@ -160,8 +165,9 @@ export function xpToNext(level: number, rules: Record<string, unknown>): number 
  * possible by the rules (a round like 3-2, level 1 to max, `xp` below what
  * the next level takes, health above 0 and inside what the damage rules can
  * reach by that round with the streak as the latest results, lib/game/player-damage
- * healthRange; a streak no longer than the fights so far); board positions on your half (rows 0 to 3, columns 0 to 6), one
- * unit a hex, no more team spaces than the level (a unit can take more than
+ * healthRange; a streak no longer than the fights so far); no board positions
+ * entered (lib/boards/positioning places every board; `carrySide` left or
+ * right when given); no more team spaces than the level (a unit can take more than
  * one), stars 1 to 3, at most
  * `itemsPerUnit` finished items each and no emblems (traits are counted from
  * units alone); a bench that fits; no three same-star copies (they would have
@@ -221,13 +227,12 @@ export function validateAdvancedQuiz(file: AdvancedQuizFile, cat: AdvancedCatalo
     if (isInt(f.level) && spaces > f.level)
       say(`${board.length} units${spaces > board.length ? ` taking ${spaces} team spaces` : ""} on the board is more than level ${f.level} allows`);
     if (bench.length > rules.benchSize) say(`${bench.length} units do not fit a bench of ${rules.benchSize}`);
-    const hexes = new Set<string>();
+    if (s.carrySide !== undefined && s.carrySide !== "left" && s.carrySide !== "right") say(`carrySide "${s.carrySide}" is not left or right`);
     for (const p of board) {
-      const at = `${p.unitId} at ${p.row},${p.col}`;
+      const at = `${p.unitId} on the board`;
       if (!cat.unit(p.unitId)) say(`unit ${p.unitId} is not in the set data`);
-      if (!isInt(p.row) || p.row < 0 || p.row >= BOARD_ROWS || !isInt(p.col) || p.col < 0 || p.col >= BOARD_COLS) say(`${at} is off your half of the board`);
-      if (hexes.has(`${p.row},${p.col}`)) say(`${at} shares a hex`);
-      hexes.add(`${p.row},${p.col}`);
+      // Positions come from our own rules, never from the file (owner, 2026-11-16).
+      for (const field of ["row", "col", "hex", "hexes"]) if (Object.hasOwn(p, field)) say(`${at}: "${field}" is entered; where units stand comes from lib/boards/positioning`);
       if (![1, 2, 3].includes(p.stars)) say(`${at}: stars ${p.stars} is not 1 to 3`);
       const held = p.itemIds ?? [];
       if (held.length > rules.itemsPerUnit) say(`${at} holds more than ${rules.itemsPerUnit} items`);

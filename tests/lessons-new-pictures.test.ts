@@ -26,7 +26,7 @@ describe("item hand-out picture", () => {
   const off = items.find((i) => i.item.statKind === "offensive")!;
   const def = items.find((i) => i.item.statKind === "defensive")!;
 
-  it("shows the recommended board on its saved spaces, carry and tank first", () => {
+  it("shows the recommended board on its final spaces, carry and tank first", () => {
     expect(team.map((m) => m.role).slice(0, 2)).toEqual(["carry", "tank"]);
     expect(team).toHaveLength(board.final.pieces.length);
     for (const m of team) {
@@ -121,7 +121,7 @@ describe("fight review picture", () => {
   const spare = catalog.units.filter((u) => !u.ranged && !example.final.pieces.some((p) => p.unit.id === u.id));
   const board = reviewBoard(example, spare)!;
 
-  it("is the recommended board on its saved spaces, with a tank, a carry and an enemy on a free space by the carry", () => {
+  it("is the recommended board on its final spaces, with a tank, a carry and an enemy on a free space by the carry", () => {
     expect(board.pieces).toHaveLength(example.final.pieces.length);
     for (const p of board.pieces) {
       const saved = finalPiece(example, p.unit.id)!;

@@ -207,7 +207,7 @@
           "why": [
             "A trait augment fits when the trait is part of your final board, not just switched on for now. Your final board keeps this one.",
             "It makes the board you already have stronger now, which your recent results say you need.",
-            "Augments that hand you a team plan help most when you don't have one yet. You do, so the trait augment adds more."
+            "A card that brings its own team plan matters most before you have one. You already do, so strengthening it adds more."
           ],
           "changes": [
             {
@@ -235,7 +235,7 @@
       ],
       "checks": [
         {
-          "question": "Some augments hand you a set of units for one trait, or an item that adds a trait, to build a new board around. When do they help most?",
+          "question": "A few augments come with a set of units for one trait, or an item that adds a trait, to build a new board around. When do they help most?",
           "options": [
             {
               "id": "a",
@@ -255,7 +255,7 @@
             "b": "A nearly finished board already has a plan, so units for a new one mostly sit unused.",
             "c": "At low health you need fights won soon, and a new set of units takes rounds to build."
           },
-          "explanation": "Augments that hand you a team plan help most when you have no plan yet, and early on they can set one. When you already have a strong plan, other cards usually add more."
+          "explanation": "A card that brings its own team plan helps most before you have one, and early on it can give you a direction. Once your board has a clear plan, a card that strengthens it usually adds more."
         },
         {
           "question": "You've taken an economy augment at every augment round so far. What's the main danger late in the game?",

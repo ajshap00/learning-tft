@@ -1,23 +1,25 @@
 import { toItemView, toUnitView, type Catalog, type ItemView, type UnitView } from "@/lib/sets/catalog";
 import type { SetLookup } from "@/lib/sets/lookup";
 import { traitRows } from "@/lib/sets/trait-rows";
-import { boardTank, emblemTraits, placeUnits, unitEffects, type BoardView, type LevelGuideRows, type MetaBoardsFile } from "./derive";
+import { boardTank, emblemTraits, unitEffects, type BoardView, type LevelGuideRows, type MetaBoardsFile } from "./derive";
 import { boardAt, levelAtEndOf, waitingItem, walkStageOf, WALK_STAGES, type ExampleBoard, type ExamplePiece, type ExampleStep, type ExampleStepId, type WalkPlan } from "./example-steps";
 import type { NoteStep, StageKey } from "./notes";
+import { generateLayout, layoutUnit } from "./positioning";
 import { STAGE_LABELS, type TipFact } from "./tips";
 
 export * from "./example-steps";
 
 /**
  * Example boards for teaching, chosen by data from the saved recommended
- * boards. "Strong" means "saved": a picture shows a saved board's units,
- * items and spaces (or a subset of them, in the order of the board's own
- * stage walk on the /boards card: ./example-steps `boardAt`), never a
- * board composed here. Pure: the caller passes the saved file, the board
- * views (lib/boards/derive `toBoardViews`), the lookup and the catalogue.
+ * boards. "Strong" means "saved": a picture shows a saved board's units
+ * and items (or a subset of them, in the order of the board's own stage
+ * walk on the /boards card: ./example-steps `boardAt`), never a board
+ * composed here. Units stand where our positioning rules put them
+ * (./positioning, the same spaces the /boards card draws). Pure: the caller
+ * passes the saved file, the board views (lib/boards/derive `toBoardViews`),
+ * the lookup and the catalogue.
  *
  * A board is a general example (`problems` empty) when:
- * - every unit has a saved space;
  * - the carry holds a full set of items (`itemsPerUnit`) and the tank (lib/boards/derive `boardTank`, as /boards names it) at least `TANK_ITEMS`;
  * - the /boards card has a stage walk (Stages 1-2 to Stage 5 and later) that adds every final unit;
  * - no unit takes more than one team slot;
@@ -86,8 +88,6 @@ const ALL_TRAITS = 99;
 function stepOf(id: ExampleStepId, pieces: ExamplePiece[], catalog: Catalog): ExampleStep {
   return { id, level: pieces.length, pieces, traits: traitRows(counted(pieces, catalog), catalog.traits, catalog.units, ALL_TRAITS) };
 }
-
-const onBoard = (hex: { row: number; col: number } | undefined) => hex !== undefined && hex.row >= 0 && hex.row < ROWS && hex.col >= 0 && hex.col < COLS;
 
 /** The nearest free space to `want` in its row, then in the rows beside it. */
 function freeSpace(want: { row: number; col: number }, taken: Set<string>): { row: number; col: number } {
@@ -179,22 +179,14 @@ export function toExampleBoards({ file, views, lookup, catalog, itemsPerUnit, le
       if (!view || units.some((u) => !u.unit)) return [];
       const problems: string[] = [];
 
-      // The final board, as saved.
-      const finalPieces: ExamplePiece[] = units.map(({ entry, unit }) => ({
+      // The final board: its saved units, on the spaces the /boards card draws (our positioning rules, in the board's unit order).
+      const finalPieces: ExamplePiece[] = units.map(({ entry, unit }, i) => ({
         unit: unit!,
-        row: entry.hex?.row ?? -1,
-        col: entry.hex?.col ?? -1,
+        row: view.pieces[i].row,
+        col: view.pieces[i].col,
         stars: entry.stars ?? 1,
         items: known(entry.items.map(itemView)),
-        savedHex: onBoard(entry.hex),
       }));
-      const missing = finalPieces.filter((p) => !p.savedHex);
-      if (missing.length > 0) {
-        problems.push(`${missing.length} unit(s) have no saved space`);
-        // Lay them out as the boards page does, so the step is still drawable.
-        const laid = placeUnits(finalPieces.map((p, i) => ({ i, ranged: p.unit.ranged, cost: p.unit.cost, carry: p.unit.id === board.carry })));
-        for (const spot of laid) Object.assign(finalPieces[spot.unit.i], { row: spot.row, col: spot.col });
-      }
       const spaces = new Set(finalPieces.map((p) => `${p.row}-${p.col}`));
       if (spaces.size !== finalPieces.length) problems.push("two units share a space");
 
@@ -216,31 +208,31 @@ export function toExampleBoards({ file, views, lookup, catalog, itemsPerUnit, le
       const emblemOnly = withEmblems.filter((t) => !without.has(t.id));
       if (emblemOnly.length > 0) problems.push(`${emblemOnly.map((t) => t.name).join(", ")} is on only because of an emblem`);
 
-      // The guide's early board: saved spaces for units the final board keeps, laid out for the rest.
+      // The guide's early board: units the final board keeps on their final spaces, the rest placed by the same
+      // rules (the item holder as the carry), each kept clear of every final space: the walk can keep them while final units arrive.
       const guideEarly = (board.guide?.early ?? []).flatMap((e) => {
         const unit = unitView(e.unit);
-        return unit ? [{ entry: e, unit }] : [];
+        return unit ? [{ entry: e, unit, items: e.holdsItems ? known((e.items ?? []).map(itemView)) : [] }] : [];
       });
       const holder = guideEarly.find((e) => e.entry.holdsItems) ?? null;
-      const laid = placeUnits(guideEarly.map((e) => ({ ...e, ranged: e.unit.ranged, cost: e.unit.cost, carry: e === holder })));
-      // Early-only units keep clear of every final space: the walk can keep them while final units arrive.
+      const laid = generateLayout(
+        guideEarly.map((e) => layoutUnit(e.unit, e.items, catalog.traits, { slots: unitEffects(e.unit, catalog.traits).slots })),
+        { carryId: holder?.unit.id ?? null },
+      );
       const taken = new Set<string>(finalPieces.map((p) => `${p.row}-${p.col}`));
-      const earlyPieces: ExamplePiece[] = [];
-      for (const spot of laid) {
-        const kept = finalPieces.find((p) => p.unit.id === spot.unit.unit.id);
-        const at = kept ? { row: kept.row, col: kept.col } : freeSpace({ row: spot.row, col: spot.col }, taken);
+      // Kept units first, so an early-only unit never takes a space a kept unit stands on.
+      const earlyPieces: ExamplePiece[] = guideEarly.map((e) => {
+        const kept = finalPieces.find((p) => p.unit.id === e.unit.id);
+        // Every unit the guide gives items early holds them (the first such unit is the board's holder).
+        return { unit: e.unit, row: kept?.row ?? -1, col: kept?.col ?? -1, stars: 1, items: e.items };
+      });
+      for (const spot of laid.placements) {
+        const piece = earlyPieces[spot.index];
+        if (piece.row >= 0) continue;
+        const at = freeSpace({ row: spot.row, col: spot.col }, taken);
         taken.add(`${at.row}-${at.col}`);
-        earlyPieces.push({
-          unit: spot.unit.unit,
-          ...at,
-          stars: 1,
-          // Every unit the guide gives items early holds them (the first such unit is the board's holder).
-          items: spot.unit.entry.holdsItems ? known((spot.unit.entry.items ?? []).map(itemView)) : [],
-          savedHex: Boolean(kept),
-        });
+        Object.assign(piece, at);
       }
-      // Keep the guide's order.
-      earlyPieces.sort((a, b) => guideEarly.findIndex((e) => e.unit.id === a.unit.id) - guideEarly.findIndex((e) => e.unit.id === b.unit.id));
       if (earlyPieces.length < 2) problems.push("the guide gives no early board");
 
       const walk = walkPlan(view);

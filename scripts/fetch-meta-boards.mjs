@@ -17,8 +17,9 @@
  * Run by hand when a patch lands; never on a schedule, at build time or
  * while the app runs. It reads three public sites (TFT Academy, MetaTFT,
  * tactics.tools), using the data each page itself loads, and keeps only
- * facts: which units, which items on which unit, board positions, patch,
- * and for a TFT Academy board the guide's structured fields (style,
+ * facts: which units, which items on which unit, patch (no board
+ * positions: where units stand is worked out by our own rules,
+ * lib/boards/positioning, owner 2026-11-16), and for a TFT Academy board the guide's structured fields (style,
  * difficulty, early units with the items the guide gives them, late upgrades, carousel items, augment kinds,
  * up to five example augments that resolve in the set data)
  * plus MetaTFT's reroll level, and each board's play numbers over the whole

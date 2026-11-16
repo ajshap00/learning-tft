@@ -46,7 +46,7 @@
       "heading": "Commit or stay flexible",
       "lines": [
         "Early on, stay flexible. Play your strongest units, build items that many carries use, and keep two or three possible plans in mind.",
-        "Commit to one plan when the game hands you a clear signal, such as a 2-star core unit and items that suit it.",
+        "Settle on one plan once you see a clear signal, such as a 2-star core unit and items that suit it.",
         "Committing too late costs you too. By stage 4, you need the pieces of one board, not a bench full of maybes."
       ],
       "figure": {
@@ -164,7 +164,7 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "By stage 4 you need the pieces of one board, so commit now even without a perfect signal. Keeping plans open fits stage 2. Waiting for the 4-2 augment leaves a bench of maybes through your biggest roll.",
+      "explanation": "By stage 4 you need the pieces of one board, so commit now even without a perfect signal. Keeping plans open fits stage 2. Waiting for the 4-2 augment leaves a bench of maybes through 4-1 and your stage 4 level-ups.",
       "optionNotes": {
         "b": "Keeping three plans open suits stage 2, but stage 4 brings your biggest roll, and a bench split three ways can't finish any one board.",
         "c": "Waiting until 4-2 means playing 4-1 and your stage 4 level-ups with a bench split three ways, just when one board's pieces matter most."

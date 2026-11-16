@@ -6,13 +6,14 @@ import levelOrRoll from "@/content/quizzes/level-or-roll.json";
 import rules from "@/data/rules.json";
 import { getRecommendedBoards } from "@/lib/boards";
 import { unitEffects } from "@/lib/boards/derive";
+import { generateLayout, layoutUnit, type Layout, type LayoutUnit } from "@/lib/boards/positioning";
 import { getLesson, lessonValues } from "@/lib/lessons";
 import type { TrackId } from "@/lib/lessons/types";
 import { augmentChoiceView } from "@/lib/lessons/augment-examples";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog, toUnitView, type Catalog, type ItemView, type UnitView } from "@/lib/sets/catalog";
 import type { SetLookup } from "@/lib/sets/lookup";
-import { optionText, resolveScenarioText, scenarioTraitsOn, validateAdvancedQuiz, xpToNext, type AdvancedCatalogue, type AdvancedQuizFile } from "./advanced";
+import { optionText, resolveScenarioText, scenarioTraitsOn, validateAdvancedQuiz, xpToNext, type AdvancedCatalogue, type AdvancedQuizFile, type AdvancedScenario } from "./advanced";
 import { offeredSubjects } from "./bank";
 import { reviewLessons, type ReviewLessons } from "./hub";
 import { toQuizKit, validateScenarios, type KitExtras } from "./kit";
@@ -97,6 +98,28 @@ export function loadAdvancedQuiz(setNumber: number, lookup: SetLookup): { file: 
   return { file: problems.length === 0 ? file : null, problems, cat };
 }
 
+/** A scenario's units as the positioning rules read them (stars and items included), or null when one is not in the set data. */
+export function scenarioUnits(s: Pick<AdvancedScenario, "board">, lookup: SetLookup, catalog: Catalog = getCatalog(lookup)): LayoutUnit[] | null {
+  const { units, items } = setViews(lookup, catalog);
+  const placed = s.board.map((p) => {
+    const unit = units.get(p.unitId);
+    const held = (p.itemIds ?? []).map((id) => items.get(id));
+    return unit && held.every(Boolean) ? layoutUnit(unit, held as ItemView[], catalog.traits, { slots: unitEffects(unit, catalog.traits).slots, stars: p.stars }) : null;
+  });
+  return placed.every(Boolean) ? (placed as LayoutUnit[]) : null;
+}
+
+/**
+ * Where a scenario's units stand: placed by our positioning rules
+ * (lib/boards/positioning) from the units, their stars and items, on the
+ * scenario's `carrySide` (left when not given). Null when a unit or item is
+ * not in the set data (the file's checks report it).
+ */
+export function scenarioLayout(s: Pick<AdvancedScenario, "board" | "carrySide">, lookup: SetLookup, catalog: Catalog = getCatalog(lookup)): Layout | null {
+  const units = scenarioUnits(s, lookup, catalog);
+  return units ? generateLayout(units, { ...(s.carrySide ? { side: s.carrySide } : {}) }) : null;
+}
+
 /** The advanced scenarios as kit values, with the units and items they picture. */
 export function advancedExtras(setNumber: number, lookup: SetLookup): NonNullable<KitExtras["advanced"]> {
   const { file, problems, cat } = loadAdvancedQuiz(setNumber, lookup);
@@ -119,6 +142,7 @@ export function advancedExtras(setNumber: number, lookup: SetLookup): NonNullabl
       if (o.itemId) itemIds.add(o.itemId);
     }
     const lesson = getLesson(s.lesson.track as TrackId, s.lesson.id)!;
+    const layout = scenarioLayout(s, lookup)!;
     return {
       id: s.id,
       kind: s.kind,
@@ -132,7 +156,7 @@ export function advancedExtras(setNumber: number, lookup: SetLookup): NonNullabl
         streak: s.facts.streak ?? 0,
         ...(s.facts.xp !== undefined ? { xp: { have: s.facts.xp, need: xpToNext(s.facts.level, rules)! } } : {}),
       },
-      board: s.board.map((p) => ({ unitId: p.unitId, row: p.row, col: p.col, stars: p.stars, itemIds: p.itemIds ?? [] })),
+      board: s.board.map((p, i) => ({ unitId: p.unitId, row: layout.placements[i].row, col: layout.placements[i].col, stars: p.stars, itemIds: p.itemIds ?? [] })),
       bench: (s.bench ?? []).map((b) => ({ unitId: b.unitId, stars: b.stars })),
       components: s.components ?? [],
       items: s.items ?? [],

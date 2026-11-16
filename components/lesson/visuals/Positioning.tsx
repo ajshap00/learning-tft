@@ -18,10 +18,10 @@ const LAST_ROW = 3;
 
 /**
  * Your half of the board as it looks in a game, enemy side at the top, with
- * a recommended board's units on their saved spaces, except that its tank and
+ * a recommended board's units on the spaces our positioning rules give them, except that its tank and
  * its ranged carry start swapped (the mistake to fix, said in the caption).
  * Drag the tank or the carry to a space (onto each other swaps them), or
- * pick one, then a space to move it. The saved spaces are
+ * pick one, then a space to move it. Those spaces (lib/boards/positioning) are
  * the right answer: the carry in the back rows, the tank in front.
  */
 export function Positioning({ alt, board }: { alt: string; board: ExampleBoard | null }) {

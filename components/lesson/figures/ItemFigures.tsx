@@ -162,7 +162,7 @@ export function ItemsFigure({ view }: { view: View<"items"> }) {
 }
 
 /**
- * Your half of the board with units on their saved spaces, rows lit or units
+ * Your half of the board with units on the spaces our positioning rules give them, rows lit or units
  * outlined. With a trait list, the step's traits sit beside the board as the
  * game lists them down the left of the screen (switched-on first, the count
  * on each badge); under the board where the picture is narrow.

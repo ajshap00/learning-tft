@@ -5,7 +5,7 @@ import { roleName } from "@/lib/sets/roles";
 
 /**
  * The item hand-out picture's logic: a recommended board (lib/boards/examples)
- * on its saved spaces, with its carry, its tank and the others, a bench of
+ * on the spaces our positioning rules give it, with its carry, its tank and the others, a bench of
  * the finished items the board's carry and tank really hold (so the right
  * answer is the saved build), and a short verdict for each item given out.
  * The learner can still spread them wrongly. Nothing here reads a live game.
@@ -20,7 +20,7 @@ export type BenchItem = { key: string; item: ItemView };
 
 const ORDER: HandoutRole[] = ["carry", "tank", "other"];
 
-/** The saved final board with roles (carry and tank first), on its saved spaces. Null without a carry and a tank. */
+/** The saved final board with roles (carry and tank first), on the spaces our positioning rules give it. Null without a carry and a tank. */
 export function handoutTeam(board: ExampleBoard): HandoutUnit[] | null {
   const team = board.final.pieces.map(({ unit, row, col, stars }) => ({
     unit,

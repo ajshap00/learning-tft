@@ -4,9 +4,10 @@ import type { DemoTrait } from "@/lib/sets/trait-rows";
 /**
  * Example boards for teaching (lesson pictures, the game screen picture, the
  * practice round), as plain data: no functions, so they can be handed to
- * client components. Every unit, item and space comes from one saved
- * recommended board (data/sets/<set>/meta-boards.json) or its guide's early
- * board; the pictures never compose a board of their own. Built on the server
+ * client components. Every unit and item comes from one saved recommended
+ * board (data/sets/<set>/meta-boards.json) or its guide's early board, and
+ * every space from our positioning rules (./positioning); the pictures never
+ * compose a board of their own. Built on the server
  * by ./examples; this file holds the types and the pure steps a picture may
  * also work out in the browser (the board at any level).
  */
@@ -17,12 +18,6 @@ export type ExamplePiece = {
   col: number;
   stars: number;
   items: ItemView[];
-  /**
-   * The space is the saved board's. False only for an early unit the final
-   * board drops: the guide saves no spaces for its early board, so those
-   * stand where lib/boards/derive `placeUnits` lays units out.
-   */
-  savedHex: boolean;
 };
 
 export type ExampleStepId = "early" | "mid" | "transition" | "final";
@@ -82,7 +77,7 @@ export type ExampleBoard = {
   transition: ExampleStep;
   /** The walk stage (`WALK_STAGES` index) of `transition`; stage 3 when the walk swaps nothing out. */
   transitionStage: number;
-  /** The saved final board, as saved. */
+  /** The saved final board, its units on the spaces the /boards card draws. */
   final: ExampleStep;
   midLevel: number;
   /** The round the mid step stands for: the one after the board reaches `midLevel` ("3-3"). */
@@ -169,8 +164,8 @@ function walkStars(walk: WalkPlan, id: string, stage: number): number | null {
  * - first the units the walk added in an earlier stage and has not swapped out;
  * - then the units it adds in this stage (once the level reaches the level the adding sentence states), in the card's order;
  * - then the units it swaps out in this stage, while there is room;
- * - at most `level` units; early units in `earlyOrder`. Final units stand on their saved spaces,
- *   early-only units on the guide's early board spaces.
+ * - at most `level` units; early units in `earlyOrder`. Final units stand on the final board's spaces,
+ *   early-only units on the early board's spaces (both from ./positioning).
  * Stars: the saved stars, held below a star goal the walk has not met yet (a roll in this stage or
  * later), and at most `MID_MAX_STARS` for units it sets no goal for; in Stages 1-2 early units are
  * as on the guide's early board (1-star, holders holding their items). Items: the carry its saved
@@ -214,7 +209,16 @@ export function boardAt(board: WalkBoard, stage: number, level: number, { settle
     .sort((a, b) => rank[a.state] - rank[b.state] || a.order - b.order)
     .slice(0, Math.max(0, level))
     .map((h) => finalById.get(h.id) ?? earlyById.get(h.id)!);
-  if (level >= board.final.level && board.final.pieces.every((p) => chosen.includes(p))) return board.final.pieces;
+  if (level >= board.final.level && board.final.pieces.every((p) => chosen.includes(p))) {
+    // Before the last stage, star goals the walk has not met yet stay unmet even on the full board
+    // (a 3-cost reroll board at 4-2 has its 2-star carry and is still slow rolling for its 3-stars: docs/rules/spending.md rule 3).
+    const last = WALK_STAGES.length - 1;
+    const capped = stage >= last ? board.final.pieces : board.final.pieces.map((p) => {
+      const goal = walkStars(walk, p.unit.id, settled ? stage + 1 : stage);
+      return goal !== null && goal < p.stars ? { ...p, stars: goal } : p;
+    });
+    return capped.every((p, i) => p === board.final.pieces[i]) ? board.final.pieces : capped;
+  }
   const carryHere = chosen.some((p) => p.unit.id === board.carryId);
   return chosen.map((p) => {
     // Stages 1-2 are the guide's early board: its units 1-star, its holders holding their items.

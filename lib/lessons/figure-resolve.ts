@@ -572,7 +572,7 @@ function resolveItems(ctx: Context, show: "stacked" | "spread" | "carry" | "tank
 const ROWS = 4;
 const COLS = 7;
 
-/** Where the tank stands next to its carry, from their saved spaces (row 0 is the front): "right beside it", "just in front of it", "just behind it", or null when they do not touch. */
+/** Where the tank stands next to its carry, from the spaces our positioning rules give them (row 0 is the front): "right beside it", "just in front of it", "just behind it", or null when they do not touch. */
 function tankPlace(carry: { row: number; col: number }, tank: { row: number; col: number }): string | null {
   if (!hexesTouch(carry, tank)) return carry.row > tank.row && Math.abs(carry.col - tank.col) <= 2 ? "in front of it" : null;
   if (tank.row === carry.row) return "right beside it";

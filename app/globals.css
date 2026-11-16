@@ -220,10 +220,6 @@
   --color-grade-d: #ff6b84;
   --color-grade-d-tint: #3b1423;
 
-  /* Marquee bulbs */
-  --color-bulb: #fff2c4;
-  --color-bulb-off: #3b383f;
-
   --color-focus: #ffca2c;
 
   /* Type: Bungee is the marquee voice (big headings, numbers, grade letters);
@@ -278,7 +274,6 @@
   --animate-rise: rise 560ms var(--ease-snap) both;
   --animate-pop: pop 520ms var(--ease-snap) both;
   --animate-flip-in: flip-in 640ms var(--ease-snap) both;
-  --animate-chase: chase 1400ms linear 1 both;
   /* Paper: the sheet slides out, red pen draws circles and lines. */
   --animate-slide-out: slide-out 700ms var(--ease-snap) both;
   --animate-draw: draw 520ms ease-out both;
@@ -356,14 +351,6 @@
     }
     to {
       stroke-dashoffset: 0;
-    }
-  }
-  @keyframes chase {
-    from {
-      stroke-dashoffset: 0;
-    }
-    to {
-      stroke-dashoffset: -96;
     }
   }
 }

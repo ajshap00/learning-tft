@@ -1,5 +1,5 @@
 {
-  "_verified": {"patch": "18.6", "checkedOn": "2026-11-16", "scope": "set", "notes": "Rule-of-thumb level timings from a set 18 guide pasted by the owner; re-checked 2026-11-16 against docs/rules/spending.md rules 2 and 3 (7 at 3-5 or 4-1, 8 at 4-2 / 4-1 losing / up to 4-5, 9 in stage 5, reroll rows 1-cost 5 from 3-1, 2-cost 6 from 3-2 then 7 near 4-5 and 8 near 5-2, 3-cost 7 at 4-1): all agree."},
+  "_verified": {"patch": null, "checkedOn": null, "scope": "unverified", "notes": "reroll[].when rewritten in our own words 2026-11-16 (owner rule); timings unchanged."},
   "_note": "About when to reach each level. Rules of thumb, not game rules: checked by lib/levelling. Rounds are stage-round. 'or' cells give a range. `pageNote`'s {{set}} is filled with the current set number where it renders (components/guide/LevelGuide.tsx). A reroll row's rollAt is the round its own line names ('around 3-1'), kept as a field so the boards page can use it.",
   "source": "Rule of thumb from a hand-written guide for set 18, pasted by the owner 2026-11-12 (notes in .cache/reference/bunnymuffins, section 1 'Usual level timings').",
   "pageNote": "A rough guide for set {{set}}, not a rule of the game.",
@@ -16,19 +16,19 @@
       "cost": 1,
       "stayAt": 5,
       "rollAt": "3-1",
-      "when": "Reach level 5 around 3-1 and slow roll there while healthy. Level again once your 1-cost units are 3-star, or when you settle for 2-stars."
+      "when": "Rolling starts around 3-1. Level again once those units are 3-star, or once you decide 2-stars will do."
     },
     {
       "cost": 2,
       "stayAt": 6,
       "rollAt": "3-2",
-      "when": "Reach 6 around 3-2 and slow roll there while healthy. Roll down if your carry is still 1-star late in stage 3. Level to 7 near 4-5 and 8 near 5-2."
+      "when": "Rolling starts around 3-2. If your carry is still 1-star late in stage 3, roll down. Level to 7 near 4-5 and 8 near 5-2."
     },
     {
       "cost": 3,
       "stayAt": 7,
       "rollAt": "4-1",
-      "when": "Reach 7 around 4-1, find your carry at 2 stars, then slow roll for the 3-stars."
+      "when": "Arrive around 4-1 and roll until your carry is 2-star, even if that costs some interest. Then slow roll for the 3-stars. Most boards settle in stage 5 and level to 8."
     }
   ]
 }

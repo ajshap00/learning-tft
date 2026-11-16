@@ -26,8 +26,6 @@ colors:
   retry: "#ff9548"
   retry-tint: "#3a200f"
   marker: "#ff6b84"
-  bulb: "#fff2c4"
-  bulb-off: "#3b383f"
   focus: "#ffca2c"
 typography:
   display:
@@ -295,7 +293,6 @@ A night-studio palette: neutral near-black tiles, cream text, and five bright si
 - **Edge Grey** (#5b575f): secondary-button and input borders, dashed "empty" tiles, the disabled button's edge, the scrollbar thumb.
 - **Cream** (#f7ead8): body text and headings.
 - **Warm Grey** (#b4aaa4): supporting text, meta lines, inactive nav links, placeholders.
-- **Bulb Glow** (#fff2c4) and **Bulb Off** (#3b383f): marquee bulbs only.
 
 Game-picture tokens (`cost-*`, `game-*`, the `arena` ground) exist only inside `components/game/*` and the lesson pictures. Retired pale-paper tokens (`card`, `card-ink`, `pen`, `envelope` and kin) are kept in `app/globals.css` but unused.
 
@@ -317,7 +314,7 @@ Game-picture tokens (`cost-*`, `game-*`, the `arena` ground) exist only inside `
 **Character:** Bungee is the marquee voice: blocky sign capitals that read as a lit show board. Bricolage Grotesque is warm and a little quirky. At heading size it runs heavy (800, optical size 72). At body size it relaxes to optical size 14. Itim is chosen for legibility first (the owner found Caveat hard to read).
 
 ### Hierarchy
-- **Display** (Bungee 400, fluid clamp from 2.4rem to 5.5rem, line height 0.98): the landing headline. The closing "Ready for your next game?" sign, the Lessons and Quizzes page titles and the final quizzes band also use Bungee.
+- **Display** (Bungee 400, fluid clamp from 2.4rem to 5.5rem, line height 0.98): the landing headline. The closing "Ready for your next game?" band, the Lessons and Quizzes page titles and the final quizzes band also use Bungee.
 - **Headline** (Bricolage 800, 2.25rem on phones to 3rem, line height about 1, letter spacing -0.02em): every page title through `ui/PageHeader`, never Bungee (the Lessons and Quizzes headings are the marquee exceptions).
 - **Title** (Bricolage 800, 1.5rem to 1.875rem): app section headings (`SectionHeading`), school-sheet titles, the Continue panel's lesson title, an idea card's heading.
 - **Number** (Bungee 400, 1.875rem to 2.25rem, line height 1): lesson numbers, step numbers, placements, stat values, `SheetFigure` counts, the course count, grade letters on a `GradeTile`.
@@ -373,7 +370,7 @@ The system is a hybrid: flat tiles on a dark ground, each drawn with a cream hai
 
 Shapes are soft, rounded rectangles throughout. Controls (buttons, inputs, notices, small grade tiles, the lit lesson row) use a 14px radius. Tiles, cards, panels, school sheets, answer tiles, the marquee sign and the large grade tile use 20px. Chips, pills and badges are full pills. Very small elements (the wordmark's TFT tile, item icons) use 6px. Lesson nodes, final quiz badges and the account initial are circles. Empty or not-yet states are drawn with a 2px dashed Edge Grey border on a transparent ground; an ungraded subject is a dashed circle with a marker "?" waiting for its grade.
 
-The marquee frame is the signature silhouette: a dotted ring of bulbs inset inside the sign, with every other bulb lit. The track lanes add three CSS ground textures behind their headers: a dot grid (Fundamentals), diagonal links (Intermediate) and contour rings (Advanced).
+The track lanes add three CSS ground textures behind their headers: a dot grid (Fundamentals), diagonal links (Intermediate) and contour rings (Advanced).
 
 **The Soft Rectangle Rule.** Every container on the site's own screens is a rounded rectangle. No hexagons, no angled or clipped corners, no metallic bevels. Hex spaces appear only inside game pictures.
 
@@ -413,9 +410,6 @@ Tactile and friendly: things look like lit studio tiles and press like buzzers. 
 - **Lessons:** each lesson carries its own quiet row (`lesson/LessonNav`): "All lessons", the track and lesson count over one bar per lesson, and previous and next arrows. The stepper under the title (`lesson/LessonSteps`) is the navigation that leads.
 - **Cheat sheet:** one sticky bar for the long page (`guide/SectionNav`): a search field first (it widens on focus; filter chips and results drop from the bar while it is focused or has text), then the section links, quieter than the content, with a short yellow bar under the section in view, then Top. Every link fits from 1280px; narrower screens scroll the links sideways, and phones open the field across the bar from a Search button. The game picture's part buttons sit inside the picture's own outline, so they never read as page navigation.
 
-### Marquee Sign (signature)
-A Lit Tile with the lift shadow, framed by a ring of bulbs. Every other bulb is lit in Bulb Glow with a soft halo. The lit bulbs chase around the frame once (1400ms, linear) when the sign appears, then hold still. The frame is decorative and hidden from screen readers. Used for the landing page's closing sign, "Made for nervous beginners".
-
 ### School Sheets and Grade Marks (signature)
 The report cards, test results, quiz results and the gradebook are the site's own dark tiles (`paper/Sheet`: Lit Tile, 20px radius, card shadow, the 22px `ruled` grid, rising in once), never pale paper. Cream ink and the site's type print everything; the teacher's hand and the marker colour are the flourish.
 - **Shared parts** (`components/paper`, 2026-11-14): `grades.ts` holds the one grade language; `SubjectRow` is the one subject row (circled grade, bold name, word and count, a bar, a quiet 44px link), laid out by its list's width; `GradeBar` is the one thin bar, sunken with a hairline ring, filled in the letter's colour after the letter lands; `SubjectMark` gives "Strongest" (a small green tag with a gold star), "try this next!" (in the red hand) and a quiet printed "Lowest grade"; `SheetFigure` is one big real count in Bungee with "of N" beside it (never a made-up overall figure); `SubjectSheet` is the one layout for the coaching report card and test results.
@@ -437,7 +431,7 @@ Quick, subtle and the same everywhere (2026-11-14). Nothing pops in or out and n
 - **Eases:** `ease-snap` (`cubic-bezier(0.16, 1, 0.3, 1)`) for whatever arrives or answers a press, and the site-wide default; `ease-glide` (`cubic-bezier(0.65, 0, 0.35, 1)`) for things that change size in place and for exits.
 - **What moves:** opacity, `translate` and `scale` only (a transition list names `translate`, not `transform`), plus height in the fold patterns.
 - **Patterns:** `ui/Collapse` (`motion-collapse`) for every show and hide in the page flow (the height animates through grid rows, the content fades and drops 4px, closed content is `inert`); `motion-details` on native `<details>`; `motion-pop` for a menu, popover or list from a control (fades and drops 6px in, leaves in 150ms); `motion-dialog` for a modal `<dialog>` (rises 16px and fades in with its backdrop).
-- **Entrances:** `rise` (560ms), `pop` (520ms, the only overshoot), `flip-in` (640ms), the bulb `chase` (1400ms, once), `draw` (the marker circle) and `fill` (a grade bar), each played once per screen or once per change.
+- **Entrances:** `rise` (560ms), `pop` (520ms, the only overshoot), `flip-in` (640ms), `draw` (the marker circle) and `fill` (a grade bar), each played once per screen or once per change.
 - **Reduced motion:** a global rule makes every transition instant (0s) and ends animations at once (0.01ms). Scripted motion goes through `game/motion` and skips itself.
 
 **The Played Once Rule.** Each screen has one entrance sequence (for example: the Continue panel rises, the progress bars grow, the rails fill). Then the screen holds still. Nothing loops, pulses or spins; the landing page's hero video is the one exception. Interactive lesson pictures and the practice round may animate in response to each press. Never override the reduced-motion rule.

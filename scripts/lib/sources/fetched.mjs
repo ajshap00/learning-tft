@@ -8,9 +8,6 @@ import { DIFFICULTIES, difficultyOf, itemsOf, parseStyle, statsOf, styleOfLevell
 /** @typedef {import("./record.mjs").SourceComp} SourceComp */
 /** @typedef {import("./record.mjs").SourceResult} SourceResult */
 
-/** Board width in spaces (TFT Academy numbers spaces 0..27, row by row, front row first). */
-const BOARD_COLS = 7;
-const BOARD_ROWS = 4;
 /** MetaTFT lists many small clusters; its comps page shows those played in at least this share of games. */
 export const METATFT_MIN_SHARE = 0.01;
 /** An emblem used in at least this share of a stats comp's games is saved as an emblem fact. */
@@ -35,8 +32,9 @@ const tierIndex = (tier) => {
  * TFT Academy: the comps page itself. The page carries its guides inline, as
  * the answer to its own `/api/tierlist/comps` request (a SvelteKit
  * `data-sveltekit-fetched` script), and its patch in its start data. Each
- * public guide has a `finalComp` (units with stars, items and a `boardIndex`
- * 0..27) and a `mainChampion`; its style, difficulty, early board, late
+ * public guide has a `finalComp` (units with stars and items) and a
+ * `mainChampion`; where the guide puts each unit is never read (owner,
+ * 2026-11-16: positioning is our own, lib/boards/positioning). Its style, difficulty, early board, late
  * upgrades, carousel, augment kinds and example augments are kept raw in
  * `guide`, its title in `originalName`. No numbers.
  * @returns {SourceResult}
@@ -85,11 +83,7 @@ export function readTftAcademy(html) {
         carry: g.mainChampion.apiName,
         units: g.finalComp
           .filter((u) => typeof u?.apiName === "string")
-          .map((u) => {
-            const index = Number.isInteger(u.boardIndex) ? u.boardIndex : null;
-            const hex = index !== null && index >= 0 && index < BOARD_COLS * BOARD_ROWS ? { row: Math.floor(index / BOARD_COLS), col: index % BOARD_COLS } : undefined;
-            return { unit: u.apiName, ...(typeof u.stars === "number" && u.stars > 1 ? { stars: u.stars } : {}), items: itemsOf(u.items), ...(hex ? { hex } : {}) };
-          }),
+          .map((u) => ({ unit: u.apiName, ...(typeof u.stars === "number" && u.stars > 1 ? { stars: u.stars } : {}), items: itemsOf(u.items) })),
         style: parseStyle(guide.style),
         difficulty: DIFFICULTIES.includes(guide.difficulty) ? difficultyOf(guide.difficulty) : null,
         emblems: [],

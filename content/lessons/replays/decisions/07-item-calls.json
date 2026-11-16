@@ -1,6 +1,6 @@
 {
   "lessonId": "item-calls",
-  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Situation states, item counts and kinds, emblem rule, back-row holder and scene boards vs set-details.json and the drawn boards." },
+  "verified": { "patch": null, "checkedOn": null, "scope": "unverified" },
   "track": "decisions",
   "replays": [
     {
@@ -11,7 +11,7 @@
           "id": "late-emblem",
           "title": "An emblem on a mostly built board",
           "setup": [
-            "It's 4-3. Your 3-cost carry is 3-star and holds three items, and your 3-star main tank holds three too.",
+            "It's 4-3. Your 3-cost carry is 2-star and holds three items, and your 2-star main tank holds three too, while you slow roll for the 3-stars.",
             "You've just made an emblem, an item that gives its holder an extra trait.",
             "Your board is mostly built, and a few units still have free item slots."
           ],
@@ -26,6 +26,7 @@
           "scene": {
             "plan": "reroll",
             "carryCost": 3,
+            "carryStars": 2,
             "highlight": "carry-and-tank",
             "traits": true
           },

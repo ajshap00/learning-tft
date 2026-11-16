@@ -89,7 +89,9 @@ you open your games.
   pictures). Run it with the new number when a new set starts.
 - `npm run fetch-meta-boards -- 18`: save the boards popular right now (from TFT Academy, MetaTFT and
   tactics.tools, kept when two of the three show them) into `data/sets/18/meta-boards.json` for the
-  Recommended boards page. Run it by hand when a patch lands; raw pages are cached in `.cache/`.
+  Recommended boards page (units, stars and items only: where units stand is worked out by our own
+  rules in `lib/boards/positioning.ts`, never imported). Run it by hand when a patch lands; raw pages
+  are cached in `.cache/`.
 
 ## Where things live
 

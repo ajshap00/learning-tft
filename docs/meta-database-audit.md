@@ -39,7 +39,7 @@ Headlines:
 
 ### TFT Academy (fetched)
 
-- What: 55 public guides, each with a final board (units, stars, items, board spaces), main carry, play style ("4-Cost Fast 8", "3-Cost Reroll"), difficulty word, early board, late upgrades, carousel and augment kinds.
+- What: 55 public guides, each with a final board (units, stars, items; the guide's board spaces are never read, owner 2026-11-16: positioning is our own, `lib/boards/positioning.ts`), main carry, play style ("4-Cost Fast 8", "3-Cost Reroll"), difficulty word, early board, late upgrades, carousel and augment kinds.
 - Window: patch 18.6.
 - Gaps: no numbers. Guides are ordered by the site's tier letter; that order is used only by the older card selection (`scripts/lib/meta-boards.mjs`) and is never saved in the database, shown or used to rank.
 

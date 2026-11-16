@@ -2,16 +2,18 @@ import { describe, expect, it } from "vitest";
 import { versionChange } from "@/components/boards/versions";
 import { getRecommendedBoards } from "@/lib/boards";
 import { boardsPage, getMetaDatabase } from "@/lib/boards/database";
-import { boardDetails, positioningNote, toBoardDetail, type PositioningNotesFile } from "@/lib/boards/detail";
+import { boardDetails, toBoardDetail } from "@/lib/boards/detail";
 import type { BoardPiece } from "@/lib/boards/derive";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 
 /*
  * A board's details as the Boards page's panel loads them (audit B-17): only
  * what the card draws, no statistic, glossary links resolved on the server;
- * the lone-front-tank note (owner decision 6); what a version changes (B-15).
+ * what a version changes (B-15).
  */
 
-const DETAIL_KEYS = ["anchors", "augments", "carry", "difficulty", "factParts", "facts", "id", "name", "pieces", "positioningNote", "steps", "tier", "traits", "when"];
+const DETAIL_KEYS = ["anchors", "augments", "carry", "difficulty", "factParts", "facts", "guide", "id", "name", "pieces", "steps", "tier", "traits", "when"];
 /** Key names and words that would mean a statistic (or an internal field) reached the browser. */
 const INTERNAL = /"(rank|strength|numbers|assessment|popularity|games|share|avgPlace|top4Rate|winRate|itemsDependent|carries|lifts|gain|score|tipInput|planFrom|signal)"\s*:|places better|avg place|average place/i;
 
@@ -20,12 +22,40 @@ const db = getMetaDatabase();
 const shown = data && db ? boardsPage(data.boards, db.records).boards : [];
 
 describe("board details for the panel", () => {
+  // Owner, 2026-11-16: "Commit or pivot" is gone for good. The box has two sections, and nothing brings a third back.
+  it("has only Play it when and Skip it when: no commit, pivot or decide section anywhere", () => {
+    for (const board of data?.boards ?? []) {
+      expect(Object.keys(board.when).sort(), board.id).toEqual(["play", "skip"]);
+      const detail = toBoardDetail(board);
+      expect(Object.keys(detail.when).sort(), board.id).toEqual(["play", "skip"]);
+      for (const l of [...detail.when.play, ...detail.when.skip]) expect(Object.keys(l).sort()).toEqual(["lead", "rest", "text"]);
+      expect(JSON.stringify(detail.when)).not.toMatch(/commit|pivot|"decide"/i);
+    }
+    const card = readFileSync(path.join(process.cwd(), "components", "boards", "BoardCard.tsx"), "utf8");
+    expect(card).not.toMatch(/Commit or pivot|when\.decide|tone="decide"/);
+  });
+
   it("holds only the card's fields, with no statistic or internal field", () => {
     expect(shown.length).toBeGreaterThan(0);
     for (const board of shown) {
       const detail = toBoardDetail(board);
       expect(Object.keys(detail).sort()).toEqual(DETAIL_KEYS);
       expect(JSON.stringify(detail)).not.toMatch(INTERNAL);
+    }
+  });
+
+  it("carries each unit's spot and reason line for the guided board, and nothing of the rules behind them", () => {
+    for (const board of shown) {
+      const { guide, pieces } = toBoardDetail(board);
+      expect(guide.units.map((u) => u.piece).sort((a, b) => a - b)).toEqual(pieces.map((_, i) => i));
+      for (const u of guide.units) {
+        expect(Object.keys(u).sort()).toEqual(["hexes", "piece", "reason", "role", "step", "text"]);
+        expect(u.text.length).toBeGreaterThan(0);
+        expect({ row: u.hexes[0].row, col: u.hexes[0].col }).toEqual({ row: pieces[u.piece].row, col: pieces[u.piece].col });
+      }
+      for (const s of guide.divers ?? []) expect(Object.keys(s).sort()).toEqual(["hexes", "moved", "piece", "text"]);
+      // The generator's inner workings (scores, item counts, plans) never ride along.
+      expect(JSON.stringify(guide)).not.toMatch(/"(index|unitId|neighbor|dive|carryId|tankId|wish|rows|score|sturdiness|damageItems|defensiveItems)"\s*:/);
     }
   });
 
@@ -44,29 +74,6 @@ describe("board details for the panel", () => {
       expect(term).toBe(term.toLowerCase());
       expect(anchor).toMatch(/^[a-z0-9-]+$/);
     }
-  });
-});
-
-describe("lone front-row note", () => {
-  const unit = (id: string, name: string) => ({ id, name }) as BoardPiece["unit"];
-  const item = (id: string, name: string) => ({ id, name }) as BoardPiece["items"][number];
-  const notes: PositioningNotesFile = { loneFront: { ITEM_G: "{unit} stands alone in front: {item} helps." } };
-  const tank: BoardPiece = { row: 0, col: 3, unit: unit("U1", "Tank"), items: [item("ITEM_G", "Stoneplate")] };
-  const back: BoardPiece = { row: 3, col: 0, unit: unit("U2", "Carry"), items: [] };
-
-  it("shows for one front unit holding a noted item, with its names filled in", () => {
-    expect(positioningNote([tank, back], notes)).toBe("Tank stands alone in front: Stoneplate helps.");
-  });
-
-  it("stays away with two units in front, a front unit without the item, or no notes", () => {
-    expect(positioningNote([tank, { ...back, row: 0, col: 4 }], notes)).toBeNull();
-    expect(positioningNote([{ ...tank, items: [] }, back], notes)).toBeNull();
-    expect(positioningNote([tank, back], null)).toBeNull();
-  });
-
-  it("explains the saved lone-tank boards from the set's notes file", () => {
-    const lone = shown.filter((b) => b.pieces.filter((p) => p.row === 0).length === 1 && b.pieces.some((p) => p.row === 0 && p.items.some((i) => i.name === "Gargoyle Stoneplate")));
-    for (const board of lone) expect(toBoardDetail(board).positioningNote).toMatch(/alone in front/);
   });
 });
 

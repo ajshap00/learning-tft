@@ -26,7 +26,7 @@ const TONE: Record<Verdict["tone"], Tone> = {
 };
 
 /**
- * A recommended board on its saved spaces (its carry, its main tank and the
+ * A recommended board on the spaces our positioning rules give it (its carry, its main tank and the
  * others) and a bench of the finished items its carry and tank really hold:
  * all damage items for the carry, all defensive for the tank. Pick an item,
  * then a unit, to hand it out: each hand-out gets a short verdict, a unit

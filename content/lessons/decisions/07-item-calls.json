@@ -13,11 +13,6 @@
     "team-strength",
     "frontline-or-backline"
   ],
-  "buildsOn": [
-    "tempo-and-slamming",
-    "who-gets-the-item",
-    "team-strength"
-  ],
   "visual": "situations",
   "visualAlt": "Two worked situations, three components early in the game and one item to build in stage 4. Each shows the moment's stage, health, gold and level as fact tiles. Each also has a picture of your board, built from a recommended board. Then come three moves to choose from and a walkthrough of which move fits and why.",
   "pictureTask": "Pick a move in each one, then read the walkthrough to see how the board decides the item.",
@@ -128,7 +123,11 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Your tanks were still standing, so the front line isn't what failed: the jumpers went past it to your carry. A tank item fits when the front falls first. More damage fits when the front holds but the enemy outlasts you."
+      "explanation": "Your tanks were still standing, so the front line isn't what failed: the jumpers went past it to your carry. A tank item fits when the front falls first. More damage fits when the front holds but the enemy outlasts you.",
+      "optionNotes": {
+        "b": "Your tanks were still standing when the carry fell, so a tank item props up the side that wasn't giving way.",
+        "c": "A third damage item helps only if the carry lives long enough to use it, and here the jumpers reach it first."
+      }
     },
     {
       "question": "It's 2-5 and you hold three components, with no clear plan yet. Your strongest unit is a 2-star 2-cost. What's your item call?",
@@ -147,7 +146,11 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "A flexible item wins fights now and still fits whichever carry you end up with, and the component you keep suits most boards. Holding all three wins nothing yet. A specific item is strongest once you know who'll hold it."
+      "explanation": "A flexible item wins fights now and still fits whichever carry you end up with, and the component you keep suits most boards. Holding all three wins nothing yet. A specific item is strongest once you know who'll hold it.",
+      "optionNotes": {
+        "b": "Components on the bench win no fights in stage 2, and a flexible item still suits whichever carry you land on.",
+        "c": "An item like that can steer your plan, but your 2-star 2-cost is winning fights now, and a flexible item helps it without betting on a carry you don't have."
+      }
     },
     {
       "question": "Stage 4, your board is mostly built, and you've just gained a finished item that suits a different kind of carry. What fits best?",
@@ -166,7 +169,11 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Late in the game, one item isn't worth rebuilding a board for. Early, an item like that can set your plan; by stage 4 it fits into the board you have. On the bench it helps in no fight."
+      "explanation": "Late in the game, one item isn't worth rebuilding a board for. Early, an item like that can set your plan; by stage 4 it fits into the board you have. On the bench it helps in no fight.",
+      "optionNotes": {
+        "b": "Early on that item could set your plan, but in stage 4 a mostly built board loses fights while you rebuild around it.",
+        "c": "A unit that suits it may not come, and on the bench it helps in no fight while stage 4 losses cost more health."
+      }
     }
   ],
   "scenarios": [

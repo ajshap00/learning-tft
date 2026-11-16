@@ -101,43 +101,14 @@
     {
       "heading": "When to save instead",
       "lines": [
-        "Saving and accepting some losses suits an opening with no clear team plan, few upgrades and fights you've been losing.",
-        "Saving means holding your gold while you still play your strongest board, not losing on purpose.",
-        "The losses bring earlier carousel picks and streak gold, while the gold you hold earns interest.",
-        "The risk is real. Plan to spend around 4-1, or earlier if your health drops, because from far behind there's no reliable way back."
+        "Saving suits an opening with no clear plan, few upgrades and lost fights. You hold your gold while still playing your strongest board, never losing on purpose.",
+        "It's cheapest early. A stage 2 loss with two enemy units left costs {{lossStage2With2Units}} health, while {{maxInterestGold}} gold earns +{{maxInterest}} a round and a long loss streak adds up to +{{maxStreakGold}}.",
+        "Plan to spend around 4-1, or earlier if your health drops. A stage 4 loss with three enemy units left costs {{lossStage4With3Units}}, and from far behind there's no reliable way back.",
+        "As Win streaks and loss streaks showed, mixed results pay least, so one surprise win or loss doesn't change your plan."
       ],
       "figure": {
         "kind": "streak",
         "results": "LLLL"
-      },
-      "focus": "plans"
-    },
-    {
-      "heading": "Saving, in numbers",
-      "lines": [
-        "Saving is cheapest early. In stage 2, a loss with two enemy units left costs {{lossStage2With2Units}} health.",
-        "Meanwhile, holding {{maxInterestGold}} gold earns the most interest, +{{maxInterest}} gold a round. A long loss streak adds up to +{{maxStreakGold}} gold more.",
-        "In stage 4, a loss with three enemy units left costs {{lossStage4With3Units}}. So by then, your saved gold must have bought a strong board."
-      ],
-      "figure": {
-        "kind": "health",
-        "show": "loss",
-        "stage": 2,
-        "survivors": 2
-      },
-      "focus": "plans"
-    },
-    {
-      "heading": "Don't sit in the middle",
-      "lines": [
-        "As Win streaks and loss streaks showed, mixed results pay least, because they earn no streak gold and still cost health.",
-        "You can't choose your results, though, only your spending. The costly middle is gold spent on a board that still loses.",
-        "So one surprise result doesn't change your plan. A saving board that wins a fight keeps saving, and a winning board that loses a close one keeps playing for wins.",
-        "Use these checklists to look back at your openings after a game."
-      ],
-      "figure": {
-        "kind": "streak",
-        "results": "WLWLW"
       },
       "focus": "plans"
     }
@@ -183,7 +154,11 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "An early copy of a core unit plus an item it can use is a clear signal, so commit now and the item starts working. Staying open fits an opening with no signal. Waiting for the next augment ignores the signal you already have."
+      "explanation": "An early copy of a core unit plus an item it can use is a clear signal, so commit now and the item starts working. Staying open fits an opening with no signal. Waiting for the next augment ignores the signal you already have.",
+      "optionNotes": {
+        "b": "Staying open fits an opening with no signal, but a pair of a core unit plus an item it uses is exactly the signal to commit.",
+        "c": "The next augment is rounds away, and until then the item sits idle while the signal you already hold goes unused."
+      }
     },
     {
       "question": "It's early stage 2 and you have no team plan yet. You've built an item. Which leftover component is best to keep?",
@@ -202,7 +177,11 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "With no plan yet, a component that makes strong items for many boards is more likely to finish something useful with whatever you pick up next. A component that suits one carry or one unit only helps if that plan works out; once your carry is set, keep the component its item needs."
+      "explanation": "With no plan yet, a component that makes strong items for many boards is more likely to finish something useful with whatever you pick up next. A component that suits one carry or one unit only helps if that plan works out; once your carry is set, keep the component its item needs.",
+      "optionNotes": {
+        "b": "That fits once your carry is set, but with no plan yet, a one-carry component helps only if that plan works out.",
+        "c": "The unit you hold now may not make your final board, so a component few boards use can end up stuck on your bench."
+      }
     },
     {
       "question": "It's 2-5 and you've been saving with high health, few upgrades and no item yet. Your strongest board just beat a weak opponent, breaking your loss streak. What do you do?",
@@ -221,7 +200,11 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "You can't choose your results, only your spending, and saving still fits a board with few upgrades and no item. Playing for wins needs most opening boxes ticked. Rolling a little is the middle: gold gone, and still no streak."
+      "explanation": "You can't choose your results, only your spending, and saving still fits a board with few upgrades and no item. Playing for wins needs most opening boxes ticked. Rolling a little is the middle: gold gone, and still no streak.",
+      "optionNotes": {
+        "b": "One win against a weak opponent ticks one box at most, and playing for wins needs an item and upgrades too.",
+        "c": "Rolling a little each round is the costly middle: the gold goes, and a board with few upgrades still loses most fights."
+      }
     }
   ]
 }

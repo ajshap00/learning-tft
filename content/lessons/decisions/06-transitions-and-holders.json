@@ -118,7 +118,11 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "The carry is on the board, so its items do far more there than on a unit you'll sell. The tank's holder still guards the front, and moving its items early leaves the front line bare. Waiting for 2-star wastes fights the carry could win."
+      "explanation": "The carry is on the board, so its items do far more there than on a unit you'll sell. The tank's holder still guards the front, and moving its items early leaves the front line bare. Waiting for 2-star wastes fights the carry could win.",
+      "optionNotes": {
+        "b": "Selling the front holder strips the main tank's items off your front line before the final tank arrives, leaving the front bare.",
+        "c": "Even at 1-star, the carry uses its items far better than a unit you'll sell, so waiting for 2-star wastes fights it could win."
+      }
     },
     {
       "question": "It's 3-2 and your early board has two pairs of units your final board won't use. Is rolling for their 3-stars a good idea?",
@@ -137,7 +141,11 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Gold spent on units you'll sell soon can't help your final board. A 2-star that saves health is fine; a 3-star of a temporary unit rarely is, and selling them too early only weakens the board."
+      "explanation": "Gold spent on units you'll sell soon can't help your final board. A 2-star that saves health is fine; a 3-star of a temporary unit rarely is, and selling them too early only weakens the board.",
+      "optionNotes": {
+        "b": "Rolling for 3-stars of units you'll sell spends gold your final board needs, while a 2-star already does the job of saving health for now.",
+        "c": "Selling them now weakens the board you're still fighting with, so you'd lose health while the final board is still coming together."
+      }
     },
     {
       "question": "It's 3-6. Since stage 2 you've kept three possible final boards open, with units for each on your bench, and no signal has stood out. Stage 4 starts after the monster round. What do you do?",
@@ -156,7 +164,11 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "By stage 4 you need the pieces of one board, so commit now even without a perfect signal. Keeping plans open fits stage 2. Waiting for the 4-2 augment leaves a bench of maybes through your biggest roll."
+      "explanation": "By stage 4 you need the pieces of one board, so commit now even without a perfect signal. Keeping plans open fits stage 2. Waiting for the 4-2 augment leaves a bench of maybes through your biggest roll.",
+      "optionNotes": {
+        "b": "Keeping three plans open suits stage 2, but stage 4 brings your biggest roll, and a bench split three ways can't finish any one board.",
+        "c": "Waiting until 4-2 means playing 4-1 and your stage 4 level-ups with a bench split three ways, just when one board's pieces matter most."
+      }
     }
   ],
   "scenarios": [

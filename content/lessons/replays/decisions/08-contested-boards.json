@@ -104,7 +104,11 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "If units jump to your back line, keep the carry in the back row, next to a sturdy unit. Then your other units can turn on the jumpers before they finish it. If the jumpers go for whatever stands furthest back, put a sturdy unit there instead."
+          "explanation": "If units jump to your back line, keep the carry in the back row, next to a sturdy unit. Then your other units can turn on the jumpers before they finish it. If the jumpers go for whatever stands furthest back, put a sturdy unit there instead.",
+          "optionNotes": {
+            "a": "A lone corner carry is an easy target for jumpers, since no sturdy unit stands close enough to turn on them.",
+            "c": "In the front row your carry takes the first hits from every enemy, so dodging the jumpers this way gets it killed early anyway."
+          }
         },
         {
           "question": "You need a 3-star of a 3-cost unit, and another player rolls for it too. How do your chances look?",
@@ -123,7 +127,11 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "A 3-star takes {{copiesForThreeStar}} copies and the pool holds {{poolCopiesCost3}} of each 3-cost unit, so two players chasing it are racing for half the pool. Race only if you hold clearly more copies than your rival."
+          "explanation": "A 3-star takes {{copiesForThreeStar}} copies and the pool holds {{poolCopiesCost3}} of each 3-cost unit, so two players chasing it are racing for half the pool. Race only if you hold clearly more copies than your rival.",
+          "optionNotes": {
+            "b": "The pool holds {{poolCopiesCost3}} of each 3-cost unit and each 3-star needs {{copiesForThreeStar}}, so two players chasing it leave nothing to spare.",
+            "c": "A 2-star of a 4-cost unit needs only {{copiesToUpgrade}} copies, far fewer than a 3-star's {{copiesForThreeStar}}, so that search is the easier one."
+          }
         },
         {
           "question": "It's 3-2. You planned a board built on cheap 3-stars, but scouting shows two other players already collecting the same units. Your items still fit many carries. What do you do?",
@@ -142,7 +150,11 @@
             }
           ],
           "correctOptionId": "c",
-          "explanation": "Three players chasing the same 3-stars split the copies, and usually most fall short. Noticing early makes the change cheap, because your units cost little and your items still fit. Rolling hard turns the race into a gold drain."
+          "explanation": "Three players chasing the same 3-stars split the copies, and usually most fall short. Noticing early makes the change cheap, because your units cost little and your items still fit. Rolling hard turns the race into a gold drain.",
+          "optionNotes": {
+            "a": "Rolling hard turns a three-way race into a gold drain, and with two rivals rolling too, most of you still fall short.",
+            "b": "Three 3-stars need {{copiesForThreeStar}} copies each, close to the whole pool or more for a cheap unit, so most of you fall short."
+          }
         }
       ]
     },
@@ -242,7 +254,11 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "Scouting tells you how the boards you'll meet attack, so the right layout depends on who you meet next, not on who you met last."
+          "explanation": "Scouting tells you how the boards you'll meet attack, so the right layout depends on who you meet next, not on who you met last.",
+          "optionNotes": {
+            "a": "Last round's layout was set for a board you won't face, so working once says little about the next fight.",
+            "c": "A corner suits some opponents, but against jumpers it leaves the carry alone, so the safe spot depends on who you meet."
+          }
         },
         {
           "question": "Late in the game, a rival shares a few units with your mostly finished board. Do you switch boards?",
@@ -261,14 +277,18 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "The earlier you notice a contest, the cheaper the change. Late in the game, a mostly finished board usually beats switching, even with a few shared units."
+          "explanation": "The earlier you notice a contest, the cheaper the change. Late in the game, a mostly finished board usually beats switching, even with a few shared units.",
+          "optionNotes": {
+            "a": "Shared units do leave fewer copies, but late in the game a mostly finished board wins more fights than a rebuild.",
+            "c": "Keeping your items softens a switch, but late in the game the units, upgrades and trait steps you'd give up cost more than a few shared copies."
+          }
         },
         {
           "question": "Your carry is badly contested and you decide to change it. What do you keep?",
           "options": [
             {
               "id": "a",
-              "text": "Your carry's 2-star, adding a second carry beside it"
+              "text": "Your carry's copies on the bench, in case the contest ends"
             },
             {
               "id": "b",
@@ -280,7 +300,11 @@
             }
           ],
           "correctOptionId": "c",
-          "explanation": "When a contest is a problem, keep your items and change the carry, choosing one with the same job so the items still fit."
+          "explanation": "When a contest is a problem, keep your items and change the carry, choosing one with the same job so the items still fit.",
+          "optionNotes": {
+            "a": "Contested copies rarely come back, so bench slots spent waiting help nothing, while your items keep working on a carry with the same job.",
+            "b": "Building new items wastes the ones you have, since finished items can't be split, while a carry with the same job uses them as they are."
+          }
         }
       ]
     },
@@ -380,11 +404,15 @@
             },
             {
               "id": "c",
-              "text": "Only if you level up first, so 4-costs show more"
+              "text": "Only if you roll down now, before the others do"
             }
           ],
           "correctOptionId": "b",
-          "explanation": "A 2-star takes {{copiesToUpgrade}} copies, and the pool holds {{poolCopiesCost4}} of each 4-cost unit, so with five copies taken, you need only two of the copies still left."
+          "explanation": "A 2-star takes {{copiesToUpgrade}} copies, and the pool holds {{poolCopiesCost4}} of each 4-cost unit, so with five copies taken, you need only two of the copies still left.",
+          "optionNotes": {
+            "a": "Nearly every copy is what a 3-star asks, but a 2-star needs only {{copiesToUpgrade}}, and about half of the {{poolCopiesCost4}} copies are still out there.",
+            "c": "Copies others hold barely change a 2-star search, so roll at your usual time, since you need only a couple of the copies left."
+          }
         },
         {
           "question": "It's 4-3. Scouting shows your next opponent's damage comes from melee units that push in along one edge of the board. Where do your carry and main tank go?",
@@ -403,7 +431,11 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "With your main tank in the path of that damage and your carry away from it, the tank takes the hits while the carry keeps fighting. A carry on that edge gets reached first. Last round's layout was set for a different opponent."
+          "explanation": "With your main tank in the path of that damage and your carry away from it, the tank takes the hits while the carry keeps fighting. A carry on that edge gets reached first. Last round's layout was set for a different opponent.",
+          "optionNotes": {
+            "b": "A carry on that edge meets their melee units first, so it falls before it gets much damage out.",
+            "c": "Last round's layout won against a different board; this opponent pushes along one edge, so set up for where their damage comes from."
+          }
         },
         {
           "question": "It's 4-1 and you're level 7. You could play toward a 3-star of a 3-cost carry or a 2-star of a 4-cost carry, and you hold 2 copies of each. A rival holds 8 of the 3-cost carry, leaving {{poolLeftCost3With10Taken}}, and another holds 6 of the 4-cost carry, leaving {{poolLeftCost4With8Taken}}. Your items fit both. Which do you go for?",
@@ -422,7 +454,11 @@
             }
           ],
           "correctOptionId": "c",
-          "explanation": "The 3-star needs {{toThreeStarWith2Held}} of the {{poolLeftCost3With10Taken}} copies left, nearly all of them, while the 2-star needs only {{toTwoStarWith2Held}} of {{poolLeftCost4With8Taken}}. Racing a rival for a 3-star usually leaves both short. Shop odds matter, but the copy count decides here."
+          "explanation": "The 3-star needs {{toThreeStarWith2Held}} of the {{poolLeftCost3With10Taken}} copies left, nearly all of them, while the 2-star needs only {{toTwoStarWith2Held}} of {{poolLeftCost4With8Taken}}. Racing a rival for a 3-star usually leaves both short. Shop odds matter, but the copy count decides here.",
+          "optionNotes": {
+            "a": "A 3-star is stronger once you have it, but it needs {{toThreeStarWith2Held}} of the {{poolLeftCost3With10Taken}} copies left while a rival collects too, so it usually falls short.",
+            "b": "3-cost units do show more often at level 7, but that 3-star needs nearly every copy left, while the 2-star needs {{toTwoStarWith2Held}} of {{poolLeftCost4With8Taken}}."
+          }
         }
       ]
     }

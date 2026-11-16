@@ -97,6 +97,10 @@ describe("final quiz bank checks", () => {
     ["an option letter", (b) => withQuestion(b, 0, (q) => ({ ...q, explanation: "Answer B loses health." })), /option letter/],
     ["an unknown kind", (b) => withQuestion(b, 0, (q) => ({ ...q, kind: "trivia" })), /"kind" must be one of/],
     ["an unknown field", (b) => withQuestion(b, 0, (q) => ({ ...q, answer: "a" })), /unknown field "answer"/],
+    ["a note on the right answer", (b) => withQuestion(b, 0, (q) => ({ ...q, optionNotes: { [q.correctOptionId]: "It is right." } })), /notes are for wrong options/],
+    ["a note on a missing option", (b) => withQuestion(b, 0, (q) => ({ ...q, optionNotes: { z: "No such option." } })), /not in the question/],
+    ["a note of two sentences", (b) => withQuestion(b, 0, (q) => ({ ...q, optionNotes: { [q.options.find((o) => o.id !== q.correctOptionId)!.id]: "It costs gold. It loses too." } })), /one sentence/],
+    ["a note with an unknown placeholder", (b) => withQuestion(b, 0, (q) => ({ ...q, optionNotes: { [q.options.find((o) => o.id !== q.correctOptionId)!.id]: "It costs {{noSuchRule}} gold." } })), /Unknown placeholder/],
     ["the wrong track", (b) => ({ ...b, track: "decisions" }), /"track" must be "quick-start"/],
     ["bad metadata", (b) => ({ ...b, _verified: { patch: "18.6" } }), /_verified/],
     ["too few questions", (b) => ({ ...b, questions: b.questions.slice(0, 30) }), /needs at least 36/],
@@ -135,7 +139,14 @@ describe("final quiz bank files", () => {
     it.skipIf(!existsSync(file))(`${track}.json passes every check`, () => {
       const raw = JSON.parse(readFileSync(file, "utf8"));
       expect(finalBankProblems(raw, track, checkFor(track))).toEqual([]);
-      sweep(resolveFinalBank(raw, values), track);
+      const pool = resolveFinalBank(raw, values);
+      sweep(pool, track);
+      // "Why not" notes reach the page filled, on wrong options only.
+      for (const q of pool)
+        for (const [id, note] of Object.entries(q.optionNotes ?? {})) {
+          expect(id, q.id).not.toBe(q.correctOptionId);
+          expect(note, `${q.id} ${id}`).not.toMatch(/\{\{/);
+        }
     });
   }
 });

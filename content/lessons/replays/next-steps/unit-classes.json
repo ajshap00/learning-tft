@@ -95,45 +95,57 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Only tanks gain extra mana from taking damage, and a marksman up front would fall instead of attacking from range.",
+            "c": "Mana that fills over time is the caster rule, and marksmen have no special mana rule."
+          },
           "explanation": "Marksmen have no special mana rule. They gain mana from each attack and hit again and again from range, so they stand in the back row."
         },
         {
-          "question": "You placed a caster in the front row, and it falls before it casts. What went wrong?",
+          "question": "Your Magic Caster carry stands in the back row, but your board has only one tank, and enemies reach the caster before it casts. What do you change?",
           "options": [
             {
               "id": "a",
-              "text": "Casters need time at the back while their mana fills"
+              "text": "Add another tank or fighter in front of it"
             },
             {
               "id": "b",
-              "text": "Casters lose their mana while they stand in front"
+              "text": "Move the caster into the front row with the tank"
             },
             {
               "id": "c",
-              "text": "It needed a trait turned on before it could cast"
+              "text": "Move the caster to the second row, beside the tank"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "A caster wins fights with its ability, and its mana fills partly over time. In the back row, behind your front line, it lives long enough to cast."
+          "optionNotes": {
+            "b": "Only tanks gain extra mana from taking damage, so in the front row the caster falls even sooner, before its mana fills.",
+            "c": "The second row gets reached right after the front, so the caster gets even less time for its mana to fill."
+          },
+          "explanation": "A caster's mana fills partly over time, so it needs time behind a front line. One tank falls fast, so add another front-line unit. Further forward, enemies reach the caster even sooner."
         },
         {
-          "question": "A unit's card says Magic Fighter. Where does it usually stand?",
+          "question": "A unit's card says Magic Fighter. What do the two halves of its role tell you?",
           "options": [
             {
               "id": "a",
-              "text": "In the front rows, beside or just behind your tanks"
+              "text": "Ability power makes it stronger, and it stands in the front rows"
             },
             {
               "id": "b",
-              "text": "In the back row, next to your casters and marksmen"
+              "text": "Ability power makes it stronger, and it stands in the back row"
             },
             {
               "id": "c",
-              "text": "Anywhere with a free space, since Magic units can stand anywhere"
+              "text": "Attack damage makes it stronger, and it stands in the front rows"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "The job half of the role decides where a unit stands. Fighters belong on the front line with the tanks. Magic only tells you ability power makes it stronger."
+          "optionNotes": {
+            "b": "The job half decides where a unit stands, and fighters belong on the front line, whatever their damage type.",
+            "c": "Magic is the damage type half, and it means ability power makes the unit stronger, not attack damage."
+          },
+          "explanation": "The first half, Magic, is the damage type: ability power makes it stronger. The job half, Fighter, decides where it stands, on the front line with the tanks."
         }
       ],
       "figures": {
@@ -242,6 +254,10 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Magic units grow stronger with ability power, so attack damage does much less for them.",
+            "c": "The damage type decides which stat a unit grows with, so the two don't get the same from attack damage."
+          },
           "explanation": "Attack units grow stronger with attack damage, and Magic units with ability power. So an attack damage item does the most on an Attack unit."
         },
         {
@@ -253,15 +269,19 @@
             },
             {
               "id": "b",
-              "text": "Its cost, since pricier units stand further back"
+              "text": "Its job alone, since all assassins start in a back corner"
             },
             {
               "id": "c",
-              "text": "Its damage type, with Attack in front and Magic behind"
+              "text": "Its melee range, since melee units start in the front row"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Assassins don't share one spot. Some leap to the farthest or lowest-health enemy nearby, and others rush through a group, so read the ability to choose where it starts. Cost and damage type don't decide where a unit stands."
+          "optionNotes": {
+            "b": "Assassins don't share one spot, because some leap and others rush through a group, so one corner can't suit them all.",
+            "c": "Being melee doesn't decide an assassin's spot, because where it leaps or rushes depends on the unit."
+          },
+          "explanation": "Assassins don't share one spot. Some leap to the farthest or lowest-health enemy nearby, and others rush through a group, so read the ability to choose where it starts. Neither the job name alone nor melee range decides it."
         },
         {
           "question": "A unit's card says Hybrid. What makes it stronger?",
@@ -280,6 +300,10 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Ability power alone is the Magic rule, while Hybrid units grow stronger with attack damage too.",
+            "c": "Attack damage alone is the Attack rule, while Hybrid units grow stronger with ability power too."
+          },
           "explanation": "Hybrid units use both attack damage and ability power. Attack units use the first, and Magic units use the second."
         }
       ],
@@ -389,6 +413,10 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Four tanks already buy plenty of time, and with only one caster behind them, little is there to use it.",
+            "c": "Sturdier tanks only make each fight last longer, and your board still has just one unit dealing the damage."
+          },
           "explanation": "A board needs tanks and fighters in front and damage dealers behind. Tanks keep hits off others, but someone has to win the fight while they do."
         },
         {
@@ -408,6 +436,10 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Attack damage doesn't fill the mana bar, and this carry wins with its ability, so it would still cast too late.",
+            "c": "Only tanks gain extra mana from taking damage, so a caster up front falls before it casts."
+          },
           "explanation": "A unit casts its ability when its mana bar is full, so a mana item gets the caster there sooner. Attack damage doesn't fill the bar. In the front row, a caster falls before it casts."
         },
         {
@@ -427,6 +459,10 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Magic is the damage type, which decides the items a unit wants, not how its mana fills.",
+            "c": "Attacking more often isn't what makes mana fill over time, because that comes from the job half of the role."
+          },
           "explanation": "The job half of a role decides how a unit gains mana. A caster's mana fills over time, whatever its damage type. The damage type decides which items make it stronger."
         }
       ],

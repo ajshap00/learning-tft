@@ -64,8 +64,12 @@ describe("subjects by lesson track", () => {
     }
     // Every step is asked, each answer from rules.json: streak gold for n in a row is the last step reached.
     for (const g of middle) expect(streaks.some((q) => q.correctOptionId === g), g).toBe(true);
+    // Streaks asks only broken streaks: the run at the end, after one result of the other kind, decides the gold.
     for (const q of streaks) {
-      const n = Number(q.key.split(":")[2]);
+      const m = /^streak-steps:(win|loss)(\d+)-(win|loss)(\d+)$/.exec(q.key);
+      expect(m, q.key).not.toBeNull();
+      expect(m![1], q.key).not.toBe(m![3]);
+      const n = Number(m![4]);
       const gold = steps.filter((st) => n >= st.from).at(-1)?.gold ?? 0;
       expect(q.correctOptionId, q.key).toBe(`g${gold}`);
     }

@@ -29,18 +29,6 @@
       }
     },
     {
-      "heading": "What a streak is worth",
-      "lines": [
-        "A win streak pays three ways. Each win already pays +{{pvpWinGold}} gold, and the streak adds streak gold on top. You also keep your health, and the other player loses health.",
-        "The bonus grows to +{{maxStreakGold}} gold a round at {{streakStep3Length}} wins in a row. So the longer it runs, the more each win is worth.",
-        "The price is gold spent on upgrades instead of interest, so it pays only while that spending keeps you winning."
-      ],
-      "figure": {
-        "kind": "streak",
-        "results": "WWWWW"
-      }
-    },
-    {
       "heading": "Power spikes",
       "lines": [
         "Boards get much stronger at certain moments, such as right after a big roll or a level up. Those jumps are called power spikes.",
@@ -71,7 +59,7 @@
     {
       "heading": "Pick a lane",
       "lines": [
-        "As Win streaks and loss streaks showed, the middle pays least. So each stage, choose to play for wins now or save to spike later while still fielding your strongest board, and spend to match.",
+        "As Win streaks and loss streaks showed, streak gold pays only while the streak lasts, and the middle pays least. So each stage, choose to play for wins now or save to spike later while still fielding your strongest board, and spend to match.",
         "The harder skill is knowing when to change lanes. Three things should move you: scouting shows the boards you'll meet about to spike, your health drops to low, or your own big roll lands.",
         "Without one of those, stay in the lane you picked."
       ],
@@ -124,7 +112,11 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "A streak is worth protecting only if you're likely to keep winning. When the boards you'll meet have just spiked, rolling to hold it usually loses the streak and the gold. Buying levels beyond your usual pace to match them empties your gold for the same likely loss."
+      "explanation": "A streak is worth protecting only if you're likely to keep winning. When the boards you'll meet have just spiked, rolling to hold it usually loses the streak and the gold. Buying levels beyond your usual pace to match them empties your gold for the same likely loss.",
+      "optionNotes": {
+        "b": "Rolling to protect a streak pays when the boards ahead look weaker, but these two just spiked, so the gold likely buys a loss anyway.",
+        "c": "Levels beyond your usual pace empty your gold at 3-2, and a bigger board still may not match opponents who just upgraded their carries."
+      }
     },
     {
       "question": "It's 3-5 and you've lost five in a row. Your health has dropped to low faster than you planned, and you hold well over {{maxInterestGold}} gold. You meant to spend at 4-1. What now?",
@@ -143,7 +135,11 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "A loss streak's deadline is your health, not the round you planned. Low health can't pay for another loss, so spend now. Holding one more round fits only high health, and a slow roll is too little to stop the losses."
+      "explanation": "A loss streak's deadline is your health, not the round you planned. Low health can't pay for another loss, so spend now. Holding one more round fits only high health, and a slow roll is too little to stop the losses.",
+      "optionNotes": {
+        "b": "That fits high health, but at low health a stage 3 loss can cost {{lossStage3With4Units}} health, far more than one round of top streak gold is worth.",
+        "c": "With low health and well over {{maxInterestGold}} gold, a slow roll keeps saving when the gold needs to become a board that stops the losses now."
+      }
     },
     {
       "question": "It's 4-3. Since your big roll at 4-1 you've won two in a row, and your health is medium. You lose one close fight to the strongest player, and your next opponents look weaker. What now?",
@@ -162,7 +158,11 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "One close loss to the strongest player tells you nothing new, and the next opponents still look weaker, so stay in your lane. Rolling down again spends gold your board doesn't need. Saving fits only if scouting showed stronger boards ahead."
+      "explanation": "One close loss to the strongest player tells you nothing new, and the next opponents still look weaker, so stay in your lane. Rolling down again spends gold your board doesn't need. Saving fits only if scouting showed stronger boards ahead.",
+      "optionNotes": {
+        "b": "One close loss to the strongest player doesn't mean your board is failing, and a second roll-down spends gold a winning board doesn't need.",
+        "c": "Saving would make sense if scouting showed stronger boards ahead, but your next opponents look weaker, so the board you bought should keep winning."
+      }
     }
   ],
   "scenarios": [
@@ -241,10 +241,10 @@
     },
     {
       "id": "cash-in",
-      "title": "Six losses and low health at 4-1",
+      "title": "Low health on a level 9 plan",
       "setup": [
         "It's 4-1 after six losses in a row, so your streak pays the top bonus and you've saved plenty of gold.",
-        "Your board levels to a high level early for a 5-cost carry, and right now an early unit holds the carry's items.",
+        "Your board is built to reach level 9 for a 5-cost carry before its big roll, and right now an early unit holds the carry's items.",
         "Your health is low, and stage 4 losses are bigger than anything you've taken so far."
       ],
       "state": {

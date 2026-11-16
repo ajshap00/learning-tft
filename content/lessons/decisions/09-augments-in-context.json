@@ -19,9 +19,10 @@
     {
       "heading": "Value depends on you",
       "lines": [
-        "An augment has no fixed value. The same card can be the best pick in one game and a poor one in the next.",
-        "What decides it is your board, your health, your gold and the round, since augments come at {{augmentRounds}}.",
-        "So read each card and ask what it does for this board, at this moment, rather than how strong it sounds."
+        "An augment has no fixed value. What decides it is your board, your health, your gold and the round, since augments come at {{augmentRounds}}.",
+        "A card can be strong in general and weak for you, like a bonus for a trait you don't play, or items your units have no room for.",
+        "An economy card at low health is the common case, because it pays later and you need fights won now.",
+        "So read each card and ask what it does for this board at this moment. If it only works after you change your whole board, count the rounds and health that change would cost."
       ],
       "figure": {
         "kind": "augments",
@@ -59,21 +60,6 @@
       }
     },
     {
-      "heading": "Strong, but not for you",
-      "lines": [
-        "A card can be strong in general and weak for you. Think of a bonus for a trait you don't play, or items your units have no room for.",
-        "An economy card at low health is the common case, because it pays later and you need fights won now.",
-        "If a card only works after you change your whole board, count the rounds and health that change would cost."
-      ],
-      "figure": {
-        "kind": "health",
-        "show": "loss",
-        "stage": 4,
-        "survivors": 5,
-        "health": 31
-      }
-    },
-    {
       "heading": "Augments that change plans",
       "lines": [
         "At the first augment round, a card that points one way can set your plan, because you have few units and many options left.",
@@ -96,7 +82,11 @@
       "figure": {
         "kind": "checklist",
         "title": "Who is this trait for?",
-        "items": ["Your final board: its trait card", "Only for now: economy toward the move", "Still deciding: a card for any board"]
+        "items": [
+          "Your final board: its trait card",
+          "Only for now: economy toward the move",
+          "Still deciding: a card for any board"
+        ]
       }
     },
     {
@@ -159,7 +149,11 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "By the third augment round your team plan decides, and a level 8 board takes combat to win its fights now. Gold pays later, and a new trait asks for a new board."
+      "explanation": "By the third augment round your team plan decides, and a level 8 board takes combat to win its fights now. Gold pays later, and a new trait asks for a new board.",
+      "optionNotes": {
+        "b": "Gold over coming rounds suits a level 9 plan, but a level 8 board is near its final shape and needs its fights won now.",
+        "c": "This late, a new trait means rebuilding a board that's mostly done, and that switch costs rounds and health it rarely pays back."
+      }
     },
     {
       "question": "Why can a scaling card be a good pick at the first augment round?",
@@ -178,7 +172,11 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Scaling needs rounds to pay off, so it adds little to the next few fights. Early, with high health, you have those rounds; at low health you don't. Like any card, its value still depends on your board."
+      "explanation": "Scaling needs rounds to pay off, so it adds little to the next few fights. Early, with high health, you have those rounds; at low health you don't. Like any card, its value still depends on your board.",
+      "optionNotes": {
+        "b": "That describes a power-now card; scaling grows over the game, so it adds little to the next few fights.",
+        "c": "No card fits every board; even a scaling card is worth taking only when your board can hold its fights while it pays."
+      }
     },
     {
       "question": "A card boosts a trait you play with only one unit, and your board is nearly finished. What's the lesson's view?",
@@ -197,7 +195,11 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "A card only helps if it fits your units. Rebuilding late for one card usually costs more fights than the card wins back."
+      "explanation": "A card only helps if it fits your units. Rebuilding late for one card usually costs more fights than the card wins back.",
+      "optionNotes": {
+        "b": "Your board is nearly finished, so adding units for that trait means a rebuild that costs more fights than one card wins back.",
+        "c": "One unit in a trait isn't a board built on it, so the card is strong in general but does little for the units you actually field."
+      }
     }
   ],
   "scenarios": [

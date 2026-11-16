@@ -101,34 +101,42 @@
         },
         {
           "id": "b",
-          "text": "The biggest bonus, because you fought every round"
+          "text": "+{{streakStep1Gold}} gold, because you won the last fight"
         },
         {
           "id": "c",
-          "text": "A small bonus, because two of them were wins"
+          "text": "+{{streakStep1Gold}} gold, because two of them were wins"
         }
       ],
       "correctOptionId": "a",
+      "optionNotes": {
+        "b": "One win isn't a streak: streak gold starts only at {{streakStep1Length}} wins or losses in a row.",
+        "c": "Streak gold counts results in a row, and the loss between your two wins breaks the run."
+      },
       "explanation": "Streak gold needs at least {{streakStep1Length}} wins or {{streakStep1Length}} losses in a row. Win, lose, win breaks the run each time, so it pays nothing. The lost fight still costs health, too."
     },
     {
-      "question": "It's 4-1. Your long loss streak paid well, so you hold plenty of gold, but you have less health than most players. What do you do this round?",
+      "question": "It's 3-5 and a close loss just ended your six-fight win streak. Your board levels up as usual, your health is high, and you hold {{maxInterestGold}} gold at level 7. What now?",
       "options": [
         {
           "id": "a",
-          "text": "Spend now to get strong enough to win most of stage 4"
+          "text": "Keep saving toward level 8 and your big roll"
         },
         {
           "id": "b",
-          "text": "Keep saving into stage 5 for a bigger spend"
+          "text": "Roll down to start a new win streak"
         },
         {
           "id": "c",
-          "text": "Lose a few more for earlier carousel picks"
+          "text": "Lose a few on purpose for loss-streak gold"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "With less health than most players, you can't afford many more losses, and stage 4 losses cost more than earlier ones. So spend now and win most of stage 4. Saving into stage 5 lets bigger losses pile up first, and an earlier carousel pick isn't worth the health it costs."
+      "optionNotes": {
+        "b": "Your streak is already gone, so rolling down now spends the gold your level 8 and big roll need, with no streak left to protect.",
+        "c": "Losing on purpose is an advanced choice that backfires easily, and with high health and a strong board you'd give away fights you can win."
+      },
+      "explanation": "One loss ends a win streak, so the streak gold stops, but your board and health are still strong. Your plan hasn't changed: level 8 is due around {{level8Round}}, and that's when this board rolls big. Rolling now chases a streak you no longer have, and losing on purpose is an advanced choice that backfires easily."
     },
     {
       "question": "It's 3-2, you're already level 6, and you've won five in a row. Your 2-star unit holds an item, the players you'll meet look beatable, and a unit your final board keeps has a pair on the bench. What do you do with your gold?",
@@ -147,6 +155,10 @@
         }
       ],
       "correctOptionId": "a",
+      "optionNotes": {
+        "b": "Rolling down spends the gold your levels need, and no amount of rolling guarantees the streak, so if it ends that gold is gone.",
+        "c": "Level 7 isn't due until around {{level7Round}}, so two levels now empty your gold far ahead of pace for a small gain."
+      },
       "explanation": "Your board passes the checks for a long streak, and the pair is a unit you'll keep. A small spend that finishes it is worth it: the upgrade helps keep you winning. You're already level 6, and level 7 isn't due until around {{level7Round}}, so a level isn't the better buy yet. Rolling down spends the gold your levels need, and if the streak ends anyway that gold is gone. Two levels at once put you far ahead of the usual timing and empty your gold for the same small gain."
     }
   ]

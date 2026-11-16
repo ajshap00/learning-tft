@@ -61,6 +61,7 @@
             { "id": "c", "text": "No, a good game means finishing 1st" }
           ],
           "correctOptionId": "a",
+          "optionNotes": { "b": "Beating last place is a low bar: 5th means four players outlasted you, and a good game needs fewer than that.", "c": "5th isn't a good game, but not for that reason: you don't need 1st, since a top {{topPlacementCutoff}} finish counts." },
           "explanation": "Finishing in the top {{topPlacementCutoff}} counts as a good game, so 5th misses by one place. You don't have to win to play well, though 1st place is still the aim."
         },
         {
@@ -71,6 +72,7 @@
             { "id": "c", "text": "2 health" }
           ],
           "correctOptionId": "a",
+          "optionNotes": { "b": "4 is only the enemy units left standing; the stage 2 base of {{damageStage2}} comes on top of them.", "c": "{{damageStage2}} is only the stage 2 base; each of the 4 enemy units still standing adds {{playerDamagePerUnit}} more." },
           "explanation": "A stage 2 loss costs a base of {{damageStage2}}, plus {{playerDamagePerUnit}} for each enemy unit left standing, so 6 in all."
         },
         {
@@ -81,6 +83,7 @@
             { "id": "c", "text": "They share the same place" }
           ],
           "correctOptionId": "a",
+          "optionNotes": { "b": "-10 is further below {{eliminatedAtHealth}} than -3, and in a same-round knockout, the deeper loss places lower.", "c": "Players knocked out in the same round still get separate places, and how far below {{eliminatedAtHealth}} each ended decides the order." },
           "explanation": "When two players are knocked out in the same round, whoever's health ended closer to {{eliminatedAtHealth}} places higher, so -3 beats -10."
         }
       ],
@@ -147,6 +150,7 @@
             { "id": "c", "text": "5th" }
           ],
           "correctOptionId": "a",
+          "optionNotes": { "b": "3rd would mean only two players outlasted you, but going out third leaves five players still in the game.", "c": "5th would mean four players went out before you, but only two did." },
           "explanation": "The first player knocked out finishes last, 8th, so the second finishes 7th and the third 6th."
         },
         {
@@ -157,6 +161,7 @@
             { "id": "c", "text": "They cost the same" }
           ],
           "correctOptionId": "a",
+          "optionNotes": { "b": "Stage 2's base is only {{damageStage2}}, so even 5 enemy units leave it short of stage 4, whose base alone is {{damageStage4}}.", "c": "Work them out: {{damageStage2}} plus 5 and {{damageStage4}} plus 1 aren't equal, because the stage 4 base is much bigger." },
           "explanation": "Stage 2 costs {{damageStage2}} plus 5, which is 7, while stage 4 costs {{damageStage4}} plus 1, which is 8. The base grows every stage, so later losses usually cost more."
         },
         {
@@ -167,6 +172,7 @@
             { "id": "c", "text": "Neither, because they share the place" }
           ],
           "correctOptionId": "a",
+          "optionNotes": { "b": "The tie-break looks at health, never at your board, so the units you had out don't decide it.", "c": "Two players knocked out together still get separate places, even when both end on the same health." },
           "explanation": "When both end equally far below {{eliminatedAtHealth}}, it's a tie, so whoever had more health before that round places higher."
         }
       ],
@@ -230,30 +236,33 @@
           "options": [
             { "id": "a", "text": "Fewer enemy units left standing means less health lost" },
             { "id": "b", "text": "It doesn't, because a loss costs a set amount for the stage" },
-            { "id": "c", "text": "You win back health for each unit you take down" }
+            { "id": "c", "text": "It turns the fight into a loss for both players" }
           ],
           "correctOptionId": "a",
-          "explanation": "A loss costs the stage's base plus {{playerDamagePerUnit}} for each enemy unit still standing, so a narrow loss costs less than a heavy one."
+          "optionNotes": { "b": "Only the base is set by the stage; each enemy unit still standing adds {{playerDamagePerUnit}} more, so taking units down does matter.", "c": "A loss for both players happens only when time runs out with both teams standing, and here your team was beaten." },
+          "explanation": "A loss costs the stage's base plus {{playerDamagePerUnit}} for each enemy unit still standing, so a narrow loss costs less than a heavy one. It's still your loss alone: a loss for both players only happens when time runs out."
         },
         {
-          "question": "As a fight starts, you notice your team is set up badly. What can you do once it begins?",
+          "question": "As a fight starts, you notice your team is set up badly. Can you fix your setup once it begins?",
           "options": [
-            { "id": "a", "text": "Nothing, because the fight plays out by itself" },
-            { "id": "b", "text": "Move your units, since you can still drag them once it starts" },
-            { "id": "c", "text": "Pause it to fix your setup, then start it again" }
+            { "id": "a", "text": "No, your board is locked until the fight ends" },
+            { "id": "b", "text": "Yes, drag your units to better spots while it plays" },
+            { "id": "c", "text": "Yes, take the badly placed units off the board" }
           ],
           "correctOptionId": "a",
-          "explanation": "You don't control the fight: it plays out by itself while you watch, so set your team up before it begins."
+          "optionNotes": { "b": "Dragging units works only before the fight; once it starts, it plays out by itself with your units where you put them.", "c": "Taking units off changes your board, and once the fight starts, your board stays as it is until the fight ends." },
+          "explanation": "You don't control the fight: it plays out by itself while you watch, and your board stays locked until it ends. So set your team up before the fight begins."
         },
         {
           "question": "Why do late losses hurt more than early ones?",
           "options": [
             { "id": "a", "text": "The base damage grows every stage" },
-            { "id": "b", "text": "Late losses count twice" },
-            { "id": "c", "text": "Your health shrinks on its own each stage" }
+            { "id": "b", "text": "Each enemy unit left standing costs more each stage" },
+            { "id": "c", "text": "Only late losses count toward your place" }
           ],
           "correctOptionId": "a",
-          "explanation": "A loss costs a base amount that grows every stage, plus {{playerDamagePerUnit}} for each enemy unit left, so the same loss costs more as the game goes on."
+          "optionNotes": { "b": "Each enemy unit still standing costs {{playerDamagePerUnit}} health in every stage; it's the other part of a loss that grows.", "c": "Your place comes from when you're knocked out, and early losses lower your health toward that the same way late ones do." },
+          "explanation": "A loss costs a base amount that grows every stage, plus {{playerDamagePerUnit}} for each enemy unit left, which never changes. So the same loss costs more as the game goes on."
         }
       ]
     }

@@ -127,7 +127,11 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Only {{poolCopiesCost3}} copies of each 3-cost unit exist, so with 10 taken at most {{poolLeftCost3With10Taken}} are left, and the 3-star needs {{toThreeStarWith2Held}} of them while both rivals keep rolling. It's possible but unlikely and costly, so settle for the 2-star and strengthen the rest."
+      "explanation": "Only {{poolCopiesCost3}} copies of each 3-cost unit exist, so with 10 taken at most {{poolLeftCost3With10Taken}} are left, and the 3-star needs {{toThreeStarWith2Held}} of them while both rivals keep rolling. It's possible but unlikely and costly, so settle for the 2-star and strengthen the rest.",
+      "optionNotes": {
+        "b": "With 10 copies taken, the 3-star needs {{toThreeStarWith2Held}} of at most {{poolLeftCost3With10Taken}} left, and with both rivals rolling, winning that race is unlikely and costly.",
+        "c": "Copies they hold come back only if they sell or are knocked out, so waiting keeps your board weaker without bringing the 3-star closer."
+      }
     },
     {
       "question": "It's 3-5. Your carry is a 4-cost unit you only need at 2-star, and one rival holds two copies. Plenty of copies are still left. Do you stay on your board?",
@@ -146,7 +150,11 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "A 2-star takes only {{copiesToUpgrade}} copies, and enough are left for you both, so this contest costs little. Changing carries fits a race for a cheap 3-star where you don't hold clearly more copies than your rival. Rushing a roll-down spends gold this contest doesn't call for."
+      "explanation": "A 2-star takes only {{copiesToUpgrade}} copies, and enough are left for you both, so this contest costs little. Changing carries fits a race for a cheap 3-star where you don't hold clearly more copies than your rival. Rushing a roll-down spends gold this contest doesn't call for.",
+      "optionNotes": {
+        "b": "Changing carries fits a race for a cheap 3-star, but a 2-star needs only {{copiesToUpgrade}} copies and plenty are left for you both.",
+        "c": "One rival barely changes a 2-star search, so roll at your usual time; a 4-cost board does its big roll at level 8, not at 3-5."
+      }
     },
     {
       "question": "Scouting shows your next opponent's damage all comes from one side of their board. Where does your carry go?",
@@ -165,7 +173,11 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "With your main tank in the path of that damage and your carry away from it, the tank takes the hits while your carry keeps fighting. Alone in a corner, the carry has nothing to slow attackers down. Last round's spot was set for a different opponent."
+      "explanation": "With your main tank in the path of that damage and your carry away from it, the tank takes the hits while your carry keeps fighting. Alone in a corner, the carry has nothing to slow attackers down. Last round's spot was set for a different opponent.",
+      "optionNotes": {
+        "b": "Distance alone helps less than you'd think: alone in a corner, the carry has nothing to slow attackers once they reach it.",
+        "c": "Last round's spot was set for a different opponent, and this one's damage comes from one side, so the middle may sit in its reach."
+      }
     }
   ],
   "scenarios": [

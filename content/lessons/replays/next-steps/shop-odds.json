@@ -89,65 +89,77 @@
       ],
       "checks": [
         {
-          "question": "Your carry is a 4-cost unit, you're at level 6 and you have plenty of gold. What fits?",
+          "question": "It's 3-3 and you're level 6 with a little over {{maxInterestGold}} gold. Your board is built around a 4-cost carry, and your health is high. What fits?",
           "options": [
             {
               "id": "a",
-              "text": "Level up first, then roll"
+              "text": "Save, level on pace, and roll once you reach 8"
             },
             {
               "id": "b",
-              "text": "Roll at level 6 until it shows up"
+              "text": "Roll the gold above {{maxInterestGold}} at level 6 now"
             },
             {
               "id": "c",
-              "text": "Drop to a lower level to roll"
+              "text": "Level to 7 soon and do your big roll there"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "At level 6, the shop rarely offers 4-cost units. Rolling there spends gold on cheaper units you don't need. Level up first, then roll where 4-cost units are far more common."
+          "optionNotes": {
+            "b": "At level 6 the shop rarely offers 4-cost units, so those rerolls mostly show cheaper units your board won't keep.",
+            "c": "4-cost units are still rare at level 7, so a big roll there spends the gold you'll want once you reach 8."
+          },
+          "explanation": "A 4-cost carry does its big roll at level 8, where its cost shows up far more often. At 6 or 7 it's still rare. With high health, save and level on pace."
         },
         {
-          "question": "It's stage 2 and you're level 4. Almost every unit in your shop is a cheap one, however often you reroll. What would bring pricier units into it?",
+          "question": "It's 3-2 and your board plays for 3-star 2-cost units. You're level 5 with gold to roll, and your health is medium. Where do you roll?",
           "options": [
             {
               "id": "a",
-              "text": "Leveling up"
+              "text": "At level 6, where 2-cost units show up most"
             },
             {
               "id": "b",
-              "text": "Rerolling a few more times"
+              "text": "At level 5 now, to keep the experience gold"
             },
             {
               "id": "c",
-              "text": "Buying more cheap units first"
+              "text": "At level 7, where the shop shows stronger units"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Your level sets the shop odds, the chance of each cost showing up. At level 4 they favor cheap units however often you reroll, and leveling shifts them toward pricier ones. Buying cheap units doesn't change the odds."
+          "optionNotes": {
+            "b": "At level 5 the shop still gives a big share to 1-cost units, so 2-cost copies show up less often than at 6.",
+            "c": "At level 7 the shop shifts toward 3-cost units, so 2-cost copies show up less often than at 6."
+          },
+          "explanation": "2-cost units show up most at level 6. Below it, 1-cost units crowd the shop, and above it, pricier units do. So a 2-cost board reaches 6 and rolls there."
         },
         {
-          "question": "You level from 6 to 8. Besides two more spaces on the board, what changes?",
+          "question": "It's 4-2 and you just reached level 8. Your board is built around a 5-cost carry you haven't found yet, and your health is high. What fits?",
           "options": [
             {
               "id": "a",
-              "text": "The costs of the units your shop offers"
+              "text": "Keep leveling toward 9 before your big roll"
             },
             {
               "id": "b",
-              "text": "The price of each reroll in your shop"
+              "text": "Roll down at level 8 for the carry now"
             },
             {
               "id": "c",
-              "text": "How much interest your gold earns"
+              "text": "Stay at 8 and buy it if a shop shows it"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Each level changes the shop odds, so leveling changes what the shop offers you, not only how big your board is."
+          "optionNotes": {
+            "b": "5-cost units are rare in the shop below level 9, so a big roll at 8 mostly finds units you don't need.",
+            "c": "At level 8 a 5-cost unit shows up so rarely that waiting there could leave your board without its carry for many rounds."
+          },
+          "explanation": "5-cost units are rare in the shop below level 9. With high health, a 5-cost board reaches 8 on pace, then keeps going to 9 before its big roll."
         }
       ],
       "figures": {
-        "Roll at the right level": {
+        "Roll where your cost peaks": {
           "kind": "odds",
           "levels": [
             5,
@@ -244,23 +256,27 @@
       ],
       "checks": [
         {
-          "question": "Why do some plans stay at one level and roll there, while others level up first?",
+          "question": "One board's carry is a 3-cost unit, and another's is a 4-cost unit. Why does the first roll at level 7 while the second levels to 8 first?",
           "options": [
             {
               "id": "a",
-              "text": "Each cost is common at different levels"
+              "text": "3-cost units peak at 7, but 4-cost units are still rare there"
             },
             {
               "id": "b",
-              "text": "Rerolls cost less at low levels"
+              "text": "The 4-cost board needs level 8's extra space before it rolls"
             },
             {
               "id": "c",
-              "text": "Leveling up costs less for cheap plans"
+              "text": "The 3-cost board can't afford the experience for level 8"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Each cost is common at some levels and rare at others. Plans built on cheap units roll at a low level. Plans built on expensive units level first."
+          "optionNotes": {
+            "b": "Extra space helps, but the shop at level 7 rarely offers 4-cost units, so a big roll there mostly misses.",
+            "c": "Gold isn't what decides it, because the shop odds at each level set where a board rolls, not the price of the level."
+          },
+          "explanation": "Shop odds decide it. 3-cost units show up most at level 7 and only a little less at 8. 4-cost units are still rare at 7, so those boards level first."
         },
         {
           "question": "You're rolling for a 3-cost unit. Compared with level 7, how often does it show up at level 9?",
@@ -279,32 +295,44 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Every shop holds {{shopSize}} units whatever your level, so a higher level doesn't mean more units to see.",
+            "c": "3-cost odds change with every level, because the share of the shop each cost gets moves as you level."
+          },
           "explanation": "Higher levels shift the shop toward expensive units. So past the level where a cost peaks, that cost shows up less often."
         },
         {
-          "question": "You reroll ten times at a level where the cost you need is rare. What has that cost you?",
+          "question": "It's 4-5 and you're level 8, with a little gold above {{maxInterestGold}}. One of your main units is a 3-cost unit, still 1-star. Is level 8 a fair place to roll for it?",
           "options": [
             {
               "id": "a",
-              "text": "A lot of gold for very few chances to see it"
+              "text": "Yes, 3-cost units are only a little rarer at 8 than at 7"
             },
             {
               "id": "b",
-              "text": "Little, because rare units show up after a few tries"
+              "text": "No, wait for level 9 and roll for it there"
             },
             {
               "id": "c",
-              "text": "Some experience, but no gold"
+              "text": "No, from level 8 on, roll only for 4-cost units"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Every reroll costs {{rerollCost}} gold. Rolling where your cost is rare spends that gold on shops full of units you don't need."
+          "optionNotes": {
+            "b": "3-cost units get rarer again at level 9, so waiting makes its copies harder to find, not easier.",
+            "c": "3-cost units are still common at level 8, so skipping them leaves an easy upgrade for your board on the table."
+          },
+          "explanation": "3-cost units show up most at level 7 and only a little less at 8, so rolling the spare gold at 8 still finds them. At 9 they get rarer."
         }
       ],
       "figures": {
-        "A level for each cost": {
-          "kind": "level",
-          "level": 7
+        "Two ideas from Fundamentals": {
+          "kind": "odds",
+          "levels": [
+            7,
+            9
+          ],
+          "cost": 3
         }
       }
     },
@@ -389,23 +417,27 @@
       ],
       "checks": [
         {
-          "question": "Your shop odds at level 8 are good for 4-cost units, but other players hold most copies of yours. Do the good odds fix that?",
+          "question": "It's 4-2, you just reached level 8, and your health is medium. One other player holds two copies of your 4-cost carry. What do you do with your gold?",
           "options": [
             {
               "id": "a",
-              "text": "No, odds can't show you copies that others hold"
+              "text": "Roll as planned for your carry's 2-star"
             },
             {
               "id": "b",
-              "text": "Yes, good odds make up for the missing copies"
+              "text": "Switch now to a different 4-cost carry"
             },
             {
               "id": "c",
-              "text": "Yes, the shop gives you extra copies to make up for it"
+              "text": "Hold your gold until they sell their copies"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "The odds aren't the whole story. Every player buys from one shared pool. So a copy another player holds is one you can't find, however often you reroll."
+          "optionNotes": {
+            "b": "One rival barely changes a 2-star search, so switching throws away a carry your items already fit.",
+            "c": "They may never sell, and at medium health every stage 4 loss while you wait costs health you need."
+          },
+          "explanation": "One rival barely changes the search for a 2-star, because enough copies are usually left. Roll at your normal time. With two or more rivals, plan a backup carry with the same job."
         },
         {
           "question": "Two other players collect the same 4-cost unit as you, and two others collect a 1-cost unit you also use. Which unit's copies run short first?",
@@ -424,26 +456,34 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "The pool holds {{poolCopiesCost1}} copies of each 1-cost unit, so two players buying it barely dent the supply.",
+            "c": "Sold units do return to the pool, but players rarely sell what they're collecting, and the two pools start at very different sizes."
+          },
           "explanation": "The pool holds {{poolCopiesCost1}} copies of each 1-cost unit but only {{poolCopiesCost4}} of each 4-cost, so a few players buying the 4-cost empty it far faster. Sold units do go back to the pool, but that doesn't close the gap."
         },
         {
-          "question": "You're about to spend a lot of gold rolling for your carry. What should you check first?",
+          "question": "It's 3-1, and your board rolls at level 5 for a 1-cost carry's 3-star. Scouting shows another player collecting it too, with more copies than you. What fits?",
           "options": [
             {
               "id": "a",
-              "text": "Who else holds copies of it"
+              "text": "Switch to a plan that shares most of your units"
             },
             {
               "id": "b",
-              "text": "Which player has the most gold"
+              "text": "Roll harder now to reach the copies first"
             },
             {
               "id": "c",
-              "text": "How many rounds are left in the stage"
+              "text": "Level up so your shop shows more copies"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "The odds aren't the whole story. If others hold most of the copies, a big roll finds little. So count before you roll."
+          "optionNotes": {
+            "b": "They hold more copies, and you both draw from one shared pool, so racing them rarely ends in a 3-star.",
+            "c": "Higher levels show 1-cost units less often, so leveling makes the copies you need even harder to find."
+          },
+          "explanation": "A rival collecting your carry makes the 3-star much harder. Race only when you hold clearly more copies. Otherwise switch early to a plan that shares your units."
         }
       ],
       "figures": {

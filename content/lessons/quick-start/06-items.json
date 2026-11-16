@@ -90,7 +90,7 @@
     }
   ],
   "inGame": [
-    "In the game, point at a component to see what it makes, and right-click a unit to read its card.",
+    "In the game, right-click a unit to read its card and see what its ability does.",
     "Try it next game: combine your first two components on a unit you're using, instead of waiting for the perfect item."
   ],
   "mistake": "Leaving components unbuilt on the bench wastes them, because a component on the bench does nothing in a fight. Combine them instead, so they help you win fights now.",
@@ -112,11 +112,15 @@
         },
         {
           "id": "c",
-          "text": "It makes no difference"
+          "text": "Hold them on the bench until your team is final"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Items work best stacked on one unit, so loading up your best unit usually wins more fights than giving one item each to several units."
+      "optionNotes": {
+        "b": "Items work best stacked, so one item each leaves several units a little stronger and usually none strong enough to carry the fight.",
+        "c": "Items on the bench do nothing in a fight, and selling a unit gives its items back, so waiting only costs you fights."
+      },
+      "explanation": "Items work best stacked on one unit, so loading up your best unit usually wins more fights than giving one item each to several units. Items on the bench help no one."
     },
     {
       "question": "Where do components come from?",
@@ -135,6 +139,10 @@
         }
       ],
       "correctOptionId": "a",
+      "optionNotes": {
+        "b": "The shop sells only units, so rerolling shows you new units but never a component.",
+        "c": "Leveling up adds a board slot and a win pays a little gold, but neither hands you a component."
+      },
       "explanation": "Components drop from monster rounds. The carousel adds one more item each time: the one held by the unit you pick."
     },
     {
@@ -154,6 +162,10 @@
         }
       ],
       "correctOptionId": "a",
+      "optionNotes": {
+        "b": "Four components on the bench do nothing in fights, and the perfect match can take several monster rounds to arrive.",
+        "c": "Selling a unit hands its items back, so building now doesn't stop you moving them to your carry later."
+      },
       "explanation": "Components on the bench do nothing, while an item you make now helps in every fight until you get a better one. With four components, combine some even if the items aren't perfect."
     }
   ],

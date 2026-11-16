@@ -61,6 +61,12 @@ export interface LessonCheck {
   options: CheckOption[];
   correctOptionId: string;
   explanation: string;
+  /**
+   * Per wrong option id: why that pick loses here, in one sentence (the quiz's
+   * optionNotes shape). Shown as "Why not your pick" after a wrong answer; an
+   * option without a note keeps the plain "Not quite" text.
+   */
+  optionNotes?: Record<string, string>;
 }
 
 /** Limits the loader checks, so every lesson reads the same way (docs/lesson-content.md). */

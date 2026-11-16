@@ -31,7 +31,7 @@
     {
       "heading": "Two ways to spend",
       "lines": [
-        "Buying experience costs {{xpCost}} gold for {{xpPerBuy}} experience. It raises your level, which makes your board bigger.",
+        "As lesson 3 showed, {{xpCost}} gold buys {{xpPerBuy}} experience. Enough experience raises your level, which makes your board bigger.",
         "Rerolling, or rolling for short, costs {{rerollCost}} gold. It shows you new units instead, which is how you find the copies you need to upgrade.",
         "So the same {{xpCost}} gold buys either {{xpPerBuy}} experience or two rerolls: a bigger team, or a better chance at stronger units."
       ],
@@ -115,6 +115,10 @@
         }
       ],
       "correctOptionId": "b",
+      "optionNotes": {
+        "a": "Each level adds one board slot, so 4 units is the cap at level 4, one level below yours.",
+        "c": "Your level caps how many units fight, so any units past that number wait on the bench until you level up."
+      },
       "explanation": "Your level is how many units can fight, so at level 5 you can put 5 units on the board."
     },
     {
@@ -134,6 +138,10 @@
         }
       ],
       "correctOptionId": "a",
+      "optionNotes": {
+        "b": "This board stays at level 6 on purpose, because leveling makes its 2-cost units rarer, so the usual level 7 timing doesn't apply to it.",
+        "c": "At 3-3 with high health your plan's window is still open, so rolling all 58 throws away the +{{maxInterest}} interest for upgrades that can wait."
+      },
       "explanation": "This board finds its copies at level 6, so slow rolling the 8 gold above {{maxInterestGold}} keeps looking while your interest stays at +{{maxInterest}}. Leveling would make its 2-cost units rarer and add a slot it doesn't need yet. Rolling everything spends savings your high health doesn't need to spend yet."
     },
     {
@@ -153,6 +161,10 @@
         }
       ],
       "correctOptionId": "b",
+      "optionNotes": {
+        "a": "On a board that levels, pairs alone don't call for a roll at 6, and that gold is what keeps level 7 and 8 on time.",
+        "c": "A plain seventh unit still makes your board stronger, and waiting leaves you a slot behind the lobby just as losses start to cost more."
+      },
       "explanation": "Level 7 around {{level7Round}} is the usual pace, so the boards you meet will soon field seven units. A seventh unit, even a plain one, makes your board stronger and brings level 8 closer. Leveling on pace is worth dipping under {{beginnerGoldFloor}} for, because tempo matters more than one round of interest. Rolling at 6 spends the gold that keeps you on pace, and pairs often finish at the big roll. Waiting leaves you a level behind just as losses start to cost more."
     }
   ]

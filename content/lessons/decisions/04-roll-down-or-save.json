@@ -117,42 +117,50 @@
   ],
   "checks": [
     {
-      "question": "It's 4-1, you're level 7, you've lost three in a row and your health is medium. You have plenty of gold, two pairs and a strong unit on your bench ready for the board. Your board is the kind that levels to 8 first. What fits?",
+      "question": "It's 4-1 and you've just reached level 7. Your board is built on a 3-cost carry you want at 3-star, and the carry is 1-star with a pair on the bench. Your health is medium and you hold a little over {{maxInterestGold}} gold. What fits?",
       "options": [
         {
           "id": "a",
-          "text": "Level to 8, then roll most of what's left"
+          "text": "Level to 8 first, then roll there"
         },
         {
           "id": "b",
-          "text": "Roll at level 7 now, since the losses are piling up"
+          "text": "Roll at 7 for the carry's 2-star, even below {{maxInterestGold}}"
         },
         {
           "id": "c",
-          "text": "Hold for the next augment round, then decide how to spend"
+          "text": "Roll only the gold above {{maxInterestGold}} at level 7"
         }
       ],
-      "correctOptionId": "a",
-      "explanation": "Level 8 puts the strong unit from your bench on the board straight away and makes 4-cost units far more common, so each reroll after it is worth more. With losses already piling up, waiting for the next augment round or the next stage only lets them pile higher."
+      "correctOptionId": "b",
+      "explanation": "This board stays at level 7, where its 3-cost carry turns up most, and 4-1 is its time to roll. A 1-star carry rarely wins stage 4 fights, so roll for its 2-star even if that takes you below {{maxInterestGold}}. Once it's 2-star, slow roll the gold above {{maxInterestGold}} for the 3-star. Level 8 is the moment for a 4-cost carry, and it makes 3-cost units rarer.",
+      "optionNotes": {
+        "a": "Level 8 is where a 4-cost carry rolls, but 3-cost units get rarer there, so this board rolls at 7.",
+        "c": "A slow roll fits once the carry is 2-star, but a 1-star carry rarely wins stage 4 fights, so roll for the 2-star now."
+      }
     },
     {
-      "question": "It's 3-5. Your board stays at level 6 for a 2-cost carry, which is already 2-star. Your health is high and you hold a little over {{maxInterestGold}} gold, with two pairs on the bench. What fits?",
+      "question": "It's 4-2 and you've just reached level 8 on a board built on a 4-cost carry. Your health is medium and you hold well over {{maxInterestGold}} gold. Your carry and main tank are 1-star, with pairs on the bench. How far do you roll?",
       "options": [
         {
           "id": "a",
-          "text": "Roll only the gold above {{maxInterestGold}}"
+          "text": "Until the carry and tank are 2-star and the board can win"
         },
         {
           "id": "b",
-          "text": "Roll down to a low gold floor to finish both pairs"
+          "text": "Down to nearly nothing, so no copy slips past"
         },
         {
           "id": "c",
-          "text": "Level to 7 for one more unit, then hold"
+          "text": "Only the gold above {{maxInterestGold}}, keeping full interest"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "This board stays at level 6 on purpose, so it rolls there, where its 2-cost carry turns up most. Its next level waits until much later, so this gold can roll now. With the carry already 2-star, high health can afford a slower search for the 3-star, so roll the gold above {{maxInterestGold}} each round and keep +{{maxInterest}} interest. Rolling down fits low health, or a carry still 1-star this late in stage 3. Leveling would make the 2-cost carry rarer."
+      "explanation": "Level 8 is this board's big roll, so set your gold floor by what the board needs. Roll until the carry and main tank are upgraded and the board can win, then stop and rebuild toward {{maxInterestGold}}. Medium health doesn't need every coin spent this round. Keeping full interest is the move after the big roll, not instead of it.",
+      "optionNotes": {
+        "b": "Rolling to nearly nothing fits low health or a must-win round; at medium health, stop once the board can win and rebuild.",
+        "c": "Rolling only the gold above {{maxInterestGold}} comes after the big roll; with a 1-star carry and tank at level 8, this is the big roll."
+      }
     },
     {
       "question": "It's 5-2 and your health is medium. You hold well over {{maxInterestGold}} gold, and your carry and main tank are still 1-star with pairs on the bench. What do you do?",
@@ -171,7 +179,11 @@
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Few rounds are left for interest to pay you back, and stage 5 losses are big, so the gold should become upgrades now. A slow roll suits a board that stays at a low level, earlier in the game. Holding one more round risks a big loss for interest you'll barely use."
+      "explanation": "Few rounds are left for interest to pay you back, and stage 5 losses are big, so the gold should become upgrades now. A slow roll suits a board that stays at a low level, earlier in the game. Holding one more round risks a big loss for interest you'll barely use.",
+      "optionNotes": {
+        "b": "A slow roll fits a board parked at a low level earlier on; at 5-2, interest has few rounds left to pay back and losses are big.",
+        "c": "A stage 5 loss can cost {{lossStage5With3Units}} health or more, a steep price at medium health for a few extra rerolls next round."
+      }
     }
   ],
   "scenarios": [

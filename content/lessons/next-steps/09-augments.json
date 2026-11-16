@@ -122,14 +122,18 @@
         },
         {
           "id": "c",
-          "text": "Trait, for a trait you don't play"
+          "text": "Trait, to set the direction for your final board"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "When your health is low, you need to win fights soon. So a combat augment helps most. An economy augment only pays off if you survive long enough to use it."
+      "optionNotes": {
+        "b": "Economy only pays off if you survive long enough to spend it, and low health means losses could knock you out first.",
+        "c": "Setting a direction pays off later, but with low health you need fights won now, or you won't reach later."
+      },
+      "explanation": "When your health is low, you need to win fights soon. So a combat augment helps most. Economy and direction-setting cards only pay off if you survive long enough to use them."
     },
     {
-      "question": "You're healthy and winning early. Which kind can pay off?",
+      "question": "It's the first augment round. You're healthy, and your opening wins fights without help. Which kind usually adds the most?",
       "options": [
         {
           "id": "a",
@@ -137,15 +141,19 @@
         },
         {
           "id": "b",
-          "text": "A trait augment for a trait you don't play"
+          "text": "A combat augment, to keep the wins coming"
         },
         {
           "id": "c",
-          "text": "An item augment for items you aren't building"
+          "text": "A trait augment for units you'll sell soon"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Economy fits when you have health to spare. Being healthy and ahead early is exactly that. An augment for a trait or items you don't use usually does little for the board you have."
+      "optionNotes": {
+        "b": "Your board already wins without help, so combat power adds little, while economy builds toward your later board.",
+        "c": "Those units leave once your final board comes together, so the trait card stops helping when you sell them."
+      },
+      "explanation": "Economy fits when you have health to spare and a board that wins without help. Combat power adds little to fights you already win, and a trait card for units you'll sell stops helping once they leave."
     },
     {
       "question": "Your bench holds several pairs, and you're offered economy augments. Which kind suits you best?",
@@ -164,6 +172,10 @@
         }
       ],
       "correctOptionId": "a",
+      "optionNotes": {
+        "b": "Experience suits a board that needs higher levels, but your pairs need rerolls to find their copies.",
+        "c": "Gold suits saving up, while free rerolls can turn your pairs into upgrades without touching your savings."
+      },
       "explanation": "Free rerolls work best when your bench holds several pairs, because each reroll is a chance to finish an upgrade. Experience suits a board that needs higher levels instead."
     }
   ]

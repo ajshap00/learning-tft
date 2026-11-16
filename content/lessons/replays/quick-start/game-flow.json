@@ -61,6 +61,7 @@
             { "id": "c", "text": "It's short, only {{stageOneRounds}} rounds" }
           ],
           "correctOptionId": "c",
+          "optionNotes": { "a": "Stage 1 is a short warm-up of an opening round and monster rounds, and the later stages run longer.", "b": "Stage 1 has only {{stageOneRounds}} rounds, fewer than the later stages, which add fights against players and a carousel." },
           "explanation": "Stage 1 is short, only {{stageOneRounds}} rounds, while the later stages are longer."
         },
         {
@@ -71,6 +72,7 @@
             { "id": "c", "text": "Yes, at the end of stage 1, before stage 2 starts" }
           ],
           "correctOptionId": "a",
+          "optionNotes": { "b": "1-{{carouselRound}} is a monster round, because after the opening round, the rest of stage 1 is monster rounds.", "c": "Stage 1 ends on a monster round, and stage 2 starts right after it with no carousel in between." },
           "explanation": "Stage 1 opens with an encounter in most games, then monster rounds. The first carousel is at 2-{{carouselRound}}, and every later stage has one in round {{carouselRound}}."
         },
         {
@@ -78,9 +80,10 @@
           "options": [
             { "id": "a", "text": "Only in the planning time, before the fight starts" },
             { "id": "b", "text": "Any time, even while the fight plays out" },
-            { "id": "c", "text": "Only on carousel rounds and monster rounds" }
+            { "id": "c", "text": "Only between stages, when a new stage starts" }
           ],
           "correctOptionId": "a",
+          "optionNotes": { "b": "Once the fight starts, your board is locked until it ends, even though shopping still works while you watch.", "c": "Every round, not only the first of a stage, starts with a planning time for setting up your board." },
           "explanation": "Each round starts with a short planning time for setting up your board. Once the fight starts, your board is locked until it ends. You can still buy, sell, reroll and buy experience during the fight, and move units on your bench."
         }
       ],
@@ -146,16 +149,18 @@
             { "id": "c", "text": "An augment round" }
           ],
           "correctOptionId": "a",
+          "optionNotes": { "b": "Monster rounds come at round {{monsterRound}} of each stage, and the round after 5-3 is only round 4.", "c": "Augments come only at {{augmentRounds}}, so stage 5 has none." },
           "explanation": "Every stage from 2 on has a carousel in round {{carouselRound}}, so 5-{{carouselRound}} is a carousel."
         },
         {
           "question": "You're offered three augments and don't want one of them. What can you usually do?",
           "options": [
             { "id": "a", "text": "Swap that card for a new one" },
-            { "id": "b", "text": "Skip this augment round and pick two next time" },
-            { "id": "c", "text": "Trade it to another player" }
+            { "id": "b", "text": "Nothing, you must pick from the three as shown" },
+            { "id": "c", "text": "Skip this augment round and pick two next time" }
           ],
           "correctOptionId": "a",
+          "optionNotes": { "b": "The three cards you're first shown usually aren't final, so a poor offer doesn't have to stand.", "c": "Each augment round, at {{augmentRounds}}, gives one augment, and a pick you pass up doesn't carry over to the next." },
           "explanation": "You choose one of three, and you can usually swap a card you don't want for a new one, so a poor offer doesn't leave you stuck."
         },
         {
@@ -166,6 +171,7 @@
             { "id": "c", "text": "When you pick your next augment" }
           ],
           "correctOptionId": "a",
+          "optionNotes": { "b": "Augments aren't tied to a stage, so a bonus picked at 2-1 keeps working through stage 3 and beyond.", "c": "A new augment adds another bonus on top, rather than replacing the one you already have." },
           "explanation": "An augment is a bonus that lasts for the rest of the game, which is why it's worth picking one that fits your team."
         }
       ],
@@ -230,6 +236,7 @@
             { "id": "c", "text": "A carousel" }
           ],
           "correctOptionId": "a",
+          "optionNotes": { "b": "Stage 1 has no fights against other players; those start in stage 2.", "c": "There's no carousel in stage 1, and the first one comes at 2-{{carouselRound}}." },
           "explanation": "After the opening round, the rest of stage 1 is monster rounds, which drop gold and components."
         },
         {
@@ -240,6 +247,7 @@
             { "id": "c", "text": "4-1" }
           ],
           "correctOptionId": "a",
+          "optionNotes": { "b": "2-2 comes straight after your first augment, and the augment rounds are spread out about a stage apart.", "c": "4-1 isn't an augment round, and the one that comes right after it would be your third, not your second." },
           "explanation": "You pick an augment at {{augmentRounds}}, so the second one comes at 3-2."
         },
         {
@@ -250,6 +258,7 @@
             { "id": "c", "text": "Extra health" }
           ],
           "correctOptionId": "a",
+          "optionNotes": { "b": "Components for items drop on monster rounds, while a fight against a player pays its winner something else.", "c": "Winning means you lose no health that round, but the win itself pays you something else." },
           "explanation": "Most fights are against other players: a win pays +{{pvpWinGold}} gold, and a loss costs you health."
         }
       ],

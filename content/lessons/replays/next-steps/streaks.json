@@ -93,10 +93,14 @@
             },
             {
               "id": "c",
-              "text": "Nothing, because loss streaks pay no gold"
+              "text": "+{{streakStep1Gold}} gold a round"
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "+{{maxStreakGold}} needs {{streakStep3Length}} in a row, and your streak hasn't reached that length yet.",
+            "c": "+{{streakStep1Gold}} is what {{streakStep1Length}} in a row pays, and your streak has grown past that step."
+          },
           "explanation": "Win streaks and loss streaks pay the same bonus. At {{streakStep2Length}} in a row, it's +{{streakStep2Gold}} a round. It grows to +{{maxStreakGold}} at {{streakStep3Length}} in a row."
         },
         {
@@ -112,30 +116,38 @@
             },
             {
               "id": "c",
-              "text": "You skip the carousel this time"
+              "text": "It's worth losing more rounds to keep picking first"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "At the carousel the players with the least health pick first. So an earlier pick is one thing a loss streak gives you. You pay for it with the health you lost."
+          "optionNotes": {
+            "b": "Picks go from least health to most, so the last picks belong to the healthiest players, not to you.",
+            "c": "One early pick is a small edge, while every extra loss costs health, and losses grow each stage."
+          },
+          "explanation": "At the carousel the players with the least health pick first, {{carouselPickGroup}} at a time. So an earlier pick is one thing a loss streak gives you, but it's a small edge for the health it costs."
         },
         {
-          "question": "It's 3-5 and you've lost five in a row. Your health has dropped to medium, and you hold a pile of saved gold. When do you plan to spend it?",
+          "question": "It's 3-3, you've lost every fight for a while, and your health has dropped fast, to low. You hold plenty of streak gold. When do you spend it?",
           "options": [
             {
               "id": "a",
-              "text": "By 4-1 at the latest, while you still have health"
+              "text": "Now, leveling and rolling until the board can win"
             },
             {
               "id": "b",
-              "text": "In stage 5, so the gold keeps growing"
+              "text": "Early in stage 4, the usual time to end a loss streak"
             },
             {
               "id": "c",
-              "text": "Once the streak ends by itself, so you keep the streak gold"
+              "text": "After one more round of streak gold"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Every loss costs health, and losses grow each stage, so a loss streak has to end in time. Spend the saved gold on stabilizing by stage 4, or sooner if your health drops fast. Waiting for stage 5 lets bigger losses pile up, and a streak you don't end yourself can run until your health is gone."
+          "optionNotes": {
+            "b": "That timing suits medium health, but yours is already low, so the losses before then could leave you too little to recover.",
+            "c": "One more round adds only a little gold, and at low health that next loss could be one you can't afford."
+          },
+          "explanation": "Low health changes the timing. Early stage 4 is the usual time to end a loss streak at medium health, but with low health you spend now: level and roll until the board can win. Each loss from here costs health you can't spare."
         }
       ],
       "figures": {
@@ -227,7 +239,7 @@
           "options": [
             {
               "id": "a",
-              "text": "None yet, because two losses in a row aren't a streak"
+              "text": "None yet, because two losses in a row don't pay"
             },
             {
               "id": "b",
@@ -235,11 +247,15 @@
             },
             {
               "id": "c",
-              "text": "+{{maxStreakGold}} gold, because you've played five fights"
+              "text": "None, and the next loss won't start a streak either"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "A streak starts paying at {{streakStep1Length}} in a row, and only the fights since the last change count. Two losses in a row pay nothing yet."
+          "optionNotes": {
+            "b": "Streak gold starts at {{streakStep1Length}} in a row, and your run of losses is only two long so far.",
+            "c": "One more loss makes {{streakStep1Length}} in a row, which is where a streak starts paying."
+          },
+          "explanation": "A streak starts paying at {{streakStep1Length}} in a row, and only the fights since the last change count. Two losses in a row pay nothing yet, but one more loss would start it."
         },
         {
           "question": "A friend says to sell your best unit so you lose and build a loss streak. Why is that risky?",
@@ -254,30 +270,38 @@
             },
             {
               "id": "c",
-              "text": "Interest stops during a loss streak"
+              "text": "Selling your best unit loses most of the gold you paid for it"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Both streaks pay the same bonus, but a loss streak spends health, and losing on purpose can leave you too weak to stop. As a beginner, play your strongest board."
+          "optionNotes": {
+            "b": "Win and loss streaks pay the same bonus, so the gold is the same either way.",
+            "c": "A sold unit gives back nearly all the gold it cost, so the sale itself loses you very little."
+          },
+          "explanation": "Both streaks pay the same bonus, and a sold unit gives back nearly all its gold. The real cost is health: a loss streak spends it, and losing on purpose can leave you too weak to stop. As a beginner, play your strongest board."
         },
         {
-          "question": "Your results keep swapping between wins and losses. Which plan fits best?",
+          "question": "It's 3-3, your results keep swapping between wins and losses, and your health is still high. You have no pairs to finish. Which plan fits best?",
           "options": [
             {
               "id": "a",
-              "text": "Play your strongest board and work toward winning most fights"
+              "text": "Play your strongest board and keep saving toward {{maxInterestGold}}"
             },
             {
               "id": "b",
-              "text": "Lose the next few on purpose, so a loss streak starts"
+              "text": "Roll a few times now to turn the losses into wins"
             },
             {
               "id": "c",
-              "text": "Save gold and wait for a streak to start by itself"
+              "text": "Lose the next few on purpose, so a loss streak starts"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Mixed results pay no streak gold and still cost health. Playing your strongest board and getting stronger turns them into wins. Wins pay, and they keep your health."
+          "optionNotes": {
+            "b": "With no pairs to finish, a few rolls rarely change a fight, and high health gives you time to save.",
+            "c": "Losing on purpose is an advanced choice that backfires easily, and you pay health for each loss before the bonus starts."
+          },
+          "explanation": "Mixed results pay no streak gold, so the way out is a board that wins more. With high health and no pairs to finish, rolls rarely change a fight, so keep playing your strongest board and save toward {{maxInterestGold}}. Losing on purpose is an advanced choice that backfires easily."
         }
       ],
       "figures": {
@@ -380,6 +404,10 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "The bonus grows only up to {{streakStep3Length}} in a row, so a longer streak adds no more gold.",
+            "c": "A streak keeps running until you lose a fight, however long it gets."
+          },
           "explanation": "The bonus reaches its top step, +{{maxStreakGold}} a round, at {{streakStep3Length}} in a row. Longer streaks keep paying that much, but no more."
         },
         {
@@ -399,6 +427,10 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "With 1-star units, no items and stronger players ahead, even a big spend probably won't keep the streak alive.",
+            "c": "Losing on purpose is an advanced choice that backfires easily, and it swaps health you keep for health you lose."
+          },
           "explanation": "Before paying to keep a win streak, check for an item on an upgraded unit and opponents that look beatable. Without either, the streak will probably end however much you spend."
         },
         {
@@ -410,7 +442,7 @@
             },
             {
               "id": "b",
-              "text": "A bigger streak bonus, because win streaks pay double"
+              "text": "A bigger streak bonus at the same length"
             },
             {
               "id": "c",
@@ -418,6 +450,10 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Win and loss streaks of the same length pay the same bonus gold.",
+            "c": "The carousel lets the least health pick first, so the earlier picks go to a loss streak instead."
+          },
           "explanation": "Both streaks pay the same bonus gold. A win streak also keeps your health and costs your opponents theirs. A loss streak buys an earlier carousel pick with your health instead."
         }
       ],

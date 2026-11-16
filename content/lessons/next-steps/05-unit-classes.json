@@ -170,6 +170,10 @@
         }
       ],
       "correctOptionId": "a",
+      "optionNotes": {
+        "b": "Where a unit stands comes from its job, the second half, and a tank's job is to stand in front and take hits.",
+        "c": "How a unit gains mana comes from its job, Tank, while Magic only names its damage type."
+      },
       "explanation": "The first half of a role is the damage type. Magic units grow stronger with ability power. Where it stands and how it gains mana come from the second half, Tank."
     },
     {
@@ -189,26 +193,34 @@
         }
       ],
       "correctOptionId": "a",
+      "optionNotes": {
+        "b": "A tank fills its mana mostly from taking damage, so while the fighter takes the hits, your tank casts late.",
+        "c": "In the back row the tank takes even fewer hits, so it casts later and protects no one."
+      },
       "explanation": "A tank gains a little mana per attack and more from taking damage, so a tank that isn't hit fills slowly. In the front row it takes hits, casts sooner and keeps damage off others. Further back, it does neither."
     },
     {
-      "question": "Your board has only marksmen and casters. What goes wrong?",
+      "question": "A new unit's card says Magic Specialist. How does it fill its mana?",
       "options": [
         {
           "id": "a",
-          "text": "Nothing stands in front to take the hits"
+          "text": "Its own way, so read its ability to find out"
         },
         {
           "id": "b",
-          "text": "Their mana fills too slowly to cast"
+          "text": "From each attack, like a marksman"
         },
         {
           "id": "c",
-          "text": "Their traits can't turn on without a tank"
+          "text": "From taking hits, like a tank"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Marksmen and casters are back-line jobs. Without tanks or fighters in front, enemies reach them at once. They still gain mana and cast, but they fall before they can do much."
+      "optionNotes": {
+        "b": "Gaining mana only from attacks is the marksman rule, and a specialist's job means it gains mana its own way.",
+        "c": "Extra mana from taking hits is the tank rule, and a specialist's job means it gains mana its own way."
+      },
+      "explanation": "The job half decides how a unit gains mana, and specialists gain theirs in their own way. Read the ability to see how it works, and where the unit should stand."
     }
   ]
 }

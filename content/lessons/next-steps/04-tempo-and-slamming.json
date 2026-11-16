@@ -62,7 +62,7 @@
       "lines": [
         "Say it's stage 2, and you've lost two fights in a row. Two components sit on your bench.",
         "Build the item now and give it to your strongest unit. From the next fight on, it helps, while components on the bench never do.",
-        "If a better holder comes later, sell this one. The item goes back to your bench, so you can move it."
+        "If a better holder comes later, sell this one and move the item across."
       ],
       "figure": {"kind": "board", "step": "early", "highlight": "carry"}
     },
@@ -92,7 +92,7 @@
   "inGame": [
     "In stage 2, almost any finished item makes your board stronger.",
     "If you're losing health fast, an item now is worth more than the perfect item later.",
-    "A slammed item isn't stuck where it is. Sell its holder later, and the item comes back to your bench, ready to give to another unit.",
+    "A slammed item isn't stuck where it is: sell its holder later and move the item to a better unit.",
     "Greedy play works best while your health is high. Once it's low, it's time to play for tempo.",
     "Try this next game: when you hold two components in stage 2, build an item and put it on a unit on your board."
   ],
@@ -120,26 +120,34 @@
         }
       ],
       "correctOptionId": "a",
+      "optionNotes": {
+        "b": "Your carry isn't clear yet, and a finished item can't be split back, so a one-carry item may end up with nobody to use it.",
+        "c": "Components on the bench help in no fight, and early on almost any finished item makes your board stronger."
+      },
       "explanation": "A finished item can't be split back into components, and your final board isn't set yet. An item many units can use helps now, whatever your board becomes. Holding all three helps in no fight."
     },
     {
-      "question": "It's stage 2, you're losing health and you hold two components. What do you do?",
+      "question": "It's 4-3 and your health is low. Your two components make a decent item for your carry, but not the one it wants most, which needs a component you don't have. What do you do?",
       "options": [
         {
           "id": "a",
-          "text": "Slam them into an item now"
+          "text": "Build the decent item now"
         },
         {
           "id": "b",
-          "text": "Hold them for the perfect item"
+          "text": "Hold them for the item it wants most"
         },
         {
           "id": "c",
-          "text": "Keep them on the bench for the late game"
+          "text": "Hold them, and slam once your health drops further"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Both facts point the same way. Early on, almost any finished item makes your board stronger. And losing health means you need fights won now. Components on the bench help in no fights."
+      "optionNotes": {
+        "b": "With low health you can't afford to wait, because each stage 4 loss costs at least {{damageStage4}} health and the right component may not come in time.",
+        "c": "Your health is already low, so waiting for it to drop further means losing fights the item could have won."
+      },
+      "explanation": "Your health decides most of it. Low health means you need fights won now, and stage 4 losses cost much more than early ones. A decent item helps from the next fight, while the best one may never come in time."
     },
     {
       "question": "It's 3-2. Your health is high, you've won four in a row, and your carry's most important item is one component away. The component you hold could make a different item. What do you do?",
@@ -154,11 +162,15 @@
         },
         {
           "id": "c",
-          "text": "Keep it on the bench into the late game"
+          "text": "Roll for a unit the other item would suit"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Holding pays only when the component finishes your carry's most important item and you can afford to wait. Healthy and winning, you can. Slamming fits when your health is dropping, and keeping it into the late game wastes it."
+      "optionNotes": {
+        "b": "You're healthy and winning, so you can afford to wait, and slamming spends the component your carry's key item needs.",
+        "c": "Rolling at 3-2 spends gold you're saving for your levels, and your board is already winning without it."
+      },
+      "explanation": "Holding pays only when the component finishes your carry's most important item and you can afford to wait. Healthy and winning, you can. Slamming fits when your health is dropping, and rolling at 3-2 spends gold your levels need."
     }
   ]
 }

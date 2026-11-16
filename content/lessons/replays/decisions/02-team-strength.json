@@ -91,7 +91,11 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "A carry needs a damage stat plus attack speed or mana. A damage stat mixed with attack speed beats a pile of only one, so the slow attacks are the gap."
+          "explanation": "A carry needs a damage stat plus attack speed or mana. A damage stat mixed with attack speed beats a pile of only one, so the slow attacks are the gap.",
+          "optionNotes": {
+            "a": "Another attack damage item piles onto a stat you already have, while slow attacks mean that damage rarely lands.",
+            "c": "Health keeps a carry alive longer, but this carry isn't dying; it attacks too slowly to finish fights."
+          }
         },
         {
           "question": "Your melee carry has good items but keeps dying before it lands many hits. What does it need first?",
@@ -110,7 +114,11 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "A melee carry fights up close, so it needs protection or healing to keep hitting. Damage it never gets to deal doesn't help."
+          "explanation": "A melee carry fights up close, so it needs protection or healing to keep hitting. Damage it never gets to deal doesn't help.",
+          "optionNotes": {
+            "b": "More damage only helps if the carry lives to deal it, and this one dies before landing many hits.",
+            "c": "A pricier neighbor adds nothing to your carry's survival unless it protects or heals, and cost alone doesn't decide that."
+          }
         },
         {
           "question": "It's stage 5. Your board ticks every damage box, but nothing stuns, weakens or reaches the enemy's back line. What does that tell you?",
@@ -129,7 +137,11 @@
             }
           ],
           "correctOptionId": "c",
-          "explanation": "Ways to stop enemy damage, such as a stun, effects that make enemies deal less damage or units that reach their back line, are on the tank checklist. By the late game, aim to tick every box that applies to your board."
+          "explanation": "Ways to stop enemy damage, such as a stun, effects that make enemies deal less damage or units that reach their back line, are on the tank checklist. By the late game, aim to tick every box that applies to your board.",
+          "optionNotes": {
+            "a": "Full damage boxes are half the picture; by stage 5 the tank checklist counts too, and stopping enemy damage is on it.",
+            "b": "A third item adds to damage boxes already ticked, while nothing on your board stuns, weakens or reaches the back line."
+          }
         }
       ]
     },
@@ -226,7 +238,11 @@
             }
           ],
           "correctOptionId": "c",
-          "explanation": "A carry needs a damage stat plus attack speed or mana. A caster with lots of ability power that rarely casts is missing the mana half."
+          "explanation": "A carry needs a damage stat plus attack speed or mana. A caster with lots of ability power that rarely casts is missing the mana half.",
+          "optionNotes": {
+            "a": "This carry already has plenty of ability power, so more of it still lands rarely without the mana to cast often.",
+            "b": "Armor cuts attack damage taken, which belongs on the tank checklist, not on a caster that rarely casts."
+          }
         },
         {
           "question": "The enemy front line is very tough and your carry's hits barely dent it. Which damage box helps most?",
@@ -245,7 +261,11 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Lowering enemy resistances makes every hit count for more, which is exactly what you need against a tough front line."
+          "explanation": "Lowering enemy resistances makes every hit count for more, which is exactly what you need against a tough front line.",
+          "optionNotes": {
+            "b": "Healing helps a carry that dies early, but the trouble here is hits that barely dent the enemy, not your carry's survival.",
+            "c": "A tougher tank buys time, but your carry's hits still barely dent that front line however long the fight lasts."
+          }
         },
         {
           "question": "Your ranged carry stands safely at the back and keeps hitting until the end of each fight, but you still lose. Which box is least likely to be the problem?",
@@ -264,7 +284,11 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "A carry that stays alive and keeps hitting already has range or protection. The gap is more likely damage, or anti-heal if the enemy heals."
+          "explanation": "A carry that stays alive and keeps hitting already has range or protection. The gap is more likely damage, or anti-heal if the enemy heals.",
+          "optionNotes": {
+            "a": "A carry that lives all fight and still loses may be short of damage, so the damage stat is a likely gap, not an unlikely one.",
+            "c": "If the enemy heals, missing anti-heal could easily be why a carry that hits all fight still loses."
+          }
         }
       ]
     },
@@ -352,7 +376,11 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Against both kinds of damage, health counts against each, so it rounds out the mix. Stacking one resistance pays only when the boards left deal mostly that kind. A carry item fits when your front line already holds, and here it falls first."
+          "explanation": "Against both kinds of damage, health counts against each, so it rounds out the mix. Stacking one resistance pays only when the boards left deal mostly that kind. A carry item fits when your front line already holds, and here it falls first.",
+          "optionNotes": {
+            "b": "Stacking armor pays when the boards left deal mostly attack damage, but these deal both kinds, so health covers more.",
+            "c": "A carry item fits once your front line holds, but here it falls before your carry finishes fights."
+          }
         },
         {
           "question": "The enemy carry sits in their back line and shreds your team before your front line reaches it. Which tank-checklist box helps?",
@@ -371,7 +399,11 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "Ways to stop enemy damage count on the tank checklist: a stun, effects that make enemies deal less damage or units that reach the enemy's back line. A damage item isn't on that checklist, and armor alone leaves the enemy carry free to keep hitting."
+          "explanation": "Ways to stop enemy damage count on the tank checklist: a stun, effects that make enemies deal less damage or units that reach the enemy's back line. A damage item isn't on that checklist, and armor alone leaves the enemy carry free to keep hitting.",
+          "optionNotes": {
+            "a": "A damage item isn't on the tank checklist, and racing an enemy carry that shreds your team first rarely ends well.",
+            "c": "Armor on your back line only slows the shredding, since the enemy carry is still free to keep hitting from the back."
+          }
         },
         {
           "question": "You lost a stage 4 fight. Your ranged carry has good items, but enemy units reached it early and it died before getting many hits in. What do you fix first?",
@@ -390,7 +422,11 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "The carry died before dealing its damage, so the empty box is the last on the damage checklist: something protecting it. More damage it never deals doesn't help, and upgrades elsewhere don't fill that gap."
+          "explanation": "The carry died before dealing its damage, so the empty box is the last on the damage checklist: something protecting it. More damage it never deals doesn't help, and upgrades elsewhere don't fill that gap.",
+          "optionNotes": {
+            "a": "More damage doesn't help a carry that dies before it gets many hits in.",
+            "c": "Upgrades elsewhere don't stop enemy units reaching your carry, and rolling spends gold without fixing the real gap."
+          }
         }
       ]
     }

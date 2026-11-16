@@ -46,7 +46,7 @@ function replayText(replay: LessonReplay): string[] {
   return [
     replay.label,
     ...replay.situations.flatMap(scenarioText),
-    ...replay.checks.flatMap((c) => [c.question, ...c.options.map((o) => o.text), c.explanation]),
+    ...replay.checks.flatMap((c) => [c.question, ...c.options.map((o) => o.text), c.explanation, ...Object.values(c.optionNotes ?? {})]),
     ...Object.values(replay.figures ?? {}).flatMap((f) => figureText(f)),
   ];
 }

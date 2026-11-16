@@ -56,7 +56,7 @@
           "why": [
             "With medium health and three losses in a row, you need strength now. A finished item is strength straight away.",
             "Waiting only makes sense for a component you can't use yet. These components already make the right item.",
-            "When your carry arrives, sell the holder. Its items go back to your bench, ready to give to the carry."
+            "When your carry arrives, sell the holder and give its items to the carry."
           ],
           "changes": [
             {
@@ -81,42 +81,50 @@
       ],
       "checks": [
         {
-          "question": "It's stage 4, your health is medium and two components make a good but not perfect item for your carry. What fits?",
+          "question": "It's 3-5, and four losses in a row have left your health low. Two components make a solid item for your main tank, but your carry's best item needs one of them. What fits?",
           "options": [
             {
               "id": "a",
-              "text": "Build it now so it helps in every fight"
+              "text": "Build the tank item now so it helps next fight"
             },
             {
               "id": "b",
-              "text": "Hold the components until the perfect item's components turn up"
+              "text": "Hold that component for your carry's best item"
             },
             {
               "id": "c",
-              "text": "Keep one component and wait for the carousel"
+              "text": "Wait for your next component, then decide"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "An item that does a similar job is usually enough, and it helps from the next fight on. Components on the bench help in none. Medium health can't afford that."
+          "optionNotes": {
+            "b": "Holding a component for your carry's best item pays when you're healthy and winning, but at low health each loss brings you closer to being knocked out.",
+            "c": "Components on the bench help in no fights, and with low health you can't afford to lose the next few while you wait."
+          },
+          "explanation": "Your health is low, so you need fights won now, and a finished item helps from the next fight on. Holding a component for your carry's best item fits a healthy, winning board. Waiting leaves both components helping in no fights."
         },
         {
-          "question": "You gave an item to an early unit, and a better holder for it turns up later. What can you do?",
+          "question": "It's 2-2. Two components make your carry's damage item, but your carry won't reach the board until stage 4. What do you do?",
           "options": [
             {
               "id": "a",
-              "text": "Sell the early unit to get the item back on your bench"
+              "text": "Build it now and give it to a unit with your carry's job"
             },
             {
               "id": "b",
-              "text": "Leave it there, because items can't leave a unit once given"
+              "text": "Hold the components until the carry is on your board"
             },
             {
               "id": "c",
-              "text": "Split the item back into its components and rebuild it"
+              "text": "Build it and give it to your main tank, the unit you'll keep longest"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Selling a unit puts its items back on your bench, so slamming an item early never traps it on the wrong unit."
+          "optionNotes": {
+            "b": "Components on the bench help in no fights, and waiting gains nothing, because an item you build now isn't stuck on its first holder.",
+            "c": "A tank's job is taking hits, so your carry's damage item does little on it, however long the tank stays."
+          },
+          "explanation": "The item isn't stuck on its first holder: when the carry comes, sell the holder and pass the item on. Until then it helps in every fight. A damage item does little on a tank, and nothing on the bench."
         },
         {
           "question": "You spend gold and build items early to win fights now. What does that mostly save?",
@@ -135,6 +143,10 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Spending early uses gold rather than saving it, since greedy play is the style that saves gold at the cost of some health.",
+            "c": "Building early turns your components into finished items, so it uses them up rather than saving them."
+          },
           "explanation": "High tempo means spending early to win fights now. That keeps your health and can build a win streak. Greedy play does the opposite and spends health instead."
         }
       ]
@@ -228,10 +240,14 @@
             },
             {
               "id": "c",
-              "text": "Neither, because components are best kept"
+              "text": "Neither, since both should hold out for perfect items"
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "The healthy, winning player can afford to wait, so their need to build at once is weaker than for the one losing health.",
+            "c": "Holding out for a perfect item only suits a healthy, winning board, and the low-health player needs fights won now."
+          },
           "explanation": "Health decides most of it. The player at low health needs fights won now, so the item should go on at once. The healthy player can afford to wait for a better one."
         },
         {
@@ -247,11 +263,15 @@
             },
             {
               "id": "c",
-              "text": "Early losses don't cost any health"
+              "text": "Early losses cost only the base amount, nothing per unit"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "A stage 2 loss with two enemy units left costs {{lossStage2With2Units}} health. A stage 5 loss with three left costs {{lossStage5With3Units}}. That's why greedy play spends health early, not late."
+          "optionNotes": {
+            "b": "Streak gold depends on how long the streak is, not the stage, so gold isn't what makes early losses cheaper.",
+            "c": "Every loss adds {{playerDamagePerUnit}} for each enemy unit left, early or late, and the part that grows later is the stage's base amount."
+          },
+          "explanation": "A stage 2 loss with two enemy units left costs {{lossStage2With2Units}} health. A stage 5 loss with three left costs {{lossStage5With3Units}}. The per-unit part is the same at every stage, but the base amount grows. That's why greedy play spends health early, not late."
         },
         {
           "question": "Your board would be very strong in stage 5, but right now it loses most fights. How would you describe its tempo?",
@@ -270,6 +290,10 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "How strong it will become is its late-game power, but tempo only measures how it fights the others right now.",
+            "c": "You can tell right away, because tempo is how your board does against the others now, and it's losing most fights."
+          },
           "explanation": "Tempo is your board's strength right now compared with the other players, not how good it might become later."
         }
       ],
@@ -362,42 +386,50 @@
       ],
       "checks": [
         {
-          "question": "It's 2-5 and your health is high. Your board has no upgrades or items yet, but its strength comes later, once it levels. What do you do with your gold?",
+          "question": "It's 3-2. You've played greedy since stage 2, and a long loss streak has now left your health low. What do you do with your gold?",
           "options": [
             {
               "id": "a",
-              "text": "Save it, field your strongest units and accept a few losses"
+              "text": "Spend it now: level and roll to make the board stronger"
             },
             {
               "id": "b",
-              "text": "Roll it now so the board wins this stage"
+              "text": "Keep saving, since your board's strength comes later"
             },
             {
               "id": "c",
-              "text": "Save it now and spend it all in stage 5"
+              "text": "Keep the streak going and spend it all at 4-1"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Greedy play accepts some lost health to save gold, and it fits now: your health is high and stage 2 losses are cheap. Rolling at a low level buys little and spends gold your board needs to level later. Waiting until stage 5 is too late, because late losses cost far more."
+          "optionNotes": {
+            "b": "Saving fits while health is high, but yours is low now, so a few more losses could knock you out before that later strength arrives.",
+            "c": "Ending a streak around 4-1 suits medium health, and at low health the losses before then could cost you the game."
+          },
+          "explanation": "Greedy play spends health to save gold, so it fits only while health is high. Yours is low now, and a few more losses could knock you out. Spend to stabilize now, because ending a streak around 4-1 suits medium health, not low."
         },
         {
-          "question": "You built an item in stage 2, and now you'd like its components back for something else. What happens?",
+          "question": "It's 3-1, your health is high and you're winning. Your two components make an item only one kind of carry wants, and no unit on your board is that kind. What fits?",
           "options": [
             {
               "id": "a",
-              "text": "You can't split a finished item back into components"
+              "text": "Hold them for now, since no unit on your board can use it"
             },
             {
               "id": "b",
-              "text": "You sell the item to get both components back"
+              "text": "Build it now, since almost any item helps early on"
             },
             {
               "id": "c",
-              "text": "The components come back to you at the next carousel"
+              "text": "Build it now and give it to your tank for the moment"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "A finished item stays an item. That's why, early on, it pays to build items that many units can use."
+          "optionNotes": {
+            "b": "Almost any item helps early, but only on a unit that can use it, and once built it can't be split back into components.",
+            "c": "A carry's item does little for a tank, whose job is taking hits, and once built, those components stay locked in it."
+          },
+          "explanation": "A finished item can't be split back into components, so an item no unit can use helps no one and locks those components in. Healthy and winning, you can afford to hold them for an item that fits. A tank gets little from a carry's item."
         },
         {
           "question": "You can't build your carry's exact item, but your components make a different damage item it can use. What fits?",
@@ -416,6 +448,10 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Components on the bench help in no fights, and a damage item that does the same job is usually close enough to the exact one.",
+            "c": "It's a damage item, and a tank's job is taking hits, so it does far more on a unit that deals damage."
+          },
           "explanation": "If you can't make the exact item, one that does the same job is usually fine. A different damage item for your carry is an example. It helps from the next fight on."
         }
       ],

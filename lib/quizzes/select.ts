@@ -8,7 +8,7 @@ import { type Difficulty, type GeneratedKind, type QuizKind, type QuizKit, type 
  * Mixed, All advanced). Pure and seeded: the rng is passed in.
  *
  * For each place in the run, among the candidates not already taken:
- * 0. Kind cap: a kind holds at most `QUIZ_SELECTION.maxKindShare` of the run (2 of 5) while
+ * 0. Kind cap: a kind (one question template) holds at most `QUIZ_SELECTION.maxKindShare` of the run (1 of 5) while
  *    another kind still has a candidate; past that, any kind (a one-kind subject still fills its run).
  * 1. Unseen first: a key in the device's recent list (SeenKeys) is used only
  *    when no unseen candidate is left. Then the least recently seen.

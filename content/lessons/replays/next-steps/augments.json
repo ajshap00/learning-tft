@@ -85,14 +85,18 @@
             },
             {
               "id": "b",
-              "text": "Until the end of stage 3"
+              "text": "Until the next augment round replaces it"
             },
             {
               "id": "c",
-              "text": "Until your next loss"
+              "text": "Until the end of the stage you picked it in"
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "A new augment adds to the ones you already have, so each pick keeps working beside the next.",
+            "c": "Augments don't run out when a stage ends, which is why each pick should fit your board for the long run."
+          },
           "explanation": "Augments are bonuses that last the whole game. That's why it pays to pick one that fits your board and your health."
         },
         {
@@ -112,10 +116,14 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Free rerolls pay off when pairs on your bench need copies, not while you're building a gold stack.",
+            "c": "Experience pushes your level up, which suits a board that needs levels more than it needs interest."
+          },
           "explanation": "Economy augments pay in different ways. Gold suits saving up. Rerolls suit a bench full of pairs. Experience pushes you to higher levels."
         },
         {
-          "question": "Which kind of augment helps most when your final board is built around one particular trait?",
+          "question": "You've committed to a final board built around one trait, and most of its units are already in play. Which kind of augment helps most?",
           "options": [
             {
               "id": "a",
@@ -131,6 +139,10 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Economy pays later and does nothing special for the trait your whole final board is built on.",
+            "c": "A general combat boost helps any board a little, but your board's strength comes from that one trait."
+          },
           "explanation": "Trait augments boost one trait, so they help most when it's part of your final board, not just switched on for now."
         }
       ],
@@ -238,45 +250,57 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "A nearly finished board already has a plan, so units for a new one mostly sit unused.",
+            "c": "At low health you need fights won soon, and a new set of units takes rounds to build."
+          },
           "explanation": "Augments that hand you a team plan help most when you have no plan yet, and early on they can set one. When you already have a strong plan, other cards usually add more."
         },
         {
-          "question": "Why is taking only economy augments risky?",
+          "question": "You've taken an economy augment at every augment round so far. What's the main danger late in the game?",
           "options": [
             {
               "id": "a",
-              "text": "Other players reach the late game too, with boards that fight better"
+              "text": "Your board may fight worse than boards that took combat cards"
             },
             {
               "id": "b",
-              "text": "Economy augments stop paying after stage 3, so they run out"
+              "text": "You'll hold more gold than you can spend"
             },
             {
               "id": "c",
-              "text": "Economy augments make your units weaker in fights"
+              "text": "Late losses cost little, so there's no real danger"
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Extra gold still buys levels and rerolls, so a big stack is easy to spend late in the game.",
+            "c": "Late losses cost the most: in stage 6, a loss costs {{damageStage6}} health before the enemy units left are counted."
+          },
           "explanation": "You may find all your units and still lose to boards that fight better. Late losses hurt too. In stage 6, a loss costs {{damageStage6}} health before the enemy units left are counted."
         },
         {
-          "question": "An augment for a trait you don't play sounds very strong. Should you take it?",
+          "question": "It's 3-2 and your health is high. You play a strong trait to win fights now, but you've started collecting a different final board. You're offered that strong trait's card. Take it?",
           "options": [
             {
               "id": "a",
-              "text": "Usually not, because one that fits your board helps more"
+              "text": "Usually not, since it stops helping once you sell those units"
             },
             {
               "id": "b",
-              "text": "Usually yes, because strong augments help any board"
+              "text": "Yes, since it makes your board stronger right now"
             },
             {
               "id": "c",
-              "text": "Yes, and switch your board to that trait soon after"
+              "text": "Yes, and drop your plan to build around that trait"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "A trait augment usually does little for a board that doesn't play the trait. An augment that fits the board you already have helps more."
+          "optionNotes": {
+            "b": "It helps only until you sell those units, so its boost fades just as your final board takes over.",
+            "c": "You've already started collecting your final board, so dropping it now wastes the units and copies you've gathered."
+          },
+          "explanation": "A trait card pays off when its trait is part of your final board. This trait is only strong for now, so economy or a card that helps any board usually adds more."
         }
       ],
       "figures": {
@@ -385,6 +409,10 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "At low health a combat card does more for the next fights, while random units suit a decent board with time to use them.",
+            "c": "These are a few random units for the board you have, not a set for one trait to build a new board around."
+          },
           "explanation": "This is an economy card: random units for the board you have, not a set for one trait to build a new board around. A few extra units help a decent board get strong. Gold suits saving, and rerolls suit a bench of pairs."
         },
         {
@@ -400,11 +428,15 @@
             },
             {
               "id": "c",
-              "text": "A trait augment for a trait you don't play"
+              "text": "A trait augment for a trait two of your units share"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Combat and item augments help most when you need fights won soon: at low health, or when your fights are close and a boost can swing them. Gold pays later, and a card for a trait you don't play rarely helps these fights."
+          "optionNotes": {
+            "b": "Gold pays later, but close fights at medium health need help now, before the losses pile up.",
+            "c": "Two units sharing a trait isn't a board you've committed to, so its card adds little to these close fights."
+          },
+          "explanation": "Combat and item augments help most when you need fights won soon: at low health, or when your fights are close and a boost can swing them. Gold pays later, and a trait you haven't committed to adds little."
         },
         {
           "question": "What do item augments do for you?",
@@ -423,6 +455,10 @@
             }
           ],
           "correctOptionId": "a",
+          "optionNotes": {
+            "b": "Gold each round is what economy augments give, not item augments.",
+            "c": "Boosting one trait is what trait augments do, while item augments help whoever holds the items."
+          },
           "explanation": "Combat and item augments make your fights stronger now. Economy augments give gold, experience, units or rerolls for later."
         }
       ],

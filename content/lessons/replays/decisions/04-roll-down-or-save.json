@@ -84,30 +84,34 @@
       ],
       "checks": [
         {
-          "question": "It's 4-1. Your board is built on a 4-cost carry, and you're level 7 with plenty of gold. Where should the big roll happen?",
+          "question": "It's 4-2 and you've just reached level 8 on a board built on a 5-cost carry. Your health is high and you hold well over {{maxInterestGold}} gold. Where does the big roll happen?",
           "options": [
             {
               "id": "a",
-              "text": "At level 7 now, where the gold buys the most rerolls"
+              "text": "At level 8 now, while your gold is at its highest"
             },
             {
               "id": "b",
-              "text": "At level 8, after leveling, where 4-cost units turn up far more"
+              "text": "At level 9, once you've leveled again"
             },
             {
               "id": "c",
-              "text": "At level 9, after saving for a few more rounds"
+              "text": "A little at level 8 each round, with the gold above {{maxInterestGold}}"
             }
           ],
           "correctOptionId": "b",
-          "explanation": "A 4-cost carry is hard to find at level 7, and level 8 makes 4-cost units far more common, so level first, then roll. Saving for level 9 suits boards built on 5-cost units and costs health meanwhile."
+          "explanation": "5-cost units are rare in the shop below level 9, so this board keeps leveling and does its big roll there. High health can pay for the rounds that takes. A roll at 8 mostly shows cheaper units, and rolling the gold above {{maxInterestGold}} each round slows the climb to 9.",
+          "optionNotes": {
+            "a": "A big roll at 8 suits a 4-cost carry, but 5-cost units are rare below level 9, so this gold would buy mostly the wrong shops.",
+            "c": "Slow rolling at 8 finds few 5-cost units and delays level 9, where this board's big roll belongs while health is high."
+          }
         },
         {
           "question": "It's 5-3, your health is low and you're level 8 with {{maxInterestGold}} gold. Your carry is 2-star, but your main tank and another unit are still 1-star with pairs on the bench. What do you do?",
           "options": [
             {
               "id": "a",
-              "text": "Keep {{maxInterestGold}} and roll only what's above it"
+              "text": "Hold your {{maxInterestGold}} for interest and roll next round"
             },
             {
               "id": "b",
@@ -119,7 +123,11 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "Stage 5 losses are big and few rounds are left for interest to pay you back, so at low health the gold should become upgrades now. Keeping {{maxInterestGold}} protects income you may not survive to use. Splitting the roll sends a weaker board into the next fight, and one more loss may knock you out."
+          "explanation": "Stage 5 losses are big and few rounds are left for interest to pay you back, so at low health the gold should become upgrades now. Keeping {{maxInterestGold}} protects income you may not survive to use. Splitting the roll sends a weaker board into the next fight, and one more loss may knock you out.",
+          "optionNotes": {
+            "a": "Holding protects interest for rounds you may not see, since at low health in stage 5 one more loss could knock you out.",
+            "c": "Splitting the roll sends a weaker board into the next fight, and at low health that fight may be your last."
+          }
         },
         {
           "question": "It's 4-2. You leveled to 8 and rolled down, and now your carry and main tank are 2-star and the board won its last fight easily. Your health is high and you have little gold left. What next?",
@@ -138,7 +146,11 @@
             }
           ],
           "correctOptionId": "c",
-          "explanation": "The big roll's job was a board that wins, and you have one. More rolls now buy small gains, while gold built back toward {{maxInterestGold}} earns interest for later upgrades. Rolling every round keeps your gold low for little, and rolling the rest leaves nothing if the board slips."
+          "explanation": "The big roll's job was a board that wins, and you have one. More rolls now buy small gains, while gold built back toward {{maxInterestGold}} earns interest for later upgrades. Rolling every round keeps your gold low for little, and rolling the rest leaves nothing if the board slips.",
+          "optionNotes": {
+            "a": "After the big roll, rolls come from gold above {{maxInterestGold}}, and with little left, small rolls each round keep you from ever getting back there.",
+            "b": "Rolling the rest leaves no gold if the board slips, and with your carry and tank already 2-star, the copies you'd chase add little now."
+          }
         }
       ]
     },
@@ -238,7 +250,11 @@
             }
           ],
           "correctOptionId": "c",
-          "explanation": "Stage 5 losses are big and few rounds are left for interest to pay back, so a strong board now is worth more than interest. High health could pay for losses in stage 2, when each cost little. A slow roll adds strength too slowly for a losing board."
+          "explanation": "Stage 5 losses are big and few rounds are left for interest to pay back, so a strong board now is worth more than interest. High health could pay for losses in stage 2, when each cost little. A slow roll adds strength too slowly for a losing board.",
+          "optionNotes": {
+            "a": "High health makes early losses cheap, but stage 5 losses are big, and a losing board keeps losing while you hold.",
+            "b": "A slow roll suits a board that stays low earlier in the game; at 5-1 a losing board needs a big jump in strength, not a trickle."
+          }
         },
         {
           "question": "It's 4-1. You're level 8 and about to roll down for your carry's 2-star, but scouting shows two players hold several copies of it. What do you do?",
@@ -257,26 +273,34 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Copies other players hold are copies you can't find, so the same gold buys fewer hits. Pick your floor first and stop there, and if the roll misses, switch to a carry with the same job. Rolling to zero chases copies that may not be there, and rivals rarely sell a unit they're building around."
+          "explanation": "Copies other players hold are copies you can't find, so the same gold buys fewer hits. Pick your floor first and stop there, and if the roll misses, switch to a carry with the same job. Rolling to zero chases copies that may not be there, and rivals rarely sell a unit they're building around.",
+          "optionNotes": {
+            "b": "Rolling to zero chases copies that may not be there, and if the roll misses you'd have no gold left to switch to a carry with the same job.",
+            "c": "Players building around a unit rarely sell it, so waiting costs stage 4 health for copies that may never come back to the shop."
+          }
         },
         {
-          "question": "It's 3-1 and your board is built on a 1-cost carry you want at 3-star. You're level 5, your health is high and you hold a few gold over {{maxInterestGold}}. What do you do?",
+          "question": "It's 3-6, your last player fight before stage 4. Your board stays at level 6 for a 2-cost carry that's still 1-star: you own two copies, and slow rolling all stage hasn't found the third. This plan needs that 2-star before stage 4, your health is dropping, and you hold a few gold over {{maxInterestGold}}. What fits?",
           "options": [
             {
               "id": "a",
-              "text": "Level to 6 first, then roll there"
+              "text": "Keep rolling only the gold above {{maxInterestGold}}"
             },
             {
               "id": "b",
-              "text": "Stay at level 5 and roll the gold above {{maxInterestGold}}"
+              "text": "Level to 7 and play the carry at 1-star for now"
             },
             {
               "id": "c",
-              "text": "Save toward level 8 and do your big roll there"
+              "text": "Roll down below {{maxInterestGold}} for the carry's copies"
             }
           ],
-          "correctOptionId": "b",
-          "explanation": "Boards built on cheap 3-stars stay low and roll there, because their units are common at that low level, and each level up makes them rarer. With high health, rolling only the gold above {{maxInterestGold}} keeps interest at its most. Saving for a big roll at 8 is the plan for boards built on pricier carries."
+          "correctOptionId": "c",
+          "explanation": "This plan's window for the carry ends with stage 3, and a 1-star carry rarely holds up in stage 4. So roll down at level 6, below {{maxInterestGold}} if needed, before stage 4 losses start to bite. A slow roll fits earlier in the stage, and level 7 makes 2-cost copies rarer.",
+          "optionNotes": {
+            "a": "A slow roll suits earlier in stage 3, but the window ends now with the carry still 1-star, so this is the moment to roll down.",
+            "b": "Level 7 makes 2-cost copies rarer, and a 1-star carry rarely holds up in stage 4, so find the copies at 6 first."
+          }
         }
       ]
     },
@@ -357,23 +381,27 @@
       ],
       "checks": [
         {
-          "question": "It's 3-3 and your board stays at level 6 for a 2-cost carry. It's winning most fights, your health is high and you hold well under {{maxInterestGold}} gold. What fits?",
+          "question": "It's 4-5. Your board stayed at level 6 for a 2-cost carry, which has been 2-star since stage 3, and slow rolling since then hasn't found the last copies. Your health is medium. What fits?",
           "options": [
             {
               "id": "a",
-              "text": "Build up to {{maxInterestGold}}, then roll only the gold above it"
+              "text": "Settle for the 2-star and start leveling toward 7 and 8"
             },
             {
               "id": "b",
-              "text": "Roll a little each round now, keeping some gold"
+              "text": "Keep slow rolling at level 6 until the 3-star comes"
             },
             {
               "id": "c",
-              "text": "Level to 7 first, then roll the gold above {{maxInterestGold}}"
+              "text": "Roll down at level 6 now for the 3-star"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "This board stays at level 6, where its 2-cost carry is common, and its next level waits until much later, so this gold can roll now. High health lets it search slowly: reach {{maxInterestGold}} first, then roll only the gold above it, so interest stays at +{{maxInterest}} while each round still gives you chances. Leveling to 7 makes the carry rarer."
+          "explanation": "A reroll board doesn't stay low forever: once the carry is 3-star, or you settle for the 2-star, it levels again. Around now is this plan's own time to level to 7, with 8 to follow in stage 5, while the boards you meet keep getting bigger. A roll-down at 6 chases copies that a whole stage of slow rolling hasn't found.",
+          "optionNotes": {
+            "b": "The slow roll has had all of stage 3 and more, and around now this plan levels again, because the boards you meet keep getting bigger.",
+            "c": "A roll-down at 6 fits a carry still 1-star late in stage 3, but with a 2-star carry at 4-5, leveling adds more than chasing copies."
+          }
         },
         {
           "question": "It's 3-5. Your board's carry is a 4-cost unit, and you're level 6 with medium health, no pairs on your bench and a little over {{maxInterestGold}} gold. Do you roll down now?",
@@ -392,7 +420,11 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "At level 6 a 4-cost carry is rare, and with no pairs each reroll has little to finish, so the gold buys shop after shop you can't use. Put the gold above {{maxInterestGold}} toward level 7, which is due about now, keep saving, then level to 8 and roll in stage 4. Half-rolling now still spends gold at the wrong level."
+          "explanation": "At level 6 a 4-cost carry is rare, and with no pairs each reroll has little to finish, so the gold buys shop after shop you can't use. Put the gold above {{maxInterestGold}} toward level 7, which is due about now, keep saving, then level to 8 and roll in stage 4. Half-rolling now still spends gold at the wrong level.",
+          "optionNotes": {
+            "a": "A 4-cost carry is rare at level 6, and with no pairs on the bench, a big roll buys shop after shop you can't use.",
+            "c": "Half a roll at level 6 is still gold spent where 4-cost units are rare, and it leaves less for the level 8 roll in stage 4."
+          }
         },
         {
           "question": "It's 5-5 and your health is high. Your board is at its final level, you hold well over {{maxInterestGold}} gold, and two of your units are still 1-star with pairs on the bench. What do you do?",
@@ -411,7 +443,11 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "Interest needs rounds to pay you back, and late in stage 5 few are left, so gold you still hold at the end buys nothing. High health doesn't change how few rounds remain. Rolling only the gold above {{maxInterestGold}} keeps protecting income you won't get to use, so roll for the upgrades now."
+          "explanation": "Interest needs rounds to pay you back, and late in stage 5 few are left, so gold you still hold at the end buys nothing. High health doesn't change how few rounds remain. Rolling only the gold above {{maxInterestGold}} keeps protecting income you won't get to use, so roll for the upgrades now.",
+          "optionNotes": {
+            "a": "Interest needs rounds to pay off, and at 5-5 there are few left, so gold you hold at the end is gold that never fought.",
+            "c": "Protecting income helps only if there are rounds left to spend it, and late in stage 5 a slow roll leaves those upgrades unfound."
+          }
         }
       ]
     }

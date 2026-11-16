@@ -96,6 +96,9 @@ export function QuizReview({ questions, picks, className = "" }: { questions: Re
 function ReviewRow({ item: { question: q, index, picked, correct } }: { item: ReviewItem<ReviewQuestion> }) {
   const answer = q.options.find((o) => o.id === q.correctOptionId);
   const yours = picked ? q.options.find((o) => o.id === picked) : undefined;
+  // A moment told in tiles (spend-or-save, advanced scenarios) keeps its facts in the review as one line.
+  const tiles = q.picture?.type === "facts" || q.picture?.type === "scenario" ? q.picture.facts : null;
+  const facts = tiles ? tiles.map((f) => `${f.label}: ${f.value}`).join(" · ") : null;
   return (
     <li className="py-5">
       <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -109,8 +112,9 @@ function ReviewRow({ item: { question: q, index, picked, correct } }: { item: Re
         </span>
         <span className={SHEET_LABEL}>Question {index + 1}</span>
       </p>
-      {q.context && <p className="m-0 mt-3 max-w-prose text-base leading-snug text-ink-muted">{q.context}</p>}
-      <p className={`m-0 max-w-prose text-lg leading-snug font-bold ${q.context ? "mt-1" : "mt-3"}`}>{q.prompt}</p>
+      {facts && <p className="m-0 mt-3 max-w-prose text-base leading-snug text-ink-muted">{facts}</p>}
+      {q.context && <p className={`m-0 max-w-prose text-base leading-snug text-ink-muted ${facts ? "mt-1" : "mt-3"}`}>{q.context}</p>}
+      <p className={`m-0 max-w-prose text-lg leading-snug font-bold ${q.context || facts ? "mt-1" : "mt-3"}`}>{q.prompt}</p>
       <dl className="m-0 mt-3 grid gap-1.5 text-base">
         {!correct && (
           <div className="flex items-start gap-2 text-ink-muted">

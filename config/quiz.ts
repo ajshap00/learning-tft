@@ -72,10 +72,11 @@ export const QUIZ_SELECTION = {
   /** A saved, unfinished attempt older than this is dropped (set data may have changed). */
   attemptMaxAgeDays: 7,
   /**
-   * Most of a run one kind may take, as a share of its questions (2 of 5), so a kind with many unseen
-   * questions never fills a run alone. Only while other kinds still have questions to give.
+   * Most of a run one kind (one question template) may take, as a share of its questions (1 of 5), so
+   * a run never asks the same template twice. Only while other kinds still have questions to give: a
+   * subject with fewer kinds than questions still fills its run.
    */
-  maxKindShare: 0.4,
+  maxKindShare: 0.2,
   /** Draws per generated kind when an attempt is made (each draw a fresh question from the data). */
   samplesPerKind: 48,
   /** Draws a generated kind may take in all while it still has fewer unseen questions than the run needs. */
@@ -108,6 +109,8 @@ export const QUIZ_SELECTION = {
     "who-moves": 2,
     "sell-back": 2,
     "keep-interest": 2,
+    "round-income": 1,
+    "interest-cap": 1,
     "loss-damage": 2,
     "carry-item": 2,
     "augment-fit": 2,

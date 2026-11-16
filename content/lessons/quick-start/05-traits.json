@@ -66,7 +66,7 @@
   "inGame": [
     "Try it next game: each time you buy a unit, check the trait list to see whether a trait moved closer to its next step."
   ],
-  "mistake": "Spreading your units across many traits means few of them turn on, so your team gets few bonuses. Pick one or two traits instead, and put enough units on the board to switch them on.",
+  "mistake": "A trait gives nothing between its steps, so a unit that leaves a trait one short of its next step adds no bonus yet. Until that step is in reach, a 2-star unit or a stronger unit often helps the fight more.",
   "recap": [
     "Only different units on the board count toward a trait, so a bench unit or a second copy adds nothing.",
     "Each trait you turn on adds a bonus, so a few traits turned on usually beat strong units that share nothing.",
@@ -90,6 +90,10 @@
         }
       ],
       "correctOptionId": "b",
+      "optionNotes": {
+        "a": "Owning 2 isn't enough: only units on the board count, so the one on your bench adds nothing to the trait.",
+        "c": "A bench unit stays out of the fight, so it doesn't count toward a trait until you move it onto the board."
+      },
       "explanation": "Only units on the board count toward a trait, so move the second unit onto the board and the trait turns on."
     },
     {
@@ -97,19 +101,23 @@
       "options": [
         {
           "id": "a",
-          "text": "Put more units with that trait on the board"
+          "text": "Put more different units with that trait on the board"
         },
         {
           "id": "b",
-          "text": "Save more gold at the end of each round"
+          "text": "Upgrade the units that have it to 2 stars"
         },
         {
           "id": "c",
-          "text": "Give your units more items to hold"
+          "text": "Buy a second copy of a unit that has it"
         }
       ],
       "correctOptionId": "a",
-      "explanation": "Putting more units with the same trait on the board makes its bonus stronger, one step at a time."
+      "optionNotes": {
+        "b": "A 2-star unit fights harder, but it still counts as one unit, so the trait's count and bonus stay where they were.",
+        "c": "A second copy counts only once toward a trait, so the count doesn't move and neither does the bonus."
+      },
+      "explanation": "Putting more different units with the same trait on the board makes its bonus stronger, one step at a time. An upgrade or a second copy still counts as one unit."
     },
     {
       "question": "You're choosing which units to build your team from. Which team is usually stronger?",
@@ -128,6 +136,10 @@
         }
       ],
       "correctOptionId": "a",
+      "optionNotes": {
+        "b": "Strong units that share nothing turn on no traits, so each one fights without the bonuses a shared-trait team gets.",
+        "c": "Many different traits with one unit each means most never reach their first step, so they show in the list but give nothing."
+      },
       "explanation": "Shared traits switch on bonuses. That's why a team that shares traits beats a team of random strong units, where no trait turns on."
     }
   ]

@@ -253,7 +253,7 @@
       "options": [
         { "id": "teemo", "unitId": "DA_18_Teemo", "text": "{{unit:DA_18_Teemo}}, your carry", "note": "Stacked on your carry, it adds mana on every attack to the ability power it already has, so it casts sooner." },
         { "id": "leblanc", "unitId": "DA_18_LeBlanc", "text": "{{unit:DA_18_LeBlanc}}, so two units have an item", "note": "{{unit:DA_18_LeBlanc}} can use it, but items add up: on one carry they win more fights than spread out one per unit. It would go to {{unit:DA_18_LeBlanc}} only once {{unit:DA_18_Teemo}} held {{itemsPerUnit}} items." },
-        { "id": "bench", "text": "Keep it on the bench until {{unit:DA_18_Teemo}} is 3-star", "note": "An item on the bench helps in no fights, and a unit keeps its items when it upgrades." }
+        { "id": "bench", "text": "Keep it on the bench for a pricier Magic Caster later", "note": "An item on the bench helps in no fights. Your 2-star carry uses it from the next fight, and if a pricier carry comes later, the item moves when you sell the old holder." }
       ],
       "answer": "teemo",
       "explanation": "Your carry gets items before anyone else: {{itemsPerUnit}} good items on one carry beat one each on {{itemsPerUnit}} units, because items add up. {{unit:DA_18_Teemo}}, a Magic Caster, already has ability power from {{item:DA_JeweledGauntlet}}, and {{item:DA_SpearOfShojin}}'s mana on every attack makes it cast more often, so it goes there.",

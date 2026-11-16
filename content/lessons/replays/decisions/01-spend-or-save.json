@@ -98,7 +98,11 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "Low health means act now, because holding lets the next loss land on the same board. With little gold and no pairs, a few rolls rarely finish anything, while level 8 puts the strong unit from your bench straight on the board, a sure gain."
+          "explanation": "Low health means act now, because holding lets the next loss land on the same board. With little gold and no pairs, a few rolls rarely finish anything, while level 8 puts the strong unit from your bench straight on the board, a sure gain.",
+          "optionNotes": {
+            "a": "Interest is worth waiting for at high health, but at low health the next loss hits before that gold pays you back.",
+            "c": "With little gold and no pairs, a few rolls rarely finish anything, while the strong unit on your bench is a sure gain."
+          }
         },
         {
           "question": "It's 3-3 and you're level 6 on a board that levels up as usual. Your health is medium, you hold well under {{maxInterestGold}} gold, and you have no pairs and nothing ready for the board. What fits?",
@@ -117,7 +121,11 @@
             }
           ],
           "correctOptionId": "c",
-          "explanation": "Level 6 is on pace here, and level 7 is due around {{level7Round}}, so buying it now with little gold gets ahead of pace and cuts your interest. Rolls with no pairs rarely finish anything. Holding lets medium health pay for a loss while your gold grows toward level 7 and the big roll at 8."
+          "explanation": "Level 6 is on pace here, and level 7 is due around {{level7Round}}, so buying it now with little gold gets ahead of pace and cuts your interest. Rolls with no pairs rarely finish anything. Holding lets medium health pay for a loss while your gold grows toward level 7 and the big roll at 8.",
+          "optionNotes": {
+            "a": "With no pairs to finish, a few rolls rarely upgrade anything, and each one pushes your gold further from the next interest step.",
+            "b": "Level 7 is due around {{level7Round}}, and buying it now with little gold adds a slot with nothing ready to fill it."
+          }
         },
         {
           "question": "It's 4-1 and you're already level 8. Your health is low and you hold well over {{maxInterestGold}} gold. Several pairs sit on your bench, but nothing is ready to add. What fits?",
@@ -132,11 +140,15 @@
             },
             {
               "id": "c",
-              "text": "Hold one round to reach full interest"
+              "text": "Hold one round, and roll if you lose again"
             }
           ],
           "correctOptionId": "a",
-          "explanation": "At low health you spend now. With pairs to finish and no unit to add, every reroll is a chance to complete an upgrade, the quickest way to a stronger board. A level alone adds a slot but no upgrade, and holding only lets the next loss land."
+          "explanation": "At low health you spend now. With pairs to finish and no unit to add, every reroll is a chance to complete an upgrade, the quickest way to a stronger board. A level alone adds a slot but no upgrade, and holding only lets the next loss land.",
+          "optionNotes": {
+            "b": "Level 9 adds a slot you have nothing to fill, and keeping gold for interest at low health only lets the next loss land.",
+            "c": "At low health another loss could cost more than you can spare, and the pairs you'd roll for are already on your bench."
+          }
         }
       ]
     },
@@ -235,7 +247,11 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Level 6 is due around {{level6Round}}, and the strong unit makes your board better at once, so level now even though your interest dips. Waiting until you're over {{maxInterestGold}} leaves you a level behind the boards you meet. Rolls with no pairs rarely finish anything."
+          "explanation": "Level 6 is due around {{level6Round}}, and the strong unit makes your board better at once, so level now even though your interest dips. Waiting until you're over {{maxInterestGold}} leaves you a level behind the boards you meet. Rolls with no pairs rarely finish anything.",
+          "optionNotes": {
+            "b": "Waiting until you're over {{maxInterestGold}} keeps your interest, but it leaves you a level behind the boards you meet with a strong unit stuck on the bench.",
+            "c": "Rolling to look for pairs has no clear purpose in stage 3 on a board that levels, while level 6 on pace is a sure gain."
+          }
         },
         {
           "question": "It's 4-2, your health is low and you hold well over {{maxInterestGold}} gold. Several pairs and a strong unit ready for the board sit on your bench. What fits?",
@@ -254,7 +270,11 @@
             }
           ],
           "correctOptionId": "c",
-          "explanation": "Low health with a lot of gold calls for the strongest move. Level for the sure gain of the strong unit, then roll for the pairs, because gold you hold now only costs health."
+          "explanation": "Low health with a lot of gold calls for the strongest move. Level for the sure gain of the strong unit, then roll for the pairs, because gold you hold now only costs health.",
+          "optionNotes": {
+            "a": "Rolling down suits pairs alone, but putting the level off a round leaves the strong unit benched while low health takes another loss.",
+            "b": "The level is right, but holding the rest at low health keeps gold that should be finishing your pairs before the next loss."
+          }
         },
         {
           "question": "It's 3-5. Your health just dropped from medium to low. You have no pairs and nothing ready for the board, and you hold well over {{maxInterestGold}} gold. Last round you held. What now?",
@@ -273,7 +293,11 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "Holding was fine at medium health, which can pay for a loss. Low health can't, so turn the gold into a board now: the level adds a unit and the rolls hunt upgrades. Rolling only the gold above {{maxInterestGold}} is a slow search, far too little to stop the losses."
+          "explanation": "Holding was fine at medium health, which can pay for a loss. Low health can't, so turn the gold into a board now: the level adds a unit and the rolls hunt upgrades. Rolling only the gold above {{maxInterestGold}} is a slow search, far too little to stop the losses.",
+          "optionNotes": {
+            "b": "Holding was fine at medium health, but low health can't pay for another loss, and gold you hold buys no strength.",
+            "c": "A slow roll of the gold above {{maxInterestGold}} fits a reroll board with health to spare, not a weak board that must stop losing now."
+          }
         }
       ]
     },
@@ -370,7 +394,11 @@
             }
           ],
           "correctOptionId": "b",
-          "explanation": "With low health and a lot of gold, level for the sure extra unit and then roll for upgrades. Holding part of the gold, or putting the level off a round, only costs more health."
+          "explanation": "With low health and a lot of gold, level for the sure extra unit and then roll for upgrades. Holding part of the gold, or putting the level off a round, only costs more health.",
+          "optionNotes": {
+            "a": "The level is a good start, but at low health with plenty of gold, the rest you hold should be hunting upgrades before the next loss.",
+            "c": "Putting the level off a round keeps the strong unit off the board for another fight, and with no pairs, rolls alone rarely finish much."
+          }
         },
         {
           "question": "It's 4-5, with no augment round left to wait for. Your health is medium, a strong unit sits on your bench ready for the board, and you have no pairs. What fits?",
@@ -389,7 +417,11 @@
             }
           ],
           "correctOptionId": "a",
-          "explanation": "With medium health, leveling is the move when a strong unit is ready, because that unit makes your board better at once. Rolling with no pairs rarely finishes anything."
+          "explanation": "With medium health, leveling is the move when a strong unit is ready, because that unit makes your board better at once. Rolling with no pairs rarely finishes anything.",
+          "optionNotes": {
+            "b": "Rolling pays best with pairs to finish, and you have none, while the strong unit ready on your bench makes the level a sure gain.",
+            "c": "Waiting for pairs can suit high health early on, but at 4-5 losses cost more and the strong unit already improves your board."
+          }
         },
         {
           "question": "It's 4-5. Your health is low, you've lost three in a row and you still hold well over {{maxInterestGold}} gold, waiting for a perfect shop. No pairs sit on your bench. What do you do?",
@@ -408,7 +440,11 @@
             }
           ],
           "correctOptionId": "c",
-          "explanation": "Every loss while you wait costs health, and gold you hold when you're knocked out buys nothing. The level adds a unit and the rolls hunt upgrades. Rolling only the gold above {{maxInterestGold}} is too slow to stop the losses, and the perfect shop may never come."
+          "explanation": "Every loss while you wait costs health, and gold you hold when you're knocked out buys nothing. The level adds a unit and the rolls hunt upgrades. Rolling only the gold above {{maxInterestGold}} is too slow to stop the losses, and the perfect shop may never come.",
+          "optionNotes": {
+            "a": "The perfect shop may never come, and at low health each loss while you wait could be the one that knocks you out.",
+            "b": "Rolling only the gold above {{maxInterestGold}} keeps interest, but interest matters little now, since three straight losses at low health call for a much bigger spend."
+          }
         }
       ]
     }

@@ -5,7 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { QUIZ } from "@/config/quiz";
 import rules from "@/data/rules.json";
-import { holderFit } from "@/lib/game/item-fit";
+import { damageFit, holderFit } from "@/lib/game/item-fit";
 import { seededRng } from "@/lib/game/sandbox";
 import { getLesson } from "@/lib/lessons";
 import { SITUATION_GUIDE, SLOT_OF, fitInput, fitOf, sentenceCount, type AugmentExamplesFile, type Rule } from "@/lib/lessons/augment-choice";
@@ -21,9 +21,13 @@ import {
   makeCarryItem,
   makeCommonCost,
   makeCopiesLeft,
+  makeInterestCap,
   makeLossDamage,
+  makeRoleStands,
+  makeRoundIncome,
   makeSellBack,
   makeStreakGold,
+  makeStreakSteps,
   makeWhereStands,
   makeWhoMoves,
   oddsLevels,
@@ -36,7 +40,7 @@ import { currentSetNumber, getSetLookup, loadSetFile } from "@/lib/sets";
 
 const kit = getQuizKit()!;
 /** Kinds whose options are always one full set in a natural order: costs and payouts ascending, the fixed moves, the rows front to back. */
-const KEEP_ORDER = new Set<QuizKind>(["common-cost", "keep-interest", "streak-gold", "streak-steps", "level-or-roll", "spend-or-save", "where-stands", "role-stands"]);
+const KEEP_ORDER = new Set<QuizKind>(["common-cost", "keep-interest", "streak-gold", "streak-steps", "level-or-roll", "spend-or-save", "where-stands"]);
 const lookup = getSetLookup(currentSetNumber())!;
 const KINDS = Object.keys(MAKERS) as (keyof typeof MAKERS)[];
 
@@ -188,6 +192,91 @@ describe("gold: streak gold", () => {
   });
 });
 
+describe("gold: income, the interest cap and broken streaks", () => {
+  const interest = (g: number) => Math.min(Math.floor(g / rules.interestPerGold) * rules.interestPerStep, rules.maxInterest);
+
+  it("round income: the gold you end on, plus the base income and its interest; a won player fight pays before the round ends", () => {
+    const qs = many((s) => makeRoundIncome(kit, seededRng(s)), 120);
+    expect(qs.length).toBe(120);
+    const results = new Set<string>();
+    for (const q of qs) {
+      wellFormed(q);
+      const [, held, result] = q.key.split(":");
+      results.add(result);
+      const end = Number(held) + (result === "win" ? rules.pvpWinGold : 0);
+      expect(q.correctOptionId, q.key).toBe(`n${end + rules.baseIncome + interest(end)}`);
+      // Stage 1 pays less than the base income, so the moment is later.
+      expect(q.prompt, q.key).toMatch(/^It's stage 3/);
+    }
+    expect([...results].sort()).toEqual(["loss", "win"]);
+    expect(qs.some((q) => Number(q.key.split(":")[1]) >= rules.maxInterestGold)).toBe(true);
+  });
+
+  it("interest: one per full step up to the cap, with the cap the answer about a third of the time", () => {
+    const qs = many((s) => makeInterestCap(kit, seededRng(s)), 150);
+    for (const q of qs) {
+      wellFormed(q);
+      const gold = Number(q.key.split(":")[1]);
+      expect(q.correctOptionId, q.key).toBe(`n${interest(gold)}`);
+    }
+    const capped = qs.filter((q) => Number(q.key.split(":")[1]) >= rules.maxInterestGold).length / qs.length;
+    expect(capped).toBeGreaterThan(0.2);
+    expect(capped).toBeLessThan(0.5);
+  });
+
+  it("streak steps: only broken streaks, the count read from the picture, the old run's payout a trap", () => {
+    const qs = many((s) => makeStreakSteps(kit, seededRng(s)), 120);
+    const answers = new Set<string>();
+    for (const q of qs) {
+      wellFormed(q);
+      if (q.picture?.type !== "streak") throw new Error("streak picture expected");
+      const results = q.picture.results;
+      const last = results.at(-1)!;
+      const run = results.length - 1 - results.findLastIndex((r) => r !== last);
+      // An earlier run of the other kind that paid, then the run since.
+      const before = results.length - run;
+      expect(before, q.key).toBeGreaterThanOrEqual(rules.streakStep1Length);
+      expect(results.slice(0, before).every((r) => r !== last), q.key).toBe(true);
+      expect(q.correctOptionId, q.key).toBe(`g${streakGold(run)}`);
+      // The prompt names no count: the reader counts the run at the end.
+      expect(q.prompt, q.key).not.toMatch(/\d/);
+      answers.add(q.correctOptionId);
+    }
+    expect(answers.size).toBe(4);
+  });
+});
+
+describe("unit roles: what both halves of a role say", () => {
+  it("reads the stat from the first half and the mana rule from the game's role rules, never where it stands", () => {
+    const qs = many((s) => makeRoleStands(kit, seededRng(s)), 120);
+    expect(qs.length).toBe(120);
+    const jobs = new Set<string>();
+    for (const q of qs) {
+      wellFormed(q);
+      if (q.picture?.type !== "card") throw new Error("card picture expected");
+      const role = q.picture.unit.role!;
+      jobs.add(role.job);
+      expect(["tank", "marksman", "caster"], q.key).toContain(role.job);
+      expect(["attack", "magic"], q.key).toContain(role.damage);
+      expect(q.correctOptionId, q.key).toBe(`${role.damage}-${role.job}`);
+      const right = q.options.find((o) => o.id === q.correctOptionId)!.text;
+      expect(right, q.key).toMatch(role.damage === "attack" ? /^Attack damage/ : /^Ability power/);
+      // The mana words follow the game's rule for the job.
+      const rule = kit.jobRules![role.job]!.join(" ");
+      if (/taking damage/i.test(rule)) expect(right, q.key).toMatch(/taking hits/);
+      else if (/mana regen/i.test(rule)) expect(right, q.key).toMatch(/fills over time/);
+      else expect(right, q.key).toMatch(/attacks alone/);
+      // Different from the positioning quiz: no rows, no places.
+      expect(`${q.prompt} ${q.options.map((o) => o.text).join(" ")}`, q.key).not.toMatch(/row|front|back|stand/i);
+    }
+    expect([...jobs].sort()).toEqual(["caster", "marksman", "tank"]);
+  });
+
+  it("is unavailable without the game's role rules", () => {
+    expect(availableKinds({ ...kit, jobRules: undefined })).not.toContain("role-stands");
+  });
+});
+
 describe("decisions: health lost in a fight", () => {
   it("is the stage's base damage plus one per enemy unit left; stage 1 (no damage) and the knockout stage are not asked", () => {
     const qs = many((s) => makeLossDamage(kit, seededRng(s)), 120);
@@ -267,26 +356,33 @@ describe("boards: the carry and its items", () => {
   type RawBoard = { id: string; carry: string; units: { unit: string; items: string[] }[] };
   const raw = loadSetFile<{ boards: RawBoard[] }>("meta-boards.json");
 
-  it("the carry is the one the saved board names; the others hold no items, or only tank items on a tank", () => {
+  const isTank = (i: { statKind?: string; category?: string }) => i.statKind === "defensive" && (i.category ?? "finished") === "finished";
+
+  it("the carry is the one the saved board names; another choice holds damage or mixed items, but fewer than the carry", () => {
     const qs = many((s) => makeBoardCarry(kit, seededRng(s)), 80);
     expect(qs.length).toBe(80);
+    // How many saved boards can be asked (a second item holder is needed), so a shrinking bank shows here.
+    expect(new Set(qs.map((q) => q.key)).size).toBeGreaterThanOrEqual(8);
     for (const q of qs) {
       wellFormed(q);
       const board = raw.boards.find((b) => b.id === q.key.split(":")[1])!;
       expect(q.correctOptionId, q.key).toBe(board.carry);
       if (q.picture?.type !== "board") throw new Error("board picture expected");
-      for (const o of q.options.filter((x) => x.id !== q.correctOptionId)) {
-        const piece = q.picture.board.find((p) => p.unit.id === o.id)!;
-        const items = piece.items ?? [];
-        if (items.length > 0) {
-          expect(o.unit!.role?.job, q.key).toBe("tank");
-          for (const item of items) expect(item.statKind, `${q.key} ${item.name}`).toBe("defensive");
-        }
+      const piece = (id: string) => q.picture!.type === "board" ? q.picture.board.find((p) => p.unit.id === id)! : null!;
+      const nonTank = (id: string) => (piece(id).items ?? []).filter((i) => !isTank(i)).length;
+      const carryItems = nonTank(q.correctOptionId);
+      const others = q.options.filter((x) => x.id !== q.correctOptionId);
+      // The answer is never the only choice holding damage items, and never tied with one.
+      expect(others.filter((o) => nonTank(o.id) > 0), q.key).toHaveLength(1);
+      for (const o of others) {
+        expect(nonTank(o.id), `${q.key} ${o.text}`).toBeLessThan(carryItems);
+        const items = piece(o.id).items ?? [];
+        if (items.length > 0 && nonTank(o.id) === 0) expect(o.unit!.role?.job, q.key).toBe("tank");
       }
     }
   });
 
-  it("the right item is one the saved board puts on its carry; the others are tank items no saved board gives that unit", () => {
+  it("the right item is one the saved board puts on its carry; the others are damage items of the other type (or a tank item) no saved board gives that unit", () => {
     const qs = many((s) => makeCarryItem(kit, seededRng(s)), 80);
     expect(qs.length).toBe(80);
     for (const q of qs) {
@@ -296,16 +392,24 @@ describe("boards: the carry and its items", () => {
       expect(carryBoards.length, q.key).toBeGreaterThan(0);
       expect(carryBoards.some((b) => b.units.find((u) => u.unit === unitId)!.items.includes(q.correctOptionId)), q.key).toBe(true);
       const everHeld = new Set(raw.boards.flatMap((b) => b.units.filter((u) => u.unit === unitId).flatMap((u) => u.items)));
-      for (const o of q.options.filter((x) => x.id !== q.correctOptionId)) {
+      const carry = [...kit.units, ...kit.extraUnits].find((u) => u.id === unitId)!;
+      const wrong = q.options.filter((x) => x.id !== q.correctOptionId);
+      // Mostly damage items of the other damage type: at most one tank item.
+      expect(wrong.filter((o) => o.item!.statKind === "offensive").length, q.key).toBeGreaterThanOrEqual(2);
+      for (const o of wrong) {
         expect(everHeld.has(o.id), `${q.key} ${o.text}`).toBe(false);
-        expect(o.item!.statKind).toBe("defensive");
         expect(o.item!.category ?? "finished", `${q.key} ${o.text}`).toBe("finished");
+        if (o.item!.statKind === "offensive") expect(damageFit(o.item!, carry), `${q.key} ${o.text}`).toBe("mismatch");
+        else expect(o.item!.statKind, `${q.key} ${o.text}`).toBe("defensive");
       }
       expect(q.options.find((o) => o.id === q.correctOptionId)!.item!.statKind).toBe("offensive");
       // By the carry's role and the items' stats: it uses the answer, and gets nothing from the others.
-      const carry = [...kit.units, ...kit.extraUnits].find((u) => u.id === unitId)!;
       expect(holderFit(q.options.find((o) => o.id === q.correctOptionId)!.item!, carry), q.key).toBe("good");
-      for (const o of q.options.filter((x) => x.id !== q.correctOptionId)) expect(holderFit(o.item!, carry), `${q.key} ${o.text}`).toBe("poor");
+      for (const o of wrong) expect(holderFit(o.item!, carry), `${q.key} ${o.text}`).toBe("poor");
+      // The answer is not the one longest name.
+      const lengths = q.options.map((o) => o.text.length);
+      const mine = q.options.find((o) => o.id === q.correctOptionId)!.text.length;
+      expect(lengths.filter((l) => l >= mine).length, q.key).toBeGreaterThan(1);
       // The picture hides the items, so it does not show the answer.
       if (q.picture?.type !== "board") throw new Error("board picture expected");
       expect(q.picture.board.every((p) => (p.items ?? []).length === 0)).toBe(true);

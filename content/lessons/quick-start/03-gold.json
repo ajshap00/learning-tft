@@ -85,7 +85,7 @@
     "Streak gold starts once you have {{streakStep1Length}} wins or losses in a row. It grows to +{{maxStreakGold}} gold a round at {{streakStep3Length}} or more. Even on a loss streak, play your strongest team, because that saves health.",
     "Gold you still hold when you're knocked out is wasted, so near the end, spend it all."
   ],
-  "mistake": "Spending every coin each round early on means you never earn interest, and you miss out on extra gold that adds up fast. Keep some gold back instead, so it earns interest every round.",
+  "mistake": "Buying one more unit or reroll that drops you just under a step, say from {{interestStep3Gold}} to {{goldBelowInterestStep3}}, costs you a coin of interest every round you stay there. Before you spend, check where you'll end the round, and stop just above a full {{interestPerGold}}.",
   "recap": [
     "Early gold is worth the most, since each coin you keep can earn interest in every round that follows.",
     "Interest tops out at +{{maxInterest}} at {{maxInterestGold}} gold, but gold above that still pays for leveling on pace and your big roll."
@@ -104,10 +104,14 @@
         },
         {
           "id": "c",
-          "text": "34"
+          "text": "5"
         }
       ],
       "correctOptionId": "b",
+      "optionNotes": {
+        "a": "Only full steps of {{interestPerGold}} count, so the 4 gold above {{interestStep3Gold}} earns nothing until it makes another full step.",
+        "c": "+{{maxInterest}} is the most interest there is, and it takes a full {{maxInterestGold}} gold, which 34 is still short of."
+      },
       "explanation": "Interest pays +{{interestPerStep}} gold for each full {{interestPerGold}} gold you hold. 34 gold holds three full {{interestPerGold}}s, and the leftover gold doesn't count, so you get 3 gold."
     },
     {
@@ -127,6 +131,10 @@
         }
       ],
       "correctOptionId": "a",
+      "optionNotes": {
+        "b": "Gold above {{maxInterestGold}} isn't spare: rolling it at level 5 buys a few shops, while level 6 on pace adds a unit to every fight.",
+        "c": "Interest stops growing at {{maxInterestGold}} gold, so those 8 extra coins earn nothing while you hold them."
+      },
       "explanation": "Level 6 around {{level6Round}} is the usual pace, and the gold above {{maxInterestGold}} pays toward it while you keep the full +{{maxInterest}} interest. Rolling it away at level 5 buys a few shops, when a bigger board helps every fight. Saving it earns nothing more, because interest stops growing at {{maxInterestGold}} gold."
     },
     {
@@ -142,10 +150,14 @@
         },
         {
           "id": "c",
-          "text": "Buy a unit anyway, so your gold gets used"
+          "text": "Buy a unit you won't keep, to make this fight easier"
         }
       ],
       "correctOptionId": "a",
+      "optionNotes": {
+        "b": "With high health and no pairs to chase, a roll has no purpose yet, and a few rolls drop you below {{interestStep2Gold}} and a step of interest.",
+        "c": "A unit you won't keep adds little to the fight, and the gold it costs could be earning interest every round instead."
+      },
       "explanation": "Saved gold earns +{{interestPerStep}} for every {{interestPerGold}} you hold, every round, so your 24 gold keeps paying you while you build toward {{maxInterestGold}}. Rerolling with nothing to finish spends gold on luck, and a unit you won't use adds little. Your high health can pay for an early loss, which costs little anyway."
     }
   ]

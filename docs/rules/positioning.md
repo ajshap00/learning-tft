@@ -155,6 +155,18 @@ Flags question a layout; they never reject one, because some are right for a boa
 - `LEAPER_INSIDE`: a leaper more than one hex from the carry side's edge.
 - `BACK_CLUMP`: a back-line unit with three or more back-line neighbors.
 
+## Unit profiles (flags only)
+
+`data/sets/<set>/unit-profiles.json` says, per unit, where it tends to stand when it is **not** the board's carry, generalised from many strong boards of the patch (2026-11-16). Zone words only: rows (front, second, third, back), sides relative to the carry (carry, middle, far), an edge column, the far back corner. Never a hex, a row number or a column; `tests/no-imported-positions.test.ts` and `validateProfiles` keep it that way.
+
+- `preferred`: where it stands on most of those boards. A placement outside it is a soft flag.
+- `allowed`: every zone it stands in on more than 15% of those boards. A placement outside it is a strong flag.
+- `confidence` (high, medium, low), `evidence` (the counts, in words), and an optional `why` in our own words from the unit's ability.
+- `byBuild`: a preferred zone per build for a unit whose ability works differently by build (its items choose the build, as in "Build profiles").
+- A unit seen on fewer than 5 boards as a non-carry gets no entry: a profile from one to four boards would be a copy of those boards.
+
+Profiles **never move a unit**. The engine places every unit by the rules above; `checkProfiles` in `lib/boards/profiles.ts` only lists placements outside a profile, so drift after a patch or an engine change is visible. `tests/boards-profiles.test.ts` runs it over every saved board and prints the flags (run it with `--reporter=verbose` to read them); it never fails on a flag. Many flags on lone fronts are expected: that shape keeps its second line in the third row on purpose. The file is listed by `npm run review-content` with the other board data.
+
 ## Tie-breaks (so the same board always gives the same layout)
 
 - Candidates are tried in the fixed order of Step 2; a later candidate must score strictly higher to win.

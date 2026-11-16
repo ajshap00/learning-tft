@@ -74,7 +74,7 @@ export function buildCompsFile({ results, catalog, boards, patch, checkedOn }) {
       const numbers = boardStatsFromComp({ records }, sourceList);
       return { id: ids[i], boardId, ...(alsoBoards.length ? { alsoBoards } : {}), ...c, listedOn: listedOn(records, readers), ...(numbers.length ? { numbers } : {}), records };
     }),
-    ...(unplaced.length ? { unplaced: unplaced.map((r) => ({ source: r.source, sourceId: r.sourceId, originalName: r.originalName, units: r.units.map((u) => u.unit) })) } : {}),
+    ...(unplaced.length ? { unplaced: unplaced.map((r) => ({ source: r.source, sourceId: r.sourceId, units: r.units.map((u) => u.unit) })) } : {}),
     unresolved: [...new Set(results.flatMap(({ reader, result }) => result.unresolved.map((u) => `${reader.id}: ${u}`)))],
   };
 }

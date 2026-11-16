@@ -32,24 +32,24 @@ export type CompSource = {
   fetchedOn?: string;
 };
 
-/** One site's record of a comp (meta-comps.json `comps[].records`): facts only; `originalName` is never shown. */
+/** One site's record of a comp (meta-comps.json `comps[].records`): facts only (no site names or style words). */
 export type CompRecord = {
   source: string;
   sourceId: string;
-  originalName: string | null;
   listed: boolean;
   carry: string | null;
   carryInferred?: true;
   units: { unit: string; stars?: number; items: string[] }[];
   partial?: true;
-  style: { raw: string; kind: string; level?: number; carryCost?: number } | null;
+  style: { kind: string; level?: number; carryCost?: number } | null;
   difficulty: Difficulty | null;
   emblems: { item: string; share?: number; required?: true }[];
   tags?: { itemsDependent?: boolean; emblemsDependent?: boolean };
   stats?: { games: number; share?: number; avgPlace: number; winRate?: number; top4Rate?: number };
   emblemShare?: number;
   within?: string;
-  levelling?: string;
+  /** The level a stats site says the comp rerolls at (MetaTFT's levelling tag as a number). */
+  rerollLevel?: number;
   matchedBy: "units" | "named";
   overlap?: number;
 };

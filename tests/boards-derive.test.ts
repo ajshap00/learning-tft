@@ -97,7 +97,7 @@ describe("boards from the set catalogue", () => {
         popularity: 4,
         guide: {
           from: "A",
-          style: { raw: "Fast 9", kind: "fast-level", level: 9 },
+          style: { kind: "fast-level", level: 9 },
           difficulty: "EASY",
           early: [{ unit: others[0].id }],
           lateUpgrades: [],

@@ -57,7 +57,7 @@ const stages = (over: Partial<Record<StageKey, NoteStep[]>> = {}): Record<StageK
 const fastInput = (over: Partial<TipInput> = {}, stageOver: Partial<Record<StageKey, NoteStep[]>> = {}): TipInput => ({
   board: [A, B, C, D, E, F, G],
   carryId: "E",
-  style: { raw: "4-Cost Fast 8", kind: "fast-level", level: 8, carryCost: 4 },
+  style: { kind: "fast-level", level: 8, carryCost: 4 },
   rollLevel: null,
   early: [{ ...A, holdsItems: true }, B, X],
   upgrades: [{ unit: u("H", 5, ["wide"]), replaces: G }],
@@ -113,7 +113,7 @@ describe("the stage walk", () => {
 
   it("names a slow roll (linked to the glossary, not explained), a losing carry's fallback by a round and a save for a stage", () => {
     const reroll = fastInput({
-      style: { raw: "2-Cost Reroll", kind: "reroll", carryCost: 2 },
+      style: { kind: "reroll", carryCost: 2 },
       rollLevel: 6,
       carryId: "C",
       early: [A, B, C],
@@ -265,7 +265,7 @@ describe("usual timings", () => {
   });
 
   it("give a 2-cost reroll board a slow roll at its reroll level with when to roll down, and a 3-cost one a roll for its carry at 2 stars first", () => {
-    const base = fastInput({ notes: undefined, style: { raw: "2-Cost Reroll", kind: "reroll", carryCost: 2 }, rollLevel: 6, carryId: "C" });
+    const base = fastInput({ notes: undefined, style: { kind: "reroll", carryCost: 2 }, rollLevel: 6, carryId: "C" });
     const notes = derivedNotes(base, timings)!;
     const input = { ...base, notes };
     const out = playSteps(input);
@@ -279,7 +279,7 @@ describe("usual timings", () => {
     expect(late.stages["1-2"].some((s) => s.do === "roll")).toBe(false);
     expect(checkTips({ ...five, notes: late }, playSteps({ ...five, notes: late }))).toEqual([]);
     // A 3-cost carry is found at 2 stars first, then the 3-stars are slow rolled (data/levelling.json reroll rows).
-    const three = fastInput({ notes: undefined, style: { raw: "3-Cost Reroll", kind: "reroll", carryCost: 3 }, rollLevel: 7, carryId: "D" });
+    const three = fastInput({ notes: undefined, style: { kind: "reroll", carryCost: 3 }, rollLevel: 7, carryId: "D" });
     const threeNotes = derivedNotes(three, timings)!;
     const threeOut = playSteps({ ...three, notes: threeNotes });
     expect(checkTips({ ...three, notes: threeNotes }, threeOut)).toEqual([]);
@@ -356,7 +356,7 @@ describe("card lines from notes", () => {
 describe("long stage lines", () => {
   it("joins a level run with a roll at its last level when it fits one bullet", () => {
     const input = fastInput({
-      style: { raw: "2-Cost Reroll", kind: "reroll", carryCost: 2 },
+      style: { kind: "reroll", carryCost: 2 },
       rollLevel: 5,
       carryId: "C",
       early: [A, B, C],

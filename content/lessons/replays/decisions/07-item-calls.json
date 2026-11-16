@@ -11,7 +11,7 @@
           "id": "late-emblem",
           "title": "An emblem on a mostly built board",
           "setup": [
-            "It's 4-3. Your 3-cost carry is 2-star and holds three items, and your 2-star main tank holds three too, while you slow roll for the 3-stars.",
+            "It's 4-3. Your 3-cost carry is 2-star and holds three items, and your 2-star main tank holds three too. You'll slow roll for the 3-stars once you're back above {{maxInterestGold}} gold.",
             "You've just made an emblem, an item that gives its holder an extra trait.",
             "Your board is mostly built, and a few units still have free item slots."
           ],

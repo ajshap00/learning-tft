@@ -16,10 +16,13 @@ import type { RoleJob } from "@/lib/sets/roles";
  *   the main tank, never in the front row.
  * - Back rows: ranged damage dealers and casters. The carry (the unit
  *   holding the most damage items; ties by cost, then input order) takes
- *   the back corner on the carry side with a sturdy unit beside it.
+ *   the back corner on the carry side with a sturdy unit beside it (a tank
+ *   the front line can spare, a fighter, or a unit holding defensive items);
+ *   with none, another back-line unit stands beside it, not called sturdy.
  * - Assassins have no fixed spot: a leap to the farthest or lowest-health
  *   enemy starts on the far flank of the second row; a rush into a group
- *   starts in the middle of the second row, close to the fight.
+ *   starts in the middle of the second row, close to the fight. An assassin
+ *   carry is placed by its ability too, in the second row on the carry side.
  * - Supports (abilities that shield or heal allies) stand touching the
  *   carry. Trait or item text about adjacent allies is honored.
  * - Every layout has one carry side (left unless asked otherwise), never a
@@ -96,6 +99,8 @@ export type Placement = {
   step: BuildStepId;
   /** For an assassin: how its ability moves it. */
   dive?: Dive;
+  /** For the carry's cover (PROTECT_CARRY): whether it is sturdy (a tank, a fighter or a unit holding defensive items). */
+  sturdy?: boolean;
 };
 
 export type Layout = {
@@ -108,9 +113,9 @@ export type Layout = {
   /** The side the carry stands on (and the front line leans toward). */
   side: Side;
   /**
-   * "If they have divers or assassins": the same board with a sturdy unit in
-   * the corner divers jump to and the carry one hex in, or null when that
-   * changes nothing (no ranged carry with a unit beside it).
+   * "If their jumpers go for the unit furthest back": the same board with a
+   * sturdy unit in the back corner and the carry one hex in, or null when
+   * that changes nothing (no ranged carry with a sturdy unit beside it).
    */
   divers: Placement[] | null;
   /** Unit ids in the order a guided build adds them, step by step. */
@@ -256,6 +261,9 @@ function planOf(u: LayoutUnit): Plan {
   return { reason: "SECOND_FIGHTER", rows: SECOND_ROWS(), wish };
 }
 
+/** Sturdy enough to stand beside the carry, or in the corner as jumpers' bait: a tank, a fighter, or a unit holding defensive items. */
+const isSturdy = (u: LayoutUnit) => u.job === "tank" || u.job === "fighter" || defensiveItems(u) >= 1;
+
 const sturdiness = (u: LayoutUnit) => [defensiveItems(u), u.health ?? 0, u.cost];
 function sturdier(a: LayoutUnit, b: LayoutUnit): boolean {
   const x = sturdiness(a);
@@ -356,14 +364,39 @@ function place(units: readonly LayoutUnit[], side: Side, carry: number | null, d
   const indexes = units.map((_, i) => i);
   // A unit that wants no neighbours waits for its own step, unless it holds the front line.
   const waitsAlone = (i: number, reason: ReasonCode) => plans[i].wish === "alone" && reason !== "FRONT_TANK" && reason !== "FRONT_SOAK";
-  const pending = (reason: ReasonCode) => indexes.filter((i) => !isCarry(i) && !out[i] && plans[i].reason === reason && !waitsAlone(i, reason));
+  let protector: number | null = null;
+  const pending = (reason: ReasonCode) => indexes.filter((i) => !isCarry(i) && i !== protector && !out[i] && plans[i].reason === reason && !waitsAlone(i, reason));
 
   // 1. Front line: tanks, then units built to take hits; the sturdiest first, nearest the carry side.
   const front = [...pending("FRONT_TANK"), ...pending("FRONT_SOAK")];
-  const frontOrder = front
+  let frontOrder = front
     .map((i) => ({ i, tank: plans[i].reason === "FRONT_TANK" ? 0 : 1 }))
     .sort((a, b) => a.tank - b.tank || (sturdier(units[a.i], units[b.i]) ? -1 : sturdier(units[b.i], units[a.i]) ? 1 : a.i - b.i))
     .map((x) => x.i);
+
+  // A ranged carry's cover, chosen before the front line so a spare tank can be it. Sturdy first: a back-line unit
+  // holding defensive items, then a fighter, then a tank the front line can spare (never the main tank); the
+  // sturdiest of the first group that has one. With none, the sturdiest back-line unit, not called sturdy.
+  const ranged = carry !== null && !meleeCarry(units[carry], plans[carry]);
+  let sturdyCover = false;
+  if (ranged) {
+    const free = (i: number) => !isCarry(i) && plans[i].wish !== "alone" && units[i].slots === 1;
+    const back = (i: number) => plans[i].reason === "BACK_RANGED" || plans[i].reason === "SUPPORT_NEAR_CARRY";
+    const sturdiest = (list: number[]) => list.reduce<number | null>((best, i) => (best === null || sturdier(units[i], units[best]) ? i : best), null);
+    const groups = [
+      indexes.filter((i) => free(i) && back(i) && isSturdy(units[i])),
+      indexes.filter((i) => free(i) && plans[i].reason === "SECOND_FIGHTER" && units[i].job === "fighter"),
+      // A tank is spared only from a front line of three or more, so two units still hold the front.
+      frontOrder.length >= 3 ? frontOrder.slice(1).filter((i) => free(i) && plans[i].reason === "FRONT_TANK") : [],
+    ];
+    for (const g of groups) {
+      protector = sturdiest(g);
+      if (protector !== null) break;
+    }
+    sturdyCover = protector !== null;
+    if (protector === null) protector = sturdiest(indexes.filter((i) => free(i) && back(i)));
+    frontOrder = frontOrder.filter((i) => i !== protector);
+  }
   // The main tank stands one in from the carry side's edge, in front of the carry; the line grows toward the middle, then takes the edge.
   const frontScore = (h: Hex) => {
     const d = fromSide(h.col, side);
@@ -372,22 +405,26 @@ function place(units: readonly LayoutUnit[], side: Side, carry: number | null, d
   for (const i of frontOrder) put(i, plans[i].rows, frontScore, plans[i].reason);
   const mainTank = frontOrder.length > 0 ? frontOrder[0] : null;
 
-  // 2. The carry: melee in the second row touching the main tank on the carry side; ranged in the back corner on the carry side.
-  let protector: number | null = null;
+  // 2. The carry: an assassin by its ability, in the second row on the carry side; any other melee carry in the
+  // second row touching the main tank on the carry side; ranged in the back corner on the carry side.
   if (carry !== null) {
     const u = units[carry];
-    const melee = !u.ranged || plans[carry].reason === "SECOND_FIGHTER" || plans[carry].reason === "FRONT_TANK" || plans[carry].reason === "FRONT_SOAK" || plans[carry].reason === "ASSASSIN_BY_ABILITY";
-    if (melee) {
-      const tankAt = placedAt(mainTank);
-      put(carry, [LAYOUT_ROWS.second, LAYOUT_ROWS.third], (h) => [touching(h, tankAt), fromSide(h.col, side)], "SECOND_MELEE_CARRY", { neighbor: mainTank === null ? null : units[mainTank].unitId });
+    const tankAt = placedAt(mainTank);
+    const tankId = mainTank === null ? null : units[mainTank].unitId;
+    const dive = plans[carry].reason === "ASSASSIN_BY_ABILITY" ? plans[carry].dive : undefined;
+    if (dive) {
+      // A leap reaches the enemy back line from the carry side's flank; a rush starts touching the front line, on the carry side of the middle.
+      const nearFront = (h: Hex) => (frontOrder.some((i) => out[i] && hexesTouch(h, out[i]!)) ? 0 : 1);
+      const score = dive === "leap" ? (h: Hex) => [fromSide(h.col, side), touching(h, tankAt)] : (h: Hex) => [sideOf(h.col) === side ? 0 : 1, nearFront(h), fromMiddle(h.col)];
+      put(carry, [LAYOUT_ROWS.second, LAYOUT_ROWS.third], score, "ASSASSIN_BY_ABILITY", { dive, step: "carry", neighbor: tankId });
+    } else if (!ranged) {
+      put(carry, [LAYOUT_ROWS.second, LAYOUT_ROWS.third], (h) => [touching(h, tankAt), fromSide(h.col, side)], "SECOND_MELEE_CARRY", { neighbor: tankId });
     } else {
-      // Its cover: the sturdiest unit that stands in the back anyway.
-      const backers = indexes.filter((i) => !isCarry(i) && !out[i] && (plans[i].reason === "BACK_RANGED" || plans[i].reason === "SUPPORT_NEAR_CARRY") && plans[i].wish !== "alone");
-      for (const i of backers) if (protector === null || sturdier(units[i], units[protector])) protector = i;
-      const corner = divers && protector !== null ? 1 : 0;
+      // Only a sturdy cover takes the corner in the divers variant.
+      const corner = divers && sturdyCover ? 1 : 0;
       const carryAt = put(carry, BACK_ROWS(), (h) => [Math.abs(fromSide(h.col, side) - corner)], "CARRY_BACK_SIDE");
       if (protector !== null && carryAt) {
-        put(protector, [carryAt.row], (h) => [touching(h, carryAt), divers ? fromSide(h.col, side) : -fromSide(h.col, side)], "PROTECT_CARRY", { neighbor: u.unitId });
+        put(protector, [carryAt.row], (h) => [touching(h, carryAt), corner ? fromSide(h.col, side) : -fromSide(h.col, side)], "PROTECT_CARRY", { neighbor: u.unitId, sturdy: sturdyCover });
       }
     }
   }
@@ -429,6 +466,11 @@ function place(units: readonly LayoutUnit[], side: Side, carry: number | null, d
   const done = out.filter((p): p is Placement => p !== null);
   placingOrder.set(done, order);
   return done;
+}
+
+/** A carry that fights up close: melee, or planned in the front or second rows by its job. */
+function meleeCarry(u: LayoutUnit, plan: Plan): boolean {
+  return !u.ranged || plan.reason === "SECOND_FIGHTER" || plan.reason === "FRONT_TANK" || plan.reason === "FRONT_SOAK" || plan.reason === "ASSASSIN_BY_ABILITY";
 }
 
 function compare(a: number[], b: number[]): number {

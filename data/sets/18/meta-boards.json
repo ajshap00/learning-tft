@@ -95,7 +95,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "Fast 9",
           "kind": "fast-level",
           "level": 9
         },
@@ -274,7 +273,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "Fast 9",
           "kind": "fast-level",
           "level": 9
         },
@@ -457,7 +455,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "3-Cost Reroll",
           "kind": "reroll",
           "carryCost": 3
         },
@@ -620,7 +617,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "4-Cost Fast 8",
           "kind": "fast-level",
           "level": 8,
           "carryCost": 4
@@ -810,7 +806,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "Fast 9",
           "kind": "fast-level",
           "level": 9
         },
@@ -999,7 +994,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "3-Cost Reroll",
           "kind": "reroll",
           "carryCost": 3
         },
@@ -1181,7 +1175,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "Fast 9",
           "kind": "fast-level",
           "level": 9
         },
@@ -1349,7 +1342,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "3-Cost Reroll",
           "kind": "reroll",
           "carryCost": 3
         },
@@ -1537,7 +1529,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "4-Cost Fast 8",
           "kind": "fast-level",
           "level": 8,
           "carryCost": 4
@@ -1713,7 +1704,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "2-Cost Reroll",
           "kind": "reroll",
           "carryCost": 2
         },
@@ -1893,7 +1883,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "4-Cost Fast 8",
           "kind": "fast-level",
           "level": 8,
           "carryCost": 4
@@ -2066,7 +2055,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "2-Cost Reroll",
           "kind": "reroll",
           "carryCost": 2
         },
@@ -2225,7 +2213,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "4-Cost Fast 8",
           "kind": "fast-level",
           "level": 8,
           "carryCost": 4
@@ -2393,7 +2380,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "3-Cost Reroll",
           "kind": "reroll",
           "carryCost": 3
         },
@@ -2559,7 +2545,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "2-Cost Reroll",
           "kind": "reroll",
           "carryCost": 2
         },
@@ -2720,7 +2705,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "1-Cost Reroll",
           "kind": "reroll",
           "carryCost": 1
         },
@@ -2897,7 +2881,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "4-Cost Fast 8",
           "kind": "fast-level",
           "level": 8,
           "carryCost": 4
@@ -3056,7 +3039,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "4-Cost Fast 8",
           "kind": "fast-level",
           "level": 8,
           "carryCost": 4
@@ -3230,7 +3212,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "4-Cost Fast 8",
           "kind": "fast-level",
           "level": 8,
           "carryCost": 4
@@ -3401,7 +3382,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "1-Cost Reroll",
           "kind": "reroll",
           "carryCost": 1
         },
@@ -3562,7 +3542,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "4-Cost Fast 8",
           "kind": "fast-level",
           "level": 8,
           "carryCost": 4
@@ -3734,7 +3713,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "4-Cost Fast 8",
           "kind": "fast-level",
           "level": 8,
           "carryCost": 4
@@ -3904,7 +3882,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "4-Cost Fast 8",
           "kind": "fast-level",
           "level": 8,
           "carryCost": 4
@@ -4065,7 +4042,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "3-Cost Reroll",
           "kind": "reroll",
           "carryCost": 3
         },
@@ -4227,7 +4203,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "2-Cost Reroll",
           "kind": "reroll",
           "carryCost": 2
         },
@@ -4391,7 +4366,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "3-Cost Reroll",
           "kind": "reroll",
           "carryCost": 3
         },
@@ -4550,7 +4524,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "2-Cost Reroll",
           "kind": "reroll",
           "carryCost": 2
         },
@@ -4723,7 +4696,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "1-Cost Reroll",
           "kind": "reroll",
           "carryCost": 1
         },
@@ -4847,7 +4819,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "2-Cost Reroll",
           "kind": "reroll",
           "carryCost": 2
         },
@@ -5016,7 +4987,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "2-Cost Reroll",
           "kind": "reroll",
           "carryCost": 2
         },
@@ -5144,7 +5114,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "Fast 9",
           "kind": "fast-level",
           "level": 9
         },
@@ -5248,7 +5217,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "4-Cost Fast 8",
           "kind": "fast-level",
           "level": 8,
           "carryCost": 4
@@ -5425,7 +5393,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "Fast 8",
           "kind": "fast-level",
           "level": 8
         },
@@ -5477,8 +5444,7 @@
         "styleFrom": [
           "Mobalytics",
           "MetaTFT"
-        ],
-        "guideStyle": "Lose Streak"
+        ]
       },
       "stats": [
         {
@@ -5587,7 +5553,6 @@
       "guide": {
         "from": "MetaTFT",
         "style": {
-          "raw": "Fast 8",
           "kind": "fast-level",
           "level": 8
         },
@@ -5709,7 +5674,6 @@
       "guide": {
         "from": "MetaTFT",
         "style": {
-          "raw": "Fast 9",
           "kind": "fast-level",
           "level": 9
         },
@@ -5841,7 +5805,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "4-Cost Fast 8",
           "kind": "fast-level",
           "level": 8,
           "carryCost": 4
@@ -6006,7 +5969,6 @@
       "guide": {
         "from": "MetaTFT",
         "style": {
-          "raw": "Fast 8",
           "kind": "fast-level",
           "level": 8
         },
@@ -6139,7 +6101,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "1-Cost Reroll",
           "kind": "reroll",
           "carryCost": 1
         },
@@ -6275,7 +6236,6 @@
       "guide": {
         "from": "MetaTFT",
         "style": {
-          "raw": "Reroll",
           "kind": "reroll",
           "carryCost": 3
         },
@@ -6405,7 +6365,6 @@
       "guide": {
         "from": "MetaTFT",
         "style": {
-          "raw": "Fast 9",
           "kind": "fast-level",
           "level": 9
         },
@@ -6521,7 +6480,6 @@
       "guide": {
         "from": "MetaTFT",
         "style": {
-          "raw": "Reroll",
           "kind": "reroll",
           "carryCost": 3
         },
@@ -6652,7 +6610,6 @@
       "guide": {
         "from": "TFT Academy",
         "style": {
-          "raw": "3-Cost Reroll",
           "kind": "reroll",
           "carryCost": 3
         },

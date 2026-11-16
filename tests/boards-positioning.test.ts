@@ -75,7 +75,7 @@ describe("the generator's rules", () => {
   const fighter = unit({ unitId: "fighter", job: "fighter", cost: 3 });
   const archer = unit({ unitId: "archer", job: "marksman", ranged: true, cost: 4, items: [damage, damage, damage] });
   const mage = unit({ unitId: "mage", job: "caster", ranged: true, cost: 2, health: 500 });
-  const sturdy = unit({ unitId: "sturdy", job: "caster", ranged: true, cost: 3, health: 900 });
+  const sturdy = unit({ unitId: "sturdy", job: "caster", ranged: true, cost: 3, health: 900, items: [defense] });
 
   it("puts tanks in front, fighters in the second row, the ranged carry in the back corner of the carry side with a sturdy unit beside it", () => {
     const units = [mage, fighter, archer, tank2, sturdy, tank];
@@ -130,6 +130,33 @@ describe("the generator's rules", () => {
     expect(checkLayout(units, { ...layout, placements: layout.divers! })).toEqual([]);
     // Nothing to swap: no variant.
     expect(generateLayout([archer, tank]).divers).toBeNull();
+  });
+
+  it("picks the carry's cover from sturdy units: defensive items in the back, then a fighter, then a spare tank, never the main tank", () => {
+    expect(at(generateLayout([archer, fighter, tank, mage]), "fighter")).toMatchObject({ reason: "PROTECT_CARRY", sturdy: true, row: 3 });
+    const spare = generateLayout([archer, tank, tank2, unit({ unitId: "tank3", job: "tank" }), mage]);
+    expect(at(spare, "tank2")).toMatchObject({ reason: "PROTECT_CARRY", sturdy: true });
+    expect(at(spare, "tank")).toMatchObject({ reason: "FRONT_TANK", row: 0 });
+    expect(spare.divers).not.toBeNull();
+    // A front line of two keeps both tanks.
+    expect(at(generateLayout([archer, tank, tank2, mage]), "tank2").row).toBe(0);
+    // Only the main tank: a back-line unit stands beside the carry, not sturdy, and there is no divers variant.
+    const lone = generateLayout([archer, tank, mage]);
+    expect(at(lone, "tank").row).toBe(0);
+    expect(at(lone, "mage")).toMatchObject({ reason: "PROTECT_CARRY", sturdy: false });
+    expect(lone.divers).toBeNull();
+  });
+
+  it("places an assassin carry by its ability, in the second row on the carry side", () => {
+    const leaper = unit({ unitId: "leaper", job: "assassin", cost: 4, items: [damage, damage, damage], ability: "Leap to the farthest enemy nearby and strike." });
+    const rusher = unit({ unitId: "rusher", job: "assassin", cost: 4, items: [damage, damage, damage], ability: "Gain a shield and rush through a nearby group of enemies." });
+    for (const carry of [leaper, rusher]) {
+      const units = [carry, tank, tank2, mage];
+      const layout = generateLayout(units);
+      expect(checkLayout(units, layout), carry.unitId).toEqual([]);
+      expect(at(layout, carry.unitId)).toMatchObject({ row: 1, reason: "ASSASSIN_BY_ABILITY", step: "carry", dive: carry === leaper ? "leap" : "rush" });
+      expect(sideOf(at(layout, carry.unitId).col), carry.unitId).toBe("left");
+    }
   });
 
   it("puts a two-space unit on two touching hexes", () => {
@@ -205,6 +232,13 @@ describe("every saved board, laid out by our rules", () => {
       expect(checkLayout(units, v.layout, v.level), v.id).toEqual([]);
       expect(v.level).toBeLessThanOrEqual(rules.maxLevel);
       expect(generateLayout(units, { carryId: v.carry.unit.id }), `${v.id} is deterministic`).toEqual(v.layout);
+      if (v.layout.divers) {
+        // The divers variant keeps the rules, and its corner bait is sturdy: a tank, a fighter or a unit holding defensive items.
+        expect(checkLayout(units, { ...v.layout, placements: v.layout.divers }, v.level), `${v.id} divers`).toEqual([]);
+        const bait = v.layout.divers.find((p) => p.reason === "PROTECT_CARRY")!;
+        const u = units[bait.index];
+        expect(u.job === "tank" || u.job === "fighter" || u.items.some((i) => i.kind === "defensive") || u.items.filter((i) => i.kind === "mixed").length >= 2, `${v.id} ${bait.unitId}`).toBe(true);
+      }
       for (const p of v.layout.placements) {
         const job = units[p.index].job;
         const full = (rows: number[]) => rows.every((r) => v.layout.placements.filter((q) => q.row === r).length >= 7);

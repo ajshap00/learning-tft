@@ -3,7 +3,7 @@
  * turns the data the site's own page loads into the common record shape
  * (./record.mjs). Pure: the fetch script passes the raw text or JSON in.
  */
-import { DIFFICULTIES, difficultyOf, itemsOf, parseStyle, statsOf, styleOfLevelling, unique } from "./record.mjs";
+import { DIFFICULTIES, difficultyOf, itemsOf, parseStyle, rerollLevelOf, statsOf, styleOfLevelling, unique } from "./record.mjs";
 
 /** @typedef {import("./record.mjs").SourceComp} SourceComp */
 /** @typedef {import("./record.mjs").SourceResult} SourceResult */
@@ -18,25 +18,17 @@ export const CONDITIONAL_MIN_GAMES = 500;
 const defaultIsEmblem = (id) => /Emblem/i.test(String(id));
 
 /**
- * TFT Academy guide order, as the existing card selection uses it (scripts/lib/meta-boards.mjs `mergeBoards`
- * prefers boards a site shows earlier): the site's tier letter, then its own position. The letter only orders
- * the guides; it is never saved or shown, and the consensus ranking never reads `order`.
- */
-const TIER_ORDER = ["S", "A", "B", "C", "D"];
-const tierIndex = (tier) => {
-  const i = TIER_ORDER.indexOf(tier);
-  return i === -1 ? TIER_ORDER.length : i;
-};
-
-/**
  * TFT Academy: the comps page itself. The page carries its guides inline, as
  * the answer to its own `/api/tierlist/comps` request (a SvelteKit
  * `data-sveltekit-fetched` script), and its patch in its start data. Each
  * public guide has a `finalComp` (units with stars and items) and a
  * `mainChampion`; where the guide puts each unit is never read (owner,
  * 2026-11-16: positioning is our own, lib/boards/positioning). Its style, difficulty, early board, late
- * upgrades, carousel, augment kinds and example augments are kept raw in
- * `guide`, its title in `originalName`. No numbers.
+ * upgrades, carousel, augment kinds and example augments are read into
+ * `guide` for the board merge, which saves only their parsed facts. The
+ * guide's title and tier letter are never read. Order: the site's own
+ * display position (`displayIndex`), then its place in the answer. No
+ * numbers.
  * @returns {SourceResult}
  */
 export function readTftAcademy(html) {
@@ -53,7 +45,7 @@ export function readTftAcademy(html) {
   const records = guides
     .filter((g) => g && g.isPublic !== false && Array.isArray(g.finalComp) && g.mainChampion?.apiName)
     .map((g, i) => ({ g, i }))
-    .sort((a, b) => tierIndex(a.g.tier) - tierIndex(b.g.tier) || (a.g.displayIndex ?? a.i) - (b.g.displayIndex ?? b.i))
+    .sort((a, b) => (a.g.displayIndex ?? a.i) - (b.g.displayIndex ?? b.i) || a.i - b.i)
     .map(({ g, i }, order) => {
       const guide = {
         style: typeof g.style === "string" ? g.style : "",
@@ -77,7 +69,6 @@ export function readTftAcademy(html) {
       const record = {
         source: "tftacademy",
         sourceId: typeof g.id === "string" ? g.id : `guide-${i}`,
-        originalName: typeof g.title === "string" ? g.title : null,
         order,
         listed: true,
         carry: g.mainChampion.apiName,
@@ -138,10 +129,11 @@ function conditionalOf(c) {
  * from `comps_stats` for the current patch. Every cluster becomes a record:
  * `units_string` (the board), `builds` (a unit with its most played items,
  * most played first; the carry is the unit of the first build), `levelling`
- * ("lvl 7", "Fast 8": the play style), `build_items` (emblems used in at
- * least EMBLEM_SHARE_FLOOR of its games, with that share), `name_string`
- * (the site's own name, kept for reference) and its whole-patch numbers from
- * `comps_stats`. `listed`: played in at least METATFT_MIN_SHARE of
+ * ("lvl 7", "Fast 8": read into the parsed play style and, for "lvl 7", the
+ * reroll level as a number; the tag's words are not kept), `build_items`
+ * (emblems used in at least EMBLEM_SHARE_FLOOR of its games, with that
+ * share) and its whole-patch numbers from `comps_stats`. The site's own
+ * comp name (`name_string`) is not read. `listed`: played in at least METATFT_MIN_SHARE of
  * `comps_data`'s games (a rolling window of a few days), as the site's list;
  * listed clusters are ordered by the site's average place, then the rest.
  * The cluster's numeric `difficulty` is a score, not the page's word, and is
@@ -180,13 +172,12 @@ export function readMetaTft(json, statsJson, { isEmblem = defaultIsEmblem } = {}
         record: {
           source: "metatft",
           sourceId: id,
-          originalName: typeof c.name_string === "string" ? c.name_string : null,
           carry: builds[0].unit,
           units: units.map((unit) => ({ unit, items: itemsFor.get(unit) ?? [] })),
           style: styleOfLevelling(c.levelling),
           difficulty: null,
           emblems,
-          ...(typeof c.levelling === "string" ? { levelling: c.levelling } : {}),
+          ...(rerollLevelOf(c.levelling) !== null ? { rerollLevel: rerollLevelOf(c.levelling) } : {}),
           ...(stats ? { stats } : {}),
           ...conditionalOf(c),
         },
@@ -252,7 +243,6 @@ export function readTacticsTools(nextData) {
         {
           source: "tactics",
           sourceId: typeof g.code === "string" ? g.code : `group-${i}`,
-          originalName: null,
           listed: true,
           carry,
           units: team.map((unit) => ({ unit, items: itemsFor.get(unit) ?? [] })),

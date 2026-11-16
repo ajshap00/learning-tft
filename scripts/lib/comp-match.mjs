@@ -289,10 +289,14 @@ const rank = (source) => {
   return i === -1 ? BOARD_PREFERENCE.length : i;
 };
 
-/** A record as the data file keeps it: facts only (a guide's raw prose fields are never kept; its parsed facts live on the saved board). */
+/**
+ * A record as the data file keeps it: facts only. Left out: the guide's fields (its parsed facts live on the saved
+ * board), the site's list order, and any site comp name a reader passed along (`originalName`: no reader sets it
+ * any more; dropped here too so an old record never writes one).
+ */
 function strip(r) {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- left out on purpose: guide prose and the site's list order
-  const { guide, units, order, ...rest } = r;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- left out on purpose: guide fields, the site's list order, site names
+  const { guide, units, order, originalName, ...rest } = r;
   return { ...rest, units: units.map((u) => ({ unit: u.unit, ...(u.stars ? { stars: u.stars } : {}), items: u.items })) };
 }
 

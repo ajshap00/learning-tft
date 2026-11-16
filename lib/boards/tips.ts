@@ -28,8 +28,8 @@ import { FIND_TWO_STAR_FROM_COST } from "@/lib/levelling";
 import { PATTERNS, STAGE_KEYS, parseRound, roundInStage, roundOrder, type NoteStep, type Pattern, type StageKey, type Timing } from "./notes";
 
 export type StyleKind = "fast-level" | "reroll" | "slow-roll" | "other";
-/** A source style string read into a plain form (scripts/lib/meta-boards.mjs `parseStyle`). */
-export type StyleFacts = { raw: string; kind: StyleKind; level?: number; carryCost?: number };
+/** A play style in plain form (scripts/lib/meta-boards.mjs `parseStyle`): the parsed facts only, never the source's words. */
+export type StyleFacts = { kind: StyleKind; level?: number; carryCost?: number };
 
 /**
  * A unit as the tips need it: catalogue name, cost and traits, and its stars

@@ -7,14 +7,16 @@
  * page, an API answer or a pasted text file) into a `SourceResult`, and add
  * one entry to `SOURCE_READERS` in ./index.mjs. Nothing else changes.
  *
- * Only facts are kept: unit and item api ids, stars (never board spaces), play style,
- * difficulty, emblem facts, dependency tags and play numbers. A site's own
- * comp name is kept in `originalName` for reference in the data file only;
- * it is never shown on the site. Tier letters are never read.
+ * Only facts are kept: unit and item api ids, stars (never board spaces), the
+ * parsed play style (kind, level, carry cost: never the site's own style
+ * words), MetaTFT's reroll level as a number, difficulty, emblem facts,
+ * dependency tags and play numbers. A site's own comp name or guide title is
+ * never kept (a reader may read it only to find units, as the tactics.tools
+ * tags reader does), and tier letters are never read (owner, 2026-11-16).
  */
 
 /** @typedef {{ unit: string, stars?: number, items: string[] }} SourceUnit */
-/** @typedef {{ raw: string, kind: "fast-level" | "reroll" | "slow-roll" | "other", level?: number, carryCost?: number }} ParsedStyle */
+/** @typedef {{ kind: "fast-level" | "reroll" | "slow-roll" | "other", level?: number, carryCost?: number }} ParsedStyle */
 /**
  * How a comp did on a stats site over the current patch: games, average place (1 to 8) and, where the
  * site gives them, the share of games that finished 1st (`winRate`) and top 4 (`top4Rate`), 0..1.
@@ -28,23 +30,24 @@
 /**
  * One comp as one source shows it.
  * - `source`: the reader id (./index.mjs); `sourceId`: the site's own id for it (cluster id, group code, guide id, paste line).
- * - `originalName`: the site's own name for the comp, kept for reference only (never shown).
  * - `order`: the site's own position, 0 first; `listed`: the site shows it on its comps list.
  * - `carry`: the main carry; `carryInferred`: the source did not mark it, it was worked out (see the reader).
  * - `units`: the board, catalogue ids; `partial`: only some units are known (a name-only paste row).
  * - `style`, `difficulty`: as the source gives them, parsed; null when it gives none.
  * - `emblems`: emblem facts; `tags`: dependency tags the site shows.
  * - `stats`: play numbers over the current patch; `within`: the comp whose games include this one's (a sub-group's group).
- * - `levelling`: MetaTFT's levelling tag, raw ("lvl 7", "Fast 8").
- * - `guide`: a guide's structured facts (TFT Academy), raw.
+ * - `rerollLevel`: the level MetaTFT's levelling tag says the comp rerolls at ("lvl 7" is 7; `rerollLevelOf`);
+ *   absent when the tag gives none. The tag's own words are not kept.
+ * - `guide`: a guide's structured facts (TFT Academy), as read; never saved as is (the board merge keeps only
+ *   the parsed, catalogue-checked facts, scripts/lib/meta-boards.mjs `resolveGuide`).
  * - `conditional`: MetaTFT's placements under a condition over its comps page's window (games and average
  *   place overall, per item on the board, per unit build), raw (./fetched.mjs `conditionalOf`).
  * @typedef {{
- *   source: string, sourceId: string, originalName: string | null, order: number, listed: boolean,
+ *   source: string, sourceId: string, order: number, listed: boolean,
  *   carry: string | null, carryInferred?: true, units: SourceUnit[], partial?: true,
  *   style: ParsedStyle | null, difficulty: "EASY" | "MEDIUM" | "HARD" | null,
  *   emblems: EmblemFact[], tags?: { itemsDependent?: boolean, emblemsDependent?: boolean },
- *   stats?: SourceStats, within?: string, levelling?: string, guide?: object
+ *   stats?: SourceStats, within?: string, rerollLevel?: number, guide?: object
  * }} SourceComp
  */
 /**
@@ -74,7 +77,8 @@ export function difficultyOf(word) {
  * "4-Cost Fast 8" and "Fast 9" (save gold, level up early, reroll at that
  * level: fast-level), "2-Cost Reroll" (stay low and reroll for 3-stars:
  * reroll), "Slow Roll 7" / "3-Cost Slow Roll" (slow-roll). Anything else
- * ("Lose Streak", "") is kind "other"; null for an empty string.
+ * ("Lose Streak", "") is kind "other"; null for an empty string. Only the
+ * parsed facts are returned: the style words themselves are not kept.
  * @param {unknown} raw
  * @returns {ParsedStyle | null}
  */
@@ -85,10 +89,10 @@ export function parseStyle(raw) {
   const rest = cost ? text.slice(cost[0].length) : text;
   const carryCost = cost ? { carryCost: Number(cost[1]) } : {};
   let m;
-  if ((m = /^Fast\s+(\d+)$/i.exec(rest))) return { raw: text, kind: "fast-level", level: Number(m[1]), ...carryCost };
-  if (/^Reroll$/i.test(rest)) return { raw: text, kind: "reroll", ...carryCost };
-  if ((m = /^Slow\s*Roll(?:\s+(\d+))?$/i.exec(rest))) return { raw: text, kind: "slow-roll", ...(m[1] ? { level: Number(m[1]) } : {}), ...carryCost };
-  return { raw: text, kind: "other" };
+  if ((m = /^Fast\s+(\d+)$/i.exec(rest))) return { kind: "fast-level", level: Number(m[1]), ...carryCost };
+  if (/^Reroll$/i.test(rest)) return { kind: "reroll", ...carryCost };
+  if ((m = /^Slow\s*Roll(?:\s+(\d+))?$/i.exec(rest))) return { kind: "slow-roll", ...(m[1] ? { level: Number(m[1]) } : {}), ...carryCost };
+  return { kind: "other" };
 }
 
 /** MetaTFT's `levelling` tag: "lvl 7" is the level the comp rerolls at; "Fast 8" and "Standard" give no reroll level. */
@@ -101,14 +105,15 @@ export function rerollLevelOf(levelling) {
  * A levelling tag as a play style: MetaTFT's "lvl 7" and tactics.tools' "Level 7 Reroll" are a reroll at
  * that level; "Fast 8", "Fast Level 8" and "Fast Level 8+" are fast-level 8; Mobalytics' "Level 7 Slow Roll"
  * is a reroll at 7 (Mobalytics calls rolling down at a low level for 3-stars a slow roll: its "Level 7 Slow
- * Roll" boards are TFT Academy's "3-Cost Reroll" ones). Anything else ("Standard") is null.
+ * Roll" boards are TFT Academy's "3-Cost Reroll" ones). Anything else ("Standard") is null. The tag's
+ * words are not kept.
  * @returns {ParsedStyle | null}
  */
 export function styleOfLevelling(tag) {
   const text = typeof tag === "string" ? tag.trim() : "";
   let m;
-  if ((m = /^(?:lvl|level)\s+(\d+)(?:\s+(?:reroll|slow\s*roll))?$/i.exec(text))) return { raw: text, kind: "reroll", level: Number(m[1]) };
-  if ((m = /^fast\s+(?:level\s+)?(\d+)\+?$/i.exec(text))) return { raw: text, kind: "fast-level", level: Number(m[1]) };
+  if ((m = /^(?:lvl|level)\s+(\d+)(?:\s+(?:reroll|slow\s*roll))?$/i.exec(text))) return { kind: "reroll", level: Number(m[1]) };
+  if ((m = /^fast\s+(?:level\s+)?(\d+)\+?$/i.exec(text))) return { kind: "fast-level", level: Number(m[1]) };
   return null;
 }
 

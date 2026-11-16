@@ -317,7 +317,7 @@ export function GuidedBoard({
             <span aria-hidden="true" className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-150 ${divers ? "bg-accent" : "bg-line-strong"}`}>
               <span className={`absolute top-0.5 left-0.5 size-5 rounded-full bg-ink shadow-card transition-transform duration-150 ${divers ? "translate-x-5" : ""}`} />
             </span>
-            If they have divers or assassins
+            If their jumpers go for the unit furthest back
           </button>
           {divers && guide.diversLine && <p className="m-0 text-sm text-ink-muted">{guide.diversLine}</p>}
         </div>

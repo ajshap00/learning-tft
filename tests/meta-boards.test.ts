@@ -112,7 +112,7 @@ describe("mergeBoards", () => {
       augmentKinds: ["ECON", "COMBAT", "ECON"],
     };
     const ta = { ...board(0, "U3", ["U1", "U2", "U3", "Summon"], { U1: ["I3"], U3: ["I1"] }), guide };
-    const mt = { ...board(0, "U3", ["U1", "U2", "U3"]), levelling: "lvl 7" };
+    const mt = { ...board(0, "U3", ["U1", "U2", "U3"]), rerollLevel: 7 };
     const { boards } = mergeBoards(
       [
         { name: "TFT Academy", boards: [ta] },
@@ -124,7 +124,7 @@ describe("mergeBoards", () => {
     expect(boards[0].rollLevel).toEqual({ level: 7, from: "MetaTFT" });
     expect(boards[0].guide).toEqual({
       from: "TFT Academy",
-      style: { raw: "3-Cost Reroll", kind: "reroll", carryCost: 3 },
+      style: { kind: "reroll", carryCost: 3 },
       difficulty: "EASY",
       // The early holder keeps the items the catalogue knows.
       early: [{ unit: "U1", holdsItems: true, items: ["I2"] }, { unit: "U2" }],
@@ -173,7 +173,7 @@ describe("mergeBoards", () => {
     ]);
     expect(skipped).toEqual([{ id: "u6", reason: "its card fails a check" }]);
     // A source's tag wins over the level guide.
-    const tagged = mergeBoards([sources[0], { name: "MetaTFT", boards: [{ ...board(0, "U3", ["U1", "U2", "U3"]), levelling: "lvl 5" }] }], catalog, { rollLevelFor });
+    const tagged = mergeBoards([sources[0], { name: "MetaTFT", boards: [{ ...board(0, "U3", ["U1", "U2", "U3"]), rerollLevel: 5 }] }], catalog, { rollLevelFor });
     expect(tagged.boards[0].rollLevel).toEqual({ level: 5, from: "MetaTFT" });
   });
 
@@ -255,29 +255,30 @@ describe("styleKey", () => {
 describe("parseStyle", () => {
   // Every style string in the cached TFT Academy data on 2026-11-12.
   it.each([
-    ["4-Cost Fast 8", { raw: "4-Cost Fast 8", kind: "fast-level", level: 8, carryCost: 4 }],
-    ["Fast 9", { raw: "Fast 9", kind: "fast-level", level: 9 }],
-    ["2-Cost Reroll", { raw: "2-Cost Reroll", kind: "reroll", carryCost: 2 }],
-    ["3-Cost Reroll", { raw: "3-Cost Reroll", kind: "reroll", carryCost: 3 }],
-    ["1-Cost Reroll", { raw: "1-Cost Reroll", kind: "reroll", carryCost: 1 }],
-    ["Lose Streak", { raw: "Lose Streak", kind: "other" }],
+    ["4-Cost Fast 8", { kind: "fast-level", level: 8, carryCost: 4 }],
+    ["Fast 9", { kind: "fast-level", level: 9 }],
+    ["2-Cost Reroll", { kind: "reroll", carryCost: 2 }],
+    ["3-Cost Reroll", { kind: "reroll", carryCost: 3 }],
+    ["1-Cost Reroll", { kind: "reroll", carryCost: 1 }],
+    ["Lose Streak", { kind: "other" }],
   ])("reads %s", (raw, parsed) => {
     expect(parseStyle(raw)).toEqual(parsed);
   });
 
   it("reads slow-roll shapes and returns null for an empty style", () => {
-    expect(parseStyle("Slow Roll 7")).toEqual({ raw: "Slow Roll 7", kind: "slow-roll", level: 7 });
-    expect(parseStyle("3-Cost Slow Roll")).toEqual({ raw: "3-Cost Slow Roll", kind: "slow-roll", carryCost: 3 });
+    expect(parseStyle("Slow Roll 7")).toEqual({ kind: "slow-roll", level: 7 });
+    expect(parseStyle("3-Cost Slow Roll")).toEqual({ kind: "slow-roll", carryCost: 3 });
     expect(parseStyle("")).toBeNull();
     expect(parseStyle(undefined)).toBeNull();
   });
 });
 
 describe("source readers", () => {
-  it("reads TFT Academy guides in tier then page order, never their board spaces", () => {
+  it("reads TFT Academy guides in the site's display order (never by tier letter), never their board spaces or titles", () => {
     const guide = (tier: string, displayIndex: number, carry: string) => ({
       tier,
       displayIndex,
+      title: `Their Title ${carry}`,
       isPublic: true,
       set: 18,
       mainChampion: { apiName: carry },
@@ -293,7 +294,8 @@ describe("source readers", () => {
       tips: [{ stage: "Stage 2", tip: "prose that must not be read" }],
     });
     /** The page as SvelteKit serves it: the guides inline as the answer to its own API request, the patch in its start data. */
-    const body = JSON.stringify({ guides: [guide("B", 0, "U2"), guide("A", 5, "U1")] });
+    // The A-tier guide sits later on the page: the display position decides, the tier letter does not.
+    const body = JSON.stringify({ guides: [guide("A", 5, "U2"), guide("B", 0, "U1")] });
     const page = `<html><head><script type="application/json" data-sveltekit-fetched data-url="/api/tierlist/comps?set=18" data-ttl="300">${JSON.stringify({ status: 200, statusText: "", headers: {}, body })}</script></head><body><script>kit.start(app, { data: [{ type: "data", data: { patch: "18.6" } }] });</script></body></html>`;
 
     const result = fromTftAcademy(page);
@@ -316,6 +318,7 @@ describe("source readers", () => {
       augments: ["A3", "A1"],
     });
     expect(JSON.stringify(result)).not.toContain("prose");
+    expect(JSON.stringify(result)).not.toContain("Their Title");
     expect(() => fromTftAcademy("<html></html>")).toThrow(/no longer carries/);
   });
 
@@ -359,7 +362,7 @@ describe("source readers", () => {
       { unit: "U3", items: ["I1", "I2"] },
       { unit: "U4", items: [] },
     ]);
-    expect(result.boards[0]).toMatchObject({ comp: "7001", levelling: "lvl 7", stats: { games: 200, avgPlace: 1, winRate: 1, top4Rate: 1 } });
+    expect(result.boards[0]).toMatchObject({ comp: "7001", rerollLevel: 7, stats: { games: 200, avgPlace: 1, winRate: 1, top4Rate: 1 } });
     expect(result.boards[1].stats).toEqual({ games: 800, avgPlace: 4.5, winRate: 0.125, top4Rate: 0.5 });
     // Every cluster with numbers is a comp to look numbers up in, the rare one too; the total counts them all.
     expect(result.comps?.map((c) => c.comp).sort()).toEqual(["7000", "7001", "7002"]);
@@ -445,7 +448,7 @@ describe("mergeBoards heavily played comps", () => {
         { ...board(1, "U3", ["U1", "U3", "U4", "U7"], { U3: ["I1"] }), comp: "m2" },
         { ...board(2, "U4", ["U1", "U2", "U3", "U4"]), comp: "m3" },
         { ...board(3, "U4", ["U1", "U2", "U3", "U4", "U5"]), comp: "m4" },
-        { ...board(4, "U6", ["U5", "U6", "U7"]), comp: "m5", levelling: "lvl 7" },
+        { ...board(4, "U6", ["U5", "U6", "U7"]), comp: "m5", rerollLevel: 7 },
       ],
     },
   ];

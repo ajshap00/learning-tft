@@ -67,39 +67,39 @@ const run = (input: TipInput) => {
 
 describe("Plan: the play style in one short line", () => {
   it("fast-level: level first, roll later; the roll and its targets come in Middle, without shop-odds explanations", () => {
-    const steps = run(base({ style: { raw: "4-Cost Fast 8", kind: "fast-level", level: 8, carryCost: 4 } }));
+    const steps = run(base({ style: { kind: "fast-level", level: 8, carryCost: 4 } }));
     expect(textOf(steps, "Plan")).toBe("A fast 8 board: level up first, roll later.");
     expect(textOf(steps, "Middle")).toMatch(/^At level 8, roll for Unit E\./);
     expect(steps.map((s) => s.text).join(" ")).not.toMatch(/shop slots|copies|fresh shops/);
   });
 
   it("fast-level without a cost rolls for the carry and the board's dearest units, which are not listed again to add", () => {
-    const steps = run(base({ board: [A, B, C, D, E, G, H], style: { raw: "Fast 9", kind: "fast-level", level: 9 } }));
+    const steps = run(base({ board: [A, B, C, D, E, G, H], style: { kind: "fast-level", level: 9 } }));
     expect(textOf(steps, "Middle")).toBe("At level 9, roll for Unit E, Unit G and Unit H. Add Unit A, Unit B and Unit D as you find them. Keep buying Unit C: this board wants it at 3 stars.");
   });
 
   it("reroll: stays at its reroll level, rolls for the 3-stars and levels up only when the board needs more spaces", () => {
-    const steps = run(base({ style: { raw: "2-Cost Reroll", kind: "reroll", carryCost: 2 }, rollLevel: 6, carryId: "C" }));
+    const steps = run(base({ style: { kind: "reroll", carryCost: 2 }, rollLevel: 6, carryId: "C" }));
     expect(textOf(steps, "Plan")).toBe("A reroll board: stay at level 6 and roll there for 3-stars.");
     expect(textOf(steps, "Middle")).toMatch(/^Slow roll for 3-star Unit C, then level up to 7\./);
     expect(textOf(steps, "Late")).not.toMatch(/level 7|up to 7/);
-    const fits = run(base({ style: { raw: "2-Cost Reroll", kind: "reroll", carryCost: 2 }, rollLevel: 7, carryId: "C" }));
+    const fits = run(base({ style: { kind: "reroll", carryCost: 2 }, rollLevel: 7, carryId: "C" }));
     expect(textOf(fits, "Middle")).toMatch(/^Slow roll for 3-star Unit C\./);
     expect(fits.map((s) => s.text).join(" ")).not.toMatch(/level up/);
-    expect(textOf(run(base({ style: { raw: "2-Cost Reroll", kind: "reroll", carryCost: 2 }, carryId: "C" })), "Plan")).toBe(
+    expect(textOf(run(base({ style: { kind: "reroll", carryCost: 2 }, carryId: "C" })), "Plan")).toBe(
       "A reroll board: stay at a low level and roll there for 3-stars.",
     );
   });
 
   it("slow-roll names its level; without a readable style it only names the carry", () => {
-    expect(textOf(run(base({ style: { raw: "Slow Roll 7", kind: "slow-roll", level: 7 } })), "Plan")).toBe("A slow-roll board: at level 7, roll only the gold above 50 each round.");
-    const steps = run(base({ style: { raw: "Lose Streak", kind: "other" } }));
+    expect(textOf(run(base({ style: { kind: "slow-roll", level: 7 } })), "Plan")).toBe("A slow-roll board: at level 7, roll only the gold above 50 each round.");
+    const steps = run(base({ style: { kind: "other" } }));
     expect(textOf(steps, "Plan")).toBe("Build the board around Unit E.");
     expect(steps.map((s) => s.label)).toEqual(["Plan", "Middle", "Late"]);
   });
 
   it("marks the first use of a glossary word on a card, and only the first", () => {
-    const steps = run(base({ style: { raw: "Fast 8", kind: "fast-level", level: 8 } }));
+    const steps = run(base({ style: { kind: "fast-level", level: 8 } }));
     expect(steps[0].sentences[0].parts).toEqual(["A ", { term: "fast 8", text: "fast 8" }, " board: level up first, roll later."]);
     const seen = new Set<string>();
     expect(splitTerms(`A ${term("streak", "win streak")}.`, seen).parts).toEqual(["A ", { term: "streak", text: "win streak" }, "."]);
@@ -109,7 +109,7 @@ describe("Plan: the play style in one short line", () => {
 
 describe("Early, Middle and Late", () => {
   const guided = base({
-    style: { raw: "4-Cost Fast 8", kind: "fast-level", level: 8, carryCost: 4 },
+    style: { kind: "fast-level", level: 8, carryCost: 4 },
     early: [{ ...A, holdsItems: true }, B, X],
     upgrades: [
       { unit: H, replaces: G },
@@ -142,18 +142,18 @@ describe("Early, Middle and Late", () => {
 describe("what changes the level", () => {
   it("a unit taking two spaces: the level is the spaces, and the card says why", () => {
     const big = { ...G, slots: 2, bonus: { trio: 2 } };
-    const steps = run(base({ board: [A, B, C, D, E, F, big], style: { raw: "Fast 9", kind: "fast-level", level: 8 } }));
+    const steps = run(base({ board: [A, B, C, D, E, F, big], style: { kind: "fast-level", level: 8 } }));
     expect(textOf(steps, "Late")).toBe("Unit G takes 2 spaces, so the board needs level 8.");
   });
 
   it("a fast board bigger than its level says to keep levelling", () => {
-    const steps = run(base({ board: [A, B, C, D, E, F, G, X, H], style: { raw: "4-Cost Fast 8", kind: "fast-level", level: 8, carryCost: 4 } }));
+    const steps = run(base({ board: [A, B, C, D, E, F, G, X, H], style: { kind: "fast-level", level: 8, carryCost: 4 } }));
     expect(textOf(steps, "Late")).toMatch(/^Keep leveling up to 9 for the full board\./);
   });
 
   it("a swap that removes a unit the card sends you looking for is written as a fallback", () => {
     const steps = run(
-      base({ board: [A, B, C, D, E, G, H], style: { raw: "Fast 9", kind: "fast-level", level: 9 }, upgrades: [{ unit: X, replaces: G }, { unit: F, replaces: A }] }),
+      base({ board: [A, B, C, D, E, G, H], style: { kind: "fast-level", level: 9 }, upgrades: [{ unit: X, replaces: G }, { unit: F, replaces: A }] }),
     );
     expect(textOf(steps, "Late")).toContain("Play Unit X if you miss Unit G; Unit F can replace Unit A.");
   });
@@ -162,7 +162,7 @@ describe("what changes the level", () => {
 describe("the budget", () => {
   it("keeps at most three bullets a block, dropping the least important first and naming any unit it drops in the fill line", () => {
     const many = base({
-      style: { raw: "Fast 9", kind: "fast-level", level: 9 },
+      style: { kind: "fast-level", level: 9 },
       board: [A, B, C, D, E, G, H],
       early: [{ ...A, holdsItems: true }, B],
       upgrades: [{ unit: X, replaces: G }, { unit: F, replaces: A }, { unit: u("Y", 5, ["wide"]), atLevel: 9 }],
@@ -172,7 +172,7 @@ describe("the budget", () => {
   });
 
   it("fails a card that runs long, a block with too many bullets, a bullet of two sentences and a long Plan", () => {
-    const input = base({ style: { raw: "4-Cost Fast 8", kind: "fast-level", level: 8, carryCost: 4 }, early: [A, B] });
+    const input = base({ style: { kind: "fast-level", level: 8, carryCost: 4 }, early: [A, B] });
     const good = playSteps(input);
     const long = structuredClone(good);
     long[0].sentences[0].text = "A fast 8 board where you level up first and only roll much later once the board is fully built.";
@@ -197,7 +197,7 @@ describe("the budget", () => {
 });
 
 describe("checkTips", () => {
-  const input = base({ style: { raw: "4-Cost Fast 8", kind: "fast-level", level: 8, carryCost: 4 }, early: [A, B] });
+  const input = base({ style: { kind: "fast-level", level: 8, carryCost: 4 }, early: [A, B] });
   const good = playSteps(input);
   const at = (steps: PlayStep[], label: string) => steps.find((s) => s.label === label)!;
   const tamper = (fn: (steps: PlayStep[]) => void) => {
@@ -260,7 +260,7 @@ describe("checkTips", () => {
   });
 
   it("catches a reroll board told to level up when its board fits", () => {
-    const reroll = base({ style: { raw: "2-Cost Reroll", kind: "reroll", carryCost: 2 }, rollLevel: 7, carryId: "C" });
+    const reroll = base({ style: { kind: "reroll", carryCost: 2 }, rollLevel: 7, carryId: "C" });
     const steps = playSteps(reroll);
     const middle = steps.find((s) => s.label === "Middle")!;
     middle.sentences[0] = { ...middle.sentences[0], text: middle.sentences[0].text.replace(/\.$/, ", then level up to 8.") };
@@ -297,7 +297,7 @@ describe("late swaps (audit B-9)", () => {
 
   it("never says a fallback for a missed unit that switches off a step either", () => {
     // Wide at 4 (B, C, E, G): Unit X for G drops it to 3, below the 4 step; Unit H for G keeps it.
-    const input = base({ board: [A, B, C, D, E, G], style: { raw: "Fast 9", kind: "fast-level", level: 9 }, upgrades: [{ unit: X, replaces: G }, { unit: H, replaces: G }] });
+    const input = base({ board: [A, B, C, D, E, G], style: { kind: "fast-level", level: 9 }, upgrades: [{ unit: X, replaces: G }, { unit: H, replaces: G }] });
     const late = textOf(run(input), "Late");
     expect(late).toContain("Play Unit H if you miss Unit G");
     expect(late).not.toMatch(/Unit X/);

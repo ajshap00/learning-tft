@@ -22,7 +22,6 @@ const categoryOf = (id: string) => KINDS[id];
 const record = (source: string, over: Partial<CompRecord> = {}): CompRecord => ({
   source,
   sourceId: `${source}-1`,
-  originalName: null,
   listed: true,
   carry: "X_Hero",
   units: [],

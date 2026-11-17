@@ -2,10 +2,13 @@ import { describe, expect, it } from "vitest";
 import { getRecommendedBoards } from "@/lib/boards";
 import { boardsPage, getMetaDatabase } from "@/lib/boards/database";
 import type { BoardPiece } from "@/lib/boards/derive";
-import { generateLayout, type LayoutUnit } from "@/lib/boards/positioning";
-import { guidedLayout } from "@/lib/boards/positioning-text";
+import { unitEffects } from "@/lib/boards/derive";
+import { applyOwnerMoves, generateLayout, hexesTouch, layoutUnit, SCREEN_DIRECTIONS, type Hex, type Layout, type LayoutUnit } from "@/lib/boards/positioning";
+import { guidedLayout, unitFacts } from "@/lib/boards/positioning-text";
 import { itemsCarryId } from "@/lib/boards/present";
-import { STAT_WORDS, type UnitView } from "@/lib/sets/catalog";
+import { BOARD_COLS, BOARD_ROWS } from "@/lib/game/sandbox";
+import { currentSetNumber, getSetLookup } from "@/lib/sets";
+import { getCatalog, STAT_WORDS, type UnitView } from "@/lib/sets/catalog";
 
 /*
  * The guided board's words (lib/boards/positioning-text): the three build
@@ -158,5 +161,151 @@ describe("every shown board's lines", () => {
       const carry = guide.units.find((u) => u.role === "carry");
       expect(carry ? b.pieces[carry.piece].unit.id : null, b.id).toBe(itemsCarryId(b.pieces, b.carry.unit.id));
     }
+  });
+});
+
+/*
+ * Every spot word in the step lines agrees with the picture (owner, 2026-11-16: an owner's hand move left
+ * "behind" on a unit that no longer stood there). Checked here from the hexes alone, by its own reading of the
+ * words, on every board and on every single owner move a board accepts, so no future move can leave a line
+ * that contradicts where a unit stands.
+ */
+type Board = { pieces: readonly Pick<BoardPiece, "unit" | "items">[]; layout: Layout };
+const screenX = (h: Hex) => h.col + (h.row % 2) / 2;
+const isEdge = (h: Hex) => h.col === 0 || h.col === BOARD_COLS - 1;
+const sideWord = (h: Hex, side: "left" | "right") => {
+  const s = h.col < (BOARD_COLS - 1) / 2 ? "left" : h.col > (BOARD_COLS - 1) / 2 ? "right" : null;
+  return s === null ? "in the middle" : s === side ? "on your carry's side" : "on the far side";
+};
+const ROWS_BACK = ["in the front row", "one row back", "two rows back", "in the back row"];
+const names = (list: string) => list.split(/, | and /);
+
+function spotProblems(b: Board, lines: string[] = guidedLayout(b).steps.map((s) => s.line)): string[] {
+  const { layout } = b;
+  const problems: string[] = [];
+  const [front, carryLine, restLine] = lines;
+  const hexesOf = (n: string) => layout.placements.filter((p) => unitFacts(b.pieces[p.index]).name === n).map((p) => p.hexes[0]);
+  const all = layout.placements.map((p) => p.hexes[0]);
+  const touchesAny = (h: Hex) => all.some((o) => hexesTouch(h, o));
+  /** Each unit named must have some copy where `ok` holds. */
+  const expectSpot = (n: string, what: string, ok: (h: Hex) => boolean) => {
+    const hs = hexesOf(n);
+    if (hs.length === 0) problems.push(`"${n}" (${what}) is not on the board`);
+    else if (!hs.some(ok)) problems.push(`${n} is not ${what}`);
+  };
+  const carry = layout.placements.find((p) => p.unitId === layout.carryId)?.hexes[0];
+  const side = layout.side;
+
+  // Step 1.
+  const lone = front.match(/^(.+?) stands alone (in the middle of the front row|in the front row)/);
+  const anchor = lone ? hexesOf(lone[1])[0] : undefined;
+  if (lone && anchor) {
+    if (anchor.row !== 0 || touchesAny(anchor)) problems.push(`${lone[1]} is not alone in the front row`);
+    if (lone[2].includes("middle") && Math.abs(anchor.col - (BOARD_COLS - 1) / 2) > 1) problems.push(`${lone[1]} is not in the middle`);
+    const group = front.match(/(?:\. |, and )([^.]+?) waits? two rows back, behind it/);
+    if (group) {
+      const hs = names(group[1]).map((n) => hexesOf(n).find((h) => h.row === anchor.row + 2));
+      if (hs.some((h) => !h)) problems.push(`${group[1]}: not all two rows back`);
+      const line = hs.filter((h): h is Hex => Boolean(h));
+      // Behind it: one stands directly behind the anchor, and the rest reach it through each other.
+      const reached = line.filter((h) => Math.abs(screenX(h) - screenX(anchor)) <= 0.5);
+      for (let grew = reached.length > 0; grew; ) {
+        grew = false;
+        for (const h of line) {
+          if (!reached.includes(h) && reached.some((r) => hexesTouch(r, h))) {
+            reached.push(h);
+            grew = true;
+          }
+        }
+      }
+      if (reached.length !== line.length) problems.push(`${group[1]} do not stand together behind ${lone[1]}`);
+    }
+  }
+  for (const m of front.matchAll(/(?:^|\. |, and )([^.,]+?) waits (in the front row|one row back|two rows back|in the back row)(?: (in the middle|on your carry's side|on the far side))?(?:, next to ([^,.]+))?/g)) {
+    const [, n, row, sideSaid, by] = m;
+    expectSpot(n, `${row} ${sideSaid ?? ""}${by ? ` next to ${by}` : ""}`, (h) => ROWS_BACK[h.row] === row && (!sideSaid || sideWord(h, side) === sideSaid) && (!by || hexesOf(by).some((o) => hexesTouch(h, o))));
+  }
+  const split = front.match(/^(.+?) stands in front of your carry's side, and (.+?) holds? the far side/);
+  if (split) {
+    expectSpot(split[1], "in front of the carry side", (h) => h.row === 0 && sideWord(h, side) !== "on the far side");
+    for (const n of names(split[2])) expectSpot(n, "in front on the far side", (h) => h.row === 0 && sideWord(h, side) === "on the far side");
+  }
+  const wall = front.match(/^(.+?) form one front row/);
+  if (wall) for (const n of names(wall[1])) expectSpot(n, "in the front row", (h) => h.row === 0);
+  const leads = front.match(/(?:with |^)(.+?)(?: leads a front row of \d+ units, standing)? in front of your carry's side, so/);
+  if (leads) expectSpot(leads[1].replace(/^.* with /, ""), "in front of the carry side", (h) => h.row === 0 && sideWord(h, side) !== "on the far side");
+
+  // Step 2.
+  const beside = carryLine.match(/with (.+?) beside it/);
+  if (beside && carry) expectSpot(beside[1], "beside the carry", (h) => hexesTouch(h, carry));
+  const rightBehind = carryLine.match(/right behind (.+?)\./);
+  if (rightBehind && carry && rightBehind[1] !== "your front line") expectSpot(rightBehind[1], "in front of the carry, touching it", (h) => hexesTouch(h, carry) && h.row < carry.row);
+  if (carry) {
+    const corner = carry.row === BOARD_ROWS - 1 && isEdge(carry);
+    if (/starts in the back corner|goes in a back corner/.test(carryLine) && !corner) problems.push("the carry is not in a back corner");
+    if (/on the edge of your board/.test(carryLine) && !isEdge(carry)) problems.push("the carry is not on the edge");
+    if (/the edge of your back rows/.test(carryLine) && !(isEdge(carry) && carry.row >= 2)) problems.push("the carry is not on the edge of the back rows");
+    if (/the back row, a step in from the edge/.test(carryLine) && !(carry.row === BOARD_ROWS - 1 && (carry.col === 1 || carry.col === BOARD_COLS - 2))) problems.push("the carry is not a step in from the back corner");
+    const row = carryLine.match(/starts in the (second|third|back) row/);
+    if (row && carry.row !== ["front", "second", "third", "back"].indexOf(row[1])) problems.push(`the carry is not in the ${row[1]} row`);
+  }
+
+  // Step 3.
+  const far = restLine.match(/, (.+?) in the far back corner/);
+  if (far) expectSpot(far[1].replace(/^.*, /, ""), "in the far back corner", (h) => h.row === BOARD_ROWS - 1 && h.col === (side === "left" ? BOARD_COLS - 1 : 0));
+  return problems;
+}
+
+describe("every spot word agrees with the picture", () => {
+  const setNumber = currentSetNumber();
+  const catalog = getCatalog(getSetLookup(setNumber)!);
+  const boards = getRecommendedBoards(setNumber)?.boards ?? [];
+
+  it("on every board as shown", () => {
+    expect(boards.length).toBeGreaterThan(0);
+    for (const v of boards) expect(spotProblems(v), v.id).toEqual([]);
+  });
+
+  it("after any single owner move a board accepts", () => {
+    let tried = 0;
+    for (const v of boards) {
+      const units = v.pieces.map((p) => layoutUnit(p.unit, p.items, catalog.traits, { slots: unitEffects(p.unit, catalog.traits).slots, stars: p.stars ?? 1 }));
+      for (const p of v.layout.placements) {
+        for (const to of SCREEN_DIRECTIONS) {
+          const moved = applyOwnerMoves(units, v.layout, [{ unit: p.unitId, to }]);
+          if (moved.problems.length > 0) continue;
+          tried++;
+          expect(spotProblems({ pieces: v.pieces, layout: moved.layout }), `${v.id}: ${p.unitId} ${to}`).toEqual([]);
+        }
+      }
+    }
+    expect(tried).toBeGreaterThan(boards.length);
+  });
+
+  it("catches a line that puts a unit behind the anchor when it stands apart", () => {
+    // A lone front whose wings stand apart, one directly behind the anchor and one cut off by another unit.
+    const base = board([
+      { id: "t", name: "Rocky", job: "tank", cost: 4, items: [DEFENSE, DEFENSE], ability: "Taunt, forcing enemies to attack this champion." },
+      { id: "b", name: "Bulky", job: "tank", cost: 2 },
+      { id: "s", name: "Stony", job: "tank", cost: 1 },
+      { id: "a", name: "Archie", job: "marksman", ranged: true, cost: 4, items: [DAMAGE, DAMAGE, DAMAGE] },
+    ]);
+    const anchor = base.layout.placements.find((p) => p.reason === "FRONT_ANCHOR")!;
+    const [w1, w2] = base.layout.placements.filter((p) => p.reason === "SECOND_LINE");
+    const place = (p: typeof w1, h: Hex) => ({ ...p, hexes: [h], row: h.row, col: h.col });
+    const apart = {
+      ...base.layout,
+      placements: base.layout.placements.map((p) => (p === w1 ? place(p, { row: 2, col: anchor.col }) : p === w2 ? place(p, { row: 2, col: anchor.col + 2 }) : p)),
+    };
+    const pieces = (["t", "b", "s", "a"] as const).map((id, i) => ({
+      unit: { id, name: ["Rocky", "Bulky", "Stony", "Archie"][i], ranged: id === "a", ability: null } as unknown as UnitView,
+      items: [] as unknown as BoardPiece["items"],
+    }));
+    const guide = guidedLayout({ pieces, layout: apart });
+    expect(guide.steps[0].line).toMatch(/(Bulky|Stony) waits two rows back, behind it, and (Stony|Bulky) waits two rows back on the far side, so Rocky stays the nearest target, and they join the fight fresh\.$/);
+    expect(spotProblems({ pieces, layout: apart })).toEqual([]);
+    // The old wording, which put both behind the anchor, is caught.
+    const wrong = guide.steps[0].line.replace(/(\w+) waits two rows back, behind it, and (\w+) waits two rows back on the far side, so Rocky stays the nearest target, and they join/, "$1 and $2 wait two rows back, behind it, so Rocky stays the nearest target, and join");
+    expect(spotProblems({ pieces, layout: apart }, [wrong, guide.steps[1].line, guide.steps[2].line])).toHaveLength(1);
   });
 });

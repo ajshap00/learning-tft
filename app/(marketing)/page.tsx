@@ -14,6 +14,7 @@ import { LESSON_HREF, PlanStep, SPLIT, SplitCells, type SplitProps, StepButton, 
 import { ArrowRightIcon, BookIcon, CheckIcon, QuestionIcon, StarIcon } from "@/components/lesson/icons";
 import { lookOf } from "@/components/hub/looks";
 import { Button } from "@/components/ui/Button";
+import { BoardLabelsHelp } from "@/components/boards/BoardLabelsHelp";
 import { Container } from "@/components/ui/Container";
 import { getHeroRound } from "@/lib/hero-rounds/load";
 import { getLandingPreview, type LandingPreview } from "@/lib/landing";
@@ -80,7 +81,7 @@ function HowItWorks({ preview }: { preview: LandingPreview }) {
           <h2 id="how-title" className="text-h2">
             How it works
           </h2>
-          <p className="mt-3 max-w-prose text-lg text-ink-muted">Learn it, try it, take it into a game, and look things up whenever you need to.</p>
+          <p className="mt-3 max-w-prose text-body text-ink-muted">Learn it, try it, take it into a game, and look things up whenever you need to.</p>
         </Reveal>
 
         <ol className="m-0 mt-12 grid list-none gap-20 p-0 sm:mt-16 lg:gap-28">
@@ -89,7 +90,7 @@ function HowItWorks({ preview }: { preview: LandingPreview }) {
               text={
                 <>
                   <StepHead index={0} title="Learn the fundamentals" />
-                  <p className="mt-3 max-w-prose text-lg text-ink-muted">
+                  <p className="mt-3 max-w-prose text-body text-ink-muted">
                     Short lessons on health, gold, units, traits, items, leveling and positioning. Each one teaches one idea and ends with a few quick questions.
                   </p>
                   <LevelList tracks={tracks} />
@@ -105,7 +106,7 @@ function HowItWorks({ preview }: { preview: LandingPreview }) {
               <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
                 <div>
                   <StepHead index={1} title="Practice before you play" />
-                  <p className="mt-3 max-w-prose text-lg text-ink-muted">
+                  <p className="mt-3 max-w-prose text-body text-ink-muted">
                     The practice round is a picture of the game you can play with, at your own pace, without risking a real game.
                   </p>
                 </div>
@@ -149,7 +150,7 @@ function HowItWorks({ preview }: { preview: LandingPreview }) {
               text={
                 <>
                   <StepHead index={3} title="Look up anything" />
-                  <p className="mt-3 max-w-prose text-lg text-ink-muted">
+                  <p className="mt-3 max-w-prose text-body text-ink-muted">
                     The cheat sheet has every unit, trait and item recipe in this set, plus the game words players use. Keep it open between games.
                   </p>
                   <StepButton href="/cheat-sheet">Open the cheat sheet</StepButton>
@@ -176,21 +177,10 @@ function Boards({ picks }: { picks: LandingPreview["boardPicks"] }) {
               <h2 id="boards-title" className="text-h2">
                 Boards to aim for
               </h2>
-              <p className="mt-3 max-w-prose text-lg text-ink-muted">
+              <p className="mt-3 max-w-prose text-body text-ink-muted">
                 Pick a board that suits how you like to play. Each one comes with a short plan: what to buy, when to level and where units stand.
               </p>
-              {/* Home-only stand-in for the Boards page's "What do the labels mean?" disclosure (phase 5 of the 2026-11-16 audit). */}
-              <details className="motion-details group/labels mt-2 max-w-prose">
-                <summary className="inline-flex min-h-12 cursor-pointer list-none items-center gap-1.5 text-small font-bold text-ink-muted underline-offset-4 hover:text-ink hover:underline [&::-webkit-details-marker]:hidden">
-                  What do the labels mean?
-                  <ArrowRightIcon size={16} className="rotate-90 transition-transform duration-fast group-open/labels:-rotate-90" />
-                </summary>
-                <p className="m-0 pb-1 text-small text-ink-muted">
-                  <span className="font-bold text-ink">Fast 8</span> or <span className="font-bold text-ink">Fast 9</span>: level up quickly to find the
-                  expensive units the board is built around. <span className="font-bold text-ink">Reroll</span>: stay at the same level and refresh the shop
-                  for copies of cheaper units, to upgrade them.
-                </p>
-              </details>
+              <BoardLabelsHelp className="mt-2" />
             </div>
             <Button href="/boards" variant="secondary" size="lg" className="group w-full shrink-0 sm:w-auto">
               Browse all boards
@@ -245,7 +235,7 @@ function Approach({ firstLesson }: { firstLesson: LandingPreview["firstLesson"] 
             <h2 id="approach-title" className="text-h2">
               Built for new players
             </h2>
-            <p className="mt-3 max-w-prose text-lg text-ink-muted">
+            <p className="mt-3 max-w-prose text-body text-ink-muted">
               Everyone loses while they learn. The lessons go at your pace and never assume you already know the game.
             </p>
             {term && (

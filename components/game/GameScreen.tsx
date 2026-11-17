@@ -550,7 +550,7 @@ export function GameScreen({
               data-area={id}
               aria-pressed={id === picked}
               onClick={() => pickAndShow(id)}
-              className={`relative inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-control px-3 text-sm font-bold whitespace-nowrap transition-[background-color,color,scale] duration-150 active:scale-[0.96] sm:text-base ${
+              className={`relative inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-control px-3 text-small font-bold whitespace-nowrap transition-[background-color,color,scale] duration-150 active:scale-[0.96] ${
                 // The picked part: a yellow ring on a lit tile, never a yellow fill (in lessons that means the next step).
                 id === picked ? "bg-raised text-ink ring-2 ring-accent ring-inset" : "bg-transparent text-ink-muted hover:bg-raised hover:text-ink"
               }`}
@@ -566,7 +566,7 @@ export function GameScreen({
               ref={explanation}
               id={explainId}
               aria-live="polite"
-              className={`m-0 min-w-0 flex-1 px-4 text-base ${area ? "py-2.5" : ""} max-sm:px-5 max-sm:py-2 max-sm:text-sm max-sm:leading-5`}
+              className={`m-0 min-w-0 flex-1 px-4 text-body ${area ? "py-2.5" : ""} max-sm:px-5 max-sm:py-2 max-sm:text-small max-sm:leading-5`}
             >
               <span
                 style={{ "--explain-full": `${full}px` } as CSSProperties}
@@ -629,7 +629,7 @@ export function GameScreen({
             )}
           </div>
         ) : (
-          <p ref={explanation} aria-live="polite" className={`m-0 px-4 text-base ${area ? "py-2.5" : ""}`}>
+          <p ref={explanation} aria-live="polite" className={`m-0 px-4 text-body ${area ? "py-2.5" : ""}`}>
             {area && (
               <>
                 <strong className="font-bold text-accent">{area.name}. </strong>
@@ -660,7 +660,7 @@ export function GameScreen({
       <div className={`relative mt-10 ${reference ? "max-sm:mt-0" : ""}`}>
         <p
           key={playing ? "play" : "look"}
-          className={`pointer-events-none absolute bottom-full left-3 z-10 mx-0 mt-0 mb-1 rounded-full px-3 py-1 text-sm leading-tight font-bold ${
+          className={`pointer-events-none absolute bottom-full left-3 z-10 mx-0 mt-0 mb-1 rounded-full px-3 py-1 text-small leading-tight font-bold ${
             playing ? "animate-pop bg-primary text-on-primary shadow-press" : "bg-surface text-ink-muted ring-1 ring-line-strong"
           } ${reference ? "max-sm:hidden" : ""}`}
         >
@@ -932,7 +932,7 @@ export function GameScreen({
             ref={status}
             role={playing ? "status" : undefined}
             aria-live={playing ? "polite" : undefined}
-            className="m-0 flex min-h-11 flex-1 items-center px-1.5 text-base leading-snug"
+            className="m-0 flex min-h-11 flex-1 items-center px-1.5 text-body leading-snug"
           >
             {playing && notice ? (
               <span>
@@ -983,7 +983,7 @@ export function GameScreen({
         </DragGhost>
       )}
 
-      <details className="group/about mt-2 max-w-prose text-sm text-ink-muted">
+      <details className="group/about mt-2 max-w-prose text-small text-ink-muted">
         <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 font-bold hover:text-ink [&::-webkit-details-marker]:hidden">
           <span aria-hidden="true" className="transition-transform group-open/about:rotate-90">
             &rsaquo;

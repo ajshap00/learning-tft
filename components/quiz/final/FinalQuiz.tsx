@@ -13,6 +13,7 @@ import { Squiggle } from "@/components/paper/Squiggle";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, Well } from "@/components/ui/Card";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { FINAL_QUIZ } from "@/config/quiz";
 import { seededRng } from "@/lib/game/sandbox";
 import type { TrackId } from "@/lib/lessons/types";
@@ -434,14 +435,19 @@ function Results({
         <div className="flex items-start gap-4 sm:gap-6">
           <FlagBadge tone={passed ? "passed" : "open"} />
           <div className="min-w-0">
-            <h1 id="final-score" ref={headingRef} tabIndex={-1} className="text-h2 outline-none">
-              {passed ? "Final quiz passed" : "Not passed yet"}
-            </h1>
-            <Squiggle className={`mt-1 w-28 sm:w-36 ${passed ? "text-correct" : "text-marker"}`} />
-            {/* Under the heading, not above it: which quiz this was. */}
-            <div className="mt-2">
-              <Kicker track={track} />
-            </div>
+            <PageHeader
+              size="h2"
+              headingId="final-score"
+              headingRef={headingRef}
+              tabIndex={-1}
+              title={passed ? "Final quiz passed" : "Not passed yet"}
+            >
+              <Squiggle className={`mt-1 w-28 sm:w-36 ${passed ? "text-correct" : "text-marker"}`} />
+              {/* Under the heading, not above it: which quiz this was. */}
+              <div className="mt-2">
+                <Kicker track={track} />
+              </div>
+            </PageHeader>
           </div>
         </div>
 

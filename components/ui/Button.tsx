@@ -39,10 +39,13 @@ const base =
   "text-center no-underline transition-[translate,box-shadow,background-color,border-color,color] duration-fast ease-snap";
 
 const sizes: Record<ButtonSize, string> = {
-  /** 48px, the default. Labels are Bricolage 800 at the body step (18px). */
-  md: "min-h-12 px-5 py-3 font-sans text-body leading-tight font-extrabold",
-  /** 56px, a screen's main call to action (20px label). */
-  lg: "min-h-14 px-6 py-4 font-sans text-h3 leading-tight font-extrabold sm:px-8",
+  /**
+   * 48px, the default. Labels are Bricolage 800 at the body step (18px). The minimum height sets the size: the
+   * padding leaves room for the label plus the secondary style's 1px outline, so every style is exactly 48px.
+   */
+  md: "min-h-12 px-5 py-2.5 font-sans text-body leading-tight font-extrabold",
+  /** 56px, a screen's main call to action (20px label); exactly 56px in every style, outline included. */
+  lg: "min-h-14 px-6 py-3 font-sans text-h3 leading-tight font-extrabold sm:px-8",
 };
 
 /** Resting look, plus hover/press feedback that is dropped when disabled. */

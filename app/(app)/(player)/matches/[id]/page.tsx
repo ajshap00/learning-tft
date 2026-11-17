@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { TestPaper } from "@/components/grade/TestPaper";
-import { ArrowLeftIcon, PlusIcon } from "@/components/lesson/icons";
+import { ArrowLeftIcon } from "@/components/lesson/icons";
 import { Lobby } from "@/components/matches/Lobby";
 import { LocalTime } from "@/components/matches/LocalTime";
 import { MatchDetailSkeleton } from "@/components/matches/MatchDetailSkeleton";
@@ -12,6 +12,7 @@ import { StickySide } from "@/components/matches/StickySide";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
+import { Disclosure } from "@/components/ui/Disclosure";
 import { StatusNotice } from "@/components/ui/StatusNotice";
 import { LOBBY_SIZE } from "@/config/rating";
 import { getRiotTester } from "@/lib/access/riot-gate";
@@ -116,19 +117,13 @@ async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["p
             </StatusNotice>
           )}
 
-          <details className="motion-details group mx-auto mt-4 max-w-3xl rounded-card bg-surface shadow-card xl:max-w-none">
-            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-card px-4 py-3 text-h3 sm:px-6 [&::-webkit-details-marker]:hidden">
-              What this grade can&apos;t see
-              <span aria-hidden="true" className="text-accent transition-transform group-open:rotate-45">
-                <PlusIcon size={20} />
-              </span>
-            </summary>
-            <ul className="m-0 max-w-prose list-disc space-y-2 px-4 pb-6 pl-9 text-body marker:text-ink-muted sm:px-6 sm:pl-11">
+          <Disclosure summary="What this grade can&apos;t see" className="mx-auto mt-4 max-w-3xl xl:max-w-none">
+            <ul className="m-0 max-w-prose list-disc space-y-2 pl-5 text-body marker:text-ink-muted">
               {selfChecks(game.grade?.areas ?? []).map((line) => (
                 <li key={line}>{line}</li>
               ))}
             </ul>
-          </details>
+          </Disclosure>
         </StickySide>
 
         {game.lobby && <LobbySection lobby={game.lobby} names={game.lobbyNames} ranks={game.lobbyRanks} />}

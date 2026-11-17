@@ -340,7 +340,7 @@ export function HeroItems({ view }: { view: HeroRoundView }) {
               ))}
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1">
-              <Button disabled={!allPlaced} onClick={check}>
+              <Button variant="secondary" disabled={!allPlaced} onClick={check}>
                 Check my build
               </Button>
               {built.length > 0 && (

@@ -28,6 +28,7 @@ import {
   type Track,
   type TrackId,
 } from "./types";
+import { isRecord } from "@/lib/util/is-record";
 
 export type { LessonScenario } from "./scenarios";
 export type { CheckOption, Lesson, LessonCheck, LessonIconName, LessonLink, LessonSection, LessonTerm, Track, TrackId };
@@ -53,10 +54,6 @@ export function resolvePlaceholders(text: string, rules: Rules): string {
     throw new Error(`Malformed placeholder in "${text}"`);
   }
   return resolved;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 /** Fails with a message about the content being checked. */

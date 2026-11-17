@@ -25,6 +25,7 @@ import type {
   RiotLeagueEntryDto,
   RiotMatchDto,
 } from "./types";
+import { isRecord } from "@/lib/util/is-record";
 
 export type RiotClient = {
   getAccountByRiotId(gameName: string, tagLine: string): Promise<RiotAccountDto>;
@@ -251,10 +252,6 @@ async function readRiotMessage(response: Response): Promise<string | undefined> 
 /** Path without the query string, for log messages. Never includes the key. */
 function describePath(path: string): string {
   return path.split("?")[0];
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function isAccount(value: unknown): value is RiotAccountDto {

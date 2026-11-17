@@ -13,7 +13,7 @@
  */
 
 import { readMetaTft, readTacticsTools, readTftAcademy, METATFT_MIN_SHARE } from "./sources/fetched.mjs";
-import { DIFFICULTIES, parseStyle, rerollLevelOf } from "./sources/record.mjs";
+import { DIFFICULTIES, parseStyle, rerollLevelOf, unique } from "./sources/record.mjs";
 
 export { METATFT_MIN_SHARE, parseStyle, rerollLevelOf };
 
@@ -94,7 +94,6 @@ export const VARIANT_MIN_SHARED = 3;
 /** Example augments saved per board. */
 export const MAX_AUGMENTS = 5;
 
-const unique = (list) => [...new Set(list)];
 
 const FLEX = /^TFT_Flex_Lv(\d+)$/;
 

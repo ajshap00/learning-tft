@@ -6,6 +6,7 @@
 import { QUIZ_SELECTION } from "@/config/quiz";
 import type { RunChoice } from "./bank";
 import { MIX_CHOICES, QUIZ_SUBJECTS, type QuizSubject } from "./types";
+import { isRecord } from "@/lib/util/is-record";
 
 export const HISTORY_KEY = "learning-tft:quiz-history:v1";
 
@@ -25,10 +26,6 @@ const CHOICES = new Set<string>([...SUBJECT_IDS, ...MIX_CHOICES]);
 
 export function emptyHistory(): QuizHistory {
   return { version: 1, seen: {}, results: {} };
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 const whole = (n: unknown): n is number => typeof n === "number" && Number.isInteger(n) && n >= 0;

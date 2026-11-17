@@ -6,6 +6,7 @@ import { QUIZ } from "@/config/quiz";
 import type { GradeLetter } from "@/lib/rating/types";
 import type { StorageLike } from "@/lib/lessons/progress";
 import { QUIZ_SUBJECTS, type QuizSubject } from "./types";
+import { isRecord } from "@/lib/util/is-record";
 
 export const GRADEBOOK_KEY = "learning-tft:quiz-gradebook:v1";
 
@@ -39,10 +40,6 @@ export function emptyGradebook(): Gradebook {
   const answers = {} as Record<QuizSubject, GradebookAnswer[]>;
   for (const id of SUBJECT_IDS) answers[id] = [];
   return { version: 2, answers };
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function isAnswer(value: unknown): value is GradebookAnswer {

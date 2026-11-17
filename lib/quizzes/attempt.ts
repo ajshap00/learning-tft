@@ -9,6 +9,7 @@ import type { RunChoice, SeenKeys } from "./bank";
 import { parseGradebook, type Gradebook } from "./gradebook";
 import { buildRun } from "./select";
 import { KIND_SUBJECT, PICTURE_TYPES, MIX_CHOICES, QUIZ_SUBJECTS, type QuizKit, type QuizQuestion } from "./types";
+import { isRecord } from "@/lib/util/is-record";
 
 export const ATTEMPT_KEY = "learning-tft:quiz-attempt";
 
@@ -70,10 +71,6 @@ export function attemptScore(attempt: Pick<Answerable, "questions" | "picks">): 
 }
 
 // Checking a saved attempt: anything off and the whole attempt is dropped.
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 const text = (v: unknown): v is string => typeof v === "string" && v.length > 0;
 const CHOICES = new Set<string>([...QUIZ_SUBJECTS.map((s) => s.id), ...MIX_CHOICES]);

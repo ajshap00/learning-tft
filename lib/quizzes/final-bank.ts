@@ -10,10 +10,7 @@ import { LESSON_LIMITS } from "@/lib/lessons/types";
 import type { TrackId } from "@/lib/lessons/types";
 import { verifiedProblems } from "@/lib/sets/verified";
 import { FINAL_KINDS, selectFinalQuestions, type FinalKind, type FinalQuestion } from "./final";
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
+import { isRecord } from "@/lib/util/is-record";
 
 const text = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
 

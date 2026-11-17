@@ -4,6 +4,7 @@
 import raw from "@/content/glossary.json";
 import rules from "@/data/rules.json";
 import { TRACK_IDS, getLessons, resolvePlaceholders } from "@/lib/lessons";
+import { isRecord } from "@/lib/util/is-record";
 
 export type GlossaryEntry = {
   term: string;
@@ -38,10 +39,6 @@ export function glossaryAnchor(term: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
   return `word-${slug}`;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function strings(value: unknown, where: string): string[] {

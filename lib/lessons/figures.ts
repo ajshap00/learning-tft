@@ -7,6 +7,7 @@
 // server-side resolver (./figure-resolve) turns a spec into plain props from
 // the set data. Safe to import from server and client code.
 import rules from "@/data/rules.json";
+import { isRecord } from "@/lib/util/is-record";
 
 /** Every figure kind, in the order the guide lists them. */
 export const FIGURE_KINDS = [
@@ -131,10 +132,6 @@ const PARAMS: Record<FigureKind, { required: string[]; optional: string[] }> = {
   augments: { required: ["show"], optional: ["round", "offer"] },
   checklist: { required: ["title", "items"], optional: ["ticked"] },
 };
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 const isWhole = (value: unknown, min: number, max: number): value is number =>
   typeof value === "number" && Number.isInteger(value) && value >= min && value <= max;

@@ -2,6 +2,7 @@ import type { BoardDetail } from "@/lib/boards/detail";
 import type { TextPart } from "@/lib/boards/tips";
 import { traitsForDetails } from "@/lib/boards/present";
 import { AugmentChips } from "./AugmentChips";
+import { CopyTeamCode } from "./CopyTeamCode";
 import { ItemHolders, TraitChip } from "./BoardParts";
 import { PriorityRows } from "./PriorityRows";
 import { GuidedBoard } from "./GuidedBoard";
@@ -173,6 +174,9 @@ export function BoardCard({ board }: { board: BoardDetail }) {
           </p>
         </div>
       </header>
+
+      {/* The board's units as a code for the game's Team Planner (built on the server; no button when a unit has no code). */}
+      {board.teamCode && <CopyTeamCode code={board.teamCode} />}
 
       {hasSteps ? (
         <section aria-labelledby={`${headingId}-how`}>

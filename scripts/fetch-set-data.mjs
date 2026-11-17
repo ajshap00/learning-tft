@@ -16,13 +16,17 @@
  * taken from MetaTFT's public set lookup and marked with that source; a value
  * from the game files always wins. It also saves data/companions.json (each tactician's
  * name and picture path) and small copies of the tactician pictures in public/companions/
- * so the games list and the game pictures can show them. Nothing is fetched while the app runs.
+ * so the games list and the game pictures can show them. It also saves each unit's Team Planner
+ * code (`teamPlannerCode`) and the set's planner key (`teamPlannerSet`, "TFTSet18") into
+ * set-details.json, from CommunityDragon's tftchampions-teamplanner.json, so the Boards page can
+ * build a team code a player pastes into the game's Team Planner. Nothing is fetched while the app runs.
  *
- *   npm run fetch-set-data -- <setNumber> [dataDragonVersion] [--portraits] [--companions]
+ *   npm run fetch-set-data -- <setNumber> [dataDragonVersion] [--portraits] [--companions] [--planner]
  *
  * Unit portraits already in public/sets/<set>/units are kept; --portraits
  * downloads them all again. Tactician pictures already saved are kept too;
  * --companions downloads only the missing ones (for the saved companions list).
+ * --planner fetches only the Team Planner codes and adds them to the saved set-details.json.
  *
  * Example: npm run fetch-set-data -- 18
  *
@@ -78,6 +82,8 @@ const CDRAGON_MAP = `${CDRAGON_GAME}data/maps/shipping/map22/map22.bin.json`;
 const CDRAGON_STRINGS = `${CDRAGON_GAME}en_us/data/menu/en_us/tft.stringtable.json`;
 /** Every Little Legend (tactician) with its name and picture, keyed by the content ID matches carry. */
 const CDRAGON_COMPANIONS = "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/companions.json";
+/** Every unit's Team Planner code (the number a team code is built from), keyed by set ("TFTSet18"). */
+const CDRAGON_TEAM_PLANNER = "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/tftchampions-teamplanner.json";
 /** Only pictures under this folder are kept (next.config.ts allows only this path). */
 const COMPANION_ICON_PREFIX = "/lol-game-data/assets/ASSETS/Loadouts/Companions/";
 /** Saved tactician pictures are this many pixels square: sharp in the 144px student card, small in round frames. */
@@ -544,6 +550,35 @@ async function saveCompanionPictures(file, version) {
   );
 }
 
+/**
+ * Adds each unit's Team Planner code (`teamPlannerCode`) and the set's planner key
+ * (`teamPlannerSet`) to set details, from CommunityDragon's tftchampions-teamplanner.json.
+ * Returns the units that have no code. Throws when the file has no entry for the set or
+ * none of its units match, so nothing half-filled is saved.
+ */
+function addTeamPlannerCodes(details, planner, setNumber) {
+  const setKey = `TFTSet${setNumber}`;
+  const entries = planner?.[setKey];
+  if (!Array.isArray(entries)) throw new Error(`tftchampions-teamplanner.json has no ${setKey} entry`);
+  const codes = new Map();
+  for (const entry of entries) {
+    const code = entry?.team_planner_code;
+    if (typeof entry?.character_id === "string" && Number.isInteger(code) && code > 0 && code <= 0xfff) codes.set(entry.character_id, code);
+  }
+  const unitIds = Object.keys(details.units);
+  const matched = unitIds.filter((id) => codes.has(id));
+  if (matched.length === 0) throw new Error(`no ${setKey} unit in set-details.json has a Team Planner code`);
+  for (const id of unitIds) {
+    if (codes.has(id)) details.units[id].teamPlannerCode = codes.get(id);
+    else delete details.units[id].teamPlannerCode;
+  }
+  details.teamPlannerSet = setKey;
+  details.teamPlannerSource = CDRAGON_TEAM_PLANNER;
+  const missing = unitIds.filter((id) => !codes.has(id));
+  console.log(`  Team Planner codes for ${matched.length} of ${unitIds.length} units${missing.length ? ` (none for ${missing.join(", ")})` : ""}`);
+  return missing;
+}
+
 /** Writes data/companions.json. */
 async function writeCompanions(companions) {
   await writeFile(path.join(root, "data", "companions.json"), `${JSON.stringify(companions)}\n`);
@@ -566,6 +601,17 @@ async function main() {
     const saved = JSON.parse(await readFile(path.join(root, "data", "sets", String(setNumber), "manifest.json"), "utf8"));
     await saveCompanionPictures(companions, versionArg ?? saved.dataDragonVersion);
     await writeCompanions(companions);
+    return;
+  }
+
+  // --planner: only the Team Planner codes, added to the saved set-details.json (nothing else in it changes).
+  if (args.includes("--planner")) {
+    const file = path.join(root, "data", "sets", String(setNumber), DETAILS_FILE);
+    if (!existsSync(file)) fail(`${file} is missing: run a full fetch-set-data first`);
+    const details = JSON.parse(await readFile(file, "utf8"));
+    addTeamPlannerCodes(details, await getJson(CDRAGON_TEAM_PLANNER), setNumber);
+    await writeFile(file, `${JSON.stringify(details)}\n`);
+    console.log(`  saved Team Planner codes into data/sets/${setNumber}/${DETAILS_FILE}`);
     return;
   }
 
@@ -609,6 +655,7 @@ async function main() {
   }
   const details = buildSetDetails(cdragon, setNumber, saved, await fixtureItemIds(), site.units, site.items, strings, review);
   if (site.units.size > 0) details.factSite = { name: FACT_SITE.name, url: site.url };
+  addTeamPlannerCodes(details, await getJson(CDRAGON_TEAM_PLANNER), setNumber);
   // Where the game files and the site both give a fact, they should agree; say so when they do not.
   for (const unit of cdragon.sets[String(setNumber)].champions) {
     const fromSite = site.units.get(unit.apiName);

@@ -10,7 +10,7 @@ import path from "node:path";
  * what the card draws, no statistic, glossary links resolved on the server.
  */
 
-const DETAIL_KEYS = ["anchors", "augmentOrder", "augments", "carousel", "carry", "difficulty", "guide", "id", "name", "pieces", "steps", "tier", "traits", "when"];
+const DETAIL_KEYS = ["anchors", "augmentOrder", "augments", "carousel", "carry", "difficulty", "guide", "id", "name", "pieces", "steps", "teamCode", "tier", "traits", "when"];
 /** Key names and words that would mean a statistic (or an internal field) reached the browser. */
 const INTERNAL = /"(rank|strength|numbers|assessment|popularity|games|share|avgPlace|top4Rate|winRate|itemsDependent|carries|lifts|gain|score|tipInput|planFrom|signal)"\s*:|places better|avg place|average place/i;
 

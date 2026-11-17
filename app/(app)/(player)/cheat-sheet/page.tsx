@@ -92,7 +92,7 @@ export default function CheatSheetPage() {
       />
 
       {!sheet ? (
-        <Card padding="lg" className="mt-10">
+        <Card className="mt-10">
           <h2 className="text-2xl">Set details are not downloaded yet</h2>
           <p className="mt-2 max-w-prose text-base text-ink-muted">
             Item recipes, traits and units show here once the set files are downloaded with{" "}
@@ -176,7 +176,7 @@ export default function CheatSheetPage() {
           intro={notes ? `What set ${setNumber} adds to the usual rules.` : undefined}
         />
         {notes ? (
-          <Card padding="lg" className="mt-5 max-w-3xl">
+          <Card className="mt-5 max-w-3xl">
             <h3 className="text-xl text-accent">{notes.title}</h3>
             {notes.patch && notes.patch !== patch ? (
               // Never shown as current: notes last checked on an older patch say so first.
@@ -214,7 +214,7 @@ export default function CheatSheetPage() {
             )}
           </Card>
         ) : (
-          <Card padding="lg" className="mt-5">
+          <Card className="mt-5">
             <p className="max-w-prose text-base text-ink-muted">
               No notes on set {setNumber}&apos;s own mechanic yet. The lessons and the rest of this page cover the rules
               every set shares.

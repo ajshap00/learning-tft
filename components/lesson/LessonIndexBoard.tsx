@@ -316,7 +316,7 @@ function RailHalf({ look, at, joined, delay }: { look: LaneLook; at: "top" | "bo
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none absolute left-[1.25rem] z-10 w-0.5 -translate-x-1/2 bg-line ${at === "top" ? "top-0 bottom-1/2" : "top-1/2 bottom-0"}`}
+      className={`pointer-events-none absolute left-5 z-10 w-0.5 -translate-x-1/2 bg-line ${at === "top" ? "top-0 bottom-1/2" : "top-1/2 bottom-0"}`}
     >
       <span
         className={`block h-full rounded-full origin-top ${look.bg} transition-[scale] duration-300 ease-snap ${joined ? "scale-y-100" : "scale-y-0"}`}

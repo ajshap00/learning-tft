@@ -409,7 +409,7 @@ function RunResults({
                 return (
                   <li key={now.subject} style={{ "--d": `${350 + i * 120}ms` } as CSSProperties} className="border-t border-line py-2.5 first:border-t-0">
                     <SubjectRow subject={row} index={i} showAction={false} emptyLabel="No grade yet" />
-                    <p className="mt-1 min-w-0 text-sm leading-snug text-ink-muted sm:pl-[3.75rem]">
+                    <p className="mt-1 min-w-0 text-sm leading-snug text-ink-muted sm:pl-15">
                       {changeLine(before, now)}
                       {now.letter && !before.letter && <CheckIcon size={14} className="ml-1.5 inline -translate-y-px text-correct" />}
                     </p>

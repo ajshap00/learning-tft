@@ -2,11 +2,13 @@ import Link from "next/link";
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
 
 /**
- * primary: pink, the one action on a site screen. advance: yellow, the next step in a lesson (Next card, Next step,
- * Check, Next lesson, Start or Continue a track, a final quiz's Start), so moving through the
- * course always looks the same. secondary: a quiet lit tile for alternatives. ghost: a pink text button for small extras.
+ * Four styles only (2026-11-16, visual audit). primary: pink, the one action on a site screen.
+ * secondary: an outline for alternatives and repeats. quiet: a text button for small extras and Back.
+ * advance: yellow, the next step through a lesson (Next card, Next step, Check, Next lesson, a track's
+ * Start or Continue, a final quiz's Start), so moving through the course always looks the same; never
+ * outside the lessons. No coloured edges, per-track fills or marquee labels.
  */
-export type ButtonVariant = "primary" | "advance" | "secondary" | "ghost";
+export type ButtonVariant = "primary" | "secondary" | "quiet" | "advance";
 export type ButtonSize = "md" | "lg" | "xl";
 
 type CommonProps = {
@@ -34,13 +36,18 @@ export type ButtonProps = ButtonAsButton | ButtonAsLink;
 
 const base =
   "inline-flex select-none items-center justify-center gap-2.5 rounded-control " +
-  "leading-tight text-center no-underline transition-[translate,box-shadow,background-color,border-color,color] duration-fast ease-snap";
+  "text-center no-underline transition-[translate,box-shadow,background-color,border-color,color] duration-fast ease-snap";
 
 const sizes: Record<ButtonSize, string> = {
-  md: "min-h-12 px-5 py-3 font-sans text-base font-bold",
-  lg: "min-h-14 px-5 py-4 font-sans text-lg font-bold sm:px-7",
-  /** The landing page's one big call to action: marquee type, extra tall. */
-  xl: "min-h-16 whitespace-nowrap px-7 py-5 font-display text-xl tracking-wide sm:min-h-20 sm:px-14 sm:text-3xl",
+  /** 48px, the default. Labels are Bricolage 800 at the body step (18px). */
+  md: "min-h-12 px-5 py-3 font-sans text-body leading-tight font-extrabold",
+  /** 56px, a screen's main call to action (20px label). */
+  lg: "min-h-14 px-6 py-4 font-sans text-h3 leading-tight font-extrabold sm:px-8",
+  /**
+   * Retiring: the home hero's old marquee call to action (Bungee, 64-80px). Phase 3 of the 2026-11-16
+   * visual audit moves the hero to `lg`; then delete this size.
+   */
+  xl: "min-h-16 whitespace-nowrap leading-tight px-7 py-5 font-display text-xl tracking-wide sm:min-h-20 sm:px-14 sm:text-3xl",
 };
 
 /** Resting look, plus hover/press feedback that is dropped when disabled. */
@@ -49,18 +56,17 @@ const variants: Record<ButtonVariant, { rest: string; interactive: string }> = {
     rest: "bg-primary text-on-primary shadow-press",
     interactive: "cursor-pointer hover:bg-primary-strong active:translate-y-1 active:shadow-none",
   },
+  secondary: {
+    rest: "border border-line-strong bg-transparent text-ink",
+    interactive: "cursor-pointer hover:border-ink-muted hover:bg-surface active:translate-y-px",
+  },
+  quiet: {
+    rest: "bg-transparent text-ink-muted underline-offset-4",
+    interactive: "cursor-pointer hover:text-ink hover:underline",
+  },
   advance: {
     rest: "bg-accent text-on-accent shadow-press-accent",
     interactive: "cursor-pointer hover:bg-accent-strong active:translate-y-1 active:shadow-none",
-  },
-  secondary: {
-    rest: "border-2 border-line-strong bg-surface text-ink shadow-press-quiet",
-    interactive:
-      "cursor-pointer hover:border-ink-muted active:translate-y-[3px] active:shadow-none",
-  },
-  ghost: {
-    rest: "bg-transparent text-primary underline-offset-4",
-    interactive: "cursor-pointer hover:bg-primary-tint hover:underline",
   },
 };
 
@@ -69,12 +75,12 @@ const variants: Record<ButtonVariant, { rest: string; interactive: string }> = {
  * opacity, which left dark text on a dim colour), so the label stays readable
  * (ink-muted on sunken) and the button plainly reads as "not yet".
  */
-const disabledFlat = "cursor-not-allowed border-2 border-line-strong bg-sunken text-ink-muted shadow-none";
+const disabledFlat = "cursor-not-allowed border border-line-strong bg-sunken text-ink-muted shadow-none";
 const disabledStyles: Record<ButtonVariant, string> = {
   primary: disabledFlat,
-  advance: disabledFlat,
   secondary: disabledFlat,
-  ghost: "cursor-not-allowed bg-transparent text-ink-muted",
+  quiet: "cursor-not-allowed bg-transparent text-ink-muted",
+  advance: disabledFlat,
 };
 
 function classes(
@@ -94,6 +100,9 @@ function classes(
     .filter(Boolean)
     .join(" ");
 }
+
+/** The class string for an element that must look like a button but cannot be one (a form's submit inside a server action form, say). */
+export const buttonClass = (variant: ButtonVariant = "primary", size: ButtonSize = "md") => classes(variant, size, false, false);
 
 export function Button(props: ButtonProps) {
   if (props.href !== undefined) {

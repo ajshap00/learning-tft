@@ -197,7 +197,7 @@ export function TraitsAndUnits({
             )}
           </p>
           {filtering && (
-            <Button variant="ghost" onClick={() => setFilter(NO_UNIT_FILTER)}>
+            <Button variant="quiet" onClick={() => setFilter(NO_UNIT_FILTER)}>
               Show all units
             </Button>
           )}

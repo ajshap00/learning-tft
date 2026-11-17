@@ -9,6 +9,7 @@ import { FINAL_QUIZ } from "@/config/quiz";
 import { TRACK_IDS, type TrackId } from "@/lib/lessons/types";
 import { passMark } from "@/lib/quizzes/final";
 import { finalQuizHref, useFinalStatus } from "./status";
+import { Badge } from "@/components/ui/Badge";
 
 /** A track as the quizzes hub lists its final quiz. */
 export type FinalTrackInfo = { id: TrackId; level: string; lessonIds: string[] };
@@ -46,8 +47,6 @@ export function FinalQuizzesGroup({ tracks }: { tracks: FinalTrackInfo[] }) {
   );
 }
 
-const chip = "inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-sans text-sm leading-tight font-bold";
-
 /** One level's final quiz as a row. */
 function FinalRow({ track }: { track: FinalTrackInfo }) {
   const { status, ready } = useFinalStatus(track.id, track.lessonIds);
@@ -84,14 +83,14 @@ function FinalRow({ track }: { track: FinalTrackInfo }) {
           </span>
           {ready &&
             (passed ? (
-              <span className={`${chip} bg-correct-tint text-correct`}>
+              <Badge tone="correct">
                 <CheckIcon size={12} />
                 Passed
-              </span>
+              </Badge>
             ) : open ? (
-              <span className={`${chip} ${look.tint} ${look.text}`}>{best ? "Not passed yet" : "Open"}</span>
+              <Badge dot={look.bg}>{best ? "Not passed yet" : "Open"}</Badge>
             ) : (
-              <span className={`${chip} bg-surface text-ink-muted ring-1 ring-line`}>Locked</span>
+              <Badge>Locked</Badge>
             ))}
         </span>
         <span className={`mt-1 block min-h-6 text-base leading-snug text-pretty tabular ${passed ? "font-bold text-correct" : "text-ink-muted"}`}>{detail}</span>

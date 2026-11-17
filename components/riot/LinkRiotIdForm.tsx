@@ -82,7 +82,6 @@ export function LinkRiotIdForm({ replacing }: { replacing: boolean }) {
         <Card
           ref={foundRef}
           tabIndex={-1}
-          padding="lg"
           className="text-center focus-visible:outline-offset-4"
         >
           <p className="text-base text-ink-muted">We found this account</p>

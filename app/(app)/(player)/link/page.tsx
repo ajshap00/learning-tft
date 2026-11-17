@@ -44,7 +44,7 @@ function TesterFrame({ children }: { children: React.ReactNode }) {
       <div className="mt-8 sm:mt-10">{children}</div>
       <p className="mt-10 border-t border-line pt-6 text-base text-ink-muted">
         Not ready yet?{" "}
-        <Button href={LESSONS_HREF} variant="ghost" className="-ml-3">
+        <Button href={LESSONS_HREF} variant="quiet" className="-ml-3">
           Skip for now and keep learning
         </Button>
       </p>
@@ -77,14 +77,14 @@ async function LinkContent() {
 
   return (
     <TesterFrame>
-      <Card padding="md" className="flex flex-col gap-1">
+      <Card className="flex flex-col gap-1">
         <p className="text-base text-ink-muted">Linked now</p>
         <p className="text-2xl font-extrabold break-words">
           {linked.gameName}
           <span className="text-ink-muted">#{linked.tagLine}</span>
         </p>
         <p className="mt-2">
-          <Button href="/matches" variant="ghost" className="-ml-5">
+          <Button href="/matches" variant="quiet" className="-ml-5">
             Go to your profile
           </Button>
         </p>

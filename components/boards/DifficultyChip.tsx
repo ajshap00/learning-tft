@@ -23,7 +23,7 @@ export function DifficultyChip({ difficulty, bare = false }: { difficulty: Diffi
   return (
     <span className={`inline-flex items-center ${bare ? "gap-1 sm:gap-1.5" : "gap-1.5 rounded-full bg-sunken px-2.5 py-0.5 text-sm font-bold text-ink-muted"}`}>
       {/* Bare (the tiles): smaller dots on phones, so the word and the version count fit a 360px screen's tile. */}
-      <span aria-hidden="true" className={`flex items-center ${bare ? "gap-0.5 sm:gap-[3px]" : "gap-[3px]"}`}>
+      <span aria-hidden="true" className={`flex items-center ${bare ? "gap-0.5 sm:gap-1" : "gap-1"}`}>
         {[0, 1, 2].map((i) => (
           <span key={i} className={`rounded-full ${bare ? "size-1 sm:size-1.5" : "size-1.5"} ${i < look.dots ? look.dot : "bg-current opacity-30"}`} />
         ))}

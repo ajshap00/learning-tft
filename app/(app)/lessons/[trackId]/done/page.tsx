@@ -48,7 +48,7 @@ async function TrackDone({ params }: DonePageProps) {
     <Container width="narrow" className="pt-6 pb-14 sm:pt-10 sm:pb-20">
       {/* The celebration shows only once every lesson is done (decided in the browser); before that, the lessons to go. */}
       <FinishGate track={finalTrack} lessons={lessons}>
-        <Card padding="lg" elevation="lift" className="animate-rise text-center">
+        <Card className="animate-rise text-center">
           {/* The one lemon reward moment of the track. */}
           <div
             aria-hidden="true"

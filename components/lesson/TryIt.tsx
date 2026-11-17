@@ -830,7 +830,7 @@ function MomentActions({ moment, waiting, compact = false }: { moment: NonNullab
           {walk.twist}
         </Button>
       )}
-      <Button variant={waiting ? "ghost" : "advance"} onClick={() => walk.go(walk.index + 1)} className={grow}>
+      <Button variant={waiting ? "quiet" : "advance"} onClick={() => walk.go(walk.index + 1)} className={grow}>
         {last ? "Finish the game" : "Next moment"}
         <ArrowRightIcon />
       </Button>

@@ -1,5 +1,6 @@
 import { EASE_SNAP, play } from "@/components/game/motion";
 import { CheckIcon, RetryIcon } from "./icons";
+import { Badge } from "@/components/ui/Badge";
 
 /*
  * Answer tiles, one look for every place a lesson asks you to pick: the quick
@@ -46,8 +47,7 @@ export function ChoiceMark({ state }: { state: ChoiceState }) {
 
 /** A small word pill at the end of a tile ("Tried", "Answer", "Your pick", "Best here"). */
 export function ChoiceTag({ tone, children }: { tone: "retry" | "correct" | "muted"; children: string }) {
-  const text = tone === "retry" ? "text-retry" : tone === "correct" ? "text-correct" : "text-ink-muted";
-  return <span className={`shrink-0 rounded-full bg-paper px-2.5 py-0.5 text-sm font-bold ${text}`}>{children}</span>;
+  return <Badge tone={tone === "muted" ? "neutral" : tone} onTint>{children}</Badge>;
 }
 
 /**

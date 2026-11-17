@@ -119,7 +119,7 @@ async function SignInOptions({ searchParams }: { searchParams: SearchParams }) {
           More about your data
         </Link>
       </p>
-      <Button href={LESSONS_HREF} variant="ghost" fullWidth>
+      <Button href={LESSONS_HREF} variant="quiet" fullWidth>
         Learn without an account
       </Button>
     </div>

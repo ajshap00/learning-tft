@@ -368,7 +368,7 @@ export function BoardsBrowser({
                 </Button>
               )}
               {anyPicked && (
-                <Button variant={typed ? "ghost" : "secondary"} onClick={() => setFilters(clearPicks(filters))}>
+                <Button variant={typed ? "quiet" : "secondary"} onClick={() => setFilters(clearPicks(filters))}>
                   Clear filters
                 </Button>
               )}

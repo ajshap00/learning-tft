@@ -96,11 +96,18 @@
  * same names carry over from the first design (paper = page ground, surface =
  * a lit tile, and so on).
  *
- * Fixed colour roles: yellow (accent) = headings, values, points, S grades;
- * green (correct) = right answers and top-4 finishes; pink (primary) = the one
- * action on a screen and reveals; orange (retry) = try again; sky = "in a real
- * game" notes. The ground and tiles stay neutral so those five do the talking. Never colour
- * alone: always a word or icon too. Contrast is checked in tests/contrast.test.ts.
+ * One role per colour (2026-11-16, visual audit):
+ *   primary (pink)    the action: the one primary button, links, the current selection
+ *   accent (yellow)   highlight: the focus ring, the active nav bar, big numbers, the one highlighted
+ *                     card (2px ring), and inside lessons the yellow next-step button
+ *   correct (green)   success: right answers, done, ticks
+ *   retry (orange)    try again: wrong answers, common mistakes (never "Hard" or "Advanced")
+ *   sky               info: glossary words and "in a real game" notes only
+ *   marker            the teacher: notes and grades on the school sheets
+ *   level-1..3        a lesson level's own colour, only as a small dot or chip plus the level name
+ *                     at body or small size; never a big heading, a fill or a button
+ * The ground and tiles stay neutral so these do the talking. Never colour alone: always a word or
+ * icon too. Contrast is checked in tests/contrast.test.ts.
  */
 @theme {
   --color-*: initial;
@@ -193,6 +200,16 @@
   --color-sky: #37b6e6;
   --color-sky-tint: #0d2a38;
 
+  /* Lesson levels (Fundamentals, Intermediate, Advanced; components/hub/looks.ts): the same hues as
+     accent, sky and retry, named for their own role so a level never borrows the highlight, info or
+     try-again job. Small dots, chips, thin bars and the level name only (2026-11-16). */
+  --color-level-1: #ffca2c;
+  --color-level-1-tint: #35290c;
+  --color-level-2: #37b6e6;
+  --color-level-2-tint: #0d2a38;
+  --color-level-3: #ff9548;
+  --color-level-3-tint: #3a200f;
+
   /* The report card: a sheet of paper on the stage, graded in red pen */
   --color-card: #fff7e6;
   --color-card-ink: #211b25;
@@ -229,9 +246,37 @@
   /* Paper only (report card, test papers): handwriting, and the teacher's red marker for grades. */
   --font-hand: var(--font-handwriting), "Comic Sans MS", cursive;
   --font-marker: var(--font-red-pen), var(--font-handwriting), cursive;
-  --text-display: clamp(2.4rem, 5.2vw + 1rem, 5.5rem);
-  --text-display--line-height: 0.98;
+  /* The type scale: seven steps (2026-11-16, visual audit). Bricolage unless noted; each is a Tailwind
+     utility (text-display ... text-micro) carrying its line height (and weight where it sets one).
+     h1 and h2 step up at 640px (base layer, below), never fluid, so only these sizes ever render.
+       display  40-64px / 1.0   Bungee (add font-display): the hero headline only
+       h1       36px, 48px from 640px / 1.1   800: page titles (ui/PageHeader)
+       h2       24px, 30px from 640px / 1.2   800: section headings (SectionHeading)
+       h3       20px / 1.3   700: card titles, question text
+       body     18px / 1.6   400: paragraphs (the body default)
+       small    14px / 1.5   captions, meta, chips, nav on phones (never smaller for information)
+       micro    12px / 1.4   700: badges only (ui/Badge), never paragraphs
+     Form controls may stay 16px (text-base). Tailwind's own text-xs ... text-5xl still exist while pages move
+     over (xs = micro, sm = small, lg = body, xl = h3, 2xl/3xl = h2, 4xl/5xl = h1); anything else is off-scale. */
+  --text-display: clamp(2.5rem, 6vw, 4rem);
+  --text-display--line-height: 1;
   --text-display--letter-spacing: -0.01em;
+  --text-h1: 2.25rem;
+  --text-h1--line-height: 1.1;
+  --text-h1--font-weight: 800;
+  --text-h2: 1.5rem;
+  --text-h2--line-height: 1.2;
+  --text-h2--font-weight: 800;
+  --text-h3: 1.25rem;
+  --text-h3--line-height: 1.3;
+  --text-h3--font-weight: 700;
+  --text-body: 1.125rem;
+  --text-body--line-height: 1.6;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.5;
+  --text-micro: 0.75rem;
+  --text-micro--line-height: 1.4;
+  --text-micro--font-weight: 700;
 
   /* Shape */
   --radius-control: 0.875rem; /* buttons, inputs, chips */
@@ -356,6 +401,14 @@
 }
 
 @layer base {
+  /* The two type steps that grow on wider screens (the scale above): h1 48px and h2 30px from 640px. */
+  @media (width >= 40rem) {
+    :root {
+      --text-h1: 3rem;
+      --text-h2: 1.875rem;
+    }
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;

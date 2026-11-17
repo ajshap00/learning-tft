@@ -11,6 +11,7 @@ import { explanationAfterAnswer } from "@/lib/quizzes/review";
 import type { ShownQuestion } from "@/lib/quizzes/types";
 import { QuizFeedback } from "./QuizFeedback";
 import { QuizPicture } from "./QuizPicture";
+import { Badge } from "@/components/ui/Badge";
 
 /** How many ideas an advanced question combines. */
 const DIFFICULTY_WORDS = { 1: "One idea", 2: "Two ideas at once", 3: "Several ideas at once" } as const;
@@ -164,10 +165,10 @@ export function QuizQuestionView({
                   {option.detail && <span className="mt-0.5 block text-sm leading-snug font-normal text-ink-muted">{option.detail}</span>}
                 </span>
                 {isAnswer && (
-                  <span className={`shrink-0 rounded-full bg-paper px-2.5 py-0.5 text-sm font-bold text-correct ${hasCards ? "md:absolute md:top-3 md:right-3" : ""}`}>Answer</span>
+                  <Badge tone="correct" onTint className={hasCards ? "md:absolute md:top-3 md:right-3" : ""}>Answer</Badge>
                 )}
                 {missed && (
-                  <span className={`shrink-0 rounded-full bg-paper px-2.5 py-0.5 text-sm font-bold text-retry ${hasCards ? "md:absolute md:top-3 md:right-3" : ""}`}>Your pick</span>
+                  <Badge tone="retry" onTint className={hasCards ? "md:absolute md:top-3 md:right-3" : ""}>Your pick</Badge>
                 )}
               </label>
             );

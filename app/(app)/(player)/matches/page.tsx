@@ -27,6 +27,7 @@ import { claimNoteText } from "@/lib/player/claim-note";
 import { readClaimNote } from "@/lib/player/cookies";
 import type { ReportTrack } from "@/lib/player/learning-report";
 import { getCurrentPlayer, type SessionUser } from "@/lib/player/session";
+import { Badge } from "@/components/ui/Badge";
 
 export const metadata: Metadata = { title: "Profile · Learning TFT" };
 
@@ -167,9 +168,7 @@ async function GamesTab() {
         <h2 id="coaching-heading" className="scroll-mt-6 text-2xl sm:text-3xl">
           Coaching from your games
         </h2>
-        <span className="rounded-full bg-sunken px-2.5 py-1 text-xs leading-none font-bold text-ink-muted ring-1 ring-line">
-          For invited testers
-        </span>
+        <Badge>For invited testers</Badge>
       </div>
       <AccountLine user={tester} riotId={account ? `${account.gameName}#${account.tagLine}` : null} />
     </>
@@ -179,7 +178,7 @@ async function GamesTab() {
     return (
       <ProfileTabPanel tab="games">
         {heading}
-        <Card padding="lg" className="mt-8 text-center">
+        <Card className="mt-8 text-center">
           <h2 className="text-2xl">Link your Riot ID first</h2>
           <p className="mx-auto mt-3 max-w-md text-base text-ink-muted">
             Once your Riot ID is linked, the games you finish show up here so we can look at them together.
@@ -211,7 +210,7 @@ async function GamesTab() {
       {stats && <ProfileStats stats={stats} />}
 
       {games.length === 0 ? (
-        <Card padding="lg" className="mt-8 text-center">
+        <Card className="mt-8 text-center">
           <h2 className="text-2xl">No games here yet</h2>
           <p className="mx-auto mt-3 max-w-md text-base text-ink-muted">
             {account.lastSyncAt

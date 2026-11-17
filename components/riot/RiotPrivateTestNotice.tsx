@@ -19,7 +19,7 @@ export function RiotPrivateTestNotice({
 }) {
   const Heading = headingLevel === 1 ? "h1" : "h2";
   return (
-    <Card padding="lg" className={`max-w-2xl ${className}`}>
+    <Card className={`max-w-2xl ${className}`}>
       <Heading className="text-2xl sm:text-3xl">Riot-powered coaching is for invited testers</Heading>
       <p className="mt-3 max-w-prose text-base">
         Linking a Riot ID, your game history, ranked standings and coaching grades are open to invited testers only for
@@ -34,7 +34,7 @@ export function RiotPrivateTestNotice({
           <Button href="/quizzes" variant="secondary" size="lg" fullWidth className="sm:w-auto">
             Take a quiz
           </Button>
-          <Button href="/boards" variant="ghost" size="lg" fullWidth className="sm:w-auto">
+          <Button href="/boards" variant="quiet" size="lg" fullWidth className="sm:w-auto">
             See the boards
           </Button>
         </div>

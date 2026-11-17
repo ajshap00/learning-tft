@@ -129,7 +129,7 @@ export function CompCard({
             <span className="sr-only">. </span>
           </span>
           {/* The difficulty never shrinks; on a narrow tile the version count gives way first. */}
-          <span className="mt-0.5 flex h-[1.125rem] min-w-0 items-center gap-[3px] overflow-hidden text-[0.8125rem] leading-[1.125rem] whitespace-nowrap text-ink-muted sm:h-5 sm:gap-1.5">
+          <span className="mt-0.5 flex h-[1.125rem] min-w-0 items-center gap-1 overflow-hidden text-[0.8125rem] leading-[1.125rem] whitespace-nowrap text-ink-muted sm:h-5 sm:gap-1.5">
             {record.difficulty && (
               <span className="shrink-0">
                 <DifficultyChip difficulty={record.difficulty} bare />

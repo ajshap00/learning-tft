@@ -138,7 +138,7 @@ function ReportBody({ report, reviewLessons }: { report: Report; reviewLessons: 
           <ul className="m-0 mt-1.5 list-none space-y-2 p-0">
             {report.learned.map((lesson) => (
               <li key={lesson.id} className="flex gap-2.5">
-                <CheckIcon size={14} className="mt-[0.3rem] shrink-0 text-correct/60" />
+                <CheckIcon size={14} className="mt-1 shrink-0 text-correct/60" />
                 <p className="min-w-0 text-sm leading-snug text-ink-muted">
                   <Link
                     href={lessonHref(lesson.track, lesson.id)}
@@ -362,7 +362,7 @@ function QuizHighlights({ report, reviewLessons }: { report: Report; reviewLesso
               className="border-t border-line py-2.5"
             >
               <SubjectRow subject={row} index={i} emptyLabel="No grade yet" />
-              {row.review && <ReadAgain lesson={row.review} className="mt-1 pl-[3.75rem]" />}
+              {row.review && <ReadAgain lesson={row.review} className="mt-1 pl-15" />}
             </li>
           ))}
         </ul>

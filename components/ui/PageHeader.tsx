@@ -18,7 +18,7 @@ export function PageHeader({
 }) {
   return (
     <header className={className}>
-      <h1 className="text-4xl sm:text-5xl">{title}</h1>
+      <h1 className="text-h1">{title}</h1>
       {intro && <p className="mt-3 max-w-prose text-lg text-ink-muted">{intro}</p>}
       {children}
     </header>
@@ -47,7 +47,7 @@ export function SectionHeading({
   return (
     <div className={className}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <h2 id={id} className="text-2xl sm:text-3xl">
+        <h2 id={id} className="text-h2">
           {title}
         </h2>
         {aside && <p className="text-base text-ink-muted">{aside}</p>}

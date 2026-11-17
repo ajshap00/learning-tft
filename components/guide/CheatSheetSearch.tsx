@@ -584,7 +584,7 @@ export function CheatSheetSearch({
                         }
                       />
                     </button>
-                    <Collapse open={open} className="pr-2 pb-2 pl-[3.75rem] text-sm text-ink sm:pl-[4.25rem]">
+                    <Collapse open={open} className="pr-2 pb-2 pl-15 text-sm text-ink sm:pl-17">
                       {lines.map((line, i) => (
                         <p key={i} className={`max-w-prose ${i > 0 ? "mt-1" : ""}`}>
                           {line}
@@ -624,7 +624,7 @@ export function CheatSheetSearch({
                   {entry.lesson && (
                     <Link
                       href={entry.lesson.href}
-                      className="ml-[3.75rem] inline-flex min-h-12 items-center text-sm font-bold text-ink-muted underline decoration-primary underline-offset-2 hover:text-ink sm:ml-[4.25rem]"
+                      className="ml-15 inline-flex min-h-12 items-center text-sm font-bold text-ink-muted underline decoration-primary underline-offset-2 hover:text-ink sm:ml-17"
                     >
                       Learn it: {entry.lesson.title}
                     </Link>

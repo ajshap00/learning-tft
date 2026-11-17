@@ -12,6 +12,7 @@ import type { GameRow } from "@/lib/matches/rows";
 import { artFocus, focusStyle } from "@/lib/sets/art-focus";
 import { LobbyPeek } from "./LobbyPeek";
 import { LocalTime } from "./LocalTime";
+import { Badge } from "@/components/ui/Badge";
 
 /** Games shown at first, and added by each "Show more" press: three rows of three. */
 const PAGE_SIZE = 9;
@@ -111,7 +112,7 @@ function GameCard({ game }: { game: GameRow }) {
                 </span>
               </Link>
               {topFour && (
-                <span className="rounded-full bg-correct-tint px-2 py-0.5 text-xs leading-tight font-bold text-correct">Top 4</span>
+                <Badge tone="correct">Top 4</Badge>
               )}
             </h3>
             <p className="mt-1 text-sm text-ink-muted">

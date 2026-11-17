@@ -8,6 +8,7 @@ import { ordinal } from "@/lib/format";
 import type { LobbyNames, LobbyPlayer, LobbyRanks, LobbyUnit, LobbyView } from "@/lib/matches/lobby";
 import { LobbyTraits } from "./LobbyTraits";
 import { RankBadge } from "./RankBadge";
+import { Badge } from "@/components/ui/Badge";
 
 /** Places that count as the good half of the lobby. */
 const TOP_HALF = 4;
@@ -110,7 +111,7 @@ function PlayerRow({
               )}
             </span>
             {player.isYou && (
-              <span className="shrink-0 rounded-full bg-accent px-2 py-px text-xs font-extrabold text-on-accent">You</span>
+              <Badge tone="accent">You</Badge>
             )}
           </h3>
           {ranks && (

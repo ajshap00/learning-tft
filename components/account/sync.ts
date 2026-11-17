@@ -1,7 +1,7 @@
 "use client";
 
 // Sends each lesson finished, quiz answer given and final quiz finished to the signed-in account
-// as it happens (docs/milestone-4-plan.md, section 5). The browser copy is
+// as it happens (docs/archive/milestone-4-plan.md, section 5). The browser copy is
 // saved first and is never undone here: if a send fails (offline, signed out
 // meanwhile) the account marker is cleared, so the next page load uploads
 // everything again and the missed change reaches the server then.

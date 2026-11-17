@@ -43,7 +43,7 @@ export type ClaimResult = {
 
 /**
  * Moves a guest's Riot ID and games into the account that just signed in
- * (docs/milestone-4-plan.md, section 5), then deletes the guest. Everything
+ * (docs/archive/milestone-4-plan.md, section 5), then deletes the guest. Everything
  * happens in one transaction. Safe to run twice: a guest that is already
  * gone, or a user that is not a guest, is left alone.
  */

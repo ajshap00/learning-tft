@@ -3,6 +3,7 @@
 Web app that teaches Teamfight Tactics from day 1: quick tutorial, practice games with optional static stage tips, post-game coaching grades from Riot match data, advanced lessons, progress timeline.
 
 ## Read first
+- docs/README.md — index of every doc: what it is, when to read it.
 - docs/technical-spec.md — stack, layout, data model, routes, milestones. Source of truth.
 - docs/riot-api-reference.md — endpoints, limits, policy rules.
 - docs/rating-spec.md — grading formulas and test cases.

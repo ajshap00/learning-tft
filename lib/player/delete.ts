@@ -9,7 +9,7 @@ export interface DeleteStore {
 }
 
 /**
- * Deletes a player and everything tied to them (docs/milestone-4-plan.md,
+ * Deletes a player and everything tied to them (docs/archive/milestone-4-plan.md,
  * section 6): the User row, and through the database their Riot link,
  * games, grades, lesson progress, quiz answers, sign-in methods and
  * sessions. Then the shared cleanup: matches nobody else has are deleted,

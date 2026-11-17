@@ -15,4 +15,4 @@ export const TEACHER_HAND = "font-hand text-xl leading-snug font-normal";
  * not in the client SubjectSheet, so server components (the student card, the
  * test paper's notes) can use the string.
  */
-export const SHEET_LABEL = "text-xs font-bold tracking-[0.12em] text-ink-muted uppercase";
+export const SHEET_LABEL = "text-small font-bold tracking-[0.1em] text-ink-muted uppercase";

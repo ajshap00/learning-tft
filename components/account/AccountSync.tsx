@@ -161,7 +161,7 @@ export function AccountSync({ userId }: { userId: string | null }) {
         <button
           type="button"
           onClick={() => setClosed(true)}
-          className="m-1 inline-flex min-h-12 cursor-pointer items-center rounded-control px-3 text-base font-bold text-ink-muted transition-colors hover:bg-raised hover:text-ink"
+          className="m-1 inline-flex min-h-12 cursor-pointer items-center rounded-control px-3 text-body font-bold text-ink-muted transition-colors hover:bg-raised hover:text-ink"
         >
           Close
         </button>

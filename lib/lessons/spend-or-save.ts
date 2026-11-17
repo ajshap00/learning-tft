@@ -279,15 +279,6 @@ export function situationKey(s: Situation): string {
   return [s.health, s.reroll ? "rr" : "lv", s.pairs ? "p" : "np", s.unitReady ? "u" : "nu", s.gold, s.winStreak ? "s" : "ns"].join("-");
 }
 
-/** The situation in plain words, for captions and quiz context. */
-export function describeSituation(s: Situation): string {
-  const bench = [s.pairs ? "several pairs on the bench" : "no pairs on the bench", s.unitReady ? "a strong unit ready for the board" : "no strong unit to add"];
-  const gold = s.gold === "lot" ? "more gold than the top interest step needs" : "a little gold";
-  const streak = s.winStreak ? ", and you're on a long win streak" : "";
-  const board = s.reroll ? "a board that stays at its level on purpose" : "a board that levels up as usual";
-  return `${HEALTH_WORDS[s.health]} health, ${board}, ${bench.join(", ")}, ${gold}${streak}.`;
-}
-
 /** One change to the moment, and the move it would give. */
 export type Change = { text: string; move: Move };
 

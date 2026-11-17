@@ -56,8 +56,3 @@ export function focusStyle(
   }
   return style;
 }
-
-/** A picture's focus as a plain focal point for boxes of any shape (`object-position: x y`), or `fallback`. */
-export function focalPosition(f: Focus | null, fallback: string): string {
-  return f ? `${pct(f.x)} ${pct(f.y)}` : fallback;
-}

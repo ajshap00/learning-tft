@@ -285,8 +285,6 @@ const SUPPORT = /\b(shield|shields|heal|heals|healing)\b[^.]*\b(ally|allies)\b|\
 const ON_DEATH = /\bon death\b|\bwhen (it|he|she|they) dies\b/i;
 const sentences = (text: string) => text.split(/(?<=[.!?])\s+|\n/);
 const helpSentences = (ability: string | null) => (ability ? sentences(ability).filter((t) => SUPPORT.test(t) && !ON_DEATH.test(t)) : []);
-/** The ability shields or heals allies (not only on death). */
-export const supportsAllies = (ability: string | null) => helpSentences(ability).length > 0;
 
 /** Words that tie the allies an ability helps to where the caster stands: allies nearby, adjacent allies, allies within some hexes. */
 const NEAR_ALLY = /\b(ally|allies)\s+(nearby|around|within \d+ hex(es)?)\b|\b(nearby|adjacent|surrounding)\s+(\w+\s+)?(ally|allies)\b/i;

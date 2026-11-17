@@ -4,7 +4,6 @@
 // server copy; the gradebook (lib/quizzes/gradebook.ts) is untouched by it.
 // Pure functions: storage is passed in.
 import { QUIZ_SELECTION } from "@/config/quiz";
-import type { StorageLike } from "@/lib/lessons/progress";
 import type { RunChoice } from "./bank";
 import { MIX_CHOICES, QUIZ_SUBJECTS, type QuizSubject } from "./types";
 
@@ -87,26 +86,4 @@ export function compareResults(now: AttemptResult, last: AttemptResult | undefin
   const a = now.right / now.total;
   const b = last.right / last.total;
   return a > b ? "better" : a < b ? "lower" : "same";
-}
-
-// Storage wrappers: every access is guarded, so blocked storage never breaks a quiz.
-
-export function loadHistory(storage: StorageLike | null | undefined): QuizHistory {
-  if (!storage) return emptyHistory();
-  try {
-    return parseHistory(storage.getItem(HISTORY_KEY));
-  } catch {
-    return emptyHistory();
-  }
-}
-
-/** Returns false when the value could not be saved. */
-export function saveHistory(storage: StorageLike | null | undefined, history: QuizHistory): boolean {
-  if (!storage) return false;
-  try {
-    storage.setItem(HISTORY_KEY, serializeHistory(history));
-    return true;
-  } catch {
-    return false;
-  }
 }

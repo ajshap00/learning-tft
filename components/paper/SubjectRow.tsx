@@ -70,7 +70,7 @@ export function SubjectRow({
       <MarkerGrade letter={subject.letter} index={index} emptyLabel={emptyLabel} />
       <div className="grid min-w-0 flex-1 items-center gap-x-5 gap-y-1.5 @lg:grid-cols-[minmax(0,1fr)_minmax(4rem,9rem)]">
         <div className="min-w-0">
-          <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base leading-tight font-extrabold">
+          <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body leading-tight font-extrabold">
             {subject.name}
             {subject.strongest && <SubjectMark kind="strongest" />}
             {subject.focus && <SubjectMark kind="practice" label={subject.focusLabel} />}

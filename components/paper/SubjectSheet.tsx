@@ -107,7 +107,7 @@ export function SubjectSheet({
           )}
         </h2>
         <Squiggle className="mt-1 w-24 text-marker sm:w-28" />
-        <div className="mt-2 text-base leading-snug text-ink-muted">{meta}</div>
+        <div className="mt-2 text-body leading-snug text-ink-muted">{meta}</div>
 
         {overall && (
           // The headline of the sheet: the grade circled big, its word large in the letter's colour, the score quiet beside it.
@@ -128,7 +128,7 @@ export function SubjectSheet({
         )}
       </header>
 
-      {notice && <p className="mx-5 mt-4 rounded-control bg-sunken px-4 py-2.5 text-base leading-snug sm:mx-6">{notice}</p>}
+      {notice && <p className="mx-5 mt-4 rounded-control bg-sunken px-4 py-2.5 text-body leading-snug sm:mx-6">{notice}</p>}
 
       {/* The teacher's note comes before the subjects: the one thing to take away, read first. A marker rule, not another box. */}
       <div className="mx-5 mt-5 border-l-[3px] border-marker/70 pl-4 sm:mx-6">
@@ -144,7 +144,7 @@ export function SubjectSheet({
             <SubjectRow subject={subject} index={i} showAction={!open} emptyLabel={emptyLabel} />
             {subject.line && <p className="mt-1 min-w-0 text-sm leading-snug text-ink sm:pl-15">{subject.line}</p>}
             {subject.detail && (
-              <Collapse open={open} className="mt-2 mb-2 ml-15 min-w-0 border-l-2 border-line-strong pl-4 text-base leading-relaxed text-ink max-sm:ml-1">
+              <Collapse open={open} className="mt-2 mb-2 ml-15 min-w-0 border-l-2 border-line-strong pl-4 text-body leading-relaxed text-ink max-sm:ml-1">
                 {subject.detail}
               </Collapse>
             )}

@@ -30,7 +30,7 @@ export function SheetFigure({
       <dd className="m-0 mt-1.5">
         <span className="flex items-baseline gap-1.5">
           <span className={`font-display text-4xl leading-none tabular sm:text-5xl ${tone}`}>{value}</span>
-          {of !== undefined && <span className="text-base font-bold text-ink-muted tabular">of {of}</span>}
+          {of !== undefined && <span className="text-body font-bold text-ink-muted tabular">of {of}</span>}
         </span>
         {note && <span className="mt-1.5 block text-sm leading-snug text-ink-muted">{note}</span>}
       </dd>

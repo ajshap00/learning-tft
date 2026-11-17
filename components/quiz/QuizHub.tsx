@@ -825,7 +825,7 @@ function GradebookPart({
                               className="border-b border-line py-2.5 last:border-b-0 max-sm:[&>div:first-child>button]:hidden"
                             >
                               <SubjectRow subject={row} index={i} emptyLabel={`${QUIZ.minAnswers - s.grade.answered} more for a grade`} />
-                              <div className="mt-1 flex items-start gap-2 pl-[3.75rem]">
+                              <div className="mt-1 flex items-start gap-2 pl-15">
                                 {(recent?.length || when) && (
                                   <p className="m-0 min-w-0 flex-1 text-sm leading-snug text-ink-muted max-sm:pt-3">
                                     <RecentLine label="Recent quizzes" results={recent} />
@@ -844,8 +844,8 @@ function GradebookPart({
                                   <ArrowRightIcon size={14} />
                                 </button>
                               </div>
-                              {review && <ReadAgain lesson={review} className="pl-[3.75rem]" />}
-                              {failed === s.id && <LoadFailed className="sm:pl-[3.75rem]" />}
+                              {review && <ReadAgain lesson={review} className="pl-15" />}
+                              {failed === s.id && <LoadFailed className="sm:pl-15" />}
                             </li>
                           );
                         })}

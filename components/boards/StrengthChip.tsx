@@ -23,7 +23,7 @@ export function StrengthChip({ strength, size = "md" }: { strength: Strength; si
   const look = LOOK[strength];
   return (
     <span className={`inline-flex items-center rounded-full font-bold ${look.chip} ${SIZE[size]}`}>
-      <span aria-hidden="true" className={`flex items-end gap-[2px] ${size === "lg" ? "h-3.5" : "h-2.5"}`}>
+      <span aria-hidden="true" className={`flex items-end gap-0.5 ${size === "lg" ? "h-3.5" : "h-2.5"}`}>
         {[0, 1, 2].map((i) => (
           <span key={i} className={`${size === "lg" ? "w-1" : "w-[3px]"} rounded-[1px] ${i < look.bars ? look.bar : "bg-current opacity-25"}`} style={{ height: `${50 + i * 25}%` }} />
         ))}

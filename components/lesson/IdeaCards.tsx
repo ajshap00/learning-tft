@@ -217,7 +217,7 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
               </p>
               {takeaway && (
                 <p className="mt-4 flex gap-3 text-lg leading-snug font-bold">
-                  <span aria-hidden="true" className="mt-[0.7em] h-0.5 w-5 shrink-0 rounded-full bg-accent" />
+                  <span aria-hidden="true" className="mt-3 h-0.5 w-5 shrink-0 rounded-full bg-accent" />
                   <span>
                     <Runs runs={takeawayRuns} meanings={meanings} />
                   </span>

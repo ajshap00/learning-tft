@@ -26,6 +26,7 @@ import { countGradedGames } from "@/lib/player/card";
 import { getCurrentPlayer } from "@/lib/player/session";
 import { selfChecks } from "@/lib/rating/describe";
 import { SectionHeading } from "@/components/ui/PageHeader";
+import { Badge } from "@/components/ui/Badge";
 
 export const metadata: Metadata = { title: "Game details · Learning TFT" };
 
@@ -70,7 +71,7 @@ async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["p
   const player = await getCurrentPlayer();
   if (!player?.riotAccount) {
     return (
-      <Card padding="lg" className="mx-auto mt-6 max-w-2xl text-center">
+      <Card className="mx-auto mt-6 max-w-2xl text-center">
         <h1 className="text-3xl">Link your Riot ID first</h1>
         <p className="mx-auto mt-3 max-w-md text-base text-ink-muted">
           Your games and their coaching grades show up once your Riot ID is linked.
@@ -189,7 +190,7 @@ function Scoreboard({ game }: { game: GameDetail }) {
         <span className="text-xl font-extrabold text-ink-muted">place of {LOBBY_SIZE}</span>
       </h1>
       {topFour && (
-        <span className="rounded-full bg-correct-tint px-3 py-1 text-sm font-bold text-correct">Top 4</span>
+        <Badge tone="correct">Top 4</Badge>
       )}
       <dl className="flex flex-wrap gap-x-6 gap-y-1 text-base lg:ml-auto">
         <div className="flex gap-1.5">

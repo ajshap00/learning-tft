@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { DeleteDataForm } from "@/components/account/DeleteDataForm";
 import { SignOutButton } from "@/components/site/AccountMenu";
 import { YourData } from "@/components/site/YourData";
-import { Button } from "@/components/ui/Button";
+import { Button, buttonClass } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
 import { PageHeader, SectionHeading } from "@/components/ui/PageHeader";
@@ -18,8 +18,7 @@ export const metadata: Metadata = { title: "Settings · Learning TFT" };
 /** Plain names for the sign-in methods an Account row can have. */
 const METHOD_NAMES: Record<string, string> = { google: "Google", discord: "Discord", dev: "Test sign-in (development only)" };
 
-const QUIET_BUTTON =
-  "inline-flex min-h-12 cursor-pointer items-center justify-center rounded-control border-2 border-line-strong bg-surface px-5 text-base font-bold text-ink shadow-press-quiet transition-colors duration-150 hover:border-ink-muted";
+const SIGN_OUT_BUTTON = buttonClass("secondary");
 
 /**
  * Settings (spec screen 13): what the account keeps, who you are signed in
@@ -114,8 +113,8 @@ async function SettingsContent() {
           Signing out clears the lessons, quiz grades and final quiz results saved in this browser. They stay safe in your account.
         </p>
         <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-          <SignOutButton className={QUIET_BUTTON} label="Sign out" />
-          <SignOutButton className={QUIET_BUTTON} label="Sign out on every device" everywhere />
+          <SignOutButton className={SIGN_OUT_BUTTON} label="Sign out" />
+          <SignOutButton className={SIGN_OUT_BUTTON} label="Sign out on every device" everywhere />
         </div>
       </section>
 

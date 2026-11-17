@@ -142,9 +142,9 @@ export function SubjectSheet({
         {subjects.map((subject, i) => (
           <li key={subject.key} style={{ "--d": `${350 + i * 120}ms` } as CSSProperties} className="border-t border-line py-2.5">
             <SubjectRow subject={subject} index={i} showAction={!open} emptyLabel={emptyLabel} />
-            {subject.line && <p className="mt-1 min-w-0 text-sm leading-snug text-ink sm:pl-[3.75rem]">{subject.line}</p>}
+            {subject.line && <p className="mt-1 min-w-0 text-sm leading-snug text-ink sm:pl-15">{subject.line}</p>}
             {subject.detail && (
-              <Collapse open={open} className="mt-2 mb-2 ml-[3.75rem] min-w-0 border-l-2 border-line-strong pl-4 text-base leading-relaxed text-ink max-sm:ml-1">
+              <Collapse open={open} className="mt-2 mb-2 ml-15 min-w-0 border-l-2 border-line-strong pl-4 text-base leading-relaxed text-ink max-sm:ml-1">
                 {subject.detail}
               </Collapse>
             )}

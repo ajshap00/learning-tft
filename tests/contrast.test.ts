@@ -51,6 +51,7 @@ const BODY: [string, string][] = [
   ["primary", "primary-tint"],
   ["primary", "sunken"],
   ["correct", "paper"],
+  ["retry", "paper"],
   ["card-ink", "card"],
   ["card-muted", "card"],
   ["pen", "card"],
@@ -73,6 +74,16 @@ const BODY: [string, string][] = [
   ["sky", "surface"],
   ["sky", "sky-tint"],
   ["ink", "sky-tint"],
+  // Lesson level colours (dots, chips and the level name at small size) on the grounds and their tints.
+  ...(["level-1", "level-2", "level-3"] as const).flatMap((l): [string, string][] => [
+    [l, "paper"],
+    [l, "surface"],
+    [l, "raised"],
+    [l, "sunken"],
+    [l, `${l}-tint`],
+    ["ink", `${l}-tint`],
+    ["on-accent", l],
+  ]),
   ["ink-muted", "raised"],
   ["primary", "raised"],
   // Game-screen picture only (components/game/*).

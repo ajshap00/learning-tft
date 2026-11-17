@@ -11,7 +11,7 @@ import { Sheet } from "@/components/paper/Sheet";
 import { SheetFigure } from "@/components/paper/SheetFigure";
 import { Squiggle } from "@/components/paper/Squiggle";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
+import { Card, Well } from "@/components/ui/Card";
 import { FINAL_QUIZ } from "@/config/quiz";
 import { seededRng } from "@/lib/game/sandbox";
 import type { TrackId } from "@/lib/lessons/types";
@@ -182,7 +182,7 @@ function Locked({ track, heading, remaining, passedBest }: { track: FinalTrack; 
   const n = remaining.length;
   const first = remaining[0];
   return (
-    <Card padding="lg" elevation="lift" className="animate-rise">
+    <Card className="animate-rise">
       <div className="flex items-start gap-4 sm:gap-6">
         <Badge track={track} tone="locked" />
         <div className="min-w-0">
@@ -241,7 +241,7 @@ function LessonLinks({ lessons }: { lessons: FinalLesson[] }) {
 
 function NotReady({ track }: { track: FinalTrack }) {
   return (
-    <Card padding="lg" elevation="lift" className="animate-rise">
+    <Card className="animate-rise">
       <div className="flex items-start gap-4 sm:gap-6">
         <Badge track={track} tone="locked" />
         <div className="min-w-0">
@@ -277,7 +277,7 @@ function Intro({
   const count = FINAL_QUIZ.questions[track.id];
   const passed = best ? isPassed(best) : false;
   return (
-    <Card padding="lg" elevation="lift" className="ruled animate-rise">
+    <Card className="ruled animate-rise">
       <div className="flex items-start gap-4 sm:gap-6">
         <Badge track={track} tone={passed ? "passed" : "open"} />
         <div className="min-w-0">
@@ -296,10 +296,10 @@ function Intro({
           { label: "Pass mark", value: passMarkLine(track.id) },
           { label: "After each answer", value: "See why" },
         ].map((f) => (
-          <div key={f.label} className="rounded-control bg-sunken px-4 py-3">
+          <Well key={f.label}>
             <dt className="text-sm font-bold text-ink-muted">{f.label}</dt>
             <dd className="m-0 mt-0.5 text-xl font-extrabold tabular">{f.value}</dd>
-          </div>
+          </Well>
         ))}
       </dl>
       {best && last && (

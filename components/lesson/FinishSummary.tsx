@@ -86,7 +86,7 @@ function StartAgain({ count, firstLessonHref, lessonIds }: { count: number; firs
   return (
     <div ref={wrap} className="mt-8 flex flex-col items-center text-center">
       {state === "idle" ? (
-        <Button variant="ghost" data-focus="start" onClick={() => move("confirm", "cancel")}>
+        <Button variant="quiet" data-focus="start" onClick={() => move("confirm", "cancel")}>
           Start again
         </Button>
       ) : (
@@ -107,7 +107,7 @@ function StartAgain({ count, firstLessonHref, lessonIds }: { count: number; firs
             <Button variant="secondary" data-focus="cancel" disabled={busy} fullWidth className="sm:w-auto" onClick={() => move("idle", "start")}>
               Cancel
             </Button>
-            <Button variant="ghost" data-focus="confirm" disabled={busy} fullWidth className="sm:w-auto" onClick={confirm}>
+            <Button variant="quiet" data-focus="confirm" disabled={busy} fullWidth className="sm:w-auto" onClick={confirm}>
               {busy ? "Clearing…" : `Clear ${count} ${lessonsWord}`}
             </Button>
           </div>

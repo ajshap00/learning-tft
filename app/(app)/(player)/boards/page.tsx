@@ -99,7 +99,7 @@ export default function BoardsPage() {
           />
         </>
       ) : (
-        <Card padding="lg" className="mt-8">
+        <Card className="mt-8">
           <h2 className="text-2xl">No boards saved for this set yet.</h2>
           <p className="mt-2 max-w-prose text-base text-ink-muted">
             They show here once they are saved with <code>npm run fetch-meta-boards</code>.

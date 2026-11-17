@@ -1,4 +1,5 @@
 import { ArrowRightIcon, StarIcon } from "@/components/lesson/icons";
+import { Badge } from "@/components/ui/Badge";
 
 /**
  * The two markers a subject can carry on a school sheet, each a word as well
@@ -15,21 +16,19 @@ import { ArrowRightIcon, StarIcon } from "@/components/lesson/icons";
 export function SubjectMark({ kind, label }: { kind: "strongest" | "practice" | "lowest"; label?: string }) {
   if (kind === "lowest") {
     return (
-      <span className="inline-flex items-center rounded-full bg-sunken px-2 py-0.5 text-xs leading-none font-bold text-ink-muted ring-1 ring-line">
-        {label ?? "Lowest grade"}
-      </span>
+      <Badge>{label ?? "Lowest grade"}</Badge>
     );
   }
   if (kind === "strongest") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full bg-correct-tint py-0.5 pr-2 pl-1.5 text-xs leading-none font-bold text-correct">
-        <StarIcon size={13} className="text-accent" />
+      <Badge tone="correct">
+        <StarIcon size={12} className="text-accent" />
         {label ?? "Strongest"}
-      </span>
+      </Badge>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded-full bg-primary-tint py-0.5 pr-1.5 pl-2 text-xs leading-none font-bold text-marker">
+    <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-full bg-primary-tint px-2 text-micro leading-none font-bold whitespace-nowrap text-marker">
       {label ?? "Try this next"}
       <ArrowRightIcon size={12} />
     </span>

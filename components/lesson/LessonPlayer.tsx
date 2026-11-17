@@ -226,7 +226,7 @@ export function LessonPlayer({ lessonId, idea, situations, tryIt, check, more, r
       {decision === "hold" ? (
         // The steps bar, the "1 of 5" line and the first card, as in LessonSkeleton.
         <Skeleton label="Loading your progress…">
-          <Bone className="h-[3.75rem] rounded-card" />
+          <Bone className="h-15 rounded-card" />
           <Bone className="mt-5 h-11 w-56 rounded-card" />
           <Bone className="mt-5 h-80 rounded-card" />
         </Skeleton>

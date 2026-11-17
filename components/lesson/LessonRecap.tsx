@@ -21,7 +21,7 @@ export function LessonRecap({ items, quiz }: LessonRecapProps) {
       <ul className="m-0 mt-3 grid list-none gap-2.5 p-0">
         {items.map((item) => (
           <li key={item} className="flex gap-3">
-            <span aria-hidden="true" className="mt-[0.7em] h-0.5 w-4 shrink-0 rounded-full bg-accent" />
+            <span aria-hidden="true" className="mt-3 h-0.5 w-4 shrink-0 rounded-full bg-accent" />
             <p className="m-0 text-lg leading-snug">{item}</p>
           </li>
         ))}

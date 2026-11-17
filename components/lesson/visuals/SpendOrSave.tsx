@@ -195,7 +195,7 @@ function Step({
   const [rise] = useState(enter);
   return (
     <li {...focusRegion(region)} className={`relative grid rounded-control grid-cols-[2rem_minmax(0,1fr)] gap-x-3 ${last ? "" : "pb-5"} ${rise ? "animate-rise" : ""}`}>
-      {!last && <span aria-hidden="true" className="absolute top-8 bottom-0 left-[15px] w-0.5 bg-accent/50" />}
+      {!last && <span aria-hidden="true" className="absolute top-8 bottom-0 left-3.75 w-0.5 bg-accent/50" />}
       <span
         aria-hidden="true"
         className="relative flex size-8 items-center justify-center rounded-full bg-accent font-display text-base leading-none text-on-accent"

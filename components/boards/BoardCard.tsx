@@ -62,7 +62,7 @@ function Sentences({ step, anchors }: { step: Step; anchors: Anchors }) {
     <ul className="m-0 list-none space-y-1 p-0 text-base leading-snug">
       {step.sentences.map((s) => (
         <li key={s.text} className="flex gap-2">
-          <span aria-hidden="true" className="mt-[0.55em] size-1 shrink-0 rounded-full bg-ink-muted" />
+          <span aria-hidden="true" className="mt-2 size-1 shrink-0 rounded-full bg-ink-muted" />
           <span className="min-w-0">{s.parts ? <Parts parts={s.parts} anchors={anchors} /> : s.text}</span>
         </li>
       ))}
@@ -93,7 +93,7 @@ function WhenList({ title, lines, tone, id, anchors }: { title: string; lines: L
       <ul aria-labelledby={id} className="m-0 list-none space-y-2 p-0 text-base leading-snug">
         {lines.map((line) => (
           <li key={line.text} className="flex gap-2.5">
-            <span aria-hidden="true" className={`mt-[0.5em] size-1.5 shrink-0 rounded-full ${dot}`} />
+            <span aria-hidden="true" className={`mt-2 size-1.5 shrink-0 rounded-full ${dot}`} />
             <span className="min-w-0 text-ink-muted">
               <strong className="font-bold text-ink">
                 <Parts parts={line.lead} anchors={anchors} />

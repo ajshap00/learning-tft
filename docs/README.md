@@ -5,6 +5,7 @@ One line per doc: what it is and when to read it. Project rules live in `CLAUDE.
 ## Start here
 
 - [technical-spec.md](technical-spec.md): stack, layout, screens, data model, routes and build milestones. The source of truth; read before any build work.
+- [code-map.md](code-map.md): where each part of the code lives and which files to open for common changes. Read to find files fast.
 - [riot-api-reference.md](riot-api-reference.md): Riot endpoints, limits and policy rules. Read before touching `lib/riot`.
 - [rating-spec.md](rating-spec.md): coaching-grade formulas and test cases. Read before touching `lib/rating` or `config/rating.ts`.
 - [lesson-content.md](lesson-content.md): lesson shape and wording rules, card figures, picture focus, check questions, stage tips, feedback wording, situations and replays. Read before writing or checking lesson content.

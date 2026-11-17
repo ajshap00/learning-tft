@@ -27,29 +27,7 @@ Where this differs from the original brief (`docs/archive/app-instructions.md`),
 
 ## Project layout
 
-```
-/app                  pages and API routes
-  /(marketing)        landing page
-  /(auth)             sign-in (the first sign-in creates the account)
-  /(app)              dashboard, lessons, practice, matches, review, timeline, settings
-  /api                server routes
-/components           shared UI
-/lib
-  /riot               Riot API client, rate limiter, types
-  /rating             scoring functions (pure, tested)
-  /review             first-review logic
-  /lessons            lesson loader
-/content
-  /lessons            lesson files (JSON or MDX)
-  /tips               stage tips
-/data
-  /sets/{set}         downloaded Data Dragon files
-  rules.json          core game numbers used in lessons
-/config               rating thresholds, regions
-/prisma               schema and migrations
-/scripts              fetch-set-data, backfill
-/tests
-```
+See [code-map.md](code-map.md) for where each part of the code lives.
 
 ## Screens
 

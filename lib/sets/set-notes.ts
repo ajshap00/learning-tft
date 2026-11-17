@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { verifiedProblems, type Verified } from "./verified";
+import { isRecord } from "@/lib/util/is-record";
 
 /**
  * "New in this set": hand-written notes on the set's own mechanic, saved as
@@ -31,10 +32,6 @@ export const SET_NOTES_LIMITS = { paragraphs: { min: 1, max: 6 }, examples: 6, s
 
 /** Rank words never appear on the site. */
 const RANK_WORDS = /\b(rank|ranked|mmr|elo|ladder|lp)\b/i;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 /** Checks one set-notes object and returns it. Throws naming the problem. */
 export function validateSetNotes(raw: unknown): SetNotes {

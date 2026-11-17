@@ -10,13 +10,10 @@ import { jobRules, type RoleRule } from "@/lib/sets/roles";
 import { BUILD_KINDS } from "@/lib/sets/builds";
 import { availableKinds } from "./bank";
 import { KIND_SUBJECT, sectionOf, type LevelOrRollScenario, type QuizAdvancedPart, type QuizAugment, type QuizAugmentMoment, type QuizBoardData, type QuizKit, type QuizRules, type QuizScenarioData, type QuizUnit } from "./types";
+import { isRecord } from "@/lib/util/is-record";
 
 const ANSWERS = ["level", "roll", "save"] as const;
 const STAGE = /^[1-9]-[1-9]$/;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 /**
  * Validate the authored "level or roll" scenarios and fill {{placeholders}}

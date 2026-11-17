@@ -10,6 +10,7 @@ import type { Rng } from "@/lib/game/sandbox";
 import { isCompleted, type Progress } from "@/lib/lessons/progress";
 import { TRACK_IDS, type TrackId } from "@/lib/lessons/types";
 import type { AttemptResult } from "./history";
+import { isRecord } from "@/lib/util/is-record";
 
 // ---------------------------------------------------------------------------
 // The bank
@@ -33,10 +34,6 @@ export type FinalQuestion = {
   /** "Why not" notes on wrong options (option id to one sentence), shown after a wrong pick; absent on questions without them. */
   optionNotes?: Record<string, string>;
 };
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 const text = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
 

@@ -1,6 +1,7 @@
 // Lesson progress, kept on this device only (no accounts yet).
 // Pure functions: storage and lesson lists are passed in as arguments, so this
 // file never touches `window` and can be tested in a node environment.
+import { isRecord } from "@/lib/util/is-record";
 
 export const PROGRESS_KEY = "learning-tft:progress:v1";
 
@@ -26,10 +27,6 @@ export interface StorageLike {
 
 export function emptyProgress(): Progress {
   return { version: 1, completed: {} };
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 /**

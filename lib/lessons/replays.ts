@@ -25,6 +25,7 @@ import {
   type Lesson,
   type LessonCheck,
 } from "./index";
+import { isRecord } from "@/lib/util/is-record";
 
 /** How many replays a lesson carries, how many situations each, and how short its label is. */
 export const REPLAY_LIMITS = {
@@ -48,10 +49,6 @@ export interface LessonReplay {
 }
 
 type Rules = Record<string, unknown>;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 /** A question as compared for repeats: case, punctuation and spacing ignored. */
 export const questionKey = (question: string) =>

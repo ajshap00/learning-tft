@@ -2,6 +2,7 @@
 // stored in data/levelling.json with their source. Not game rules; the page
 // labels them as a rough guide. Pure and synchronous.
 import raw from "@/data/levelling.json";
+import { isRecord } from "@/lib/util/is-record";
 
 export type LevelRow = { level: number; winning: string; mixed: string; losing: string };
 /** `rollAt`: the round the row's own line says to roll at ("around 3-1"), when given. */
@@ -19,10 +20,6 @@ export function roundKey(cell: string): number {
   const m = ROUNDS.exec(cell);
   if (!m) throw new Error(`"${cell}" is not a stage-round like 3-2 or "2-5 or 3-1"`);
   return Number(m[1]) * 10 + Number(m[2]);
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 /**

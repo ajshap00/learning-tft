@@ -42,6 +42,7 @@
  * position (`order`) is never used or saved: TFT Academy's follows its tier
  * letters.
  */
+import { unique } from "./sources/record.mjs";
 
 /** @typedef {import("./sources/record.mjs").SourceComp & { emblemShare?: number, traits?: string[] }} Rec */
 /** @typedef {{ unit: (id: string) => ({ key: string, cost: number, melee: boolean, tank?: boolean, traits?: string[] } | undefined), item?: (id: string) => boolean }} MatchCatalog */
@@ -59,7 +60,6 @@ export const CORE_SHARE = 0.6;
 /** Which source's board stands for a comp, first found: the guide with board spaces, then other guides, then the stats sites. */
 export const BOARD_PREFERENCE = ["tftacademy", "mobalytics", "metatft", "tactics", "metatft-page"];
 
-const unique = (list) => [...new Set(list)];
 const round = (n, places) => Math.round(n * 10 ** places) / 10 ** places;
 
 /** Share of two sets that overlap: |A and B| / |A or B|. */

@@ -17,6 +17,7 @@ import { HEALTH_BANDS } from "@/config/quiz";
 import { lossDamage, stageBaseDamage } from "@/lib/game/player-damage";
 import { streakGold, streakOf, type FightResult } from "./streaks";
 import type { FigureSpec } from "./figures";
+import { isRecord } from "@/lib/util/is-record";
 
 /** The lesson `visual` that draws a lesson's situations instead of a picture of its own. */
 export const SITUATIONS_VISUAL = "situations";
@@ -194,9 +195,6 @@ export function scenarioValues(state: ScenarioState, carryCost?: number): Record
 
 type Text = (value: unknown, field: string, extra?: Record<string, number>) => string;
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 const isWhole = (value: unknown, min: number, max: number): value is number =>
   typeof value === "number" && Number.isInteger(value) && value >= min && value <= max;
 const words = (value: string) => value.trim().split(/\s+/).length;

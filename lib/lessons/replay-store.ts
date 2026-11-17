@@ -7,6 +7,8 @@
 // Per lesson: the replay open right now (kept until it is finished or the
 // player asks for another, so a refresh or coming back shows the same one),
 // when each replay was last picked, and how many replays were finished.
+import type { StorageLike as FullStorageLike } from "./progress";
+import { isRecord } from "@/lib/util/is-record";
 
 export const REPLAY_KEY = "learning-tft:replays:v1";
 
@@ -24,16 +26,9 @@ export interface ReplayEntry {
 export type ReplayStore = Record<string, ReplayEntry>;
 
 /** The parts of the Web Storage API this module uses. */
-export interface StorageLike {
-  getItem(key: string): string | null;
-  setItem(key: string, value: string): void;
-}
+export type StorageLike = Pick<FullStorageLike, "getItem" | "setItem">;
 
 const emptyEntry = (): ReplayEntry => ({ seen: {}, done: 0 });
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 const isTime = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value);
 

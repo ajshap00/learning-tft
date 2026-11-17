@@ -5,6 +5,7 @@ import { emptyProgress, type LessonResult, type Progress } from "@/lib/lessons/p
 import { emptyGradebook, type Gradebook } from "@/lib/quizzes/gradebook";
 import { QUIZ_SUBJECTS, type QuizSubject } from "@/lib/quizzes/types";
 import type { TimedAnswer } from "./learning";
+import { isRecord } from "@/lib/util/is-record";
 
 /**
  * Checks the JSON bodies the browser sends to the account routes. Only known
@@ -21,10 +22,6 @@ export const CLOCK_SLACK_MS = 24 * 60 * 60 * 1000;
 const MAX_LESSONS = 500;
 
 const SUBJECTS = new Set<string>(QUIZ_SUBJECTS.map((s) => s.id));
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 function isTime(value: unknown, now: number): value is number {
   return typeof value === "number" && Number.isFinite(value) && value >= EARLIEST_TIME && value <= now + CLOCK_SLACK_MS;

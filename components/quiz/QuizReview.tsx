@@ -14,7 +14,7 @@ export type ReviewQuestion = ShownQuestion & { key: string; answerNote?: string 
 
 /** The two-way filter's buttons: 44px, the pressed one lit. */
 const FILTER =
-  "inline-flex min-h-11 cursor-pointer items-center rounded-control px-3.5 text-base font-bold transition-colors aria-pressed:bg-raised aria-pressed:text-ink text-ink-muted hover:text-ink";
+  "inline-flex min-h-11 cursor-pointer items-center rounded-control px-3.5 text-body font-bold transition-colors aria-pressed:bg-raised aria-pressed:text-ink text-ink-muted hover:text-ink";
 
 /**
  * "Review answers" after a practice quiz or a final quiz: every question of
@@ -47,7 +47,7 @@ export function QuizReview({ questions, picks, className = "" }: { questions: Re
       <header className="relative flex items-center gap-4 py-4">
         <h2 id={`${id}-title`} className="min-w-0 flex-1 text-xl leading-tight sm:text-2xl">
           Review answers
-          <span className="mt-1 block font-sans text-base leading-snug font-bold text-ink-muted tabular">{summary}</span>
+          <span className="mt-1 block font-sans text-small font-bold text-ink-muted tabular">{summary}</span>
         </h2>
         <button
           type="button"
@@ -103,7 +103,7 @@ function ReviewRow({ item: { question: q, index, picked, correct } }: { item: Re
     <li className="py-5">
       <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1">
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full py-0.5 pr-2.5 pl-1.5 text-sm font-bold ${
+          className={`inline-flex items-center gap-1.5 rounded-full py-0.5 pr-2.5 pl-1.5 text-small font-bold ${
             correct ? "bg-correct-tint text-correct" : "bg-retry-tint text-retry"
           }`}
         >
@@ -112,10 +112,10 @@ function ReviewRow({ item: { question: q, index, picked, correct } }: { item: Re
         </span>
         <span className={SHEET_LABEL}>Question {index + 1}</span>
       </p>
-      {facts && <p className="m-0 mt-3 max-w-prose text-base leading-snug text-ink-muted">{facts}</p>}
-      {q.context && <p className={`m-0 max-w-prose text-base leading-snug text-ink-muted ${facts ? "mt-1" : "mt-3"}`}>{q.context}</p>}
+      {facts && <p className="m-0 mt-3 max-w-prose text-body leading-snug text-ink-muted">{facts}</p>}
+      {q.context && <p className={`m-0 max-w-prose text-body leading-snug text-ink-muted ${facts ? "mt-1" : "mt-3"}`}>{q.context}</p>}
       <p className={`m-0 max-w-prose text-lg leading-snug font-bold ${q.context || facts ? "mt-1" : "mt-3"}`}>{q.prompt}</p>
-      <dl className="m-0 mt-3 grid gap-1.5 text-base">
+      <dl className="m-0 mt-3 grid gap-1.5 text-body">
         {!correct && (
           <div className="flex items-start gap-2 text-ink-muted">
             <RetryIcon size={16} className="mt-1 shrink-0 text-retry" />

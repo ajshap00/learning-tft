@@ -54,7 +54,7 @@ export function ItemHandout({ alt, board }: { alt: string; board: ExampleBoard |
   if (!team || items.length === 0) {
     return (
       <Stage alt={alt}>
-        <p className="text-base text-ink-muted">This set&apos;s units or item stats are not downloaded yet, so there is no example board.</p>
+        <p className="text-body text-ink-muted">This set&apos;s units or item stats are not downloaded yet, so there is no example board.</p>
       </Stage>
     );
   }
@@ -133,7 +133,7 @@ export function ItemHandout({ alt, board }: { alt: string; board: ExampleBoard |
       </Scene>
 
       <div {...focusRegion("items")} className="mt-4 rounded-control">
-        <h3 className="text-sm font-bold text-ink-muted">Item bench</h3>
+        <h3 className="text-small font-bold text-ink-muted">Item bench</h3>
         <ul className="mt-2 flex list-none flex-wrap gap-2 p-0" aria-label="Finished items to hand out">
           {items.map(({ key, item }) => {
             const used = given.has(key);
@@ -165,7 +165,7 @@ export function ItemHandout({ alt, board }: { alt: string; board: ExampleBoard |
       </div>
 
       <div {...focusRegion("units")} className="mt-4 rounded-control">
-        <h3 className="text-sm font-bold text-ink-muted">Give it to</h3>
+        <h3 className="text-small font-bold text-ink-muted">Give it to</h3>
         <div role="group" aria-label="Units on your board" className="mt-2 grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
           {team.map((m) => {
             const held = itemsOf(m.unit.id);
@@ -182,7 +182,7 @@ export function ItemHandout({ alt, board }: { alt: string; board: ExampleBoard |
               >
                 <UnitPortrait unit={m.unit} sizes="80px" edge className="size-10 shrink-0 rounded-sm" />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-bold">{m.unit.name}</span>
+                  <span className="block truncate text-small font-bold">{m.unit.name}</span>
                   <span className="block text-xs text-ink-muted">{ROLE_WORDS[m.role]}</span>
                 </span>
                 <span aria-hidden="true" className="flex shrink-0 gap-0.5">
@@ -201,7 +201,7 @@ export function ItemHandout({ alt, board }: { alt: string; board: ExampleBoard |
       </div>
 
       <div {...focusRegion("count")} className="mt-4 rounded-control">
-        <div className="grid grid-cols-2 gap-2 text-sm" aria-label="Running count">
+        <div className="grid grid-cols-2 gap-2 text-small" aria-label="Running count">
           <p className={`m-0 rounded-control px-3 py-2 ${sum.stacked >= sum.spread && sum.given > 0 ? "bg-correct-tint" : "bg-sunken"}`}>
             <span className="block text-xs text-ink-muted">Stacked on carry and tank</span>
             <span className="font-display text-xl tabular">{sum.stacked}</span>

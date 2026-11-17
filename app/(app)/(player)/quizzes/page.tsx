@@ -44,25 +44,29 @@ function quizTracks(): QuizTrackInfo[] {
 export default function QuizzesPage() {
   const kit = getQuizKit();
   const lessons = kit ? reviewLessons(kit) : {};
+  const header = (
+    <PageHeader
+      title="Quizzes"
+      intro={`Practice what each level teaches, ${QUIZ.questionsPerRun} questions at a time, and see why the best answer wins. When you finish a level's lessons, its final quiz checks the whole level.`}
+    />
+  );
   return (
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
-      <PageHeader
-        title="Quizzes"
-        intro={`Practice what each level teaches, ${QUIZ.questionsPerRun} questions at a time, and see why the best answer wins. When you finish a level's lessons, its final quiz checks the whole level.`}
-      />
-      <div className="mt-8">
-        {kit ? (
-          <QuizHome kit={splitQuizKit(kit).base} icons={subjectIcons(lessons)} reviewLessons={lessons} tracks={quizTracks()} />
-        ) : (
-          <p className="max-w-prose text-lg">
+      {kit ? (
+        // The header goes in through QuizHome, which shows it over the hub only: a quiz or its results take the top of the page.
+        <QuizHome header={header} kit={splitQuizKit(kit).base} icons={subjectIcons(lessons)} reviewLessons={lessons} tracks={quizTracks()} />
+      ) : (
+        <>
+          {header}
+          <p className="mt-8 max-w-prose text-body">
             The set data is not downloaded yet, so there are no questions to ask. Meanwhile, the{" "}
             <Link href={LESSONS_HREF} className="font-bold text-primary underline underline-offset-4 hover:text-ink py-1">
               lessons
             </Link>{" "}
             are ready.
           </p>
-        )}
-      </div>
+        </>
+      )}
     </Container>
   );
 }

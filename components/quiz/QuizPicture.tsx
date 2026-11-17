@@ -45,7 +45,7 @@ export function QuizPicture({ picture }: { picture: Picture }) {
     case "trait":
       return (
         <GamePicture label="Picture: your board, enemy side at the top">
-          <p className="mb-3 flex items-center justify-center gap-2 text-base font-bold">
+          <p className="mb-3 flex items-center justify-center gap-2 text-body font-bold">
             {picture.trait.iconUrl && <Image src={picture.trait.iconUrl} alt="" width={24} height={24} className="size-6" />}
             {picture.trait.name}
             <span className="font-normal text-ink-muted tabular">
@@ -61,7 +61,7 @@ export function QuizPicture({ picture }: { picture: Picture }) {
       return (
         <GamePicture label={picture.caption}>
           {picture.focus && (
-            <p aria-hidden="true" className="mb-3 flex items-center justify-center gap-2 text-base font-bold">
+            <p aria-hidden="true" className="mb-3 flex items-center justify-center gap-2 text-body font-bold">
               <UnitPortrait unit={picture.focus.unit} sizes="64px" edge card={false} className="size-8 rounded-md" />
               {picture.focus.unit.name}
               <span className="font-normal text-ink-muted">· {picture.focus.words}</span>
@@ -78,9 +78,9 @@ export function QuizPicture({ picture }: { picture: Picture }) {
           <div className="flex flex-col items-center gap-5 sm:flex-row sm:justify-center sm:gap-8">
             <UnitTile unit={picture.unit} detail={picture.role} />
             <div className="w-full max-w-sm">
-              <p className="mb-1 text-center text-sm font-bold text-ink-muted">Enemy side</p>
+              <p className="mb-1 text-center text-small font-bold text-ink-muted">Enemy side</p>
               <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-2">
-                <div aria-hidden="true" className="relative w-16 text-right text-sm leading-tight font-bold text-ink-muted sm:w-20">
+                <div aria-hidden="true" className="relative w-16 text-right text-small leading-tight font-bold text-ink-muted sm:w-20">
                   {(
                     [
                       [0, "Front row"],
@@ -120,11 +120,11 @@ export function QuizPicture({ picture }: { picture: Picture }) {
                       <StarMark stars={stars} />
                     </span>
                   )}
-                  <span className="mt-1 block text-center text-sm font-bold">{stars}-star</span>
+                  <span className="mt-1 block text-center text-small font-bold">{stars}-star</span>
                 </li>
               ))}
             </ul>
-            <span aria-hidden="true" className="text-base font-bold">
+            <span aria-hidden="true" className="text-body font-bold">
               {picture.unit.name} <span className="font-normal text-ink-muted">· {picture.unit.cost}-cost unit</span>
             </span>
           </figure>
@@ -134,12 +134,12 @@ export function QuizPicture({ picture }: { picture: Picture }) {
     case "streak":
       return (
         <figure className="m-0">
-          <figcaption className="mb-2 text-sm text-ink-muted">Your last fights, oldest first</figcaption>
+          <figcaption className="mb-2 text-small text-ink-muted">Your last fights, oldest first</figcaption>
           <ol className="m-0 flex list-none flex-wrap gap-2 p-0">
             {picture.results.map((r, i) => (
               <li
                 key={i}
-                className={`inline-flex min-h-10 items-center gap-1.5 rounded-control px-3 text-base font-bold ${r === "win" ? "bg-correct-tint text-correct" : "bg-retry-tint text-retry"}`}
+                className={`inline-flex min-h-10 items-center gap-1.5 rounded-control px-3 text-small font-bold ${r === "win" ? "bg-correct-tint text-correct" : "bg-retry-tint text-retry"}`}
               >
                 {r === "win" ? <CheckIcon size={16} /> : <RetryIcon size={14} />}
                 {r === "win" ? "Win" : "Loss"}
@@ -207,7 +207,7 @@ function Facts({ facts }: { facts: { label: string; value: string }[] }) {
     <dl className={`m-0 grid gap-2 ${cols}`}>
       {facts.map((f) => (
         <div key={f.label} className="rounded-control bg-surface px-3 py-3 text-center shadow-card">
-          <dt className="text-sm font-bold text-ink-muted">{f.label}</dt>
+          <dt className="text-small font-bold text-ink-muted">{f.label}</dt>
           {/* Numbers in the display face; word values (Medium, 50 or less) a size down so they fit three across on a phone. */}
           <dd className={`m-0 font-display text-accent tabular ${/^[\d\s:/+-]+$/.test(f.value) || f.value.length <= 4 ? "text-2xl" : "text-lg leading-tight sm:text-xl"}`}>{f.value}</dd>
         </div>
@@ -221,7 +221,7 @@ function TraitsOn({ traits }: { traits: QuizTraitOn[] }) {
   return (
     <ul className="m-0 mt-3 flex list-none flex-wrap justify-center gap-2 p-0" aria-label="Traits switched on">
       {traits.map((t) => (
-        <li key={t.name} className="inline-flex items-center gap-1.5 rounded-full bg-sunken px-3 py-1 text-sm font-bold">
+        <li key={t.name} className="inline-flex items-center gap-1.5 rounded-full bg-sunken px-3 py-1 text-small font-bold">
           {t.iconUrl && <Image src={t.iconUrl} alt="" width={16} height={16} className="size-4" />}
           <span className="text-accent tabular">{t.count}</span> {t.name}
         </li>
@@ -255,7 +255,7 @@ function HeldItems({ components, items }: { components: ItemView[]; items: ItemV
 function BenchGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col items-center gap-2">
-      <p className="m-0 text-sm font-bold text-ink-muted">{title}</p>
+      <p className="m-0 text-small font-bold text-ink-muted">{title}</p>
       <ul className="m-0 flex list-none flex-wrap justify-center gap-2 p-0" aria-label={title}>
         {children}
       </ul>
@@ -268,7 +268,7 @@ function UnitTile({ unit, detail }: { unit: QuizUnit; detail: string }) {
     <span className="flex flex-col items-center gap-2 text-center">
       <UnitPortrait unit={unit} sizes="80px" edge card={false} className="size-20 rounded-control" />
       <span className="text-lg leading-tight font-extrabold">{unit.name}</span>
-      <span className="text-sm text-ink-muted">
+      <span className="text-small text-ink-muted">
         {detail} · {unit.ranged ? "ranged" : "melee"}
       </span>
     </span>
@@ -279,7 +279,7 @@ function GamePicture({ label, children }: { label: string; children: React.React
   return (
     // data-no-cards: units in a quiz picture do not open their cards, which would show the answer.
     <figure className="m-0" data-no-cards>
-      <figcaption className="mb-2 text-sm text-ink-muted">{label}</figcaption>
+      <figcaption className="mb-2 text-small text-ink-muted">{label}</figcaption>
       <div className="arena rounded-card p-4 sm:p-5">{children}</div>
     </figure>
   );
@@ -303,7 +303,7 @@ function Labelled({ name, children }: { name: string; children: React.ReactNode 
   return (
     <span className="flex w-24 flex-col items-center gap-1 text-center">
       {children}
-      <span className="text-sm leading-tight font-bold">{name}</span>
+      <span className="text-small leading-tight font-bold">{name}</span>
     </span>
   );
 }

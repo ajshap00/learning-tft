@@ -31,7 +31,7 @@ export function ScenarioScene({ view }: { view: SceneView }) {
                 pieces={view.pieces.map((p) => ({ row: p.row, col: p.col, marked: p.marked, unit: { ...p.face, stars: p.stars, items: p.items } }))}
               />
               <Tag className="mt-1 block text-center">Back</Tag>
-              {view.note && <p className="m-0 mt-1.5 text-center text-xs font-bold text-accent">{view.note}</p>}
+              {view.note && <p className="m-0 mt-1.5 text-center text-small font-bold text-accent">{view.note}</p>}
             </div>
             {view.traitList && (
               <ul className="m-0 flex list-none flex-wrap justify-center gap-1.5 p-0 @[34rem]:w-40 @[34rem]:shrink-0 @[34rem]:flex-col @[34rem]:flex-nowrap">
@@ -73,7 +73,7 @@ export function ScenarioScene({ view }: { view: SceneView }) {
                 </span>
               ))}
             </div>
-            <p className="m-0 mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs font-bold">
+            <p className="m-0 mt-2 flex flex-wrap gap-x-4 gap-y-1 text-small font-bold">
               {view.bench.some((u) => u?.pair) && <span className="text-accent">Ringed yellow: a copy that pairs with a unit on the board</span>}
               {view.bench.some((u) => u?.waiting) && <span className="text-sky">Ringed blue: a strong unit on the bench, ready once you level up</span>}
             </p>

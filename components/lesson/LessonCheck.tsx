@@ -160,14 +160,14 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel, replayId, r
     <section aria-labelledby={`${baseId}-question`} className="min-w-0">
       {total > 1 && (
         <div className="mb-4 flex items-center gap-3">
-          <p className="text-base font-bold text-sky">
+          <p className="text-small font-bold text-ink-muted">
             Question {index + 1} of {total}
           </p>
           <span aria-hidden="true" className="flex gap-1.5">
             {checks.map((_, i) => (
               <span
                 key={i}
-                className={`h-2 w-8 rounded-full ${i < index || (i === index && solved) ? "bg-correct" : i === index ? "bg-sky" : "bg-sunken"}`}
+                className={`h-2 w-8 rounded-full ${i < index || (i === index && solved) ? "bg-correct" : i === index ? "bg-accent" : "bg-sunken"}`}
               />
             ))}
           </span>
@@ -178,14 +178,14 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel, replayId, r
           <span className="flex items-start gap-3">
             <span
               aria-hidden="true"
-              className="flex size-11 shrink-0 items-center justify-center rounded-control bg-accent text-on-accent"
+              className="flex size-11 shrink-0 items-center justify-center rounded-control bg-raised text-ink"
             >
               <QuestionIcon size={24} />
             </span>
             <span
               ref={questionRef}
               tabIndex={-1}
-              className="block text-2xl leading-tight font-extrabold outline-none sm:text-3xl"
+              className="block text-h2 outline-none"
             >
               <span className="sr-only">
                 Quick check{total > 1 ? `, question ${index + 1} of ${total}` : ""}:{" "}
@@ -195,7 +195,7 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel, replayId, r
           </span>
         </legend>
         {/* Unlike the practice quiz (one try), a lesson check lets the learner pick again until they find it. */}
-        <p className="-mt-2 mb-4 text-base text-ink-muted">Keep trying until you get it.</p>
+        <p className="-mt-2 mb-4 text-small text-ink-muted">Keep trying until you get it.</p>
 
         <div className="grid gap-3">
           {options.map((option) => {
@@ -254,7 +254,7 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel, replayId, r
               setCardsJump(false);
               setCardsOpen((o) => !o);
             }}
-            className="flex min-h-12 w-full cursor-pointer items-center gap-2 rounded-control bg-transparent px-4 text-left text-base font-bold text-ink-muted hover:text-ink"
+            className="flex min-h-12 w-full cursor-pointer items-center gap-2 rounded-control bg-transparent px-4 text-left text-body font-bold text-ink-muted hover:text-ink"
           >
             <BookIcon size={18} />
             <span className="flex-1">From the cards</span>
@@ -301,7 +301,7 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel, replayId, r
               <button
                 type="button"
                 onClick={showCards}
-                className="-mx-3 mt-1 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-control bg-transparent px-3 text-base font-bold text-ink underline decoration-retry underline-offset-4 hover:bg-paper/60"
+                className="-mx-3 mt-1 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-control bg-transparent px-3 text-body font-bold text-ink underline decoration-retry underline-offset-4 hover:bg-paper/60"
               >
                 <BookIcon size={16} />
                 <span className="lg:hidden">Open the cards</span>
@@ -363,7 +363,7 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel, replayId, r
         aria-label="From this lesson's cards"
         className="hidden scroll-mt-6 rounded-control outline-none focus:outline-3 focus:outline-offset-4 focus:outline-focus lg:sticky lg:top-6 lg:block"
       >
-        <h2 className="text-sm font-bold tracking-wide text-ink-muted uppercase">From the cards</h2>
+        <h2 className="text-small font-bold tracking-wide text-ink-muted uppercase">From the cards</h2>
         {cards}
       </aside>
     </div>

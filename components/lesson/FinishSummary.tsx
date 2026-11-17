@@ -112,7 +112,7 @@ function StartAgain({ count, firstLessonHref, lessonIds }: { count: number; firs
             </Button>
           </div>
           {state === "failed" && (
-            <p role="alert" className="m-0 max-w-xs text-base text-retry">
+            <p role="alert" className="m-0 max-w-xs text-body text-retry">
               We couldn&apos;t clear your lessons just now. Check your connection, then try again.
             </p>
           )}

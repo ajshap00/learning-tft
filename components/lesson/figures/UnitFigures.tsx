@@ -65,7 +65,7 @@ export function BenchFigure({ view }: { view: View<"bench"> }) {
           <span key={unit.stars} className="flex flex-col items-center gap-2.5">
             <Tag>{unit.stars}-star</Tag>
             <FaceTile unit={unit} size="md" name={false} />
-            <span className="flex items-center gap-1 text-sm font-extrabold text-accent tabular">
+            <span className="flex items-center gap-1 text-small font-extrabold text-accent tabular">
               <CoinIcon size={13} />
               {view.values[i]}
             </span>

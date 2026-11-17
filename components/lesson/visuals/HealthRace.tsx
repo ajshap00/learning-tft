@@ -118,7 +118,7 @@ export function HealthRace({ alt, pictures = [] }: { alt: string; pictures?: (st
       picture
       labelAside={
         // The round, on the label's line: the cause comes before the list shows the effect.
-        <p aria-hidden="true" className="m-0 text-sm font-bold text-ink tabular">
+        <p aria-hidden="true" className="m-0 text-small font-bold text-ink tabular">
           {state.round === 0 ? `Before ${firstRound.name}` : `Round ${roundName}`}
           <span className="font-normal text-ink-muted"> · {state.players.filter((p) => p.place === null).length} players left</span>
         </p>
@@ -157,18 +157,18 @@ export function HealthRace({ alt, pictures = [] }: { alt: string; pictures?: (st
         {/* What your fight just did: the cause, before the list shows the effect. */}
         <div ref={resultRef} {...focusRegion("result")} className="mb-2 min-h-11 border-b border-ink/10 px-1 pb-2">
           {state.round === 0 ? (
-            <p className="m-0 text-sm leading-snug text-ink-muted">Nobody has lost health yet.</p>
+            <p className="m-0 text-small leading-snug text-ink-muted">Nobody has lost health yet.</p>
           ) : you.place !== null && !out.has(YOU) ? (
-            <p className="m-0 text-sm leading-snug text-ink-muted">You are knocked out. The others keep fighting until one is left.</p>
+            <p className="m-0 text-small leading-snug text-ink-muted">You are knocked out. The others keep fighting until one is left.</p>
           ) : lost ? (
-            <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-snug">
+            <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-small leading-snug">
               <span className="rounded-full bg-retry-tint px-2.5 py-1 font-bold text-retry">You lost {lost}</span>
               <span className="tabular text-ink">
                 = <strong>{stageBaseDamage(stage)}</strong> stage {stage} base + <strong>{YOUR_FIGHT_SURVIVORS}</strong> enemy units left × {rules.playerDamagePerUnit}
               </span>
             </p>
           ) : (
-            <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-snug">
+            <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-small leading-snug">
               <span className="rounded-full bg-correct-tint px-2.5 py-1 font-bold text-correct">You won</span>
               <span className="text-ink">
                 Your health stays at <strong className="tabular">{you.health}</strong>
@@ -215,7 +215,7 @@ export function HealthRace({ alt, pictures = [] }: { alt: string; pictures?: (st
                 {/* Name and notes on one line, the health bar under them across the row. */}
                 <span className="flex min-w-0 flex-col gap-1 leading-tight">
                   <span className="flex min-w-0 items-baseline gap-x-2">
-                    <span className={`truncate text-sm font-bold ${p.you ? "text-accent" : "text-ink"} ${isOut ? "line-through" : ""}`}>{p.name}</span>
+                    <span className={`truncate text-small font-bold ${p.you ? "text-accent" : "text-ink"} ${isOut ? "line-through" : ""}`}>{p.name}</span>
                     {next && (
                       <span className="flex shrink-0 items-center gap-1 text-xs text-ink-muted">
                         <SwordsIcon size={11} />
@@ -241,12 +241,12 @@ export function HealthRace({ alt, pictures = [] }: { alt: string; pictures?: (st
                     />
                   </span>
                 </span>
-                <span className="text-right font-display text-base leading-none text-ink tabular sm:text-lg">
+                <span className="text-right font-display text-small leading-none text-ink tabular sm:text-body">
                   {isOut ? "0" : <TickNumber value={p.health} />}
                   <span className="sr-only"> health</span>
                 </span>
                 <span className="flex justify-start">
-                  {hit ? <Delta key={state.round} value={-hit} spoken="health lost" className="text-sm" /> : null}
+                  {hit ? <Delta key={state.round} value={-hit} spoken="health lost" className="text-small" /> : null}
                   {isOut && out.has(p.name) && (
                     <span className="animate-pop rounded-sm bg-retry px-1.5 py-0.5 text-xs leading-none font-extrabold text-on-accent">Out</span>
                   )}

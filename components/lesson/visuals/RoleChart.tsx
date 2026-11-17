@@ -40,7 +40,7 @@ export function RoleChart({ alt, chart }: { alt: string; chart: Chart | null }) 
   if (!chart) {
     return (
       <Stage alt={alt}>
-        <p className="text-base text-ink-muted">{alt}</p>
+        <p className="text-body text-ink-muted">{alt}</p>
       </Stage>
     );
   }
@@ -87,7 +87,7 @@ export function RoleChart({ alt, chart }: { alt: string; chart: Chart | null }) 
             <MiniBoard spaces={place.spaces} label={`Your board. ${/^[AEIOU]/.test(JOB_NAME[row.job]) ? "An" : "A"} ${JOB_NAME[row.job].toLowerCase()} stands ${place.words}.`} />
             <p className="m-0 mt-1 text-center text-xs font-bold text-ink-muted">Your side</p>
           </div>
-          <p className="m-0 text-base leading-snug">
+          <p className="m-0 text-body leading-snug">
             <strong>
               {kind.name} {JOB_NAME[row.job]}
             </strong>{" "}
@@ -117,7 +117,7 @@ export function RoleChart({ alt, chart }: { alt: string; chart: Chart | null }) 
                     {JOB_ICON[r.job]}
                   </span>
                   <span className="min-w-0">
-                    <span className="block text-base leading-tight font-extrabold">{name}</span>
+                    <span className="block text-body leading-tight font-extrabold">{name}</span>
                     <span className="mt-0.5 block text-xs leading-snug text-ink-muted">{(r.rule ?? FALLBACK_RULE[r.job]).map(tidyRuleCase).join(" ")}</span>
                   </span>
                 </button>

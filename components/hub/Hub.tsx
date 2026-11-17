@@ -72,9 +72,9 @@ export function NextPanel({
         {icon}
       </span>
       <div className="min-w-0 self-center">
-        {label && <p className="mb-1 text-base leading-snug font-bold text-ink-muted">{label}</p>}
-        <p className="text-2xl leading-tight font-extrabold text-balance sm:text-3xl">{title}</p>
-        <p className="mt-1.5 text-base leading-snug text-ink-muted sm:text-lg">{subtitle}</p>
+        {label && <p className="mb-1 text-small font-bold text-ink-muted">{label}</p>}
+        <p className="text-h2 text-balance">{title}</p>
+        <p className="mt-1.5 text-body leading-snug text-ink-muted">{subtitle}</p>
       </div>
       <div className="col-span-2 flex flex-wrap items-center gap-x-5 gap-y-3 sm:col-start-2 sm:col-span-1">{children}</div>
     </div>
@@ -138,7 +138,7 @@ export function LevelMeter({ t, progress, ready, className = "" }: { t: number; 
     <span className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 ${className}`}>
       <ProgressBar share={total > 0 ? done / total : 0} fill={look.bg} ready={ready} className="w-20 shrink-0 sm:w-32" />
       {/* Never broken mid-phrase: where the column is narrow the count drops under the bar instead. */}
-      <span className="min-h-5 text-sm leading-tight font-bold whitespace-nowrap text-ink-muted tabular">
+      <span className="min-h-5 text-small leading-tight font-bold whitespace-nowrap text-ink-muted tabular">
         {!ready ? (
           ""
         ) : state === "complete" ? (
@@ -154,45 +154,28 @@ export function LevelMeter({ t, progress, ready, className = "" }: { t: number; 
 }
 
 /**
- * A lane's heading: its number tile, the level beside it in its accent (under
- * it in a narrow tablet column, a size smaller where lanes are narrow), the
- * route on to the next lane, then the lane's title.
+ * A lane's heading: its number tile (neutral, the number in Bungee) with the route on to the next lane
+ * beside it, then the level as a small dot and its name in its colour at body size, then the lane's
+ * title. The route starts from the fixed-width tile, so every lane's rule is the same length
+ * (2026-11-16, visual audit: level colours only as a dot and the name, never a large heading).
  */
-export function LaneTitle({
-  id,
-  t,
-  level,
-  title,
-  last,
-  narrowColumn = true,
-  className,
-}: {
-  id: string;
-  t: number;
-  level: string;
-  title: string;
-  last: boolean;
-  /** On tablets (`md`) the header is a narrow column beside the rows, so the level goes under its number. */
-  narrowColumn?: boolean;
-  className?: string;
-}) {
+export function LaneTitle({ id, t, level, title, last, className }: { id: string; t: number; level: string; title: string; last: boolean; className?: string }) {
   const look = lookOf(t);
   return (
     <h2 id={id} className={className}>
-      {/* The level sits beside its number, or under it in a narrow tablet column; a smaller size where lanes are narrow. */}
-      <span className="flex flex-wrap items-center gap-3 lg:flex-nowrap">
-        <span
-          aria-hidden="true"
-          className={`inline-flex size-12 shrink-0 items-center justify-center rounded-control font-display text-2xl shadow-card ${look.tint} ${look.text}`}
-        >
+      <span className="flex items-center gap-3">
+        <span aria-hidden="true" className="inline-flex size-12 shrink-0 items-center justify-center rounded-control bg-raised font-display text-2xl text-ink shadow-card">
           {t + 1}
         </span>
-        <span className={`font-display leading-none font-normal ${narrowColumn ? "text-3xl md:basis-full md:text-2xl lg:basis-auto" : "text-2xl sm:text-3xl lg:text-2xl"} xl:text-3xl ${look.text}`}>{level}</span>
         {/* The route on to the next lane, across the gap between lanes. */}
-        <span className="sr-only">: </span>
-        {!last && <span aria-hidden="true" className="hidden h-0.5 min-w-6 flex-1 rounded-full bg-line-strong/60 lg:-mr-8 lg:block" />}
+        {!last && <span aria-hidden="true" className="hidden h-0.5 min-w-6 flex-1 rounded-full bg-line-strong/60 lg:-mr-8 lg:block xl:-mr-10" />}
       </span>
-      <span className="mt-3.5 block text-2xl leading-tight font-extrabold text-balance text-ink">{title}</span>
+      <span className={`mt-3 flex items-center gap-2 text-body leading-tight font-bold ${look.text}`}>
+        <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${look.bg}`} />
+        {level}
+      </span>
+      <span className="sr-only">: </span>
+      <span className="mt-1 block text-h3 text-balance text-ink">{title}</span>
     </h2>
   );
 }

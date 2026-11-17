@@ -16,6 +16,7 @@ import { CardFigure } from "@/components/lesson/figures/CardFigure";
 import { TryIt } from "@/components/lesson/TryIt";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { PRACTICE } from "@/content/lessons/practice";
 import { TRACK_IDS, getLesson, getLessons, getTrack, getNextLesson, isTrackId, lessonLink, type TrackId } from "@/lib/lessons";
 import { getLessonArt } from "@/lib/lessons/art";
@@ -147,7 +148,7 @@ async function LessonContent({ params }: LessonPageProps) {
   /** Optional step: when it shows up in a real game, as tip tiles in one column, with the common mistake last. */
   const inGame = (
     <div className="max-w-2xl">
-      <h2 className="mb-4 text-2xl">In a real game</h2>
+      <h2 className="mb-4 text-h2">In a real game</h2>
       <ol className="m-0 grid list-none gap-3 p-0">
         {lesson.inGame.map((line, i) => (
           <li key={line} className="flex gap-4 rounded-card bg-surface p-5 shadow-card">
@@ -159,7 +160,7 @@ async function LessonContent({ params }: LessonPageProps) {
         ))}
         {lesson.mistake && (
           <li className="rounded-card bg-surface p-5 ring-2 ring-retry/60 ring-inset">
-            <h2 className="text-xl text-retry">Watch out for this</h2>
+            <h2 className="text-h3 text-retry">Watch out for this</h2>
             <p className="mt-2 text-lg leading-normal">{lesson.mistake}</p>
           </li>
         )}
@@ -168,7 +169,7 @@ async function LessonContent({ params }: LessonPageProps) {
         <Button href="/cheat-sheet" variant="secondary" className="sm:shrink-0">
           Open the cheat sheet
         </Button>
-        <p className="max-w-prose text-base text-ink-muted">The whole screen, item recipes, traits and units.</p>
+        <p className="max-w-prose text-small text-ink-muted">The whole screen, item recipes, traits and units.</p>
       </div>
     </div>
   );
@@ -190,10 +191,10 @@ async function LessonContent({ params }: LessonPageProps) {
     <ol className="m-0 mt-3 grid list-none gap-4 p-0">
       {lesson.sections.map((section, i) => (
         <li key={section.heading} className="flex gap-3">
-          <span aria-hidden="true" className="mt-0.5 w-4 shrink-0 text-sm font-bold text-accent tabular">
+          <span aria-hidden="true" className="mt-0.5 w-4 shrink-0 text-small font-bold text-accent tabular">
             {i + 1}
           </span>
-          <p className="m-0 text-base leading-snug">
+          <p className="m-0 text-small">
             <span className="block font-bold">{section.heading}</span>
             <span className="text-ink-muted">{section.lines[section.lines.length - 1]}</span>
           </p>
@@ -239,23 +240,35 @@ async function LessonContent({ params }: LessonPageProps) {
 
   return (
     <Container className="pt-1 pb-12 sm:pt-2 sm:pb-16">
-      <LessonNav basePath={BASE} level={getTrack(trackId).level} lessons={lessons.map(({ id, title }) => ({ id, title }))} currentIndex={index} />
+      <LessonNav
+        basePath={BASE}
+        level={getTrack(trackId).level}
+        levelDot={lookOf(TRACK_IDS.indexOf(trackId)).bg}
+        lessons={lessons.map(({ id, title }) => ({ id, title }))}
+        currentIndex={index}
+      />
 
       <article className="mt-2 sm:mt-3">
-        <header className="mb-4 sm:mb-5">
-          <h1 className="flex items-baseline gap-3 text-3xl sm:text-4xl">
-            <span aria-hidden="true" className={`font-display ${lookOf(TRACK_IDS.indexOf(trackId)).text}`}>
-              {String(index + 1).padStart(2, "0")}
-            </span>
-            {lesson.title}
-          </h1>
-          {/* One line under the title: what you can do after it. (The subtitle stays in the lesson list and the page's description.) */}
-          <p className="mt-1.5 max-w-prose text-lg leading-snug text-ink">
-            <span className="font-bold">After this lesson</span> you can {lesson.goal}
-          </p>
+        {/* The page's one header, built like every page's: the lesson number in Bungee (a big number, neutral), the title, then one line, what you can do after it. (The subtitle stays in the lesson list and the page's description.) */}
+        <PageHeader
+          className="mb-4 sm:mb-5"
+          title={
+            <>
+              <span aria-hidden="true" className="mr-3 font-display font-normal text-ink-muted">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              {lesson.title}
+            </>
+          }
+          intro={
+            <>
+              <span className="font-bold text-ink">After this lesson</span> you can {lesson.goal}
+            </>
+          }
+        >
           {lesson.buildsOn && (
             // A quiet line of small links (44px tall each), wrapping onto a second line when it runs out of room.
-            <p className="m-0 flex flex-wrap items-center gap-x-3 text-sm text-ink-muted">
+            <p className="m-0 flex flex-wrap items-center gap-x-3 text-small text-ink-muted">
               <span className="shrink-0">Builds on</span>
               {lesson.buildsOn.map((id) => {
                 const link = lessonLink(id);
@@ -271,7 +284,7 @@ async function LessonContent({ params }: LessonPageProps) {
               })}
             </p>
           )}
-        </header>
+        </PageHeader>
 
         <LessonPlayer
           key={lesson.id}

@@ -86,14 +86,14 @@ export function Stage({
       ) : (
         picture && <PictureLabel text={typeof picture === "string" ? picture : undefined} />
       )}
-      {task && <p className="mt-0 mb-3 max-w-prose text-base leading-snug text-ink-muted">{task}</p>}
+      {task && <p className="mt-0 mb-3 max-w-prose text-body leading-snug text-ink-muted">{task}</p>}
       {controlsFirst && controlRow}
       <div>{children}</div>
       {!controlsFirst && controlRow}
       {caption && (
         <figcaption
           aria-live="polite"
-          className={`mt-3 flex items-start gap-3 rounded-control px-4 py-3 text-base leading-normal transition-colors duration-200 sm:mt-4 ${look ? look.box : "bg-sunken"}`}
+          className={`mt-3 flex items-start gap-3 rounded-control px-4 py-3 text-body leading-normal transition-colors duration-200 sm:mt-4 ${look ? look.box : "bg-sunken"}`}
         >
           {look && (
             <span key={verdict} aria-hidden="true" className={`mt-0.5 flex size-6 shrink-0 animate-pop items-center justify-center rounded-full ${look.mark}`}>
@@ -174,7 +174,7 @@ export function StageButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-control px-4 py-2 text-base font-bold transition-[translate,background-color,box-shadow,color] duration-150 ease-snap disabled:cursor-not-allowed disabled:bg-sunken disabled:text-ink-muted disabled:shadow-none disabled:ring-1 disabled:ring-line ${look}`}
+      className={`inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-control px-4 py-2 text-body font-bold transition-[translate,background-color,box-shadow,color] duration-150 ease-snap disabled:cursor-not-allowed disabled:bg-sunken disabled:text-ink-muted disabled:shadow-none disabled:ring-1 disabled:ring-line ${look}`}
     >
       {children}
     </button>

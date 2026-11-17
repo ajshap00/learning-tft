@@ -160,7 +160,7 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
           named by its card's heading (shown on hover too), and it stays put while the card changes, so focus stays on it.
         */}
         <div ref={navRef} className="flex scroll-mt-4 flex-wrap items-center gap-x-2">
-          <p className="m-0 text-sm font-bold text-ink-muted">
+          <p className="m-0 text-small font-bold text-ink-muted">
             <span className="text-accent tabular">{current + 1}</span> of {items.length}
           </p>
           <nav aria-label="Cards in this lesson">
@@ -209,7 +209,7 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
             // The reading card: editorial, straight on the page (no box): the heading, the body, then the card's point
             // as a takeaway under a short yellow rule. New words are underlined in sky and open their meaning.
             <article aria-labelledby={headingId} className="max-w-prose">
-              <h2 ref={headingRef} id={headingId} tabIndex={-1} className="mt-1 text-2xl leading-tight outline-none sm:text-3xl">
+              <h2 ref={headingRef} id={headingId} tabIndex={-1} className="mt-1 text-h2 outline-none">
                 {section.heading}
               </h2>
               <p className="mt-3 text-lg leading-relaxed">
@@ -228,7 +228,7 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
                 <button
                   type="button"
                   onClick={() => showInPicture(cardFocus.region)}
-                  className="-mx-3 mt-2 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-control bg-transparent px-3 text-left text-base font-bold text-ink-muted underline underline-offset-4 hover:bg-surface hover:text-ink lg:hidden"
+                  className="-mx-3 mt-2 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-control bg-transparent px-3 text-left text-body font-bold text-ink-muted underline underline-offset-4 hover:bg-surface hover:text-ink lg:hidden"
                 >
                   <ArrowDownIcon size={16} />
                   <span>
@@ -241,7 +241,7 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
               {figure && !figureAside && !picture && <div className="mt-5">{figure}</div>}
               {figure && !figureAside && picture && (
                 <details className="motion-details group mt-3">
-                  <summary className="-mx-3 inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-control px-3 text-base font-bold text-ink-muted underline underline-offset-4 hover:bg-surface hover:text-ink [&::-webkit-details-marker]:hidden">
+                  <summary className="-mx-3 inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-control px-3 text-body font-bold text-ink-muted underline underline-offset-4 hover:bg-surface hover:text-ink [&::-webkit-details-marker]:hidden">
                     <span aria-hidden="true" className="inline-flex transition-[rotate] duration-150 group-open:rotate-90">
                       <ArrowRightIcon size={14} />
                     </span>
@@ -296,7 +296,7 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
           <button
             type="button"
             onClick={() => open(stepCard(current, -1, items.length), true)}
-            className="inline-flex min-h-12 min-w-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-control bg-transparent px-3 text-base font-bold text-ink-muted transition-colors duration-150 hover:bg-surface hover:text-ink"
+            className="inline-flex min-h-12 min-w-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-control bg-transparent px-3 text-body font-bold text-ink-muted transition-colors duration-150 hover:bg-surface hover:text-ink"
           >
             <ArrowLeftIcon size={18} />
             <span className="sr-only sm:not-sr-only">Previous</span>
@@ -323,7 +323,7 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
         <div className="min-w-0 lg:col-start-1 lg:row-start-3 lg:mt-4">
           <Link
             href={seeAlso.href}
-            className="inline-flex min-h-12 items-center gap-2 rounded-control bg-surface px-4 text-base font-bold text-ink no-underline transition-colors duration-150 hover:bg-raised"
+            className="inline-flex min-h-12 items-center gap-2 rounded-control bg-surface px-4 text-body font-bold text-ink no-underline transition-colors duration-150 hover:bg-raised"
           >
             {seeAlso.label}
             <ArrowRightIcon size={16} />

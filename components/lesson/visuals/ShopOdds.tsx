@@ -16,7 +16,7 @@ export function ShopOdds({ alt, levels }: { alt: string; levels: number[][] | nu
   if (!levels || levels.length === 0) {
     return (
       <Stage alt={alt}>
-        <p className="text-base text-ink-muted">
+        <p className="text-body text-ink-muted">
           The shop odds for this set are not downloaded yet.
         </p>
       </Stage>

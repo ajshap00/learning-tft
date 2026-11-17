@@ -185,7 +185,7 @@ export function LessonPlayer({ lessonId, idea, situations, tryIt, check, more, r
       </p>
       {view.kind === "replay" && replay && (
         <div className="mb-4 flex animate-rise flex-col gap-1 rounded-control bg-surface px-4 py-2.5 sm:flex-row sm:items-center sm:gap-4 sm:py-1.5">
-          <p className="m-0 flex min-w-0 flex-1 items-start gap-2.5 text-base leading-snug sm:items-center">
+          <p className="m-0 flex min-w-0 flex-1 items-start gap-2.5 text-body leading-snug sm:items-center">
             <span aria-hidden="true" className="mt-0.5 shrink-0 text-accent sm:mt-0">
               <RetryIcon size={18} />
             </span>
@@ -242,4 +242,4 @@ export function LessonPlayer({ lessonId, idea, situations, tryIt, check, more, r
 
 /** The replay bar's two quiet controls: underlined words in a 44px row, lit on hover. */
 const QUIET =
-  "inline-flex min-h-11 cursor-pointer items-center rounded-control bg-transparent px-3 text-base font-bold text-ink-muted underline underline-offset-4 hover:bg-raised hover:text-ink";
+  "inline-flex min-h-11 cursor-pointer items-center rounded-control bg-transparent px-3 text-body font-bold text-ink-muted underline underline-offset-4 hover:bg-raised hover:text-ink";

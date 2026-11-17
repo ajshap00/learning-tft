@@ -14,6 +14,7 @@ import { Sheet } from "@/components/paper/Sheet";
 import { SheetFigure } from "@/components/paper/SheetFigure";
 import { SubjectMark } from "@/components/paper/SubjectMark";
 import { SubjectRow, type SheetSubject } from "@/components/paper/SubjectRow";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Collapse } from "@/components/ui/Collapse";
 import { QUIZ, QUIZ_SELECTION } from "@/config/quiz";
@@ -54,14 +55,23 @@ const subjectOf = (id: QuizSubject) => QUIZ_SUBJECTS.find((s) => s.id === id)!;
 const trackLook = (track: TrackId) => lookOf(TRACK_IDS.indexOf(track));
 const ago = (at: number | null, now: number | null) => (at !== null && now !== null ? timeAgo(new Date(at), new Date(now)) : null);
 
-/** A quiz's level as a small tag in its track's colour ("Intermediate"), on a run, its results and the waiting quiz. */
+/** A quiz's level as a neutral badge with its level's dot ("• Intermediate"), on a run, its results and the waiting quiz. */
 export function LevelTag({ choice, tracks }: { choice: RunChoice; tracks: readonly QuizTrackInfo[] }) {
   const track = choiceTrack(choice);
-  const look = trackLook(track);
   return (
-    <span className={`mr-1 inline-block shrink-0 rounded-full px-2.5 py-0.5 text-sm font-bold ${look.tint} ${look.text}`}>
+    <Badge dot={trackLook(track).bg} className="mr-1">
       {tracks.find((t) => t.id === track)?.level ?? track}
       <span className="sr-only">:</span>
+    </Badge>
+  );
+}
+
+/** A level's name as a heading: its small dot, then the name in its colour at body size (never a large coloured heading). */
+function LevelName({ look, children }: { look: LaneLook; children: ReactNode }) {
+  return (
+    <span className={`inline-flex items-center gap-2 text-body leading-tight font-bold ${look.text}`}>
+      <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${look.bg}`} />
+      {children}
     </span>
   );
 }
@@ -286,50 +296,6 @@ export function QuizHub(props: Props) {
   );
 }
 
-/**
- * A track's start button, the same width in every level row so the three line up: one quiet style for every
- * level (the site's secondary press look), with the level's colour only as an edge on its left side, so the
- * colour names the level and never reads as a status. Pressed in on click. A link with `href`.
- */
-function TrackButton({
-  look,
-  href,
-  disabled = false,
-  className = "",
-  children,
-  ...rest
-}: {
-  look: LaneLook;
-  href?: string;
-  disabled?: boolean;
-  className?: string;
-  children: ReactNode;
-  onClick?: () => void;
-  onPointerEnter?: () => void;
-  onFocus?: () => void;
-  "aria-busy"?: boolean;
-}) {
-  const cls = `inline-flex min-h-14 select-none items-center justify-center gap-2.5 rounded-control border-2 border-l-[6px] px-5 py-3 text-lg leading-tight font-bold no-underline transition-[translate,box-shadow,border-color,background-color] duration-fast ease-snap ${
-    disabled
-      ? "cursor-not-allowed border-line-strong bg-sunken text-ink-muted"
-      : "cursor-pointer border-line-strong bg-surface text-ink shadow-press-quiet hover:border-ink-muted hover:bg-raised active:translate-y-[3px] active:shadow-none"
-  } ${className}`;
-  // The left edge keeps the level's colour on hover; disabled, it goes grey with the rest.
-  const style = disabled ? undefined : ({ borderLeftColor: look.color } as CSSProperties);
-  if (href) {
-    return (
-      <Link href={href} className={cls} style={style}>
-        {children}
-      </Link>
-    );
-  }
-  return (
-    <button type="button" disabled={disabled} className={cls} style={style} {...rest}>
-      {children}
-    </button>
-  );
-}
-
 /** A paused quiz, first on the page: carry on where it stopped, or start the same quiz over with new questions. */
 function PausedBanner({
   attempt,
@@ -355,10 +321,10 @@ function PausedBanner({
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
         <div className="min-w-0">
           <LevelTag choice={attempt.choice} tracks={tracks} />
-          <h2 id="quiz-paused-title" className="mt-2 text-2xl leading-tight font-extrabold">
+          <h2 id="quiz-paused-title" className="mt-2 text-h2">
             Your {name} quiz is waiting
           </h2>
-          <p className="mt-1 max-w-prose text-base leading-snug text-ink-muted">
+          <p className="mt-1 max-w-prose text-body leading-snug text-ink-muted">
             {answered} of {total} answered. Starting another quiz drops the rest of this one; the answers you gave still count.
           </p>
         </div>
@@ -448,16 +414,15 @@ function TrackPractice({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className={`relative isolate scroll-mt-6 overflow-hidden rounded-card bg-surface shadow-card ring-1 transition-[box-shadow] duration-fast ease-snap hover:shadow-lift ${
-        recommended ? `ring-2 ${look.ringSoft}` : "ring-line hover:ring-line-strong"
+      className={`relative isolate scroll-mt-6 overflow-hidden rounded-card bg-surface shadow-card transition-[box-shadow] duration-fast ease-snap hover:shadow-lift ${
+        recommended ? "ring-2 ring-accent" : ""
       }`}
     >
-      {recommended && <LaneGround t={t} strong={false} className="inset-x-0 top-0 -z-10 h-24" />}
-      <header className="relative grid grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-x-3 gap-y-3 p-4 sm:grid-cols-[minmax(0,1fr)_15.5rem_2.75rem] sm:gap-x-4 sm:px-5">
+      <header className="relative grid grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-x-3 gap-y-3 p-4 sm:grid-cols-[minmax(0,1fr)_17rem_2.75rem] sm:gap-x-4 sm:px-5">
         <div className="flex min-w-0 items-center gap-3.5">
           <span
             aria-hidden="true"
-            className={`relative inline-flex size-11 shrink-0 items-center justify-center rounded-control font-display text-xl ${look.tint} ${look.text}`}
+            className="relative inline-flex size-11 shrink-0 items-center justify-center rounded-control bg-raised font-display text-xl text-ink"
           >
             {t + 1}
             {allGraded && (
@@ -468,15 +433,15 @@ function TrackPractice({
           </span>
           <div className="min-w-0 flex-1">
             <h2 id={`${id}-title`} className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-              <span className={`font-display text-2xl leading-none font-normal ${look.text}`}>{track.level}</span>
-              {pill && <span className={`rounded-full px-2 py-0.5 font-sans text-sm leading-tight font-bold text-on-accent ${look.bg}`}>{pill}</span>}
+              <LevelName look={look}>{track.level}</LevelName>
+              {pill && <Badge tone="accent">{pill}</Badge>}
             </h2>
             <SubjectsMeter t={t} graded={graded} total={list.length} ready={ready} className="mt-2" />
           </div>
         </div>
         {main && (
-          <TrackButton
-            look={look}
+          <Button
+            variant="secondary"
             className="relative z-10 order-last col-span-2 w-full sm:order-none sm:col-span-1"
             disabled={busy !== null}
             aria-busy={loading || undefined}
@@ -484,11 +449,13 @@ function TrackPractice({
             onPointerEnter={() => onPrefetch(main)}
             onFocus={() => onPrefetch(main)}
           >
+            {/* The level's small dot: its colour names the level, never a status. */}
+            {!loading && <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${look.bg}`} />}
             {!loading && label === "Take it again" && <RetryIcon size={18} />}
             {loading ? "Loading the questions…" : label}
             {!loading && <span className="sr-only">: {track.level}</span>}
             {!loading && label !== "Take it again" && <ArrowRightIcon size={20} />}
-          </TrackButton>
+          </Button>
         )}
         {/* The whole header opens and closes the track (the button's hit area covers it; the start button sits above). */}
         <button
@@ -507,19 +474,19 @@ function TrackPractice({
       </header>
       <Collapse open={open} instant={instant} id={`${id}-body`} className="px-4 pb-5 sm:px-5">
         <div className="border-t border-line pt-4">
-          <p className="max-w-prose text-base leading-relaxed text-ink-muted">
+          <p className="max-w-prose text-body text-ink-muted">
             <span className="font-bold text-ink">{track.title}.</span>
             {names.length > 0 && ` Covers ${subjectList(names)}.`} {track.needs}
           </p>
           {main && (
-            <p className="mt-1 text-base leading-snug text-ink-muted tabular">
+            <p className="mt-1 text-small text-ink-muted tabular">
               The mixed quiz: {QUIZ.questionsPerRun} questions
               {isMix(main) ? ` from all ${list.length} subjects${choiceSection(main) === "advanced" ? ", easiest first" : ""}` : ""}
               {ready && line && <span className="font-bold"> · {line}</span>}
             </p>
           )}
           {list.length === 0 && (
-            <p className="mt-3 max-w-prose text-base leading-snug text-ink">
+            <p className="mt-3 max-w-prose text-body leading-snug text-ink">
               No practice questions for this level yet. Its{" "}
               <Link href={`/lessons/${track.id}`} className="font-bold text-primary underline underline-offset-4 hover:text-ink">
                 lessons
@@ -529,7 +496,7 @@ function TrackPractice({
           )}
           {list.length > 1 && (
             <>
-              <h3 className="mt-5 text-base font-bold text-ink-muted">
+              <h3 className="mt-5 text-small font-bold text-ink-muted">
                 Or practice one subject
                 <span className="sr-only"> from {track.level}</span>
               </h3>
@@ -538,7 +505,6 @@ function TrackPractice({
                   <li key={s.id}>
                     <SubjectButton
                       subject={s}
-                      look={look}
                       icon={icons[s.id]}
                       pill={next?.subject === s.id ? next.pill : undefined}
                       line={ready ? subjectLine(s, now) : null}
@@ -569,7 +535,7 @@ function SubjectsMeter({ t, graded, total, ready, className = "" }: { t: number;
   return (
     <span className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 ${className}`}>
       <ProgressBar share={graded / total} fill={lookOf(t).bg} ready={ready} className="w-20 shrink-0 sm:w-32" />
-      <span className="min-h-5 text-sm leading-tight font-bold whitespace-nowrap text-ink-muted tabular">
+      <span className="min-h-5 text-small leading-tight font-bold whitespace-nowrap text-ink-muted tabular">
         {!ready ? "" : graded === total ? <MeterDone>All {subjects} graded</MeterDone> : graded > 0 ? `${graded} of ${subjects} graded` : `No grades yet · ${subjects}`}
       </span>
     </span>
@@ -579,7 +545,6 @@ function SubjectsMeter({ t, graded, total, ready, className = "" }: { t: number;
 /** One subject's quiz as a row button: icon tile, name, blurb and progress, a trailing arrow. */
 function SubjectButton({
   subject,
-  look,
   icon,
   pill,
   line,
@@ -589,7 +554,6 @@ function SubjectButton({
   onPrefetch,
 }: {
   subject: HubSubject;
-  look: LaneLook;
   icon?: LessonIconName;
   pill?: string;
   line: string | null;
@@ -614,10 +578,10 @@ function SubjectButton({
         <span
           aria-hidden="true"
           className={`inline-flex size-11 items-center justify-center rounded-control transition-colors duration-150 ${
-            graded ? `${look.tint} ${look.text}` : `bg-sunken text-ink-muted ring-1 ring-line ${look.hoverText}`
+            graded ? "bg-raised text-ink" : "bg-sunken text-ink-muted ring-1 ring-line group-hover:text-ink"
           }`}
         >
-          {icon ? <LessonIcon name={icon} size={22} /> : <span className="font-display text-base">?</span>}
+          {icon ? <LessonIcon name={icon} size={22} /> : <span className="font-display text-body">?</span>}
         </span>
         {graded && (
           <span
@@ -634,13 +598,13 @@ function SubjectButton({
             <span className="sr-only">Start quiz: </span>
             {name}
           </span>
-          {pill && <span className={`rounded-full px-2 py-0.5 text-sm leading-tight font-bold text-on-accent ${look.bg}`}>{pill}</span>}
+          {pill && <Badge tone={pill === "Up next" ? "accent" : "neutral"}>{pill}</Badge>}
         </span>
-        <span className="mt-0.5 block text-base leading-snug text-ink-muted">{blurb}</span>
+        <span className="mt-0.5 block text-small text-ink-muted">{blurb}</span>
         {loading ? (
-          <span className="mt-1 block text-sm font-bold text-ink">Loading the questions…</span>
+          <span className="mt-1 block text-small font-bold text-ink">Loading the questions…</span>
         ) : (
-          line && <span className={`mt-1 flex items-center gap-1 text-sm font-bold tabular ${graded ? "text-correct" : "text-ink-muted"}`}>{line}</span>
+          line && <span className={`mt-1 flex items-center gap-1 text-small font-bold tabular ${graded ? "text-correct" : "text-ink-muted"}`}>{line}</span>
         )}
       </span>
       <span
@@ -734,11 +698,11 @@ function GradebookPart({
       <Sheet id={GRADEBOOK_ID} aria-labelledby="quiz-gradebook-title" className="scroll-mt-6 px-5 sm:px-7">
         <header className="relative flex items-center gap-4 py-4">
           <div className="min-w-0 flex-1">
-            <h2 id="quiz-gradebook-title" className="text-2xl leading-tight">
+            <h2 id="quiz-gradebook-title" className="text-h2">
               Your gradebook
             </h2>
             {/* The folded preview: share of recent answers right, subjects graded, and a bar for the graded share. */}
-            <p className="m-0 mt-1.5 flex min-h-6 flex-wrap items-center gap-x-3 gap-y-1.5 text-base leading-snug font-bold text-ink-muted tabular">
+            <p className="m-0 mt-1.5 flex min-h-6 flex-wrap items-center gap-x-3 gap-y-1.5 text-small font-bold text-ink-muted tabular">
               <span className="sr-only">Practice quizzes: </span>
               {!ready ? null : sum.accuracy === null ? (
                 "Nothing yet"
@@ -771,7 +735,7 @@ function GradebookPart({
         </header>
         <Collapse open={open} id="quiz-gradebook-body" instant={instant} className="pb-5 sm:pb-7">
           {!ready ? null : hub.answered === 0 ? (
-            <p className="max-w-prose border-t border-line pt-4 text-base leading-snug font-bold text-ink">
+            <p className="max-w-prose border-t border-line pt-4 text-body leading-snug font-bold text-ink">
               Nothing here yet. Take any practice quiz and its subject joins your gradebook.
             </p>
           ) : (
@@ -788,8 +752,8 @@ function GradebookPart({
                 return (
                   <section key={lane.track} aria-labelledby={`gradebook-${lane.track}`} className="mt-6">
                     <h3 id={`gradebook-${lane.track}`} className="flex flex-wrap items-baseline gap-x-3 border-b border-line-strong pb-1.5">
-                      <span className={`font-display text-xl leading-none font-normal ${trackLook(lane.track).text}`}>{level}</span>
-                      <span className="text-sm font-bold text-ink-muted tabular">
+                      <LevelName look={trackLook(lane.track)}>{level}</LevelName>
+                      <span className="text-small font-bold text-ink-muted tabular">
                         {lane.graded} of {lane.total} graded
                       </span>
                     </h3>
@@ -827,7 +791,7 @@ function GradebookPart({
                               <SubjectRow subject={row} index={i} emptyLabel={`${QUIZ.minAnswers - s.grade.answered} more for a grade`} />
                               <div className="mt-1 flex items-start gap-2 pl-15">
                                 {(recent?.length || when) && (
-                                  <p className="m-0 min-w-0 flex-1 text-sm leading-snug text-ink-muted max-sm:pt-3">
+                                  <p className="m-0 min-w-0 flex-1 text-small leading-snug text-ink-muted max-sm:pt-3">
                                     <RecentLine label="Recent quizzes" results={recent} />
                                     {recent?.length && when ? " · " : ""}
                                     {when && `answered ${when}`}
@@ -837,7 +801,7 @@ function GradebookPart({
                                   type="button"
                                   disabled={busy !== null}
                                   onClick={() => onStart(s.id)}
-                                  className="ml-auto inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1 rounded-control px-2.5 text-sm font-bold text-ink-muted transition-colors hover:bg-raised hover:text-ink disabled:cursor-wait disabled:opacity-60 sm:hidden"
+                                  className="ml-auto inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1 rounded-control px-2.5 text-small font-bold text-ink-muted transition-colors hover:bg-raised hover:text-ink disabled:cursor-wait disabled:opacity-60 sm:hidden"
                                 >
                                   <span aria-hidden="true">{busy === s.id ? "Loading…" : "Practice"}</span>
                                   <span className="sr-only">Start the {name} quiz</span>
@@ -852,7 +816,7 @@ function GradebookPart({
                       </ul>
                     )}
                     {(waiting.length > 0 || (mix && history.results[mix]?.length)) && (
-                      <div className="mt-2 grid gap-1 text-sm leading-snug text-ink-muted">
+                      <div className="mt-2 grid gap-1 text-small leading-snug text-ink-muted">
                         {mix && history.results[mix]?.length ? (
                           <p className="m-0">
                             <RecentLine label="Mixed quiz" results={history.results[mix]} />
@@ -887,11 +851,11 @@ function GradebookPart({
             </div>
           )}
           <details className="group motion-details mt-5 max-w-prose">
-            <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-control text-base font-bold text-ink-muted hover:text-ink [&::-webkit-details-marker]:hidden">
+            <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-control text-body font-bold text-ink-muted hover:text-ink [&::-webkit-details-marker]:hidden">
               <ArrowRightIcon size={16} className="transition-transform duration-fast ease-snap group-open:rotate-90" />
               How quiz grades work
             </summary>
-            <div className="mt-1 grid gap-2 pb-2 pl-6 text-base leading-snug text-ink-muted">
+            <div className="mt-1 grid gap-2 pb-2 pl-6 text-body leading-snug text-ink-muted">
               <p>
                 Your last {QUIZ.windowSize} answers in each subject count, so older misses fade out. A letter shows after {QUIZ.minAnswers} answers. A mixed
                 quiz&apos;s answers count toward each subject it asked.
@@ -921,7 +885,7 @@ function GradebookPart({
 /** Shown when the advanced questions could not be fetched. */
 export function LoadFailed({ className = "" }: { className?: string }) {
   return (
-    <p role="alert" className={`mt-2 text-base font-bold text-retry ${className}`}>
+    <p role="alert" className={`mt-2 text-body font-bold text-retry ${className}`}>
       We couldn&apos;t load those questions. Check your connection and try again.
     </p>
   );

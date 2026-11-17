@@ -31,11 +31,11 @@ const lessonsLeft = (n: number) => `${n} more ${n === 1 ? "lesson" : "lessons"}`
 export function FinalQuizzesGroup({ tracks }: { tracks: FinalTrackInfo[] }) {
   if (tracks.length === 0) return null;
   return (
-    <section id="quiz-finals" aria-labelledby="quiz-finals-title" className="ruled relative isolate mt-8 scroll-mt-6 rounded-card bg-sunken px-4 pt-5 pb-1 shadow-card sm:px-6">
-      <h2 id="quiz-finals-title" className="font-display text-2xl leading-none font-normal">
+    <section id="quiz-finals" aria-labelledby="quiz-finals-title" className="ruled relative isolate mt-8 scroll-mt-6 rounded-card bg-surface px-4 pt-5 pb-1 shadow-card sm:px-6">
+      <h2 id="quiz-finals-title" className="text-h2">
         Final quizzes
       </h2>
-      <p className="mt-2 max-w-prose text-base leading-snug text-ink-muted">
+      <p className="mt-2 max-w-prose text-body leading-snug text-ink-muted">
         One per level. It opens once every lesson in the level is done and passes at {Math.round(FINAL_QUIZ.passShare * 100)}%.
       </p>
       <ul className="m-0 mt-2 list-none divide-y divide-line p-0">
@@ -67,18 +67,18 @@ function FinalRow({ track }: { track: FinalTrackInfo }) {
           ? `${results} · pass mark ${passMark(total)} of ${total}`
           : `${total} questions · pass mark ${passMark(total)}`;
   return (
-    <li className="grid grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-x-4 gap-y-3 py-3.5 sm:grid-cols-[2.75rem_minmax(0,1fr)_15.5rem]">
+    <li className="grid grid-cols-[2.75rem_minmax(0,1fr)] items-center gap-x-4 gap-y-3 py-3.5 sm:grid-cols-[2.75rem_minmax(0,1fr)_17rem]">
       <span
         aria-hidden="true"
         className={`inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors duration-base ${
-          passed ? "bg-correct text-on-accent" : open ? `${look.bg} text-on-accent` : "bg-surface text-ink-muted ring-1 ring-line-strong"
+          passed ? "bg-correct text-on-accent" : open ? "bg-raised text-ink ring-1 ring-line-strong" : "bg-sunken text-ink-muted ring-1 ring-line"
         }`}
       >
         {passed ? <StarIcon size={22} /> : <LessonIcon name="flag" size={20} />}
       </span>
       <span className="min-w-0">
         <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <span className="text-lg leading-tight font-extrabold">
+          <span className="text-body leading-tight font-extrabold">
             <span className={look.text}>{track.level}</span> final quiz
           </span>
           {ready &&
@@ -93,14 +93,14 @@ function FinalRow({ track }: { track: FinalTrackInfo }) {
               <Badge>Locked</Badge>
             ))}
         </span>
-        <span className={`mt-1 block min-h-6 text-base leading-snug text-pretty tabular ${passed ? "font-bold text-correct" : "text-ink-muted"}`}>{detail}</span>
+        <span className={`mt-1 block min-h-6 text-small text-pretty tabular ${passed ? "font-bold text-correct" : "text-ink-muted"}`}>{detail}</span>
       </span>
       {ready && (
         <span className="col-span-2 flex sm:col-span-1 sm:justify-end">
           {status.state === "locked" ? (
             <Link
               href={`/lessons/${track.id}`}
-              className="group inline-flex min-h-11 items-center gap-1.5 rounded-control text-base font-bold text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-fast hover:decoration-ink max-sm:pl-15"
+              className="group inline-flex min-h-11 items-center gap-1.5 rounded-control text-body font-bold text-ink underline decoration-line-strong underline-offset-4 transition-colors duration-fast hover:decoration-ink max-sm:pl-15"
             >
               Go to the lessons<span className="sr-only">: {track.level}</span>
               <ArrowRightIcon size={16} className="transition-[translate] duration-fast ease-snap group-hover:translate-x-0.5" />

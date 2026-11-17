@@ -56,7 +56,7 @@ export function Choice<T extends string | number>({
   const cols = stack ? "grid-cols-1 min-[440px]:grid-cols-2" : (COLUMNS[options.length] ?? "grid-cols-3");
   return (
     <div role="group" aria-label={label} className="grid w-full gap-1.5">
-      {showLabel && <span className="text-sm font-bold text-ink-muted">{label}</span>}
+      {showLabel && <span className="text-small font-bold text-ink-muted">{label}</span>}
       <div className={`grid gap-2 ${cols}`}>
         {options.map((o) => (
           <button
@@ -66,7 +66,7 @@ export function Choice<T extends string | number>({
             onClick={() => onPick(o.id)}
             className={`flex flex-col items-center justify-center py-1.5 text-center leading-tight ${options.length >= 5 ? "px-1" : "px-2"} ${pickLook(o.id === value)}`}
           >
-            <span className={`font-bold ${options.length >= 5 ? "text-sm whitespace-nowrap" : "text-base"}`}>{o.text}</span>
+            <span className={`font-bold ${options.length >= 5 ? "text-small whitespace-nowrap" : "text-body"}`}>{o.text}</span>
             {o.hint && <span className="mt-0.5 text-xs text-ink-muted">{o.hint}</span>}
           </button>
         ))}
@@ -81,7 +81,7 @@ export function Toggle({ on, onFlip, children }: { on: boolean; onFlip: () => vo
       type="button"
       aria-pressed={on}
       onClick={onFlip}
-      className={`flex items-center gap-2.5 px-3 py-2 text-left text-base leading-tight font-bold ${PICK_BASE} ${
+      className={`flex items-center gap-2.5 px-3 py-2 text-left text-body leading-tight font-bold ${PICK_BASE} ${
         on ? PICK_ON : "bg-sunken text-ink-muted hover:bg-raised hover:text-ink"
       }`}
     >

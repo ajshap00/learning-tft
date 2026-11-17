@@ -10,6 +10,7 @@ import { paperLinkClass, SHEET_LABEL } from "@/components/paper/links";
 import { Sheet } from "@/components/paper/Sheet";
 import { SheetFigure } from "@/components/paper/SheetFigure";
 import { Squiggle } from "@/components/paper/Squiggle";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card, Well } from "@/components/ui/Card";
 import { FINAL_QUIZ } from "@/config/quiz";
@@ -145,24 +146,22 @@ function shown(q: FinalQuestion, byId: Map<string, FinalLesson>): ShownQuestion 
   };
 }
 
-/** The level and "Final quiz" as a small tag in the track's colour. */
+/** The level as a neutral badge with its level's dot, and "Final quiz". */
 function Kicker({ track }: { track: FinalTrack }) {
-  const look = lookOf(track.t);
   return (
-    <p className="flex items-center gap-2 text-base font-bold whitespace-nowrap text-ink-muted">
-      <span className={`rounded-full px-2.5 py-0.5 text-sm font-bold ${look.tint} ${look.text}`}>
+    <p className="flex items-center gap-2 text-small font-bold whitespace-nowrap text-ink-muted">
+      <Badge dot={lookOf(track.t).bg}>
         {track.level}
         <span className="sr-only">:</span>
-      </span>
+      </Badge>
       Final quiz
     </p>
   );
 }
 
-/** The flag on a big round badge: lit in the track's colour, green once passed, grey while locked. */
-function Badge({ track, tone }: { track: FinalTrack; tone: "open" | "passed" | "locked" }) {
-  const look = lookOf(track.t);
-  const cls = tone === "passed" ? "bg-correct text-on-accent shadow-glow" : tone === "open" ? `${look.bg} text-on-accent shadow-card` : "bg-sunken text-ink-muted ring-1 ring-line";
+/** The flag on a big round badge: lit (a raised tile) once open, green once passed, grey while locked. Level colour stays on the kicker's dot. */
+function FlagBadge({ tone }: { tone: "open" | "passed" | "locked" }) {
+  const cls = tone === "passed" ? "bg-correct text-on-accent shadow-glow" : tone === "open" ? "bg-raised text-ink shadow-card ring-1 ring-line-strong" : "bg-sunken text-ink-muted ring-1 ring-line";
   return (
     <span aria-hidden="true" className={`flex size-16 shrink-0 items-center justify-center rounded-full sm:size-20 ${cls} ${tone === "passed" ? "animate-pop" : ""}`}>
       {tone === "passed" ? <StarIcon size={36} /> : <LessonIcon name="flag" size={36} />}
@@ -184,9 +183,9 @@ function Locked({ track, heading, remaining, passedBest }: { track: FinalTrack; 
   return (
     <Card className="animate-rise">
       <div className="flex items-start gap-4 sm:gap-6">
-        <Badge track={track} tone="locked" />
+        <FlagBadge tone="locked" />
         <div className="min-w-0">
-          <h1 className="text-3xl leading-tight sm:text-4xl">{heading ?? `${track.level} final quiz`}</h1>
+          <h1 className="text-h1">{heading ?? `${track.level} final quiz`}</h1>
           <div className="mt-2">
             <Kicker track={track} />
           </div>
@@ -194,17 +193,17 @@ function Locked({ track, heading, remaining, passedBest }: { track: FinalTrack; 
             It opens once every {track.level} lesson is done. {n} {n === 1 ? "lesson" : "lessons"} to go.
           </p>
           {passedBest && (
-            <p className="mt-2 max-w-prose text-base text-ink-muted">
+            <p className="mt-2 max-w-prose text-body text-ink-muted">
               You passed it before, with {passedBest.right} of {passedBest.total}.
             </p>
           )}
         </div>
       </div>
-      <h2 className="mt-7 text-lg">Still to do</h2>
+      <h2 className="mt-7 text-h3">Still to do</h2>
       <LessonLinks lessons={remaining.slice(0, 3)} />
       {n > 3 && (
         <details className="motion-details group">
-          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-2 text-base font-bold text-ink-muted hover:text-ink [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-2 text-body font-bold text-ink-muted hover:text-ink [&::-webkit-details-marker]:hidden">
             <ArrowRightIcon size={16} className="shrink-0 transition-transform duration-150 ease-snap group-open:rotate-90 motion-reduce:transition-none" />
             And {n - 3} more
           </summary>
@@ -243,9 +242,9 @@ function NotReady({ track }: { track: FinalTrack }) {
   return (
     <Card className="animate-rise">
       <div className="flex items-start gap-4 sm:gap-6">
-        <Badge track={track} tone="locked" />
+        <FlagBadge tone="locked" />
         <div className="min-w-0">
-          <h1 className="text-3xl leading-tight sm:text-4xl">{track.level} final quiz</h1>
+          <h1 className="text-h1">{track.level} final quiz</h1>
           <div className="mt-2">
             <Kicker track={track} />
           </div>
@@ -279,9 +278,9 @@ function Intro({
   return (
     <Card className="ruled animate-rise">
       <div className="flex items-start gap-4 sm:gap-6">
-        <Badge track={track} tone={passed ? "passed" : "open"} />
+        <FlagBadge tone={passed ? "passed" : "open"} />
         <div className="min-w-0">
-          <h1 className="text-3xl leading-tight sm:text-4xl">{track.level} final quiz</h1>
+          <h1 className="text-h1">{track.level} final quiz</h1>
           <div className="mt-2">
             <Kicker track={track} />
           </div>
@@ -297,13 +296,13 @@ function Intro({
           { label: "After each answer", value: "See why" },
         ].map((f) => (
           <Well key={f.label}>
-            <dt className="text-sm font-bold text-ink-muted">{f.label}</dt>
+            <dt className="text-small font-bold text-ink-muted">{f.label}</dt>
             <dd className="m-0 mt-0.5 text-xl font-extrabold tabular">{f.value}</dd>
           </Well>
         ))}
       </dl>
       {best && last && (
-        <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-base">
+        <p className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-body">
           {passed ? (
             <span className="inline-flex items-center gap-1.5 font-bold text-correct">
               <CheckIcon size={16} /> Passed
@@ -316,7 +315,7 @@ function Intro({
           </span>
         </p>
       )}
-      <p className="mt-5 max-w-prose text-base text-ink-muted">
+      <p className="mt-5 max-w-prose text-body text-ink-muted">
         Pick one answer for each question, then check it. Your score stays private and does not change your quiz gradebook.
       </p>
       <Button variant="advance" size="lg" fullWidth className="mt-6 sm:w-auto sm:min-w-64" onClick={onStart}>
@@ -324,7 +323,7 @@ function Intro({
         <ArrowRightIcon size={20} />
       </Button>
       {failed && (
-        <p role="alert" className="mt-3 text-base font-bold text-retry">
+        <p role="alert" className="mt-3 text-body font-bold text-retry">
           Something went wrong on our side. Please try again in a minute.
         </p>
       )}
@@ -353,7 +352,7 @@ function Run({
         <Kicker track={track} />
         <Link
           href={`/lessons/${track.id}`}
-          className="inline-flex min-h-12 shrink-0 items-center rounded-control px-3 text-base font-bold whitespace-nowrap text-ink-muted no-underline hover:bg-surface hover:text-ink"
+          className="inline-flex min-h-12 shrink-0 items-center rounded-control px-3 text-body font-bold whitespace-nowrap text-ink-muted no-underline hover:bg-surface hover:text-ink"
         >
           Leave for now
         </Link>
@@ -433,9 +432,9 @@ function Results({
     <section aria-labelledby="final-score">
       <Sheet className="px-5 pt-6 pb-7 shadow-lift sm:px-8 sm:pt-8">
         <div className="flex items-start gap-4 sm:gap-6">
-          <Badge track={track} tone={passed ? "passed" : "open"} />
+          <FlagBadge tone={passed ? "passed" : "open"} />
           <div className="min-w-0">
-            <h1 id="final-score" ref={headingRef} tabIndex={-1} className="text-3xl leading-tight outline-none sm:text-4xl">
+            <h1 id="final-score" ref={headingRef} tabIndex={-1} className="text-h2 outline-none">
               {passed ? "Final quiz passed" : "Not passed yet"}
             </h1>
             <Squiggle className={`mt-1 w-28 sm:w-36 ${passed ? "text-correct" : "text-marker"}`} />
@@ -460,7 +459,7 @@ function Results({
               ) : (
                 <span className="text-2xl leading-none font-extrabold text-ink">Not yet</span>
               )}
-              <span className="mt-1.5 block text-sm leading-snug text-ink-muted">
+              <span className="mt-1.5 block text-small leading-snug text-ink-muted">
                 {passed ? `All ${result.total} answered` : `${short} more correct to pass`}
               </span>
             </dd>
@@ -475,7 +474,7 @@ function Results({
             : "Go over the lessons below, then take it again. Each try asks a new mix of questions."}
         </p>
         {line && (
-          <p className="mt-4 max-w-prose border-t border-line pt-4 text-base font-bold">
+          <p className="mt-4 max-w-prose border-t border-line pt-4 text-body font-bold">
             {line}
             {finished.earlier.length > 0 && (
               <span className="block font-normal text-ink-muted tabular">
@@ -488,10 +487,10 @@ function Results({
 
       {revisit.length > 0 && (
         <section aria-labelledby="final-revisit" className="mt-8">
-          <h2 id="final-revisit" className="text-xl sm:text-2xl">
+          <h2 id="final-revisit" className="text-h2">
             Lessons to go over again
           </h2>
-          <p className="mt-1 max-w-prose text-base leading-snug text-ink-muted">The lessons behind the questions you missed, the main one first.</p>
+          <p className="mt-1 max-w-prose text-body leading-snug text-ink-muted">The lessons behind the questions you missed, the main one first.</p>
           <LessonTiles lessons={revisit} />
         </section>
       )}
@@ -499,7 +498,7 @@ function Results({
       <QuizReview className="mt-8" questions={questions} picks={attempt.picks} />
 
       <section aria-labelledby="final-next" className="mt-8">
-        <h2 id="final-next" className="text-xl sm:text-2xl">
+        <h2 id="final-next" className="text-h2">
           What next
         </h2>
         <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">

@@ -39,7 +39,7 @@ export function FightReview({ alt, example, spare }: { alt: string; example: Exa
   if (!board) {
     return (
       <Stage alt={alt}>
-        <p className="text-base text-ink-muted">This set&apos;s units are not downloaded yet, so there is no example board.</p>
+        <p className="text-body text-ink-muted">This set&apos;s units are not downloaded yet, so there is no example board.</p>
       </Stage>
     );
   }
@@ -104,7 +104,7 @@ export function FightReview({ alt, example, spare }: { alt: string; example: Exa
       </Scene>
 
         <div {...focusRegion("fixes")} className="mt-4 rounded-control">
-      <h3 className="text-sm font-bold text-ink-muted">What do you add?</h3>
+      <h3 className="text-small font-bold text-ink-muted">What do you add?</h3>
         <div role="group" aria-label="Pick the fix" className="mt-2 grid gap-2">
           {FIXES[which].map((fix) => {
             const on = choice === fix.id;
@@ -114,7 +114,7 @@ export function FightReview({ alt, example, spare }: { alt: string; example: Exa
                 type="button"
                 aria-pressed={on}
                 onClick={() => setChoice(fix.id)}
-                className={`px-4 py-2.5 text-left text-base leading-snug ${pickLook(on, fix.correct ? "good" : "poor")}`}
+                className={`px-4 py-2.5 text-left text-body leading-snug ${pickLook(on, fix.correct ? "good" : "poor")}`}
               >
                 {fix.text}
               </button>

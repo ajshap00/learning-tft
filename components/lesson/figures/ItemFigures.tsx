@@ -23,7 +23,7 @@ export function TraitFigure({ view }: { view: View<"trait"> }) {
       nextAt={view.tier === "inactive" ? trait.breakpoints[0] : null}
       steps
       size={30}
-      className="text-base"
+      className="text-body"
     />
   );
   if (view.show === "ladder") {
@@ -92,7 +92,7 @@ export function RecipeFigure({ view }: { view: View<"recipe"> }) {
         <Mark>=</Mark>
         <ItemPic item={view.item} size={52} />
       </div>
-      <p className="m-0 text-center text-sm leading-snug">
+      <p className="m-0 text-center text-small leading-snug">
         <span className="font-bold text-ink">{view.item.name}</span>
         {view.makes && <span className="block text-xs text-ink-muted">{view.makes}</span>}
       </p>
@@ -112,7 +112,7 @@ export function ItemsFigure({ view }: { view: View<"items"> }) {
     return (
       <ul className="m-0 grid list-none grid-cols-1 gap-x-4 gap-y-1.5 p-0 min-[22rem]:grid-cols-2">
         {view.parts.map((p) => (
-          <li key={p.item.name} className="flex min-w-0 items-center gap-2 text-sm leading-snug">
+          <li key={p.item.name} className="flex min-w-0 items-center gap-2 text-small leading-snug">
             <ItemPic item={p.item} size={28} />
             <span className="min-w-0">
               <span className="font-bold text-ink">{p.item.name}</span>

@@ -72,13 +72,14 @@ export function QuizQuestionView({
 
   return (
     <section aria-labelledby={`${baseId}-q`} className="animate-rise">
-      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-base font-bold text-sky">
+      <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-small font-bold text-ink-muted">
         Question {number} of {total}
+        {/* Difficulty: ink-muted dots plus the word, never a colour of its own. */}
         {question.difficulty && (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-sunken px-2.5 py-0.5 text-sm text-ink-muted">
+          <span className="inline-flex items-center gap-1.5">
             <span aria-hidden="true" className="flex gap-0.5">
               {[1, 2, 3].map((d) => (
-                <span key={d} className={`size-1.5 rounded-full ${d <= question.difficulty! ? "bg-sky" : "bg-line-strong"}`} />
+                <span key={d} className={`size-1.5 rounded-full ${d <= question.difficulty! ? "bg-ink-muted" : "bg-line-strong"}`} />
               ))}
             </span>
             {DIFFICULTY_WORDS[question.difficulty]}
@@ -89,11 +90,11 @@ export function QuizQuestionView({
         id={`${baseId}-q`}
         ref={headingRef}
         tabIndex={-1}
-        className="mt-2 flex items-start gap-3 text-2xl leading-tight outline-none sm:text-[1.75rem]"
+        className="mt-2 flex items-start gap-3 text-h2 outline-none"
       >
         <span
           aria-hidden="true"
-          className="flex size-11 shrink-0 items-center justify-center rounded-control bg-accent text-on-accent"
+          className="flex size-11 shrink-0 items-center justify-center rounded-control bg-raised text-ink"
         >
           <QuestionIcon size={24} />
         </span>
@@ -108,9 +109,9 @@ export function QuizQuestionView({
       )}
 
       <fieldset className="m-0 mt-6 min-w-0 border-0 p-0">
-        <legend className="mb-1 p-0 text-base font-bold text-ink-muted">Pick one answer</legend>
+        <legend className="mb-1 p-0 text-small font-bold text-ink-muted">Pick one answer</legend>
         {/* Unlike a lesson's quick check ("Keep trying until you get it"), a quiz question takes one answer. */}
-        <p className="mb-3 text-base text-ink-muted">One try: the answer and why show after Check.</p>
+        <p className="mb-3 text-small text-ink-muted">One try: the answer and why show after Check.</p>
         <div className={`grid gap-3 ${hasCards ? "md:grid-cols-3" : hasPictures && question.options.length > 3 ? "sm:grid-cols-2" : ""}`}>
           {question.options.map((option) => {
             const isPicked = selected === option.id;
@@ -163,7 +164,7 @@ export function QuizQuestionView({
                 )}
                 <span className={`min-w-0 flex-1 ${hasCards ? "md:basis-full" : ""}`}>
                   <span className="block">{option.text}</span>
-                  {option.detail && <span className="mt-0.5 block text-sm leading-snug font-normal text-ink-muted">{option.detail}</span>}
+                  {option.detail && <span className="mt-0.5 block text-small font-normal text-ink-muted">{option.detail}</span>}
                 </span>
                 {isAnswer && (
                   <Badge tone="correct" onTint className={hasCards ? "md:absolute md:top-3 md:right-3" : ""}>Answer</Badge>

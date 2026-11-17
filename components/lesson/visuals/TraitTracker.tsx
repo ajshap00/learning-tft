@@ -34,7 +34,7 @@ export function TraitTracker({ alt, board }: { alt: string; board: ExampleBoard 
   if (!board || units.length === 0) {
     return (
       <Stage alt={alt}>
-        <p className="text-base text-ink-muted">{alt}</p>
+        <p className="text-body text-ink-muted">{alt}</p>
       </Stage>
     );
   }

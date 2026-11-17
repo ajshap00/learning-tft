@@ -90,7 +90,7 @@ export function GamePlan({ alt }: { alt: string }) {
         <h3 className="text-xl">{step.title}</h3>
         <ul className="mt-3 list-none space-y-2 p-0">
           {step.steps.map((s) => (
-            <li key={s} className="flex items-start gap-3 rounded-control bg-sunken px-3 py-2.5 text-base">
+            <li key={s} className="flex items-start gap-3 rounded-control bg-sunken px-3 py-2.5 text-body">
               <span aria-hidden="true" className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-correct-tint text-correct">
                 <CheckIcon size={14} />
               </span>

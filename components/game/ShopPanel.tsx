@@ -246,7 +246,7 @@ export function OddsStrip({
       {percents.map((percent, i) => (
         <span
           key={i}
-          className={`flex items-center gap-1 rounded-full bg-game-deep/70 py-0.5 pr-1.5 pl-1 ring-1 ring-ink/10 ${vertical ? "justify-between @max-5xl/screen:flex-1" : ""} ${COST_TEXT[i + 1]} ${percent === 0 ? "opacity-50" : ""}`}
+          className={`flex items-center gap-1 rounded-full bg-game-deep/70 py-0.5 pr-1.5 pl-1 ring-1 ring-ink/10 ${vertical ? "justify-between @max-5xl/screen:flex-1" : ""} ${percent === 0 ? "text-ink-muted" : COST_TEXT[i + 1]}`}
         >
           <CostShape cost={i + 1} size={8} />
           <span className="sr-only">{i + 1}-cost units </span>

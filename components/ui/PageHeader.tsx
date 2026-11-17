@@ -19,7 +19,7 @@ export function PageHeader({
   return (
     <header className={className}>
       <h1 className="text-h1">{title}</h1>
-      {intro && <p className="mt-3 max-w-prose text-lg text-ink-muted">{intro}</p>}
+      {intro && <p className="mt-3 max-w-prose text-body text-ink-muted">{intro}</p>}
       {children}
     </header>
   );
@@ -50,9 +50,9 @@ export function SectionHeading({
         <h2 id={id} className="text-h2">
           {title}
         </h2>
-        {aside && <p className="text-base text-ink-muted">{aside}</p>}
+        {aside && <p className="text-small text-ink-muted">{aside}</p>}
       </div>
-      {intro && <p className="mt-2 max-w-prose text-base text-ink-muted">{intro}</p>}
+      {intro && <p className="mt-2 max-w-prose text-body text-ink-muted">{intro}</p>}
     </div>
   );
 }

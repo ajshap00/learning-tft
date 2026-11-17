@@ -62,8 +62,8 @@ Feature names are capitalised as names on labels and at the start of a line, and
 | Grade subjects | Gold, Leveling, Upgrades, Items, Making the most of your team, Contested units | "subject" is the reader's word; "area" is the code name only | "Positioning" or "Scouting" as grade subjects (those are code keys only) |
 | Grade words | Excellent, Strong, Solid, Getting there, Room to grow (`LETTER_LABELS`) | | |
 | Board strength | Strong, Playable, Niche (tier names only) | | Owner, 2026-11-15: the Boards page is grouped in these tiers, but no number behind them is shown: no average place, rates, games counts or "how it's ranked" text with figures |
-| School sheets | Report card (lessons and quizzes, on Profile for everyone), Coaching report card (games, testers), Test results, Student card | the report card, your coaching report card, your gradebook | |
-| Profile | Profile (nav) | your profile, your games | match history |
+| School sheets | Report card (lessons and quizzes, on My progress for everyone), Coaching report card (games, testers), Test results, Student card | the report card, your coaching report card, your gradebook | |
+| My progress (2026-11-16; was Profile) | My progress (nav, page title, links) | My progress, your games | match history, profile |
 
 The last column bans those words only as names for the feature: "nervous beginners" and "Test results" stay.
 

@@ -1,6 +1,6 @@
 import { HubLinks } from "@/components/hub/HubLinks";
-import { lookOf } from "@/components/hub/looks";
 import { Container } from "@/components/ui/Container";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { countWord, listWords } from "@/lib/format";
 import { TRACK_IDS, getLessons, getTrack, type TrackId } from "@/lib/lessons";
 import { SheetIcon } from "./icons";
@@ -38,21 +38,12 @@ export function LessonsPage({ trackId = TRACK_IDS[0], trackPage = false, finalQu
   return (
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
       {track ? (
-        <>
-          <h1 className="font-display text-4xl font-normal tracking-normal text-balance sm:text-6xl">
-            <span className={lookOf(tracks.indexOf(track)).text}>{track.level}:</span> {track.title}
-          </h1>
-          <p className="mt-3 max-w-prose text-lg text-ink-muted">
-            {track.needs ?? `${levelsLine(tracks)} Each level builds on the one before, and this is where it starts.`}
-          </p>
-        </>
+        <PageHeader
+          title={`${track.level}: ${track.title}`}
+          intro={track.needs ?? `${levelsLine(tracks)} Each level builds on the one before, and this is where it starts.`}
+        />
       ) : (
-        <>
-          <h1 className="font-display text-5xl font-normal tracking-normal sm:text-6xl">Lessons</h1>
-          <p className="mt-3 max-w-prose text-lg text-ink-muted">
-            {levelsLine(tracks)} Each level builds on the one before, so start with {tracks[0].level}.
-          </p>
-        </>
+        <PageHeader title="Lessons" intro={`${levelsLine(tracks)} Each level builds on the one before, so start with ${tracks[0].level}.`} />
       )}
       <LessonIndexBoard tracks={tracks} trackId={trackId} finalQuiz={finalQuiz} />
 

@@ -139,10 +139,11 @@ export function TraitBadge({
     if (count !== undefined && count >= n) reached = i;
   });
   const stepLine = ladder && (
-    <span className="flex items-center text-[0.8125rem] whitespace-nowrap tabular text-ink-muted">
+    <span className="flex items-center text-small whitespace-nowrap tabular text-ink-muted">
       {ladder.map((n, i) => (
         <span key={n} className="flex items-center">
-          {i > 0 && <span className="px-0.5 opacity-60">›</span>}
+          {/* Full ink-muted, never faded: a dimmed "›" fell below 4.5:1 (2026-11-16). */}
+          {i > 0 && <span className="px-0.5">›</span>}
           <span
             className={i === reached ? "font-extrabold text-ink underline decoration-2 underline-offset-2" : ""}
             style={i === reached ? { textDecorationColor: `var(--color-game-tier-${colours[i] === "prismatic" ? "prism-b" : colours[i]})` } : undefined}

@@ -32,12 +32,12 @@ export function YourData({
 }) {
   const intro = "Riot-powered coaching is for invited testers. If you are one and link a Riot ID, this is what happens.";
   const list = (
-    <ul className="mt-4 max-w-prose list-disc space-y-2 pl-6 text-base text-ink-muted marker:text-ink-muted">
+    <ul className="mt-4 max-w-prose list-disc space-y-2 pl-6 text-body text-ink-muted marker:text-ink-muted">
       <li>
         When you link a Riot ID, we fetch your Riot account (its player ID and Riot ID). When you press Load my games or Check
         for new games, we fetch your recent finished TFT games.
       </li>
-      <li>When you open your profile or a game, we fetch current ranked standings for you and the players in that game.</li>
+      <li>When you open My progress or a game, we fetch current ranked standings for you and the players in that game.</li>
       <li>
         Your game history and coaching grades are shown only to you. They stay in your account if you link a different Riot ID,
         until you delete your account.
@@ -59,21 +59,21 @@ export function YourData({
       ) : (
         <details open={open} className="motion-details group rounded-card bg-sunken">
           <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-card px-5 py-3 sm:px-6 [&::-webkit-details-marker]:hidden">
-            <h2 id="your-data" className="text-lg leading-snug sm:text-xl">
-              What we fetch from Riot <span className="font-sans text-base font-bold text-ink-muted">(invited testers)</span>
+            <h2 id="your-data" className="text-h3">
+              What we fetch from Riot <span className="text-small font-bold text-ink-muted">(invited testers)</span>
             </h2>
             <span aria-hidden="true" className="shrink-0 text-accent transition-transform group-open:rotate-45">
               <PlusIcon size={20} />
             </span>
           </summary>
           <div className="px-5 pb-6 sm:px-6">
-            <p className="m-0 max-w-prose text-base text-ink-muted">{intro}</p>
+            <p className="m-0 max-w-prose text-body text-ink-muted">{intro}</p>
             {list}
           </div>
         </details>
       )}
       {settingsLink && (
-        <p className="mt-4 max-w-prose text-base text-ink-muted">
+        <p className="mt-4 max-w-prose text-body text-ink-muted">
           Signed in? In{" "}
           <Link href="/settings" className="-my-3 inline-block py-3 font-bold text-primary underline underline-offset-4 hover:text-ink">
             Settings

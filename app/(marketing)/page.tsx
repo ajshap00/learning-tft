@@ -290,14 +290,13 @@ function closingTracks(): ClosingTrack[] {
 /**
  * The closing band: one more way in, for anyone who scrolled the whole page.
  * Full width, a shade lighter than the page with a soft yellow light behind
- * the headline, and the top stripe's four accents along its top edge. The
- * headline and line on the left; on the right the next lesson's card and the
+ * the headline (no stripe of its own: the four-accent stripe is the top of
+ * the page only, 2026-11-16). The headline and line on the left; on the right the next lesson's card and the
  * pink button (stacked and centered below 1024px, like the hero).
  */
 function Closing({ tracks }: { tracks: ClosingTrack[] }) {
   return (
     <section aria-labelledby="closing-title" className="relative isolate overflow-hidden bg-surface/70">
-      <div aria-hidden="true" className="stripe h-1" />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_70%_at_50%_30%,rgb(255_202_44/0.08),transparent_70%)] lg:bg-[radial-gradient(ellipse_45%_75%_at_22%_50%,rgb(255_202_44/0.08),transparent_70%)]"

@@ -518,17 +518,18 @@
   );
 }
 
-/* The loading bar (components/site/NavProgress): cream, along the top stripe,
-   while the next page loads. Fast at first, then slower; it never loops. */
+/* The loading bar (components/site/NavProgress): 3px yellow, under the site
+   header (its `top` is set when the load starts), never on the top stripe
+   (2026-11-16). Fast at first, then slower; it never loops. */
 .nav-progress {
   position: fixed;
-  inset: 0 0 auto;
+  inset-inline: 0;
   z-index: 60;
-  height: 4px;
+  height: 3px;
   pointer-events: none;
   transform-origin: left;
-  background: var(--color-ink);
-  box-shadow: 0 0 10px rgb(247 234 216 / 0.6);
+  background: var(--color-accent);
+  box-shadow: 0 0 10px rgb(255 202 44 / 0.55);
   animation: nav-progress 10s ease-out 150ms both;
 }
 @keyframes nav-progress {

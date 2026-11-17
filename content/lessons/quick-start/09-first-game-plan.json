@@ -64,7 +64,7 @@
       "lines": [
         "After each game, take a minute to look back before you start the next one.",
         "Go through the checklist on this card, and finish by picking one thing to try next game.",
-        "Riot-powered coaching is for invited testers: they also get a coaching grade for each game on their Profile page, with a lesson that can help.",
+        "Riot-powered coaching is for invited testers: they also get a coaching grade for each game on their My progress page, with a lesson that can help.",
         "Losing is part of learning, and every game teaches you something, even an 8th place."
       ],
       "figure": {"kind": "checklist", "title": "After each game", "items": ["Where did you finish?", "When did you start spending your savings?", "Which units couldn't you find?", "Pick one thing to try next game"]}

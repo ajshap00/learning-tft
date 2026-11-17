@@ -6,7 +6,12 @@ import { signOutAction, signOutEverywhereAction } from "@/components/account/act
 import { clearLocalLearningData } from "@/components/account/localData";
 import { PANEL_ITEM_CURRENT, useDropPanel } from "./useDropPanel";
 
-/** "Sign in" for guests, coming back to this page afterwards. From `sm`; on phones it is in the Menu panel. */
+/**
+ * "Sign in" for guests, coming back to this page afterwards. From `sm`; on phones it is in the Menu panel.
+ * Muted like the nav links (2026-11-16: pink is kept for the page's one action), with the same hover
+ * underline. Its text ends at the header's right edge, where the Account button's edge sits once signed in,
+ * so the corner never moves between the two states.
+ */
 export function SignInLink() {
   const pathname = usePathname();
   const here = pathname === "/sign-in";
@@ -15,7 +20,7 @@ export function SignInLink() {
     <Link
       href={href}
       aria-current={here ? "page" : undefined}
-      className="hidden min-h-12 items-center rounded-control px-4 text-base font-bold whitespace-nowrap text-primary no-underline underline-offset-4 transition-colors duration-150 hover:bg-primary-tint hover:underline sm:inline-flex"
+      className="hidden min-h-12 items-center rounded-control pl-3 text-body font-bold whitespace-nowrap text-ink-muted no-underline decoration-line-strong decoration-[3px] underline-offset-[8px] transition-colors duration-150 hover:text-ink hover:underline focus-visible:text-ink focus-visible:underline sm:inline-flex"
     >
       Sign in
     </Link>
@@ -23,12 +28,12 @@ export function SignInLink() {
 }
 
 const ITEMS = [
-  { href: "/matches", label: "Profile" },
+  { href: "/matches", label: "My progress" },
   { href: "/settings", label: "Settings" },
 ] as const;
 
 /**
- * The signed-in player's menu: Profile, Settings, Sign out. Behaves like the
+ * The signed-in player's menu: My progress, Settings, Sign out. Behaves like the
  * main navigation's phone panel: Escape closes it and returns focus to the
  * button, a tap outside or tabbing away closes it, and moving to another page
  * closes it (`useDropPanel`).
@@ -47,12 +52,12 @@ export function AccountMenu({ email }: { email: string | null }) {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={toggle}
-        className={`inline-flex size-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-surface text-base font-bold text-ink shadow-card transition-colors duration-150 hover:bg-raised sm:w-auto sm:rounded-control sm:px-4 ${
+        className={`inline-flex size-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-surface text-body font-bold text-ink shadow-card transition-colors duration-150 hover:bg-raised sm:w-auto sm:rounded-control sm:px-4 ${
           open ? "bg-raised" : ""
         }`}
       >
         {/* The initial is spoken too, so the button's name holds all of its visible text ("A Account"). */}
-        <span className="flex size-7 items-center justify-center rounded-full bg-accent font-display text-sm leading-none text-on-accent">
+        <span className="flex size-7 items-center justify-center rounded-full bg-accent font-display text-small leading-none font-normal text-on-accent">
           {initial}
         </span>
         <span className="sr-only sm:not-sr-only">Account</span>
@@ -66,9 +71,9 @@ export function AccountMenu({ email }: { email: string | null }) {
       >
         <div className="rounded-card bg-surface p-2 shadow-lift">
           {email && (
-            <p className="m-0 px-4 pt-2 pb-3 text-sm text-ink-muted">
+            <p className="m-0 px-4 pt-2 pb-3 text-small text-ink-muted">
               Signed in as
-              <span className="block truncate text-base font-bold text-ink" title={email}>
+              <span className="block truncate text-body font-bold text-ink" title={email}>
                 {email}
               </span>
             </p>
@@ -82,14 +87,14 @@ export function AccountMenu({ email }: { email: string | null }) {
                     href={item.href}
                     aria-current={current ? "page" : undefined}
                     onClick={() => close(true)}
-                    className={`flex min-h-12 items-center justify-between rounded-control px-4 text-lg font-bold no-underline transition-colors duration-150 ${
+                    className={`flex min-h-12 items-center justify-between rounded-control px-4 text-body font-bold no-underline transition-colors duration-150 ${
                       current ? PANEL_ITEM_CURRENT : "text-ink hover:bg-raised"
                     }`}
                   >
                     {item.label}
                     {/* Said in words too, as in the Menu panel, so the current page never rests on color alone. */}
                     {current && (
-                      <span aria-hidden="true" className="text-sm font-bold text-ink-muted">
+                      <span aria-hidden="true" className="text-small font-bold text-ink-muted">
                         You are here
                       </span>
                     )}
@@ -98,7 +103,7 @@ export function AccountMenu({ email }: { email: string | null }) {
               );
             })}
             <li>
-              <SignOutButton className="flex min-h-12 w-full cursor-pointer items-center rounded-control px-4 text-left text-lg font-bold text-ink transition-colors duration-150 hover:bg-raised" />
+              <SignOutButton className="flex min-h-12 w-full cursor-pointer items-center rounded-control px-4 text-left text-body font-bold text-ink transition-colors duration-150 hover:bg-raised" />
             </li>
           </ul>
         </div>

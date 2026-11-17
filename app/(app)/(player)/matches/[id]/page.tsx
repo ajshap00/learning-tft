@@ -46,7 +46,7 @@ export default function MatchDetailPage({ params }: PageProps<"/matches/[id]">) 
         className="inline-flex min-h-12 items-center gap-2 rounded-control px-1 font-bold text-ink-muted no-underline hover:text-ink"
       >
         <ArrowLeftIcon size={20} />
-        Profile
+        My progress
       </Link>
       <Suspense fallback={<MatchDetailSkeleton />}>
         <DetailContent params={params} />
@@ -111,7 +111,7 @@ async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["p
           ) : (
             <StatusNotice tone="info">
               This game has no coaching grade, because the game data for its set isn&apos;t
-              downloaded. Your team is in your row of the lobby, and your other games are on your profile.
+              downloaded. Your team is in your row of the lobby, and your other games are on My progress.
             </StatusNotice>
           )}
 
@@ -135,7 +135,7 @@ async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["p
 
       <div className="mt-10 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
         <Button href="/matches#games" variant="secondary" size="lg" fullWidth className="sm:w-auto">
-          Back to your profile
+          Back to My progress
         </Button>
         <p className="text-base text-ink-muted">
           Every game you finish is practice. Play another, then check for new games.

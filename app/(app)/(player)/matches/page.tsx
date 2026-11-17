@@ -28,8 +28,9 @@ import { readClaimNote } from "@/lib/player/cookies";
 import type { ReportTrack } from "@/lib/player/learning-report";
 import { getCurrentPlayer, type SessionUser } from "@/lib/player/session";
 import { Badge } from "@/components/ui/Badge";
+import { PageHeader } from "@/components/ui/PageHeader";
 
-export const metadata: Metadata = { title: "Profile · Learning TFT" };
+export const metadata: Metadata = { title: "My progress · Learning TFT" };
 
 /** The course for the learning report card: each level's name and its lessons' ids, titles and goals (server side, from the lesson registry). */
 function reportTracks(): ReportTrack[] {
@@ -40,9 +41,11 @@ function reportTracks(): ReportTrack[] {
 }
 
 /**
- * Profile (route /matches, kept so every link still works), in one column so
- * every part lines up: a compact strip (tactician, name and Riot ID, ranked
- * standing, games graded, last game), then two tabs kept in the URL hash
+ * My progress (route /matches, kept so every link still works; called
+ * Profile until 2026-11-16), in one column so every part lines up: the
+ * standard PageHeader (title and the one "private to you" line), then for
+ * invited testers with a linked Riot ID a compact strip (tactician, name and
+ * Riot ID, ranked standing, games graded, last game), then two tabs kept in the URL hash
  * (components/matches/ProfileTabs): Learning, the learning report card for
  * everyone (guests too), from this browser's lessons and quizzes; and Your
  * games, Riot-powered coaching for invited testers only: the account line,
@@ -59,8 +62,10 @@ export default function MatchesPage() {
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
       {/* Left-aligned in the shared container, so the page starts at the logo's edge like every other page. */}
       <div className="max-w-5xl">
+        <PageHeader title="My progress" intro="Your lessons, quizzes and grades in one place, private to you." />
         <ProfileTabs>
-          <Suspense fallback={<HeaderSkeleton />}>
+          {/* Nothing while the session is read: most visitors get no strip, so a placeholder would only flash. */}
+          <Suspense fallback={null}>
             <ProfileTop />
           </Suspense>
           <div className="mt-8">
@@ -75,19 +80,6 @@ export default function MatchesPage() {
         </ProfileTabs>
       </div>
     </Container>
-  );
-}
-
-function HeaderSkeleton() {
-  return (
-    <div aria-hidden="true" className="flex items-center gap-4 sm:gap-5">
-      <div className="size-16 shrink-0 rounded-card bg-sunken sm:size-20" />
-      <div className="flex-1">
-        <div className="h-3 w-32 rounded-full bg-sunken" />
-        <div className="mt-2.5 h-8 w-56 max-w-full rounded-control bg-sunken" />
-        <div className="mt-2.5 h-3 w-72 max-w-full rounded-full bg-sunken" />
-      </div>
-    </div>
   );
 }
 
@@ -113,14 +105,7 @@ const loadProfile = cache(async () => {
 /** The strip, with the tab switch under it for testers (TabsOff tells the tabs there is none for anyone else). */
 async function ProfileTop() {
   const data = await loadProfile();
-  if (!data) {
-    return (
-      <>
-        <ProfileHeader identity={null} />
-        <TabsOff />
-      </>
-    );
-  }
+  if (!data) return <TabsOff />;
   const { account } = data;
   const identity = account
     ? { gameName: account.gameName, tagLine: account.tagLine, card: data.card, standing: data.standing }

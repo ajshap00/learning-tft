@@ -120,7 +120,8 @@ export function QuizQuestionView({
             if (isPicked && !checked) look = "border-accent bg-raised shadow-lift";
             if (isAnswer) look = "animate-flip-in border-correct bg-correct-tint";
             if (missed) look = "border-transparent bg-retry-tint";
-            if (checked && !isAnswer && !missed) look = "border-transparent bg-surface opacity-50";
+            // Options not picked step back in ink-muted, not faded opacity, so they stay clearly above 4.5:1.
+            if (checked && !isAnswer && !missed) look = "border-transparent bg-surface text-ink-muted";
             return (
               <label
                 key={option.id}

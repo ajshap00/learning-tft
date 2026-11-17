@@ -3,16 +3,21 @@
 import { useEffect, useState } from "react";
 
 /**
- * A thin cream bar that runs along the top stripe while the next page loads,
+ * A 3px yellow bar that runs under the site header while the next page loads
+ * (2026-11-16: moved off the top stripe so it never reads as part of it),
  * so a tap on any link answers at once even when the page takes a moment.
  * It starts on a click on a same-site link to another address and ends when
  * the address changes (Next.js updates it once the new page is ready), on
  * back/forward, or after 15 seconds at most. It waits 150ms before showing,
  * so a page that opens at once never flashes it. Under reduced motion it
- * shows straight away at its end width, without moving.
+ * shows straight away at its end width, without moving. The header is not
+ * sticky, so the bar is fixed to the window at the header's bottom edge as
+ * it is when the load starts, or at the window's top once that edge has
+ * scrolled out of view.
  */
 export function NavProgress() {
-  const [pending, setPending] = useState(false);
+  // null while idle; otherwise the bar's distance from the window's top.
+  const [top, setTop] = useState<number | null>(null);
 
   useEffect(() => {
     let frame = 0;
@@ -21,7 +26,7 @@ export function NavProgress() {
     function stop() {
       cancelAnimationFrame(frame);
       window.clearTimeout(timer);
-      setPending(false);
+      setTop(null);
     }
 
     // Capture phase: Next.js's Link cancels the browser's own navigation in its click handler, which runs later.
@@ -36,7 +41,8 @@ export function NavProgress() {
 
       stop();
       const from = here.href;
-      setPending(true);
+      const edge = document.querySelector("[data-site-header]")?.getBoundingClientRect().bottom ?? 0;
+      setTop(Math.max(0, Math.round(edge)));
       const watch = () => {
         if (window.location.href !== from) stop();
         else frame = requestAnimationFrame(watch);
@@ -54,6 +60,6 @@ export function NavProgress() {
     };
   }, []);
 
-  if (!pending) return null;
-  return <div data-nav-pending aria-hidden="true" className="nav-progress" />;
+  if (top === null) return null;
+  return <div data-nav-pending aria-hidden="true" className="nav-progress" style={{ top }} />;
 }

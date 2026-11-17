@@ -114,7 +114,7 @@ export function InfoTip({
         role="tooltip"
         data-state={open ? "open" : "closed"}
         style={{ translate: `${shift}px 0` }}
-        className="absolute top-full left-0 z-30 mt-2 hidden w-max max-w-[min(20rem,calc(100vw-2rem))] rounded-control bg-paper px-3 py-2 text-left text-sm leading-snug font-normal tracking-normal text-ink normal-case shadow-lift ring-1 ring-line-strong transition-[opacity,display] duration-fast ease-snap transition-discrete starting:opacity-0 data-[state=open]:block"
+        className="absolute top-full left-0 z-30 mt-2 hidden w-max max-w-[min(20rem,calc(100vw-2rem))] rounded-control bg-paper px-3 py-2 text-left text-small leading-snug font-normal tracking-normal text-ink normal-case shadow-lift ring-1 ring-line-strong transition-[opacity,display] duration-fast ease-snap transition-discrete starting:opacity-0 data-[state=open]:block"
       >
         {tip}
       </span>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { QuizHome } from "@/components/quiz/QuizHome";
 import type { QuizTrackInfo, SubjectIcons } from "@/components/quiz/QuizHub";
 import { Container } from "@/components/ui/Container";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { QUIZ } from "@/config/quiz";
 import { TRACK_IDS, getLesson, getLessons, getTrack, isTrackId } from "@/lib/lessons";
 import { LESSONS_HREF } from "@/lib/lessons/types";
@@ -45,11 +46,10 @@ export default function QuizzesPage() {
   const lessons = kit ? reviewLessons(kit) : {};
   return (
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
-      <h1 className="font-display text-5xl font-normal tracking-normal sm:text-6xl">Quizzes</h1>
-      <p className="mt-3 max-w-prose text-lg text-ink-muted">
-        Practice what each level teaches, {QUIZ.questionsPerRun} questions at a time, and see why the best answer wins. When you finish a level&apos;s lessons, its
-        final quiz checks the whole level.
-      </p>
+      <PageHeader
+        title="Quizzes"
+        intro={`Practice what each level teaches, ${QUIZ.questionsPerRun} questions at a time, and see why the best answer wins. When you finish a level's lessons, its final quiz checks the whole level.`}
+      />
       <div className="mt-8">
         {kit ? (
           <QuizHome kit={splitQuizKit(kit).base} icons={subjectIcons(lessons)} reviewLessons={lessons} tracks={quizTracks()} />

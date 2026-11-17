@@ -99,7 +99,7 @@ export function ProfileTabBar() {
   }
 
   return (
-    <div role="tablist" aria-label="Profile" className="mt-6 inline-flex w-full rounded-control bg-sunken p-1 ring-1 ring-line sm:w-auto">
+    <div role="tablist" aria-label="My progress" className="mt-6 inline-flex w-full rounded-control bg-sunken p-1 ring-1 ring-line sm:w-auto">
       {ORDER.map((tab) => {
         const selected = tab === active;
         return (

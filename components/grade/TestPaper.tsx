@@ -120,7 +120,7 @@ export function TestPaper({
       }
       nav={
         <Link href={reportHref ?? "/matches"} className={paperLinkClass(false)}>
-          {reportHref ? "Your report card" : "Your profile"}
+          {reportHref ? "Your report card" : "My progress"}
         </Link>
       }
       footLine={

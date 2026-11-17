@@ -50,7 +50,7 @@ export function StatusNotice({
       className={`flex gap-3 rounded-control px-4 py-3 ${style.box} ${className ?? ""}`}
     >
       <span className="mt-0.5 shrink-0">{style.icon}</span>
-      <p className="text-base leading-relaxed">
+      <p className="text-body">
         <strong className="font-bold">{label ?? style.label}.</strong>{" "}
         <span className="text-ink">{children}</span>
       </p>

@@ -12,7 +12,8 @@ import { MainNav } from "./MainNav";
  */
 export function AppHeader({ className = "py-3 sm:py-4" }: { className?: string }) {
   return (
-    <header className={`relative ${className}`}>
+    // data-site-header: the loading bar (site/NavProgress) runs along this header's bottom edge.
+    <header data-site-header className={`relative ${className}`}>
       <Container className="flex items-center justify-between gap-3">
         <Link
           href="/"

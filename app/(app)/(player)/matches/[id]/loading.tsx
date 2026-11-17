@@ -12,7 +12,7 @@ export default function MatchDetailLoading() {
         className="inline-flex min-h-12 items-center gap-2 rounded-control px-1 font-bold text-ink-muted no-underline hover:text-ink"
       >
         <ArrowLeftIcon size={20} />
-        Profile
+        My progress
       </Link>
       <MatchDetailSkeleton />
     </Container>

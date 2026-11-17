@@ -34,7 +34,8 @@ describe("home visitor lines", () => {
     const hero = await render(HeroLineContent);
     expect(hero).toContain("Your progress is saved to your account.");
     // The guest text stays only as an invisible, aria-hidden spacer that keeps the hero's height.
-    expect(hero).toMatch(/aria-hidden="true" class="invisible[^"]*">Free, no account needed\./);
+    // (the inline tick comes first, then the text)
+    expect(hero).toMatch(/aria-hidden="true" class="invisible[^"]*">(<svg[\s\S]*?<\/svg>)?Free, no account needed\./);
     expect(await render(ClosingNoteContent)).toBe("");
   });
 

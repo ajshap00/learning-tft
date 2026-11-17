@@ -3,6 +3,7 @@
 import { useRef, useState, type ComponentType, type ReactNode } from "react";
 import type { GameScreen as GameScreenType } from "@/components/game/GameScreen";
 import { ArrowRightIcon } from "@/components/lesson/icons";
+import { badgeClass } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import type { SandboxKit, SandboxSetup } from "@/lib/game/sandbox";
 import type { DemoScreen } from "@/lib/sets/demo-screen";
@@ -55,9 +56,9 @@ export function PracticeRound({ still }: { still: ReactNode }) {
     const { Screen } = loaded;
     return (
       <div ref={frame} tabIndex={-1} aria-label="Practice round" className="animate-rise scroll-mt-20 outline-none">
-        <p className="m-0 mb-3 inline-flex items-center rounded-full bg-primary px-3 py-1 text-sm font-bold text-on-primary">Picture of the game</p>
+        <p className={`m-0 mb-3 ${badgeClass()}`}>Picture of the game</p>
         <Screen screen={loaded.screen} mode="play" kit={loaded.kit} setup={loaded.setup} seed={11} variant="reference" parts={false} />
-        <p className="m-0 mt-3 text-sm text-ink-muted">A picture of the game, made up for practice. It never reads a live game.</p>
+        <p className="m-0 mt-3 text-small text-ink-muted">A picture of the game, made up for practice. It never reads a live game.</p>
       </div>
     );
   }
@@ -75,7 +76,7 @@ export function PracticeRound({ still }: { still: ReactNode }) {
         {state === "loading" ? "Loading the practice round." : ""}
       </p>
       {state === "failed" && (
-        <p className="m-0 mt-3 text-base text-ink-muted">The practice round didn&apos;t load here. It is on the cheat sheet too.</p>
+        <p className="m-0 mt-3 text-small text-ink-muted">The practice round didn&apos;t load here. It is on the cheat sheet too.</p>
       )}
     </div>
   );

@@ -183,7 +183,7 @@ function AbilityNumber({ part }: { part: Exclude<AbilitySegment, string> }) {
   const spoken = part.n.length === 3 ? `${part.n.join(suffix + ", ")}${suffix} at 1, 2 and 3 stars` : undefined;
   return (
     <span className="whitespace-nowrap">
-      <span className="font-semibold text-ink tabular" aria-label={spoken}>
+      <span className="font-bold text-ink tabular" aria-label={spoken}>
         {part.n.map((n) => `${n}${suffix}`).join("/")}
       </span>
       {part.scale?.map((tag) => (
@@ -330,7 +330,7 @@ export function ItemInfo({ item }: { item: ItemView }) {
           {item.trait && (
             <p className="m-0 text-ink-muted">
               The holder also counts as {/^[aeiou]/i.test(item.trait.name) ? "an" : "a"}{" "}
-              <span className="inline-flex items-center gap-1 align-bottom font-semibold whitespace-nowrap text-ink">
+              <span className="inline-flex items-center gap-1 align-bottom font-bold whitespace-nowrap text-ink">
                 <TraitHex tier="inactive" iconUrl={item.trait.iconUrl} size={16} />
                 {item.trait.name}
               </span>

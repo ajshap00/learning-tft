@@ -126,7 +126,7 @@ export function GuidedBoard({
               <button key={s.id} type="button" aria-pressed={step === i} onClick={() => choose(i)} className={`${pick(step === i)} flex items-center gap-2`}>
                 <span
                   aria-hidden="true"
-                  className={`flex size-6 shrink-0 items-center justify-center rounded-full text-xs tabular ${step !== null && i <= step ? "bg-accent text-on-accent" : "bg-paper text-ink-muted"}`}
+                  className={`flex size-6 shrink-0 items-center justify-center rounded-full text-micro tabular ${step !== null && i <= step ? "bg-accent text-on-accent" : "bg-paper text-ink-muted"}`}
                 >
                   {i + 1}
                 </span>
@@ -140,7 +140,7 @@ export function GuidedBoard({
           {/* The step's one-line reason, under the buttons: folds open with a step and away with "Show all", below the press so nothing moves under the pointer. */}
           <div aria-live="polite">
             <Collapse open={step !== null}>
-              <div className="mt-2 rounded-control bg-surface px-3 py-2 text-base leading-snug">
+              <div className="mt-2 rounded-control bg-surface px-3 py-2 text-body leading-snug">
                 <p className="m-0 text-sm font-bold text-accent">
                   Step {(step ?? lastStep) + 1} of 3: {shownStep.title}
                 </p>

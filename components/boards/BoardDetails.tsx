@@ -108,7 +108,7 @@ export function BoardDetails({ id, version }: { id: string; version: string }) {
   };
   const failure = (
     <div role="alert" className="flex flex-col items-start gap-3 rounded-card bg-surface p-5 shadow-card">
-      <p className="m-0 text-base">This board didn&apos;t load. Check your connection and try again.</p>
+      <p className="m-0 text-body">This board didn&apos;t load. Check your connection and try again.</p>
       <Button variant="secondary" onClick={retry}>
         Try again
       </Button>

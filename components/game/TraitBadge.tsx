@@ -178,7 +178,7 @@ export function TraitBadge({
           aria-hidden="true"
           className="min-w-0 leading-tight @max-5xl/screen:flex @max-5xl/screen:flex-wrap @max-5xl/screen:items-baseline @max-5xl/screen:gap-x-2 @max-lg/screen:block"
         >
-          <span className={`block text-[0.8125rem] break-words hyphens-auto font-bold ${lit || count === undefined ? "text-ink" : "text-ink-muted"}`}>{name}</span>
+          <span className={`block text-small break-words hyphens-auto font-bold ${lit || count === undefined ? "text-ink" : "text-ink-muted"}`}>{name}</span>
           {stepLine}
         </span>
       ) : (

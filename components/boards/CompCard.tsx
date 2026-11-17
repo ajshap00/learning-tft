@@ -110,7 +110,7 @@ export function CompCard({
         {requires && (
           <span id={reqId} className="-mx-0.5 mb-1 flex min-w-0 flex-wrap gap-1 sm:mx-0">
             {requires.map((r) => (
-              <span key={r.name} className="inline-flex min-h-5 max-w-full items-center gap-0.5 rounded-full bg-paper py-0.5 pr-1.5 pl-0.5 text-[0.8125rem] leading-tight font-bold text-ink ring-1 ring-primary sm:gap-1">
+              <span key={r.name} className="inline-flex min-h-5 max-w-full items-center gap-0.5 rounded-full bg-paper py-0.5 pr-1.5 pl-0.5 text-micro leading-tight font-bold text-ink ring-1 ring-primary sm:gap-1">
                 {r.icon ? <Image src={r.icon} alt="" width={16} height={16} sizes="16px" quality={90} className="size-4 shrink-0 rounded-full" /> : null}
                 <span className="sr-only">Requires </span>
                 <span className="min-w-0">{r.name}</span>
@@ -124,12 +124,12 @@ export function CompCard({
         </span>
         <span id={factsId} className="flex flex-col">
           {/* Play style, then difficulty and the version count: each on one line, so no tile wraps taller than its row. */}
-          <span className="mt-0.5 truncate text-[0.8125rem] leading-tight font-bold whitespace-nowrap text-ink sm:mt-1 sm:text-sm">
+          <span className="mt-0.5 truncate text-small leading-tight font-bold whitespace-nowrap text-ink sm:mt-1">
             {record.style.name}
             <span className="sr-only">. </span>
           </span>
           {/* The difficulty never shrinks; on a narrow tile the version count gives way first. */}
-          <span className="mt-0.5 flex h-[1.125rem] min-w-0 items-center gap-1 overflow-hidden text-[0.8125rem] leading-[1.125rem] whitespace-nowrap text-ink-muted sm:h-5 sm:gap-1.5">
+          <span className="mt-0.5 flex h-5 min-w-0 items-center gap-1 overflow-hidden text-small leading-5 whitespace-nowrap text-ink-muted sm:gap-1.5">
             {record.difficulty && (
               <span className="shrink-0">
                 <DifficultyChip difficulty={record.difficulty} bare />
@@ -166,7 +166,7 @@ export function CompCard({
                   <UnitPortrait unit={u} card={false} keyboard={false} sizes="(min-width: 640px) 28px, 20px" quality={90} className={`size-full rounded-full ring-1 ${COST_RING[u.cost] ?? "ring-cost-1"}`} />
                   <span
                     aria-hidden="true"
-                    className={`pointer-events-none absolute bottom-full mb-1.5 ${side} rounded-control bg-paper px-1.5 py-0.5 text-[0.8125rem] font-bold whitespace-nowrap text-ink opacity-0 shadow-lift transition-opacity duration-fast group-hover/face:opacity-100 group-focus-visible/face:opacity-100 group-data-on/face:opacity-100 motion-reduce:transition-none`}
+                    className={`pointer-events-none absolute bottom-full mb-1.5 ${side} rounded-control bg-paper px-1.5 py-0.5 text-small font-bold whitespace-nowrap text-ink opacity-0 shadow-lift transition-opacity duration-fast group-hover/face:opacity-100 group-focus-visible/face:opacity-100 group-data-on/face:opacity-100 motion-reduce:transition-none`}
                   >
                     {u.name}
                   </span>

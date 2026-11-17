@@ -52,7 +52,7 @@ export function DeleteDataForm({ action }: { action: string }) {
         {state === "busy" ? "Deleting…" : action}
       </Button>
       {state === "failed" && (
-        <p role="alert" className="m-0 text-base text-retry">
+        <p role="alert" className="m-0 text-body text-retry">
           Nothing was deleted: we couldn&apos;t reach the site. Check your internet connection and try again.
         </p>
       )}

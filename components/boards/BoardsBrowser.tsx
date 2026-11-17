@@ -25,7 +25,8 @@ import { Collapse } from "@/components/ui/Collapse";
 import { BoardDetails, prefetchBoard } from "./BoardDetails";
 import { BoardSearch, findPick, PickIcon } from "./BoardSearch";
 import { CompCard } from "./CompCard";
-import { StrengthChip } from "./StrengthChip";
+import { StrengthMeter } from "./StrengthChip";
+import { STRENGTH_WORDS } from "@/lib/boards/tiers";
 
 /** One version of a board with variations: the main board first ("Main"), then each variation, with its label (its name less the carry: "Blossom") and what it changes from Main in one line ("Swaps Sett for Rakan. Switches on Blossom.") and in a few words ("Rakan for Sett"). */
 export type BrowserTab = { id: string; label: string };
@@ -267,7 +268,7 @@ export function BoardsBrowser({
             type="button"
             onClick={() => filterDialog.current?.showModal()}
             aria-haspopup="dialog"
-            className={`inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-2 rounded-control px-3 text-base font-bold transition-colors duration-150 motion-reduce:transition-none ${
+            className={`inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-2 rounded-control px-3 text-body font-bold transition-colors duration-150 motion-reduce:transition-none ${
               picked ? "bg-ink text-surface" : "text-ink hover:bg-raised"
             }`}
           >
@@ -276,7 +277,7 @@ export function BoardsBrowser({
             </svg>
             Filters
             {picked > 0 && (
-              <span className="tabular flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-xs text-on-accent">
+              <span className="tabular flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1 text-micro text-on-accent">
                 <span className="sr-only">, </span>
                 {picked}
                 <span className="sr-only"> picked</span>
@@ -342,7 +343,7 @@ export function BoardsBrowser({
         </Collapse>
 
         {/* The count, under the bar and the picked chips, so it reads as the result of them. */}
-        <p aria-live="polite" className="tabular m-0 mt-3 text-base text-ink-muted">
+        <p aria-live="polite" className="tabular m-0 mt-3 text-small text-ink-muted">
           {count === total ? `${total} boards` : `${count} of ${total} boards`}
         </p>
 
@@ -353,11 +354,11 @@ export function BoardsBrowser({
           // A real empty state, with the way out as buttons (audit B-12).
           <div className="mt-6 flex flex-col items-start gap-4 rounded-card bg-surface p-5 shadow-card sm:p-6">
             <div>
-              <h2 className="m-0 text-xl">
+              <h2 className="m-0 text-h3">
                 No boards match{typed ? <> “<span className="break-words">{filters.q.trim()}</span>”</> : null}
                 {anyPicked ? (typed ? " with these filters" : " these filters") : ""}.
               </h2>
-              <p className="m-0 mt-1 max-w-prose text-base text-ink-muted">
+              <p className="m-0 mt-1 max-w-prose text-body text-ink-muted">
                 {typed ? "The search looks in board names, units, traits and play styles. Try a unit or trait name, or clear it to see every board." : "Remove a filter to see more boards."}
               </p>
             </div>
@@ -406,14 +407,14 @@ export function BoardsBrowser({
               <button
                 type="button"
                 onClick={close}
-                className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full bg-sunken px-4 text-base font-bold text-ink transition-colors duration-150 hover:bg-raised motion-reduce:transition-none"
+                className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full bg-sunken px-4 text-body font-bold text-ink transition-colors duration-150 hover:bg-raised motion-reduce:transition-none"
               >
                 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M10 3 5 8l5 5" />
                 </svg>
                 All boards
               </button>
-              <p id="panel-title" className="m-0 min-w-0 flex-1 truncate text-base font-bold text-ink">
+              <p id="panel-title" className="m-0 min-w-0 flex-1 truncate text-body font-bold text-ink">
                 {/* The version on show, so the line always names the board under it. */}
                 {shownRecord?.name ?? openRecord?.name ?? "Board"}
               </p>
@@ -434,7 +435,7 @@ export function BoardsBrowser({
                 // The version switch.
                 <div className="flex flex-col gap-2">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                    <p id="versions-label" className="m-0 text-sm font-bold text-ink-muted">
+                    <p id="versions-label" className="m-0 text-small font-bold text-ink-muted">
                       {openTabs.length} versions
                     </p>
                     {/* The row scrolls, so it clips past its 4px padding: each tab's focus ring sits 1px out (3px + 1px fits). */}
@@ -452,8 +453,8 @@ export function BoardsBrowser({
                             tabIndex={on ? 0 : -1}
                             onClick={() => pickTab(t.id)}
                             onKeyDown={tabKeys}
-                            className={`min-h-11 shrink-0 cursor-pointer rounded-full px-4 text-base font-bold whitespace-nowrap transition-colors focus-visible:outline-offset-1 duration-150 motion-reduce:transition-none ${
-                              on ? "bg-accent text-on-accent" : "text-ink-muted hover:bg-raised hover:text-ink"
+                            className={`min-h-11 shrink-0 cursor-pointer rounded-full px-4 text-body font-bold whitespace-nowrap transition-colors focus-visible:outline-offset-1 duration-150 motion-reduce:transition-none ${
+                              on ? "bg-ink text-surface" : "text-ink-muted hover:bg-raised hover:text-ink"
                             }`}
                           >
                             {t.label}
@@ -501,15 +502,16 @@ function Section({
 }) {
   const [ref, state] = useInView<HTMLElement>();
   return (
-    // Groupings, not a ranking: one compact chip of the same size for every tier, a quiet line beside it.
+    // Groupings, not a ranking: the same plain heading for every tier (its meter in warm grey and its word), a quiet line beside it.
     <section ref={ref} aria-labelledby={`section-${tier}`} className="mt-10 first-of-type:mt-7 sm:mt-12 sm:first-of-type:mt-8">
-      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-        <h2 id={`section-${tier}`} className="m-0 text-base">
-          <StrengthChip strength={tier} />
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h2 id={`section-${tier}`} className="m-0 flex items-center gap-2 text-h3">
+          <StrengthMeter strength={tier} className="h-3.5 text-ink-muted [&>span]:w-1" />
+          {STRENGTH_WORDS[tier]}
         </h2>
-        <p className="m-0 text-sm text-ink-muted">{meaning}</p>
+        <p className="m-0 text-small text-ink-muted">{meaning}</p>
       </div>
-      {/* Square tiles (./CompCard): more columns as the screen widens, never wider tiles. One column below 360px, where two tiles are too small for their words at 13px and up. */}
+      {/* Square tiles (./CompCard): more columns as the screen widens, never wider tiles. One column below 360px, where two tiles are too small for their words. */}
       <ul className="m-0 mt-5 grid list-none grid-cols-1 gap-3 p-0 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
         {records.map((r, i) => {
           const id = r.cardId!;
@@ -596,12 +598,12 @@ function FilterDialog({
                         aria-pressed={on}
                         disabled={none}
                         onClick={() => toggle(key, value)}
-                        className={`inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 text-sm font-bold transition-colors duration-150 motion-reduce:transition-none ${
+                        className={`inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 text-small font-bold transition-colors duration-150 motion-reduce:transition-none ${
                           on ? "cursor-pointer bg-ink text-surface" : none ? "cursor-not-allowed bg-transparent text-ink-muted ring-1 ring-line ring-inset" : "cursor-pointer bg-surface text-ink hover:bg-raised"
                         }`}
                       >
                         {facetWord(records, key, value)}
-                        <span className={`tabular text-[0.8125rem] ${on ? "opacity-70" : "text-ink-muted"}`}>{count}</span>
+                        <span className={`tabular ${on ? "opacity-70" : "text-ink-muted"}`}>{count}</span>
                       </button>
                     );
                   })}
@@ -611,20 +613,12 @@ function FilterDialog({
           )}
         </div>
         <div className="flex items-center justify-between gap-3 border-t border-line px-5 py-3">
-          <button
-            type="button"
-            onClick={() => onChange({ ...filters, style: [], difficulty: [], emblem: [] })}
-            className="min-h-11 cursor-pointer px-1 text-base font-bold text-ink-muted underline underline-offset-4 hover:text-ink"
-          >
+          <Button variant="quiet" onClick={() => onChange({ ...filters, style: [], difficulty: [], emblem: [] })}>
             Clear all
-          </button>
-          <button
-            type="button"
-            onClick={() => dialogRef.current?.close()}
-            className="inline-flex min-h-12 cursor-pointer items-center rounded-full bg-primary px-5 text-base font-bold text-on-primary transition-colors duration-150 hover:bg-primary-strong motion-reduce:transition-none"
-          >
+          </Button>
+          <Button onClick={() => dialogRef.current?.close()}>
             Show {n} {n === 1 ? "result" : "results"}
-          </button>
+          </Button>
         </div>
       </div>
     </dialog>

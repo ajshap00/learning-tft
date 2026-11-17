@@ -74,7 +74,7 @@ export function LearningReport({
     <Sheet id="learning-report" aria-labelledby="learning-report-heading" className="scroll-mt-6">
       <header className="px-5 pt-5 sm:px-6 sm:pt-6">
         <p className={SHEET_LABEL}>Lessons and quizzes</p>
-        <h2 id="learning-report-heading" className="mt-1.5 text-2xl sm:text-3xl">
+        <h2 id="learning-report-heading" className="mt-1.5 text-h2">
           Report card
         </h2>
         <Squiggle className="mt-1 w-24 text-marker sm:w-28" />
@@ -222,7 +222,7 @@ function TeacherNote({ next, started, quizAnswers }: { next: NextStep | null; st
       <p className={`${TEACHER_HAND} mt-1 text-marker`}>{line}</p>
       {action && (
         <div className="mt-3">
-          <Button href={action.href} variant="advance" fullWidth className="sm:w-auto">
+          <Button href={action.href} fullWidth className="sm:w-auto">
             {action.label}
           </Button>
         </div>
@@ -242,7 +242,10 @@ function LevelRow({ track, t, started }: { track: ReportTrackState; t: number; s
   const pct = track.total === 0 ? 0 : (track.done / track.total) * 100;
   const name = (
     <div className="min-w-0">
-      <p className={`font-display text-lg leading-none ${look.text}`}>{track.level}</p>
+      <p className={`flex items-center gap-2 text-small leading-tight font-bold ${look.text}`}>
+        <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${look.bg}`} />
+        {track.level}
+      </p>
       <p className="mt-1 text-sm leading-tight font-bold text-ink">{track.title}</p>
     </div>
   );
@@ -367,7 +370,7 @@ function QuizHighlights({ report, reviewLessons }: { report: Report; reviewLesso
           ))}
         </ul>
       ) : (
-        <p className="mx-5 border-t border-line pt-3 text-base leading-snug text-ink-muted sm:mx-6">
+        <p className="mx-5 border-t border-line pt-3 text-small leading-snug text-ink-muted sm:mx-6">
           {report.subjects.graded === 0
             ? `No quiz grades yet: a subject gets its letter after ${QUIZ.minAnswers} answers.`
             : "Your graded subjects are level so far. Your strongest and lowest show here once one pulls ahead."}

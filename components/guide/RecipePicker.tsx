@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 
 import { flushSync } from "react-dom";
 import { HoverCard } from "@/components/game/HoverCard";
 import { ItemInfo, ItemPicture } from "@/components/game/InfoCards";
+import { Badge } from "@/components/ui/Badge";
 import type { ItemView } from "@/lib/sets/catalog";
 import { itemAnchor, normalize, prepare, scoreEntry } from "@/lib/search/match";
 import { bringIntoView, openEntry, useOpenEntry } from "./open-entry";
@@ -80,7 +81,7 @@ export function RecipePicker({
                 id={itemAnchor(part.id)}
                 aria-pressed={selected}
                 onClick={() => setPicked(part.id)}
-                className={`flex h-full min-h-12 w-full cursor-pointer flex-col items-center gap-1 rounded-control px-0.5 pt-1.5 pb-2 text-center text-[0.8125rem] leading-tight font-bold transition-[background-color,color,scale] duration-fast ease-snap active:scale-[0.97] sm:text-sm ${
+                className={`flex h-full min-h-12 w-full cursor-pointer flex-col items-center gap-1 rounded-control px-0.5 pt-1.5 pb-2 text-center text-small leading-tight font-bold transition-[background-color,color,scale] duration-fast ease-snap active:scale-[0.97] sm:text-sm ${
                   selected
                     ? "bg-accent text-on-accent"
                     : `bg-raised text-ink hover:bg-sunken ${paired ? "ring-2 ring-sky ring-inset" : ""}`
@@ -95,7 +96,7 @@ export function RecipePicker({
         })}
       </div>
 
-      <p className="mt-5 px-1 text-base font-bold sm:px-0" aria-live="polite">
+      <p className="mt-5 px-1 text-body font-bold sm:px-0" aria-live="polite">
         {first ? (
           <>
             <span className="text-accent">{first.name}</span> plus another component makes:
@@ -133,11 +134,11 @@ export function RecipePicker({
               </span>
               <ItemPicture item={item} size={40} />
               <span className="min-w-0">
-                <span className="block text-base leading-tight font-bold">{item.name}</span>
+                <span className="block text-body leading-tight font-bold">{item.name}</span>
                 <span className="mt-0.5 block text-sm leading-tight text-ink-muted">
                   with {other.name}
                   {item.category && item.category !== "finished" && item.categoryLabel && (
-                    <span className="ml-1.5 inline-block rounded-full bg-surface px-1.5 text-[0.8125rem] font-bold text-sky">{item.categoryLabel}</span>
+                    <Badge className="ml-1.5 align-middle">{item.categoryLabel}</Badge>
                   )}
                 </span>
               </span>
@@ -302,7 +303,7 @@ function FinishedItemFinder({ items, shorthand, className = "" }: { items: ItemV
             <ul id={listId} role="listbox" aria-label="Finished items" className="m-0 flex list-none flex-col gap-1 p-0">
               {groups.map((group) => (
                 <li key={group.kind} role="presentation">
-                  <p id={`${id}-${group.kind}`} role="presentation" className="m-0 px-2.5 pt-1.5 pb-1 text-xs font-bold tracking-wide text-ink-muted uppercase">
+                  <p id={`${id}-${group.kind}`} role="presentation" className="m-0 px-2.5 pt-1.5 pb-1 text-small font-bold text-ink-muted">
                     {group.kind === "Finished item" ? "Finished items" : `${group.kind}s`}
                   </p>
                   <ul role="group" aria-labelledby={`${id}-${group.kind}`} className="m-0 flex list-none flex-col gap-0.5 p-0">
@@ -318,12 +319,12 @@ function FinishedItemFinder({ items, shorthand, className = "" }: { items: ItemV
                           onPointerDown={(e) => e.preventDefault()}
                           onPointerMove={() => setActive(i)}
                           onClick={() => pick(item)}
-                          className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-control px-2 py-1 text-base text-ink ${i === active ? "bg-raised" : ""}`}
+                          className={`flex min-h-11 cursor-pointer items-center gap-2.5 rounded-control px-2 py-1 text-body text-ink ${i === active ? "bg-raised" : ""}`}
                         >
                           <ItemPicture item={item} size={28} />
                           <span className="min-w-0 flex-1 truncate font-bold">{item.name}</span>
                           {item.recipe && (
-                            <span className="flex shrink-0 items-center gap-0.5 text-[0.8125rem] text-ink-muted">
+                            <span className="flex shrink-0 items-center gap-0.5 text-small text-ink-muted">
                               <span className="sr-only">made from {item.recipe[0].name} and {item.recipe[1].name}</span>
                               <span aria-hidden="true" className="flex items-center gap-0.5">
                                 <ItemPicture item={item.recipe[0]} size={18} />
@@ -340,7 +341,7 @@ function FinishedItemFinder({ items, shorthand, className = "" }: { items: ItemV
               ))}
             </ul>
           ) : (
-            <p className="m-0 px-2.5 py-2 text-base text-ink-muted">
+            <p className="m-0 px-2.5 py-2 text-body text-ink-muted">
               No finished item called <strong className="font-bold break-words text-ink">“{typed}”</strong>. Try part of its name or one of its components.
             </p>
           )}

@@ -3,13 +3,13 @@ import Link from "next/link";
 /**
  * The tag beside a cheat sheet heading whose section is this set's own (units, items, traits, leveling with
  * the set's XP and shop odds): "Set 18", with the patch in small print (audit C-14). Sections that hold for
- * every set carry no tag.
+ * every set carry no tag. A neutral fact on the raised tile (2026-11-16: sky is for glossary words only).
  */
 export function ScopeTag({ set, note }: { set: number; /** The small print: "patch 18.6". */ note: string }) {
   return (
-    <span className="inline-flex items-baseline gap-1.5 rounded-full bg-sunken px-3 py-1 text-sm font-bold whitespace-nowrap text-sky">
+    <span className="inline-flex items-baseline gap-1.5 rounded-full bg-raised px-3 py-1 text-small font-bold whitespace-nowrap text-ink">
       Set {set}
-      <span className="text-[0.8125rem] font-normal text-ink-muted">{note}</span>
+      <span className="text-small font-normal text-ink-muted">{note}</span>
     </span>
   );
 }

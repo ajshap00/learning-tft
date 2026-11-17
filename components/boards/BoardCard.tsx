@@ -7,19 +7,9 @@ import { PriorityRows } from "./PriorityRows";
 import { GuidedBoard } from "./GuidedBoard";
 import { DifficultyChip } from "./DifficultyChip";
 import { StrengthChip } from "./StrengthChip";
+import { PhoneFold } from "./PhoneFold";
 
-/** Accent colour of each "How to play it" block, in game order: the same four colours on every card. */
-const STEP_DOT: Record<string, string> = {
-  Early: "bg-correct",
-  Middle: "bg-sky",
-  Late: "bg-accent",
-  "Stages 1-2": "bg-correct",
-  "Stage 3": "bg-sky",
-  "Stage 4": "bg-accent",
-  "Stage 5 and later": "bg-primary",
-};
-
-const LABEL = "text-sm font-bold text-ink-muted";
+const LABEL = "text-small font-bold text-ink-muted";
 
 /**
  * The comp at a glance on a wide card (from 64rem): the board on the left, its item cards and traits
@@ -59,7 +49,7 @@ function Parts({ parts, anchors }: { parts: TextPart[]; anchors: Anchors }) {
 /** A block's sentences as a short list, one idea per line. */
 function Sentences({ step, anchors }: { step: Step; anchors: Anchors }) {
   return (
-    <ul className="m-0 list-none space-y-1 p-0 text-base leading-snug">
+    <ul className="m-0 list-none space-y-1 p-0 text-body leading-snug">
       {step.sentences.map((s) => (
         <li key={s.text} className="flex gap-2">
           <span aria-hidden="true" className="mt-2 size-1 shrink-0 rounded-full bg-ink-muted" />
@@ -70,30 +60,34 @@ function Sentences({ step, anchors }: { step: Step; anchors: Anchors }) {
   );
 }
 
-/** Colours of each part of the "When to play it" box: heading text, heading mark, line dot; and the mark's icon (a tick, a cross) as an SVG path on a 16-unit grid. */
+/**
+ * The mark's icon of each part of the "When to play it" box (a tick, a cross) as an SVG path on a 16-unit grid.
+ * Both halves are neutral (2026-11-16, visual audit: green means a right answer and orange "try again"); the
+ * tick, the cross and the words tell them apart.
+ */
 const WHEN_TONE = {
-  play: { text: "text-correct", mark: "bg-correct-tint text-correct", dot: "bg-correct", iconPath: "M3 8.5l3.2 3L13 4.5" },
-  skip: { text: "text-retry", mark: "bg-retry-tint text-retry", dot: "bg-retry", iconPath: "M4 4l8 8M12 4l-8 8" },
+  play: { iconPath: "M3 8.5l3.2 3L13 4.5" },
+  skip: { iconPath: "M4 4l8 8M12 4l-8 8" },
 } as const;
 
 /** One part of the "When to play it" box: a heading with its mark, then short lines, each with its condition in bold (the words to scan for) and glossary words linked. */
 function WhenList({ title, lines, tone, id, anchors }: { title: string; lines: Line[]; tone: keyof typeof WHEN_TONE; id: string; anchors: Anchors }) {
   if (lines.length === 0) return null;
-  const { text, mark, dot, iconPath } = WHEN_TONE[tone];
+  const { iconPath } = WHEN_TONE[tone];
   return (
     <div className="min-w-0">
-      <p id={id} className={`m-0 mb-2 flex items-center gap-2 text-sm font-bold ${text}`}>
-        <span aria-hidden="true" className={`flex size-5 items-center justify-center rounded-full text-xs leading-none ${mark}`}>
+      <p id={id} className="m-0 mb-2 flex items-center gap-2 text-small font-bold text-ink">
+        <span aria-hidden="true" className="flex size-5 items-center justify-center rounded-full bg-raised text-ink-muted">
           <svg viewBox="0 0 16 16" className="size-3" fill="none" stroke="currentColor" strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round">
             <path d={iconPath} />
           </svg>
         </span>
         {title}
       </p>
-      <ul aria-labelledby={id} className="m-0 list-none space-y-2 p-0 text-base leading-snug">
+      <ul aria-labelledby={id} className="m-0 list-none space-y-2 p-0 text-body leading-snug">
         {lines.map((line) => (
           <li key={line.text} className="flex gap-2.5">
-            <span aria-hidden="true" className={`mt-2 size-1.5 shrink-0 rounded-full ${dot}`} />
+            <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 rounded-full bg-ink-muted" />
             <span className="min-w-0 text-ink-muted">
               <strong className="font-bold text-ink">
                 <Parts parts={line.lead} anchors={anchors} />
@@ -109,8 +103,8 @@ function WhenList({ title, lines, tone, id, anchors }: { title: string; lines: L
 
 function BlockLabel({ step }: { step: Step }) {
   return (
-    <span className="flex items-center gap-2 text-sm font-bold text-ink">
-      <span aria-hidden="true" className={`size-2.5 rounded-full ${STEP_DOT[step.label] ?? "bg-primary"}`} />
+    <span className="flex items-center gap-2 text-small font-bold text-ink">
+      <span aria-hidden="true" className="size-2 rounded-full bg-ink-muted" />
       {step.label}
     </span>
   );
@@ -123,7 +117,9 @@ function BlockLabel({ step }: { step: Step }) {
  * they are internal only, owner 2026-11-15), then "How to play it" first
  * (audit B-16: the step-by-step plan is what a beginner needs most): the Plan
  * line, then "When to play it" (play and skip, owner 2026-11-16: right under
- * the plan), then the carousel and augment priority rows (./PriorityRows).
+ * the plan), then the carousel and augment priority rows (./PriorityRows);
+ * on a narrow card (a phone's panel) those two fold into 48px rows, closed at
+ * first (./PhoneFold, 2026-11-16 visual audit).
  * Then the comp: the board ("Positioning": the guided board,
  * components/boards/GuidedBoard, with its build steps docked
  * under it), the units' items and the traits (TOP_LAYOUT); then "Stage by
@@ -144,7 +140,7 @@ export function BoardCard({ board }: { board: BoardDetail }) {
   // Inside "How to play it" its (screen-reader) heading sits one level down; without a plan it stands alone.
   const WhenHeading = hasSteps ? "h4" : "h3";
   const when = (board.when.play.length > 0 || board.when.skip.length > 0) && (
-    <section aria-labelledby={`${headingId}-when`} className="@container min-w-0 rounded-control bg-sunken px-4 py-3 shadow-card">
+    <section aria-labelledby={`${headingId}-when`} className="@container min-w-0 rounded-control bg-surface px-4 py-3 shadow-card sm:bg-sunken">
       {/* The two halves carry their own visible headings, so this one is for screen readers only. */}
       <WhenHeading id={`${headingId}-when`} className="sr-only">
         When to play it
@@ -168,7 +164,7 @@ export function BoardCard({ board }: { board: BoardDetail }) {
     >
       <header className="flex items-start gap-3">
         <div className="flex min-w-0 flex-row flex-wrap items-center gap-x-3 gap-y-2">
-          <h2 id={headingId} className="min-w-0 text-xl leading-tight sm:text-2xl">
+          <h2 id={headingId} className="min-w-0 text-h2">
             {board.name}
           </h2>
           <p className="m-0 flex flex-wrap gap-2">
@@ -185,9 +181,14 @@ export function BoardCard({ board }: { board: BoardDetail }) {
           </h3>
           {/* One 12px rhythm from the plan line through the When box to the priority rows (the rows' own gap too). */}
           <div className="flex flex-col gap-3">
-            {plan && <p className="m-0 max-w-prose text-lg leading-snug">{plan.text}</p>}
-            {when}
-            <PriorityRows board={board} idBase={headingId} />
+            {plan && <p className="m-0 max-w-prose text-body leading-snug">{plan.text}</p>}
+            {/* On a narrow card (a phone's panel) these two fold into rows, so the plan leads straight into the board. */}
+            {when && <PhoneFold label="When to play it">{when}</PhoneFold>}
+            {(board.carousel.length > 0 || board.augmentOrder.length > 0) && (
+              <PhoneFold label="Carousel and augment priority">
+                <PriorityRows board={board} idBase={headingId} />
+              </PhoneFold>
+            )}
           </div>
         </section>
       ) : (
@@ -238,7 +239,7 @@ export function BoardCard({ board }: { board: BoardDetail }) {
           {/* The stages: one column on phones (each is at most two short bullets, so nothing needs folding), two balanced columns from tablet width, a row of four in the wide panel. */}
           <ol className="m-0 grid list-none gap-2 p-0 @2xl:grid-cols-2 @2xl:gap-3 @5xl:grid-flow-col @5xl:grid-cols-none @5xl:auto-cols-fr" aria-labelledby={`${headingId}-stages`}>
             {blocks.map((step) => (
-              <li key={step.label} className="min-w-0 rounded-control bg-sunken px-3.5 py-2.5">
+              <li key={step.label} className="min-w-0 rounded-control bg-surface px-3.5 py-2.5 sm:bg-sunken">
                 <p className="m-0 mb-1.5">
                   <BlockLabel step={step} />
                 </p>

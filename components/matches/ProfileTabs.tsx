@@ -116,7 +116,7 @@ export function ProfileTabBar() {
             tabIndex={selected ? 0 : -1}
             onClick={() => choose(tab)}
             onKeyDown={onKeyDown}
-            className={`min-h-11 flex-1 cursor-pointer rounded-[0.625rem] px-5 text-base font-bold transition-[background-color,color,box-shadow] duration-fast ease-snap sm:flex-none ${
+            className={`min-h-11 flex-1 cursor-pointer rounded-[0.625rem] px-5 text-body font-bold transition-[background-color,color,box-shadow] duration-fast ease-snap sm:flex-none ${
               selected ? "bg-raised text-ink shadow-card" : "bg-transparent text-ink-muted hover:text-ink"
             }`}
           >

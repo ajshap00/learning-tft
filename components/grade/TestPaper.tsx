@@ -110,7 +110,7 @@ export function TestPaper({
             {summary.praise.text}
           </p>
           {/* The fix is a few sentences with a number: printed for reading, in the marker's colour. The hand stays for the short praise. */}
-          {summary.nextTime && <p className="mt-2 text-base leading-snug font-semibold text-marker">{summary.nextTime.text}</p>}
+          {summary.nextTime && <p className="mt-2 text-body leading-snug font-bold text-marker">{summary.nextTime.text}</p>}
           {lesson && (
             <Link href={lesson.href} className={paperLinkClass(true)}>
               Open the lesson: {lesson.title}
@@ -153,7 +153,7 @@ function GameNotes({ notes, lobby }: { notes: string[]; lobby: string | null }) 
           <p className="mt-1.5 text-ink">{lobby}</p>
         </>
       )}
-      <p className="mt-2 text-xs text-ink-muted">Notes only: they don&apos;t change the grade.</p>
+      <p className="mt-2 text-small text-ink-muted">Notes only: they don&apos;t change the grade.</p>
     </div>
   );
 }

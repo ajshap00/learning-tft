@@ -21,15 +21,15 @@ export function SellTable() {
     <div>
       <h3 className="text-xl">What a unit sells for</h3>
       <div className="mt-3 overflow-x-auto arena rounded-control p-1.5 sm:p-3">
-        <table className="w-full border-collapse text-center text-sm tabular sm:text-base">
+        <table className="w-full border-collapse text-center text-small tabular sm:text-body">
           <caption className="sr-only">Gold you get back for selling a unit, by its cost and star level</caption>
           <thead>
             <tr>
-              <th scope="col" className="py-2 pr-1 pl-1.5 text-left text-[0.8125rem] font-bold whitespace-nowrap text-ink-muted sm:px-2 sm:text-base">
+              <th scope="col" className="py-2 pr-1 pl-1.5 text-left text-small font-bold whitespace-nowrap text-ink-muted sm:px-2 sm:text-body">
                 Unit
               </th>
               {STARS.map((s) => (
-                <th key={s} scope="col" className="px-1 py-2 text-[0.8125rem] font-bold whitespace-nowrap text-ink-muted sm:text-base">
+                <th key={s} scope="col" className="px-1 py-2 text-small font-bold whitespace-nowrap text-ink-muted sm:text-body">
                   {s}-star
                 </th>
               ))}

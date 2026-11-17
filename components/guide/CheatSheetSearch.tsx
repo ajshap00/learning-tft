@@ -7,6 +7,7 @@ import { ItemPicture } from "@/components/game/InfoCards";
 import { TraitHex } from "@/components/game/TraitBadge";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
 import { ArrowRightIcon, BookIcon, ChevronDownIcon } from "@/components/lesson/icons";
+import { Button } from "@/components/ui/Button";
 import { Collapse } from "@/components/ui/Collapse";
 import {
   SEARCH_FILTERS,
@@ -166,7 +167,7 @@ function ResultBody({
       <ResultIcon entry={entry} imageBase={imageBase} />
       <span className="min-w-0 flex-1">
         <span className="flex flex-wrap items-baseline gap-x-2">
-          <span className="text-base leading-tight font-bold text-ink">{entry.name}</span>
+          <span className="text-body leading-tight font-bold text-ink">{entry.name}</span>
           <span className="text-sm text-ink-muted">{metaLine(entry)}</span>
         </span>
         {recipe}
@@ -370,7 +371,7 @@ export function CheatSheetSearch({
       : "";
 
   return (
-    <div ref={box} role="search" onKeyDown={onBoxKey} onBlur={onBoxBlur} className={`flex items-center ${searching ? "max-sm:flex-1" : ""}`}>
+    <div ref={box} role="search" onKeyDown={onBoxKey} onBlur={onBoxBlur} className={`group/search flex items-center ${searching ? "max-sm:flex-1" : ""}`}>
       {/* Phones: a search button (icon and word, so a first-timer sees it) in the bar; pressed, the field below takes the whole bar. */}
       <button
         ref={phoneButton}
@@ -388,12 +389,12 @@ export function CheatSheetSearch({
       </button>
 
       {/*
-        From sm the field rests narrow (so every section link fits beside it) and, while focused, widens to the
-        right over the first links (its slot keeps its width, so nothing moves; a short fade softens the covered
-        link's cut edge). On a phone it fills the bar.
+        From sm the field rests narrow (so every section link fits beside it) and, while the search has focus
+        (the field or its results), its slot widens and pushes the section links aside: the strip narrows and
+        scrolls, so no link is ever covered (2026-11-16, visual audit decision 9). On a phone it fills the bar.
       */}
-      <div className={`relative self-center sm:block sm:h-11 sm:w-40 ${searching ? "flex flex-1" : "hidden"}`}>
-        <div className="relative flex w-full items-center after:pointer-events-none after:absolute after:inset-y-0 after:left-full after:hidden after:w-12 after:bg-linear-to-r after:from-paper after:to-transparent sm:absolute sm:inset-y-0 sm:left-0 sm:z-10 sm:has-[input:focus]:w-72 sm:has-[input:focus]:after:block">
+      <div className={`relative self-center sm:block sm:h-11 sm:w-40 sm:transition-[width] sm:duration-base sm:ease-snap sm:group-focus-within/search:w-72 motion-reduce:transition-none ${searching ? "flex flex-1" : "hidden"}`}>
+        <div className="relative flex w-full items-center sm:h-full">
         <SearchGlyph className="pointer-events-none absolute left-3 text-ink-muted" />
         <input
           ref={input}
@@ -421,7 +422,7 @@ export function CheatSheetSearch({
           <kbd
             aria-hidden="true"
             title="Press / or Ctrl+K to search"
-            className="pointer-events-none absolute right-2.5 hidden h-6 min-w-6 items-center justify-center rounded-md border border-line-strong px-1.5 font-sans text-xs leading-none text-ink-muted sm:inline-flex peer-focus:hidden"
+            className="pointer-events-none absolute right-2.5 hidden h-6 min-w-6 items-center justify-center rounded-md border border-line-strong px-1.5 font-sans text-micro leading-none text-ink-muted sm:inline-flex peer-focus:hidden"
           >
             /
           </kbd>
@@ -507,7 +508,7 @@ export function CheatSheetSearch({
 
         {typed && result.hits.length === 0 && (
           <div className="mt-3 rounded-control bg-sunken p-4">
-            <p className="text-base">
+            <p className="text-body">
               Nothing matches &quot;{query.trim()}&quot;{kind ? ` in ${filterLabel}` : ""}.
             </p>
             <p className="mt-1 text-sm text-ink-muted">
@@ -517,21 +518,13 @@ export function CheatSheetSearch({
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               {kind && total > 0 && (
-                <button
-                  type="button"
-                  onClick={() => change({ filter: "all" })}
-                  className="inline-flex min-h-12 cursor-pointer items-center rounded-control bg-raised px-4 text-base font-bold text-ink hover:bg-surface"
-                >
+                <Button variant="secondary" onClick={() => change({ filter: "all" })}>
                   Search everything
-                </button>
+                </Button>
               )}
-              <button
-                type="button"
-                onClick={clear}
-                className="inline-flex min-h-12 cursor-pointer items-center rounded-control bg-raised px-4 text-base font-bold text-ink hover:bg-surface"
-              >
+              <Button variant={kind && total > 0 ? "quiet" : "secondary"} onClick={clear}>
                 Clear the search
-              </button>
+              </Button>
             </div>
           </div>
         )}
@@ -637,13 +630,9 @@ export function CheatSheetSearch({
         )}
 
         {result.hits.length > shown.length && (
-          <button
-            type="button"
-            onClick={() => setLimit((n) => n + MORE)}
-            className="mt-2 inline-flex min-h-12 cursor-pointer items-center rounded-control bg-raised px-4 text-base font-bold text-ink hover:bg-sunken"
-          >
+          <Button variant="secondary" onClick={() => setLimit((n) => n + MORE)} className="mt-2">
             Show more ({result.hits.length - shown.length} left)
-          </button>
+          </Button>
         )}
       </div>
     </div>

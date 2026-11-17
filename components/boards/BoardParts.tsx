@@ -6,6 +6,7 @@ import { baseName } from "@/lib/sets/catalog";
 import { isTankRole } from "@/lib/sets/roles";
 import type { DemoTrait } from "@/lib/sets/trait-rows";
 import { TraitBadge } from "@/components/game/TraitBadge";
+import { Badge } from "@/components/ui/Badge";
 
 /**
  * Presentational pieces of a recommended board, shared by the Boards page
@@ -46,8 +47,11 @@ export function TraitChip({ trait, fill = false }: { trait: DemoTrait; fill?: bo
   );
 }
 
-/** The role mark on a unit's item card: the carry in yellow, a tank (its game role) in sky. */
-const ROLE_MARK = { carry: "bg-accent-tint text-accent", tank: "bg-sky-tint text-sky" } as const;
+/**
+ * The role mark on a unit's item card, as the one badge (ui/Badge, 2026-11-16 visual audit): the carry in the
+ * highlight tone (its card is the one highlighted in the grid), a tank (its game role) as a neutral fact.
+ */
+const ROLE_MARK = { carry: "accent", tank: "neutral" } as const;
 
 /**
  * Every unit on the board that holds items, each a card with its picture,
@@ -83,7 +87,7 @@ export function ItemHolders({ board }: { board: Pick<BoardView, "pieces" | "carr
               <p className="m-0 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
                 <span className="min-w-0 truncate leading-tight font-bold">{name}</span>
                 {role && (
-                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-[0.8125rem] font-bold ${ROLE_MARK[role]}`}>{role === "carry" ? "Carry" : "Tank"}</span>
+                  <Badge tone={ROLE_MARK[role]}>{role === "carry" ? "Carry" : "Tank"}</Badge>
                 )}
               </p>
               <ul className="m-0 mt-1 flex list-none gap-2 p-0" aria-label={`Items on ${name}`}>
@@ -96,7 +100,7 @@ export function ItemHolders({ board }: { board: Pick<BoardView, "pieces" | "carr
               </ul>
               {/* The names in a quiet line, so nobody has to point at each icon to learn it (the icons already carry them for screen readers). */}
               {row.items.length > 0 && (
-                <p aria-hidden="true" className="m-0 mt-1 text-[0.8125rem] leading-snug text-ink-muted">
+                <p aria-hidden="true" className="m-0 mt-1 text-small leading-snug text-ink-muted">
                   {row.items.slice(0, 3).map((item, i) => (
                     <span key={`${item.id}-${i}`}>
                       {i > 0 && " · "}

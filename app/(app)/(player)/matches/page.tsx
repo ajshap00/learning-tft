@@ -145,12 +145,12 @@ async function AccountLine({ user, riotId }: { user: SessionUser; riotId: string
 /** The Your games tab (testers), or the private-test notice under Learning for everyone else. */
 async function GamesTab() {
   const data = await loadProfile();
-  if (!data) return <RiotPrivateTestNotice className="mt-12" actions={false} />;
+  if (!data) return <RiotPrivateTestNotice note className="mt-6" />;
   const { tester, account } = data;
   const heading = (
     <>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h2 id="coaching-heading" className="scroll-mt-6 text-2xl sm:text-3xl">
+        <h2 id="coaching-heading" className="scroll-mt-6 text-h2">
           Coaching from your games
         </h2>
         <Badge>For invited testers</Badge>
@@ -164,8 +164,8 @@ async function GamesTab() {
       <ProfileTabPanel tab="games">
         {heading}
         <Card className="mt-8 text-center">
-          <h2 className="text-2xl">Link your Riot ID first</h2>
-          <p className="mx-auto mt-3 max-w-md text-base text-ink-muted">
+          <h2 className="text-h2">Link your Riot ID first</h2>
+          <p className="mx-auto mt-3 max-w-md text-body text-ink-muted">
             Once your Riot ID is linked, the games you finish show up here so we can look at them together.
           </p>
           <div className="mt-6">
@@ -196,8 +196,8 @@ async function GamesTab() {
 
       {games.length === 0 ? (
         <Card className="mt-8 text-center">
-          <h2 className="text-2xl">No games here yet</h2>
-          <p className="mx-auto mt-3 max-w-md text-base text-ink-muted">
+          <h2 className="text-h2">No games here yet</h2>
+          <p className="mx-auto mt-3 max-w-md text-body text-ink-muted">
             {account.lastSyncAt
               ? "We didn't find any recent normal or ranked games. Finish a game, then check again."
               : "Press the button above to load the games you have finished recently."}
@@ -211,10 +211,10 @@ async function GamesTab() {
             </div>
           )}
           <section aria-labelledby="games-heading" className="mt-12">
-            <h2 id="games-heading" className="scroll-mt-6 text-2xl sm:text-3xl">
+            <h2 id="games-heading" className="scroll-mt-6 text-h2">
               Recent games
             </h2>
-            <p className="mt-2 mb-5 max-w-prose text-base text-ink-muted">
+            <p className="mt-2 mb-5 max-w-prose text-body text-ink-muted">
               Each game gets a private coaching grade from S to D, based on how you played the team you had.
             </p>
             <MatchList games={games} />

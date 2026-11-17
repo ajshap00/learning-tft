@@ -1,30 +1,44 @@
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { LESSONS_HREF } from "@/lib/lessons/types";
 
+const BODY =
+  "Linking a Riot ID, your game history, ranked standings and coaching grades are open to invited testers only for now.";
+
 /**
- * Shown where a Riot-powered feature would be (linking, Profile, a game page)
- * to anyone not on the private tester list (lib/access/riot-gate.ts).
+ * Shown where a Riot-powered feature would be (linking, My progress, a game
+ * page) to anyone not on the private tester list (lib/access/riot-gate.ts).
+ * Where it is the whole page (/link, a game page) it is a card with an `h2`
+ * under the page's own `PageHeader`; on My progress it is `note`, one small
+ * line under the learning report card (2026-11-16 visual audit: most
+ * visitors can't use it, so it is never the biggest heading on the page).
  */
 export function RiotPrivateTestNotice({
-  headingLevel = 2,
-  className = "mx-auto mt-8",
+  className = "mt-8",
   actions = true,
+  note = false,
 }: {
-  headingLevel?: 1 | 2;
-  /** The three buttons; off where the page already offers the lessons and quizzes (Profile). */
+  /** The three buttons; off where the page already offers the lessons and quizzes. */
   actions?: boolean;
-  /** Placement classes (default: centered, 32px down). */
+  /** One small line with a "For invited testers" badge instead of the card (My progress). */
+  note?: boolean;
+  /** Placement classes (default: 32px down). */
   className?: string;
 }) {
-  const Heading = headingLevel === 1 ? "h1" : "h2";
+  if (note)
+    return (
+      <p className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-small text-ink-muted ${className}`}>
+        <Badge>For invited testers</Badge>
+        <span>Riot-powered coaching (your game history, ranked standings and coaching grades) is open to invited testers only for now.</span>
+      </p>
+    );
   return (
     <Card className={`max-w-2xl ${className}`}>
-      <Heading className="text-2xl sm:text-3xl">Riot-powered coaching is for invited testers</Heading>
-      <p className="mt-3 max-w-prose text-base">
-        Linking a Riot ID, your game history, ranked standings and coaching grades are open to invited testers only for
-        now. Everything else is open to everyone: the lessons, the quizzes, the cheat sheet with its practice round and
-        the recommended boards.
+      <h2 className="text-h2">Riot-powered coaching is for invited testers</h2>
+      <p className="mt-3 max-w-prose text-body">
+        {BODY} Everything else is open to everyone: the lessons, the quizzes, the cheat sheet with its practice round
+        and the recommended boards.
       </p>
       {actions && (
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">

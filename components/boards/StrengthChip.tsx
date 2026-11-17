@@ -1,35 +1,40 @@
 import type { RatedStrength, Strength } from "@/lib/boards/strength";
 import { STRENGTH_WORDS } from "@/lib/boards/tiers";
+import { Badge } from "@/components/ui/Badge";
 
-/** Bars lit and colours per label: three yellow bars for Strong, two blue for Playable, one grey for Niche. */
-const LOOK: Record<RatedStrength, { bars: number; chip: string; bar: string }> = {
-  strong: { bars: 3, chip: "bg-accent-tint text-accent", bar: "bg-accent" },
-  playable: { bars: 2, chip: "bg-sky-tint text-sky", bar: "bg-sky" },
-  niche: { bars: 1, chip: "bg-sunken text-ink-muted", bar: "bg-ink-muted" },
-};
+/** Bars lit per label: three for Strong, two for Playable, one for Niche. */
+const BARS: Record<RatedStrength, number> = { strong: 3, playable: 2, niche: 1 };
+
+/**
+ * The three-step meter alone, drawn in the current text colour (lit bars solid, the rest faint). Decoration:
+ * the word always sits beside it.
+ */
+export function StrengthMeter({ strength, className = "" }: { strength: RatedStrength; className?: string }) {
+  return (
+    <span aria-hidden="true" className={`flex h-2.5 items-end gap-0.5 ${className}`}>
+      {[0, 1, 2].map((i) => (
+        <span key={i} className={`w-[3px] rounded-[1px] bg-current ${i < BARS[strength] ? "" : "opacity-25"}`} style={{ height: `${50 + i * 25}%` }} />
+      ))}
+    </span>
+  );
+}
 
 /**
  * A board's strength tier right now (lib/boards/strength: our own label from
  * the saved play facts; the name only, the numbers stay internal, owner
- * 2026-11-15), as a small chip: a three-step meter and the word.
- * `size="sm"` for small marks, the default for card headers, `"lg"` for the
- * boards page's section headings. Draws nothing for a board with no play
- * numbers ("unrated"): the boards page leaves those boards off.
+ * 2026-11-15), as the one badge (ui/Badge, 2026-11-16 visual audit): the
+ * meter and the word. Strong is a status (`correct`), Playable and Niche are
+ * neutral facts: never sky (info only) or yellow (the one highlight).
+ * Draws nothing for a board with no play numbers ("unrated"): the boards
+ * page leaves those boards off.
  */
-const SIZE = { sm: "gap-1.5 px-2 py-0.5 text-[0.8125rem]", md: "gap-1.5 px-2.5 py-0.5 text-sm", lg: "gap-2 px-3.5 py-1 text-lg" } as const;
-
-export function StrengthChip({ strength, size = "md" }: { strength: Strength; size?: keyof typeof SIZE }) {
+export function StrengthChip({ strength }: { strength: Strength }) {
   if (strength === "unrated") return null;
-  const look = LOOK[strength];
   return (
-    <span className={`inline-flex items-center rounded-full font-bold ${look.chip} ${SIZE[size]}`}>
-      <span aria-hidden="true" className={`flex items-end gap-0.5 ${size === "lg" ? "h-3.5" : "h-2.5"}`}>
-        {[0, 1, 2].map((i) => (
-          <span key={i} className={`${size === "lg" ? "w-1" : "w-[3px]"} rounded-[1px] ${i < look.bars ? look.bar : "bg-current opacity-25"}`} style={{ height: `${50 + i * 25}%` }} />
-        ))}
-      </span>
+    <Badge tone={strength === "strong" ? "correct" : "neutral"} className="gap-1.5">
+      <StrengthMeter strength={strength} />
       <span className="sr-only">Strength right now: </span>
       {STRENGTH_WORDS[strength]}
-    </span>
+    </Badge>
   );
 }

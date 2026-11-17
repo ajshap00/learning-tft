@@ -203,7 +203,7 @@ export function TraitsAndUnits({
           )}
         </div>
         {filtering && shownUnits.length === 0 && (
-          <p className="mt-3 rounded-card bg-surface p-4 text-base">No unit matches these filters.</p>
+          <p className="mt-3 rounded-card bg-surface p-4 text-body">No unit matches these filters.</p>
         )}
         {costs.map((cost) => {
           const group = units.filter((u) => u.cost === cost && shownIds.has(u.id));
@@ -218,7 +218,7 @@ export function TraitsAndUnits({
                     {cost}-cost
                   </span>
                   units
-                  <span className="text-base font-normal text-ink-muted">({group.length})</span>
+                  <span className="text-body font-normal text-ink-muted">({group.length})</span>
                 </h3>
                 {!filtering && (
                   <button
@@ -226,7 +226,7 @@ export function TraitsAndUnits({
                     onClick={() => flipCost(cost)}
                     aria-expanded={open}
                     aria-controls={`units-cost-${cost}`}
-                    className="inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-1.5 rounded-control bg-surface px-4 text-base font-bold text-ink shadow-card hover:bg-raised sm:hidden"
+                    className="inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-1.5 rounded-control border border-line-strong px-4 text-body font-extrabold text-ink transition-colors duration-fast hover:border-ink-muted hover:bg-surface sm:hidden"
                   >
                     {open ? "Hide" : "Show"}
                     <span className="sr-only"> {cost}-cost units</span>
@@ -255,8 +255,8 @@ export function TraitsAndUnits({
                           }`}
                         >
                           <UnitPortrait unit={unit} sizes="96px" edge className="size-18 shrink-0 rounded-lg sm:size-24" />
-                          <p className="text-sm leading-tight font-bold sm:text-base">{unit.name}</p>
-                          <DotList items={traitWords} className="block text-[0.8125rem] leading-snug text-ink-muted sm:text-sm" />
+                          <p className="text-small leading-tight font-bold sm:text-body">{unit.name}</p>
+                          <DotList items={traitWords} className="block text-small leading-snug text-ink-muted" />
                         </HoverCard>
                       </li>
                     );
@@ -386,7 +386,7 @@ export function TraitsAndUnits({
             type="button"
             onClick={() => setAllTraits((v) => !v)}
             aria-expanded={allTraits}
-            className="mt-3 min-h-12 cursor-pointer rounded-control bg-surface px-4 text-base font-bold text-ink shadow-card hover:bg-raised sm:hidden"
+            className="mt-3 min-h-12 cursor-pointer rounded-control border border-line-strong px-4 text-body font-extrabold text-ink transition-colors duration-fast hover:border-ink-muted hover:bg-surface sm:hidden"
           >
             {allTraits ? "Show fewer traits" : `Show all ${traits.length} traits`}
           </button>

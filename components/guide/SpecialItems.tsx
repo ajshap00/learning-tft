@@ -62,11 +62,11 @@ export function SpecialItems({ items, label }: { items: ItemView[]; label: strin
             >
               <ItemPicture item={item} size={36} />
               <div className="min-w-0">
-                <p className="m-0 text-base leading-tight font-bold">{item.name}</p>
+                <p className="m-0 text-body leading-tight font-bold">{item.name}</p>
                 {item.stats && item.stats.length > 0 && <ItemStats stats={item.stats} size={14} className="mt-1" />}
                 {item.description && <p className="m-0 mt-1 line-clamp-2 text-sm text-ink-muted">{item.description.replace(/\n+/g, " ")}</p>}
                 {item.radiantOf && (
-                  <p className="m-0 mt-1.5 flex items-center gap-1.5 text-[0.8125rem] text-ink-muted">
+                  <p className="m-0 mt-1.5 flex items-center gap-1.5 text-small text-ink-muted">
                     Upgrades
                     <ItemPicture item={item.radiantOf} size={18} />
                     <span className="text-ink">{item.radiantOf.name}</span>
@@ -82,7 +82,7 @@ export function SpecialItems({ items, label }: { items: ItemView[]; label: strin
           type="button"
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
-          className={`mt-3 min-h-12 cursor-pointer rounded-control bg-surface px-4 text-base font-bold text-ink shadow-card hover:bg-raised ${hiddenWide > 0 || open ? "" : "lg:hidden"}`}
+          className={`mt-3 min-h-12 cursor-pointer rounded-control border border-line-strong px-4 text-body font-extrabold text-ink transition-colors duration-fast hover:border-ink-muted hover:bg-surface ${hiddenWide > 0 || open ? "" : "lg:hidden"}`}
         >
           {open ? "Show fewer" : `Show all ${items.length} ${label.toLowerCase()}`}
         </button>

@@ -30,12 +30,12 @@ export function ProfileStats({ stats }: { stats: PlayStats }) {
         <Stat label="Average place" value={String(stats.averagePlacement)} note="1 is best, 8 is last" />
         {stats.mostPlayed && (
           <div className="min-w-0">
-            <dt className="text-xs font-bold text-ink-muted">Most played carry</dt>
+            <dt className="text-small font-bold text-ink-muted">Most played carry</dt>
             <dd className="m-0 mt-1 flex min-w-0 items-center gap-2">
               <UnitPortrait unit={stats.mostPlayed.unit} sizes="32px" quality={75} edge className="size-8 shrink-0 rounded-md" />
               <span className="min-w-0">
                 <span className="block truncate text-sm leading-tight font-bold text-ink">{stats.mostPlayed.unit.name}</span>
-                <span className="block text-xs text-ink-muted tabular">in {stats.mostPlayed.games} games</span>
+                <span className="block text-small text-ink-muted tabular">in {stats.mostPlayed.games} games</span>
               </span>
             </dd>
           </div>
@@ -48,10 +48,10 @@ export function ProfileStats({ stats }: { stats: PlayStats }) {
 function Stat({ label, value, note }: { label: string; value: string; note: string }) {
   return (
     <div className="min-w-0">
-      <dt className="text-xs font-bold text-ink-muted">{label}</dt>
+      <dt className="text-small font-bold text-ink-muted">{label}</dt>
       <dd className="m-0 mt-1">
         <span className="text-lg leading-none font-bold text-ink tabular">{value}</span>
-        <span className="mt-0.5 block text-xs text-ink-muted tabular">{note}</span>
+        <span className="mt-0.5 block text-small text-ink-muted tabular">{note}</span>
       </dd>
     </div>
   );

@@ -241,7 +241,7 @@ export function OddsStrip({
   vertical?: boolean;
 }) {
   return (
-    <p className={`m-0 flex gap-1 text-xs font-extrabold tabular ${vertical ? "flex-col items-stretch @max-5xl/screen:flex-row" : "items-center"}`}>
+    <p className={`m-0 flex gap-1 text-small font-extrabold tabular ${vertical ? "flex-col items-stretch @max-5xl/screen:flex-row" : "items-center"}`}>
       {spoken && <span className="sr-only">Shop odds at level {level}: </span>}
       {percents.map((percent, i) => (
         <span
@@ -372,7 +372,7 @@ export function ShopCard({
         )}
       </span>
       <span
-        className={`flex flex-1 flex-wrap items-center justify-between gap-x-1 border-t border-ink/20 bg-gradient-to-r to-game-deep px-1 py-1 text-[0.6875rem] leading-tight font-extrabold text-ink @[6.5rem]:px-1.5 @[6.5rem]:text-sm ${COST_DEEP[unit.cost] ?? COST_DEEP[1]}`}
+        className={`flex flex-1 flex-wrap items-center justify-between gap-x-1 border-t border-ink/20 bg-gradient-to-r to-game-deep px-1 py-1 text-micro leading-tight font-extrabold text-ink @[6.5rem]:px-1.5 @[6.5rem]:text-sm ${COST_DEEP[unit.cost] ?? COST_DEEP[1]}`}
       >
         {/* The name is never cut short or set below the card's own size: when it and the cost do not fit on one line, the cost moves under it, and a one-word name too long for a phone's narrow card wraps with a hyphen. */}
         <span className={`min-w-0 break-words hyphens-auto ${squeeze ? "@max-[6.5rem]:tracking-tight" : ""}`}>

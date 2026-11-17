@@ -84,12 +84,12 @@ export function LinkRiotIdForm({ replacing }: { replacing: boolean }) {
           tabIndex={-1}
           className="text-center focus-visible:outline-offset-4"
         >
-          <p className="text-base text-ink-muted">We found this account</p>
-          <p className="mt-3 font-display text-3xl break-words sm:text-4xl">
+          <p className="text-body text-ink-muted">We found this account</p>
+          <p className="mt-3 text-h1 break-words">
             {account.gameName}
             <span className="text-ink-muted">#{account.tagLine}</span>
           </p>
-          <p className="mx-auto mt-4 max-w-md text-base text-ink-muted">
+          <p className="mx-auto mt-4 max-w-md text-body text-ink-muted">
             {replacing
               ? "Linking it replaces your current Riot ID. Games and grades you already have stay in your history."
               : "Is this you? We'll only look at games you have already finished."}

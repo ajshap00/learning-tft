@@ -12,7 +12,7 @@ export const YOUR_DATA_HREF = "/your-data";
  * app/api/riot/link/route.ts (linking looks up the account only),
  * lib/matches/sync.ts (games load when the player presses the sync button;
  * other players' names removed before a match is first stored),
- * lib/matches/ranks.ts (standings when Profile or a game opens),
+ * lib/matches/ranks.ts (standings when My progress or a game opens),
  * lib/matches/lobby.ts (names looked up, not kept) and the Sample* tables
  * (no names or player IDs). Riot-powered features are for invited testers
  * only (lib/access/riot-testers.ts).
@@ -57,16 +57,17 @@ export function YourData({
           {list}
         </>
       ) : (
-        <details open={open} className="motion-details group rounded-card bg-sunken">
-          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-card px-5 py-3 sm:px-6 [&::-webkit-details-marker]:hidden">
+        // The standard card (ui/Card's surface, hairline and drop; 16px padding on phones, 24px from 640px), not a sunken bar (2026-11-16).
+        <details open={open} className="motion-details group rounded-card bg-surface shadow-card">
+          <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-card px-4 py-3 sm:px-6 [&::-webkit-details-marker]:hidden">
             <h2 id="your-data" className="text-h3">
               What we fetch from Riot <span className="text-small font-bold text-ink-muted">(invited testers)</span>
             </h2>
-            <span aria-hidden="true" className="shrink-0 text-accent transition-transform group-open:rotate-45">
+            <span aria-hidden="true" className="shrink-0 text-ink-muted transition-transform group-open:rotate-45">
               <PlusIcon size={20} />
             </span>
           </summary>
-          <div className="px-5 pb-6 sm:px-6">
+          <div className="px-4 pb-6 sm:px-6">
             <p className="m-0 max-w-prose text-body text-ink-muted">{intro}</p>
             {list}
           </div>

@@ -13,6 +13,7 @@ import { artFocus, focusStyle } from "@/lib/sets/art-focus";
 import { LobbyPeek } from "./LobbyPeek";
 import { LocalTime } from "./LocalTime";
 import { Badge } from "@/components/ui/Badge";
+import { Button } from "@/components/ui/Button";
 
 /** Games shown at first, and added by each "Show more" press: three rows of three. */
 const PAGE_SIZE = 9;
@@ -47,17 +48,13 @@ export function MatchList({ games }: { games: GameRow[] }) {
       </ol>
 
       <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
-        <p className="text-base text-ink-muted" aria-live="polite">
+        <p className="text-small text-ink-muted" aria-live="polite">
           Showing {visible.length} of {games.length} {games.length === 1 ? "game" : "games"}.
         </p>
         {left > 0 && (
-          <button
-            type="button"
-            onClick={() => setShown((n) => n + PAGE_SIZE)}
-            className="inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-control border-2 border-line-strong bg-transparent px-5 text-base font-bold text-ink transition-colors hover:bg-surface sm:w-auto"
-          >
+          <Button variant="secondary" fullWidth onClick={() => setShown((n) => n + PAGE_SIZE)} className="sm:w-auto">
             Show {Math.min(left, PAGE_SIZE)} more {Math.min(left, PAGE_SIZE) === 1 ? "game" : "games"}
-          </button>
+          </Button>
         )}
       </div>
     </>
@@ -95,7 +92,7 @@ function GameCard({ game }: { game: GameRow }) {
         <div className="flex items-start gap-3.5">
           <GradeBadge game={game} />
           <div className="min-w-0 flex-1 pt-0.5">
-            <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-base">
+            <h3 className="flex flex-wrap items-center gap-x-2 gap-y-1 text-body">
               <Link
                 href={`/matches/${game.matchId}`}
                 data-card
@@ -103,7 +100,7 @@ function GameCard({ game }: { game: GameRow }) {
               >
                 <span className={`font-display text-2xl leading-none tabular ${topFour ? "text-correct" : "text-ink-muted"}`}>
                   {game.placement}
-                  <span className="text-base">{suffix}</span>
+                  <span className="text-body">{suffix}</span>
                 </span>{" "}
                 <span className="font-extrabold">place</span>
                 <span className="sr-only">
@@ -135,7 +132,7 @@ function GameCard({ game }: { game: GameRow }) {
           {game.mainUnit && <> · built around {game.mainUnit.name}</>}
         </p>
 
-        <p className="mt-auto pt-2.5 text-base">
+        <p className="mt-auto pt-2.5 text-body">
           {game.tryNext ? (
             <>
               <span className="text-ink-muted">Try next: </span>
@@ -158,7 +155,7 @@ function GameCard({ game }: { game: GameRow }) {
 function GradeBadge({ game }: { game: GameRow }) {
   if (!game.grade) {
     return (
-      <span className="flex w-[4.75rem] shrink-0 flex-col items-center justify-center gap-1 self-stretch rounded-control border-2 border-dashed border-line-strong px-1 py-1.5 text-center text-xs leading-tight font-bold text-ink-muted">
+      <span className="flex w-[4.75rem] shrink-0 flex-col items-center justify-center gap-1 self-stretch rounded-control border-2 border-dashed border-line-strong px-1 py-1.5 text-center text-micro leading-tight font-bold text-ink-muted">
         No grade
       </span>
     );
@@ -170,7 +167,7 @@ function GradeBadge({ game }: { game: GameRow }) {
       className="ruled relative flex w-[4.75rem] shrink-0 -rotate-2 flex-col items-center rounded-control bg-paper px-1 pt-1.5 pb-1.5 text-center ring-1 ring-line transition-transform duration-base ease-snap group-hover/card:rotate-0"
     >
       <span className={`font-marker text-5xl leading-none ${LETTER_INK[letter]}`}>{letter}</span>
-      <span className="mt-0.5 text-[0.6875rem] leading-tight font-bold whitespace-nowrap text-ink">{LETTER_LABELS[letter]}</span>
+      <span className="mt-0.5 text-micro leading-tight font-bold whitespace-nowrap text-ink">{LETTER_LABELS[letter]}</span>
       {letter === "S" && (
         <span className="absolute -top-2 -right-2 grid rotate-12 place-items-center">
           <StarIcon size={21} className="col-start-1 row-start-1 text-sunken" />

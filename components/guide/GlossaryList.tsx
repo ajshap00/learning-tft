@@ -87,7 +87,7 @@ export function GlossaryList({ glossary }: { glossary: Glossary }) {
     <div className="mt-5">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <FindButton filter="term" label="Find a word" />
-        <p className="m-0 text-base text-ink-muted tabular">{glossary.count} words</p>
+        <p className="m-0 text-body text-ink-muted tabular">{glossary.count} words</p>
       </div>
 
       <div className="mt-6 space-y-3">
@@ -105,7 +105,7 @@ export function GlossaryList({ glossary }: { glossary: Glossary }) {
               <span className="min-w-0 flex-1">
                 <h3 className="text-xl">
                   {group.name}
-                  <span className="ml-2 text-base font-normal text-ink-muted tabular">{group.entries.length}</span>
+                  <span className="ml-2 text-body font-normal text-ink-muted tabular">{group.entries.length}</span>
                 </h3>
                 <span className="mt-0.5 block truncate text-sm text-ink-muted group-open/words:hidden">
                   {group.entries.map((e) => e.term).join(", ")}
@@ -131,7 +131,7 @@ export function GlossaryList({ glossary }: { glossary: Glossary }) {
                         <span className="text-sm text-ink-muted"> · also {entry.alsoCalled.join(", ")}</span>
                       )}
                     </dt>
-                    <dd className="mt-1 max-w-prose text-base">{entry.meaning}</dd>
+                    <dd className="mt-1 max-w-prose text-body">{entry.meaning}</dd>
                     {entry.example && (
                       <dd className="mt-1.5 max-w-prose border-l-2 border-accent pl-3 text-sm text-ink-muted">
                         <span className="font-bold text-ink">Example: </span>

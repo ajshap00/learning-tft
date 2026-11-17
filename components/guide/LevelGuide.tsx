@@ -41,12 +41,12 @@ export function LevelGuide({
   return (
     <section id="levels" aria-labelledby="levels-heading" className="mt-16 scroll-mt-20">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <h2 id="levels-heading" className="text-2xl sm:text-3xl">
+        <h2 id="levels-heading" className="text-h2">
           When to level up
         </h2>
         {aside}
       </div>
-      <p className="mt-2 max-w-prose text-base text-ink-muted">
+      <p className="mt-2 max-w-prose text-body text-ink-muted">
         Find your level, then read across to how your game is going. When you&apos;re winning a lot, you can level a
         little earlier to keep the streak going. When you&apos;re losing a lot, keep the streak gold while your health
         allows, then spend a round earlier than everyone else in stage 4, or sooner if your health drops, because you
@@ -55,7 +55,7 @@ export function LevelGuide({
         below names one), and level sooner if your health gets low.
       </p>
       {learn}
-      <ul className="mt-4 grid max-w-prose list-none gap-2 p-0 text-base">
+      <ul className="mt-4 grid max-w-prose list-none gap-2 p-0 text-body">
         <li className="rounded-control bg-surface px-4 py-2.5 shadow-card">
           <span className="font-extrabold text-accent">Hold</span> in stages 2 and 3 while you&apos;re healthy and on
           pace: saving toward {rules.maxInterestGold} gold pays the most interest and pays for your big roll later.
@@ -81,7 +81,7 @@ export function LevelGuide({
             4-2 means stage 4, round 2. These are about when, not exact: it depends on your gold and health.
           </p>
           <div className="mt-3 overflow-x-auto rounded-card bg-surface p-2 shadow-card sm:p-3">
-            <table className="w-full border-collapse text-center text-[0.8125rem] tabular min-[360px]:text-sm sm:text-base">
+            <table className="w-full border-collapse text-center text-small tabular sm:text-body">
               <caption className="sr-only">
                 About which round to reach each level, by how the game is going. A rough guide, not a rule.
               </caption>
@@ -129,10 +129,10 @@ export function LevelGuide({
             {levelling.reroll.map((plan) => (
               <li key={plan.cost} className="flex gap-3 rounded-control bg-surface p-3 shadow-card">
                 <span className="flex w-14 shrink-0 flex-col items-center justify-center rounded-control bg-sunken py-1">
-                  <span className="text-[0.8125rem] text-ink-muted">level</span>
+                  <span className="text-small text-ink-muted">level</span>
                   <span className="font-display text-xl text-accent">{plan.stayAt}</span>
                 </span>
-                <span className="text-base">
+                <span className="text-body">
                   <span className="font-extrabold">3-star {plan.cost}-cost units.</span> {plan.when}
                 </span>
               </li>

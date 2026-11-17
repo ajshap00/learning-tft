@@ -18,17 +18,17 @@ export function LossTable() {
     <div>
       <h3 className="text-xl">What a lost fight costs</h3>
       <div className="mt-3 overflow-x-auto arena rounded-control p-1.5 sm:p-3">
-        <table className="w-full border-collapse text-center text-sm tabular sm:text-base">
+        <table className="w-full border-collapse text-center text-small tabular sm:text-body">
           <caption className="sr-only">Health you lose for a lost fight, by stage</caption>
           <thead>
             <tr>
-              <th scope="col" className="py-2 pr-1 pl-1.5 text-left text-[0.8125rem] font-bold whitespace-nowrap text-ink-muted sm:px-2 sm:text-base">
+              <th scope="col" className="py-2 pr-1 pl-1.5 text-left text-small font-bold whitespace-nowrap text-ink-muted sm:px-2 sm:text-body">
                 Stage
               </th>
-              <th scope="col" className="px-1 py-2 text-[0.8125rem] font-bold whitespace-nowrap text-ink-muted sm:text-base">
+              <th scope="col" className="px-1 py-2 text-small font-bold whitespace-nowrap text-ink-muted sm:text-body">
                 Base
               </th>
-              <th scope="col" className="px-1 py-2 text-[0.8125rem] font-bold whitespace-nowrap text-ink-muted sm:text-base">
+              <th scope="col" className="px-1 py-2 text-small font-bold whitespace-nowrap text-ink-muted sm:text-body">
                 With {EXAMPLE_UNITS} units left
               </th>
             </tr>

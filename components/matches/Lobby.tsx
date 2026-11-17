@@ -56,7 +56,7 @@ export function Lobby({
           style={{ animationDelay: `${Math.min(i, 7) * 40}ms` }}
         >
           {i > 0 && player.placement > TOP_HALF && lobby.players[i - 1].placement <= TOP_HALF && (
-            <p aria-hidden="true" className="m-0 flex items-center gap-3 pt-2 pb-4 text-xs text-ink-muted">
+            <p aria-hidden="true" className="m-0 flex items-center gap-3 pt-2 pb-4 text-small text-ink-muted">
               <span className="h-px flex-1 bg-line" />
               Top 4 above
               <span className="h-px flex-1 bg-line" />
@@ -217,7 +217,7 @@ function UnitTile({ unit: { unit, stars, items } }: { unit: LobbyUnit }) {
         {pictured ? (
           <UnitPortrait unit={unit} items={items} label={label} card={known} sizes="48px" quality={75} edge={known} className="size-12 rounded-md" />
         ) : (
-          <span role="img" aria-label={label} className="flex size-12 items-center justify-center rounded-md bg-sunken p-0.5 text-center text-xs leading-tight font-bold text-ink ring-1 ring-line-strong">
+          <span role="img" aria-label={label} className="flex size-12 items-center justify-center rounded-md bg-sunken p-0.5 text-center text-micro leading-tight font-bold text-ink ring-1 ring-line-strong">
             <span aria-hidden="true" className="line-clamp-3 break-words">{unit.name}</span>
           </span>
         )}

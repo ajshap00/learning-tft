@@ -12,18 +12,18 @@ export function ShopOddsTable({ levels, cost }: { levels: number[][]; cost: numb
   const best = cost === null ? -1 : bestLevelIndex(levels, cost);
   return (
     <div className="overflow-x-auto arena rounded-control p-1.5 sm:p-3">
-      <table className="w-full border-collapse text-center text-sm tabular sm:text-base">
+      <table className="w-full border-collapse text-center text-small tabular sm:text-body">
         <caption className="sr-only">Chance of each unit cost in the shop, by level</caption>
         <thead>
           <tr>
-            <th scope="col" className="py-2 pr-1 pl-1.5 text-left text-xs font-bold whitespace-nowrap text-ink-muted sm:px-1 sm:text-base">
+            <th scope="col" className="py-2 pr-1 pl-1.5 text-left text-small font-bold whitespace-nowrap text-ink-muted sm:px-1 sm:text-body">
               Level
             </th>
             {costs.map((c) => (
               <th
                 key={c}
                 scope="col"
-                className={`px-0.5 py-2 text-xs font-bold whitespace-nowrap sm:px-1 sm:text-base ${cost === c ? "text-ink" : "text-ink-muted"}`}
+                className={`px-0.5 py-2 text-small font-bold whitespace-nowrap sm:px-1 sm:text-body ${cost === c ? "text-ink" : "text-ink-muted"}`}
               >
                 {/* On phones the dot sits above the label, so five columns fit a 320px frame. */}
                 <span className="flex flex-col items-center gap-1 sm:inline-flex sm:flex-row">
@@ -37,7 +37,7 @@ export function ShopOddsTable({ levels, cost }: { levels: number[][]; cost: numb
         <tbody>
           {levels.map((row, i) => (
             <tr key={i} className="border-t border-ink/10">
-              <th scope="row" className="py-1.5 pr-1 pl-1.5 text-left font-bold sm:px-1">
+              <th scope="row" className="py-2 pr-1 pl-1.5 text-left font-bold sm:px-1">
                 {i + 1}
               </th>
               {row.map((share, c) => {
@@ -47,7 +47,7 @@ export function ShopOddsTable({ levels, cost }: { levels: number[][]; cost: numb
                 return (
                   <td
                     key={c}
-                    className={`px-0.5 py-1.5 whitespace-nowrap sm:px-1 ${lit ? "bg-ink/10" : ""} ${percent === 0 ? "text-ink-muted" : ""} ${top ? "font-extrabold text-accent ring-2 ring-accent ring-inset" : ""}`}
+                    className={`px-0.5 py-2 whitespace-nowrap sm:px-1 ${lit ? "bg-ink/10" : ""} ${percent === 0 ? "text-ink-muted" : ""} ${top ? "font-extrabold text-accent ring-2 ring-accent ring-inset" : ""}`}
                   >
                     {percent}%{top && <span className="sr-only"> (most common here)</span>}
                   </td>

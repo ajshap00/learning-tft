@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { BoardLabelsHelp } from "@/components/boards/BoardLabelsHelp";
 import { BoardsBrowser, type BrowserTab } from "@/components/boards/BoardsBrowser";
 import { versionLabel } from "@/components/boards/versions";
 import { getRecommendedBoards } from "@/lib/boards";
@@ -37,7 +38,7 @@ export default function BoardsPage() {
   const { boards, tiles, mains } = boardsPage(data?.boards ?? [], db?.records ?? []);
   const byId = new Map(boards.map((b) => [b.id, b]));
   const now = currentPatch();
-  // The tiles' play styles ("Fast 9", "Level 7 reroll") in one line, linked to the words' meanings on the cheat sheet.
+  // The tiles' play styles ("Fast 9", "Level 7 reroll"), explained in "What do the labels mean?" and linked to the words' meanings on the cheat sheet.
   const words = getGlossary().groups.flatMap((g) => g.entries);
   const wordLink = (term: string) => words.find((e) => e.term === term)?.anchor;
   const fastWord = wordLink("fast 8");
@@ -46,33 +47,32 @@ export default function BoardsPage() {
 
   return (
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
-      <PageHeader title="Recommended boards" intro={boards.length > 0 ? "Boards to aim for, each with a short plan to follow." : undefined} />
+      <PageHeader
+        title="Recommended boards"
+        intro={
+          boards.length > 0 ? (
+            // One text node, and the link inline: if the web font arrives late and the text rewraps, nothing jumps sideways.
+            <>
+              {"Boards to aim for, each with a short plan to follow. New words are in the "}
+              <Link href="/cheat-sheet#words" className="font-bold text-ink underline decoration-accent underline-offset-4">
+                cheat sheet
+              </Link>
+              .
+            </>
+          ) : undefined
+        }
+      />
       {data && db && boards.length > 0 ? (
         <>
-          {/* One text node, and the link inline: if the web font arrives late and the text rewraps, nothing jumps sideways. */}
-          <p className="m-0 mt-4 max-w-prose text-base text-ink-muted">
-            {"Pick one that suits how you like to play, then learn its plan: what to buy, when to level and where each unit stands. Boards are grouped by how strong they are this patch. New? Start with an easy one and play it several games in a row. New words are in the "}
-            <Link href="/cheat-sheet#words" className="font-bold text-ink underline decoration-accent underline-offset-4">
-              cheat sheet
-            </Link>
-            .
-          </p>
-          {fastWord && rerollWord && rerollExample && (
-            <p className="m-0 mt-2 max-w-prose text-base text-ink-muted">
-              Each tile names its play style.{" "}
-              <Link href={`/cheat-sheet#${fastWord}`} className="text-ink underline decoration-ink-muted underline-offset-4 hover:decoration-ink">
-                Fast 8 and Fast 9
-              </Link>{" "}
-              boards level up quickly, then roll for expensive units.{" "}
-              <Link href={`/cheat-sheet#${rerollWord}`} className="text-ink underline decoration-ink-muted underline-offset-4 hover:decoration-ink">
-                Reroll boards
-              </Link>{" "}
-              (&ldquo;{rerollExample}&rdquo;) stay at that level and roll for 3-star copies of cheap units.
-            </p>
-          )}
-          <p className="m-0 mt-2 text-sm text-ink-muted">
+          <p className="m-0 mt-2 text-small text-ink-muted">
             Set {now.setNumber}, patch {now.patch}.{data.patch === now.patch ? "" : ` Boards saved on patch ${data.patch}.`}
           </p>
+          <BoardLabelsHelp
+            fastHref={fastWord ? `/cheat-sheet#${fastWord}` : undefined}
+            rerollHref={rerollWord ? `/cheat-sheet#${rerollWord}` : undefined}
+            rerollExample={rerollExample}
+            className="mt-1"
+          />
 
           <BoardsBrowser
             tiles={tiles}
@@ -100,8 +100,8 @@ export default function BoardsPage() {
         </>
       ) : (
         <Card className="mt-8">
-          <h2 className="text-2xl">No boards saved for this set yet.</h2>
-          <p className="mt-2 max-w-prose text-base text-ink-muted">
+          <h2 className="text-h2">No boards saved for this set yet.</h2>
+          <p className="mt-2 max-w-prose text-body text-ink-muted">
             They show here once they are saved with <code>npm run fetch-meta-boards</code>.
           </p>
         </Card>
@@ -114,7 +114,7 @@ export default function BoardsPage() {
       </div>
 
       {data && data.sources.length > 0 && (
-        <p className="mt-6 max-w-prose text-sm text-ink-muted">
+        <p className="mt-6 max-w-prose text-small text-ink-muted">
           For more detailed data, see{" "}
           {data.sources.map((source, i) => (
             <span key={source.name}>

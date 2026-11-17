@@ -7,7 +7,7 @@ import { ratedBoards } from "@/lib/boards/strength";
 
 /**
  * The Boards page while it loads: its real title, then blocks where the
- * intro and patch lines, the count, the control bar and the Strong, Playable
+ * intro, the patch line, the labels disclosure, the count, the control bar and the Strong, Playable
  * and Niche sections go, with about as many cards as each holds (the saved
  * rated main boards, lib/boards/filters `tierSections`). Static, like the page.
  */
@@ -19,8 +19,9 @@ export default function BoardsLoading() {
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
       <PageHeader title="Recommended boards" />
       <Skeleton label="Loading the boards…">
-        <Bone className="mt-4 h-20 max-w-prose sm:h-14" />
-        <Bone className="mt-2 h-5 w-64" />
+        <Bone className="mt-3 h-14 max-w-prose sm:h-7" />
+        <Bone className="mt-2 h-5 w-48" />
+        <Bone className="mt-2 h-7 w-56" />
         <Bone className="mt-8 h-6 w-24" />
         <Bone className="mt-3 h-15 rounded-card" />
         {(sections.length > 0 ? sections : [6, 6, 6]).map((n, si) => (

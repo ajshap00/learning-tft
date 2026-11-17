@@ -118,7 +118,7 @@ export function ReportCard({ profile, student }: { profile: PlayerProfile; stude
           {focusLesson && (
             // The Your games tab's one main button: the lesson for the subject to work on.
             <div className="mt-3">
-              <Button href={focusLesson.href} variant="advance" fullWidth className="sm:w-auto">
+              <Button href={focusLesson.href} fullWidth className="sm:w-auto">
                 Open the lesson: {focusLesson.title}
               </Button>
             </div>

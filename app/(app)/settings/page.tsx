@@ -52,7 +52,7 @@ async function SettingsContent() {
       <>
         <section aria-labelledby="keep-heading" className="mt-10">
           <SectionHeading id="keep-heading" title="Sign in to keep your progress" />
-          <p className="mt-3 max-w-prose text-base text-ink-muted">
+          <p className="mt-3 max-w-prose text-body text-ink-muted">
             Right now your lessons, quiz grades and final quiz results are saved in this browser only.
             {linked ? ` Your Riot ID${riot ? ` ${riot}` : ""}, your games and their coaching grades are stored on our server, linked to this browser.` : ""}{" "}
             Sign in and they move into your account, on any device.
@@ -85,11 +85,11 @@ async function SettingsContent() {
         />
         <Card className="mt-5">
           <dl className="m-0 grid gap-4 sm:grid-cols-[10rem_minmax(0,1fr)] sm:items-baseline sm:gap-x-6">
-            <dt className="text-base text-ink-muted">Email</dt>
+            <dt className="text-small text-ink-muted">Email</dt>
             <dd className="m-0 text-lg font-bold break-all">{user.email ?? "No email"}</dd>
-            <dt className="text-base text-ink-muted">Sign-in method</dt>
+            <dt className="text-small text-ink-muted">Sign-in method</dt>
             <dd className="m-0 text-lg font-bold">{methods}</dd>
-            <dt className="text-base text-ink-muted">Riot ID</dt>
+            <dt className="text-small text-ink-muted">Riot ID</dt>
             <dd className="m-0 flex flex-wrap items-center gap-x-4 gap-y-2 text-lg font-bold">
               {riot ?? (
                 <span className="font-normal text-ink-muted">
@@ -97,7 +97,7 @@ async function SettingsContent() {
                 </span>
               )}
               {riotAccess && (
-                <Link href="/link" className="-my-3 inline-block py-3 text-base text-primary underline underline-offset-4 hover:text-ink">
+                <Link href="/link" className="-my-3 inline-block py-3 text-body text-primary underline underline-offset-4 hover:text-ink">
                   {riot ? "Change" : "Link your Riot ID"}
                   {riot && <span className="sr-only"> Riot ID</span>}
                 </Link>
@@ -109,7 +109,7 @@ async function SettingsContent() {
 
       <section aria-labelledby="signout-heading" className="mt-16">
         <SectionHeading id="signout-heading" title="Signing out" />
-        <p className="mt-3 max-w-prose text-base text-ink-muted">
+        <p className="mt-3 max-w-prose text-body text-ink-muted">
           Signing out clears the lessons, quiz grades and final quiz results saved in this browser. They stay safe in your account.
         </p>
         <div className="mt-5 flex flex-col gap-3 sm:flex-row">
@@ -137,7 +137,7 @@ function DeleteSection({ title, text, action }: { title: string; text: string; a
     <section aria-labelledby="delete-heading" className="mt-16">
       <SectionHeading id="delete-heading" title={title} />
       <div className="mt-5 rounded-card bg-surface p-5 shadow-card ring-2 ring-retry/40 sm:p-6">
-        <p className="m-0 max-w-prose text-base">{text}</p>
+        <p className="m-0 max-w-prose text-body">{text}</p>
         <DeleteDataForm action={action} />
       </div>
     </section>

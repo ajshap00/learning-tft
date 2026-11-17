@@ -25,7 +25,7 @@ import { PROFILE_MIN_GAMES } from "@/lib/matches/profile";
 import { countGradedGames } from "@/lib/player/card";
 import { getCurrentPlayer } from "@/lib/player/session";
 import { selfChecks } from "@/lib/rating/describe";
-import { SectionHeading } from "@/components/ui/PageHeader";
+import { PageHeader, SectionHeading } from "@/components/ui/PageHeader";
 import { Badge } from "@/components/ui/Badge";
 
 export const metadata: Metadata = { title: "Game details · Learning TFT" };
@@ -48,6 +48,7 @@ export default function MatchDetailPage({ params }: PageProps<"/matches/[id]">) 
         <ArrowLeftIcon size={20} />
         My progress
       </Link>
+      <PageHeader title="Game details" className="mt-2" />
       <Suspense fallback={<MatchDetailSkeleton />}>
         <DetailContent params={params} />
       </Suspense>
@@ -67,13 +68,13 @@ async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["p
   if (!MATCH_ID.test(id)) notFound();
   // Private testers only (lib/access/riot-gate.ts), checked before the game is looked up, so anyone else sees the
   // same notice for a game that exists and one that doesn't.
-  if (!(await getRiotTester())) return <RiotPrivateTestNotice headingLevel={1} />;
+  if (!(await getRiotTester())) return <RiotPrivateTestNotice />;
   const player = await getCurrentPlayer();
   if (!player?.riotAccount) {
     return (
-      <Card className="mx-auto mt-6 max-w-2xl text-center">
-        <h1 className="text-3xl">Link your Riot ID first</h1>
-        <p className="mx-auto mt-3 max-w-md text-base text-ink-muted">
+      <Card className="mt-8 max-w-2xl">
+        <h2 className="text-h2">Link your Riot ID first</h2>
+        <p className="mt-3 max-w-md text-body text-ink-muted">
           Your games and their coaching grades show up once your Riot ID is linked.
         </p>
         <div className="mt-6">
@@ -115,14 +116,14 @@ async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["p
             </StatusNotice>
           )}
 
-          <details className="motion-details group mx-auto mt-4 max-w-3xl rounded-card bg-sunken xl:max-w-none">
-            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-card px-5 py-3 text-lg font-extrabold sm:px-7 [&::-webkit-details-marker]:hidden">
+          <details className="motion-details group mx-auto mt-4 max-w-3xl rounded-card bg-surface shadow-card xl:max-w-none">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 rounded-card px-4 py-3 text-h3 sm:px-6 [&::-webkit-details-marker]:hidden">
               What this grade can&apos;t see
               <span aria-hidden="true" className="text-accent transition-transform group-open:rotate-45">
                 <PlusIcon size={20} />
               </span>
             </summary>
-            <ul className="m-0 max-w-prose list-disc space-y-2 px-5 pb-6 pl-10 text-base marker:text-ink-muted sm:px-7 sm:pl-12">
+            <ul className="m-0 max-w-prose list-disc space-y-2 px-4 pb-6 pl-9 text-body marker:text-ink-muted sm:px-6 sm:pl-11">
               {selfChecks(game.grade?.areas ?? []).map((line) => (
                 <li key={line}>{line}</li>
               ))}
@@ -137,7 +138,7 @@ async function DetailContent({ params }: { params: PageProps<"/matches/[id]">["p
         <Button href="/matches#games" variant="secondary" size="lg" fullWidth className="sm:w-auto">
           Back to My progress
         </Button>
-        <p className="text-base text-ink-muted">
+        <p className="text-body text-ink-muted">
           Every game you finish is practice. Play another, then check for new games.
         </p>
       </div>
@@ -182,17 +183,18 @@ function LobbySection({
 function Scoreboard({ game }: { game: GameDetail }) {
   const topFour = game.placement <= 4;
   return (
-    <header className="mt-2 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-card bg-surface px-5 py-4 shadow-card sm:px-7">
-      <h1 id="game-title" className="flex items-baseline gap-3">
-        <span className={`font-display text-5xl leading-none sm:text-6xl ${topFour ? "text-accent" : "text-ink"}`}>
+    <header className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-card bg-surface px-4 py-4 shadow-card sm:px-6">
+      {/* The page's title is the PageHeader above; the placement is the big number (Bungee, at the h1 step). */}
+      <h2 id="game-title" className="flex items-baseline gap-3">
+        <span className={`font-display text-h1 leading-none ${topFour ? "text-accent" : "text-ink"}`}>
           {ordinal(game.placement)}
         </span>
-        <span className="text-xl font-extrabold text-ink-muted">place of {LOBBY_SIZE}</span>
-      </h1>
+        <span className="text-h3 font-extrabold text-ink-muted">place of {LOBBY_SIZE}</span>
+      </h2>
       {topFour && (
         <Badge tone="correct">Top 4</Badge>
       )}
-      <dl className="flex flex-wrap gap-x-6 gap-y-1 text-base lg:ml-auto">
+      <dl className="flex flex-wrap gap-x-6 gap-y-1 text-body lg:ml-auto">
         <div className="flex gap-1.5">
           <dt className="text-ink-muted">Mode</dt>
           <dd className="font-bold">{game.queueLabel}</dd>

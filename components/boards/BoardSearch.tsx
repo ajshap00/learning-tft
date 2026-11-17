@@ -178,7 +178,7 @@ export function BoardSearch({ filters, pool, noun, onChange }: { filters: Filter
               {PICK_KEYS.map((kind) =>
                 found[kind].length > 0 ? (
                   <li key={kind} role="presentation">
-                    <p id={`${id}-${kind}`} role="presentation" className="m-0 px-3 pt-1.5 pb-1 text-xs font-bold tracking-wide text-ink-muted uppercase">
+                    <p id={`${id}-${kind}`} role="presentation" className="m-0 px-3 pt-1.5 pb-1 text-small font-bold text-ink-muted">
                       {GROUP_WORDS[kind]}
                     </p>
                     <ul role="group" aria-labelledby={`${id}-${kind}`} className="m-0 flex list-none flex-col gap-0.5 p-0">
@@ -194,7 +194,7 @@ export function BoardSearch({ filters, pool, noun, onChange }: { filters: Filter
                             onPointerDown={(e) => e.preventDefault()}
                             onPointerMove={() => setActive(i)}
                             onClick={() => pick(s)}
-                            className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-control px-2.5 py-1 text-base text-ink ${i === active ? "bg-raised" : ""}`}
+                            className={`flex min-h-11 cursor-pointer items-center gap-3 rounded-control px-2.5 py-1 text-body text-ink ${i === active ? "bg-raised" : ""}`}
                           >
                             <PickIcon kind={kind} name={s.name} face={s.face} />
                             <span className="min-w-0 flex-1 truncate font-bold">{s.name}</span>
@@ -208,7 +208,7 @@ export function BoardSearch({ filters, pool, noun, onChange }: { filters: Filter
               )}
             </ul>
           ) : (
-            <p aria-hidden="true" className="m-0 px-3 py-2.5 text-base text-ink-muted">
+            <p aria-hidden="true" className="m-0 px-3 py-2.5 text-body text-ink-muted">
               <strong className="font-bold text-ink">{alreadyPicked.join(", ")}</strong> {alreadyPicked.length === 1 ? "is" : "are"} already picked. Remove a chip below to change it.
             </p>
           )}

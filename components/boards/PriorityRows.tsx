@@ -15,7 +15,7 @@ import { AUGMENT_CATEGORY_LABEL, type AugmentCategory } from "@/lib/boards/prior
  * 44px.
  */
 
-const ROW_LABEL = "m-0 text-xs font-bold tracking-wide text-ink-muted uppercase";
+const ROW_LABEL = "m-0 text-small font-bold text-ink-muted";
 const LINK =
   "rounded-sm text-inherit underline decoration-ink-muted decoration-dotted decoration-1 underline-offset-[0.2em] hover:text-ink hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
 
@@ -69,7 +69,7 @@ function Chevron({ className = "" }: { className?: string }) {
 /** The pick's place, small, beside it. */
 function Rank({ n }: { n: number }) {
   return (
-    <span aria-hidden="true" className={`flex size-5 shrink-0 items-center justify-center rounded-full bg-paper text-xs font-bold tabular text-ink-muted mt-3 ${BESIDE}`}>
+    <span aria-hidden="true" className={`flex size-5 shrink-0 items-center justify-center rounded-full bg-paper text-micro font-bold tabular text-ink-muted mt-3 ${BESIDE}`}>
       {n}
     </span>
   );
@@ -83,15 +83,15 @@ function Rank({ n }: { n: number }) {
  * edge as the label does from the top.
  */
 const PICK = "flex flex-col items-center @[24rem]:flex-row";
-const WORD = "-mt-1.5 text-xs leading-tight font-bold text-ink @[24rem]:mt-0 @[24rem]:text-sm";
+const WORD = "-mt-1.5 text-small leading-tight font-bold text-ink @[24rem]:mt-0";
 const LINE = "m-0 -mb-2 flex min-h-11 list-none items-center p-0";
 /* Under the picture, the word leaves the place and chevron level with the picture, not the pair. */
 const BESIDE = "self-start @[24rem]:mt-0 @[24rem]:self-center";
 
 function Row({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
-    <div className="@container flex min-w-0 flex-col justify-center rounded-control bg-sunken px-4 py-3">
-      <p className="m-0 mb-1.5 leading-4">{label}</p>
+    <div className="@container flex min-w-0 flex-col justify-center rounded-control bg-surface px-4 py-3 sm:bg-sunken">
+      <p className="m-0 mb-1.5 leading-5">{label}</p>
       {children}
     </div>
   );
@@ -152,7 +152,7 @@ export function PriorityRows({ board, idBase }: { board: Pick<BoardDetail, "caro
                   )}
                   <Rank n={i + 1} />
                   <span className={PICK}>
-                    <span className="flex size-11 items-center justify-center text-accent @[24rem]:-ml-1">
+                    <span className="flex size-11 items-center justify-center text-ink @[24rem]:-ml-1">
                       <Icon />
                     </span>
                     <span className={WORD}>

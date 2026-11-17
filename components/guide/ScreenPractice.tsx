@@ -38,7 +38,7 @@ export function ScreenPractice({ screen, kit }: { screen: DemoScreen; kit: Sandb
             type="button"
             aria-pressed={mode === m.id}
             onClick={() => setMode(m.id)}
-            className={`relative min-h-11 cursor-pointer rounded-control px-4 text-base font-bold transition-[color,scale] duration-150 active:scale-[0.97] ${
+            className={`relative min-h-11 cursor-pointer rounded-control px-4 text-body font-bold transition-[color,scale] duration-150 active:scale-[0.97] ${
               mode === m.id ? "text-ink" : "text-ink-muted hover:text-ink"
             }`}
           >

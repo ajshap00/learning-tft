@@ -94,7 +94,7 @@ export default function CheatSheetPage() {
       {!sheet ? (
         <Card className="mt-10">
           <h2 className="text-2xl">Set details are not downloaded yet</h2>
-          <p className="mt-2 max-w-prose text-base text-ink-muted">
+          <p className="mt-2 max-w-prose text-body text-ink-muted">
             Item recipes, traits and units show here once the set files are downloaded with{" "}
             <code>npm run fetch-set-data</code>.
           </p>
@@ -177,7 +177,7 @@ export default function CheatSheetPage() {
         />
         {notes ? (
           <Card className="mt-5 max-w-3xl">
-            <h3 className="text-xl text-accent">{notes.title}</h3>
+            <h3 className="text-h3">{notes.title}</h3>
             {notes.patch && notes.patch !== patch ? (
               // Never shown as current: notes last checked on an older patch say so first.
               <p className="mt-2 rounded-control bg-sunken px-3 py-2 text-sm text-ink">
@@ -194,7 +194,7 @@ export default function CheatSheetPage() {
             {/* Short confirmed lines only; facts the notes mark unconfirmed stay in the data until checked. */}
             <ul className="mt-4 grid list-none gap-2 p-0">
               {notes.paragraphs.map((p) => (
-                <li key={p} className="max-w-prose border-l-2 border-line-strong pl-3 text-base">
+                <li key={p} className="max-w-prose border-l-2 border-line-strong pl-3 text-body">
                   {p}
                 </li>
               ))}
@@ -215,7 +215,7 @@ export default function CheatSheetPage() {
           </Card>
         ) : (
           <Card className="mt-5">
-            <p className="max-w-prose text-base text-ink-muted">
+            <p className="max-w-prose text-body text-ink-muted">
               No notes on set {setNumber}&apos;s own mechanic yet. The lessons and the rest of this page cover the rules
               every set shares.
             </p>

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
 import { StarMark } from "@/components/game/StarMark";
 import { ArrowRightIcon, ChevronDownIcon } from "@/components/lesson/icons";
+import { Badge } from "@/components/ui/Badge";
 import { Collapse } from "@/components/ui/Collapse";
 import { ordinal } from "@/lib/format";
 import type { LobbyPeek as LobbyPeekData } from "@/lib/matches/lobby";
@@ -43,7 +44,7 @@ export function LobbyPeek({ matchId }: { matchId: string }) {
         if (event.currentTarget.open && (state.status === "idle" || state.status === "failed")) void load();
       }}
     >
-      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 border-t border-line text-xs font-semibold text-ink-muted transition-colors duration-fast hover:text-ink [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 border-t border-line text-small font-bold text-ink-muted transition-colors duration-fast hover:text-ink [&::-webkit-details-marker]:hidden">
         <span>
           Lobby<span className="font-normal"> · how all 8 finished</span>
         </span>
@@ -74,7 +75,7 @@ export function LobbyPeek({ matchId }: { matchId: string }) {
 function Peek({ lobby, matchId }: { lobby: LobbyPeekData; matchId: string }) {
   return (
     <>
-      {!lobby.setKnown && <p className="m-0 mb-2 text-xs text-ink-muted">A set {lobby.setNumber} game: units named from Riot&apos;s record.</p>}
+      {!lobby.setKnown && <p className="m-0 mb-2 text-small text-ink-muted">A set {lobby.setNumber} game: units named from Riot&apos;s record.</p>}
       <ol aria-label="Players in finishing order" className="m-0 list-none space-y-1 p-0">
         {lobby.players.map((p, i) => (
           <li
@@ -86,7 +87,7 @@ function Peek({ lobby, matchId }: { lobby: LobbyPeekData; matchId: string }) {
             </span>
             <span className="min-w-0 flex-1 truncate font-bold">
               {p.name}
-              {p.isYou && <span className="ml-1.5 text-xs font-extrabold text-accent">You</span>}
+              {p.isYou && <Badge tone="accent" className="ml-1.5 align-middle">You</Badge>}
               <span className="sr-only">
                 , level {p.level}. Units: {p.units.map((u) => `${u.name}${u.stars >= 2 ? ` ${u.stars}-star` : ""}`).join(", ")}
                 {p.more > 0 ? ` and ${p.more} more` : ""}.
@@ -99,7 +100,7 @@ function Peek({ lobby, matchId }: { lobby: LobbyPeekData; matchId: string }) {
                     // Opens the unit's card on hover or a tap; the row's words above already list the units for screen readers.
                     <UnitPortrait unit={u.unit ?? u} keyboard={false} sizes="24px" quality={75} edge={u.cost > 0} className="size-6 rounded-sm" />
                   ) : (
-                    <span className="flex size-6 items-center justify-center rounded-sm bg-sunken text-xs font-bold">
+                    <span className="flex size-6 items-center justify-center rounded-sm bg-sunken text-micro font-bold">
                       {u.name.charAt(0)}
                     </span>
                   )}
@@ -110,7 +111,7 @@ function Peek({ lobby, matchId }: { lobby: LobbyPeekData; matchId: string }) {
                   )}
                 </span>
               ))}
-              <span className="w-5 text-right text-xs text-ink-muted tabular">{p.more > 0 ? `+${p.more}` : ""}</span>
+              <span className="w-6 text-right text-small text-ink-muted tabular">{p.more > 0 ? `+${p.more}` : ""}</span>
             </span>
           </li>
         ))}

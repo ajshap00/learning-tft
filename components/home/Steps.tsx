@@ -13,24 +13,18 @@ import { TRACK_IDS, type Lesson } from "@/lib/lessons";
 /** A Fundamentals lesson's page. */
 export const LESSON_HREF = (id: string) => `/lessons/${TRACK_IDS[0]}/${id}`;
 
-/** One accent per step, in the design system's order (green and pink stay for "done" and the action). */
-export const TONES = [
-  { text: "text-accent", bar: "bg-accent" },
-  { text: "text-sky", bar: "bg-sky" },
-  { text: "text-retry", bar: "bg-retry" },
-  { text: "text-correct", bar: "bg-correct" },
-];
-
-/** A step's number and coloured bar, then its title. */
+/**
+ * A step's number and bar, then its title. Every step's number is the yellow
+ * highlight (2026-11-16, visual audit: one role per colour, no per-step accents).
+ */
 export function StepHead({ index, title }: { index: number; title: string }) {
-  const tone = TONES[index];
   return (
     <>
       <p aria-hidden="true" className="flex items-center gap-4">
-        <span className={`font-display text-5xl leading-none sm:text-6xl ${tone.text}`}>{index + 1}</span>
-        <span className={`h-1.5 w-14 rounded-full ${tone.bar}`} />
+        <span className="font-display text-h1 leading-none font-normal text-accent">{index + 1}</span>
+        <span className="h-1.5 w-14 rounded-full bg-accent" />
       </p>
-      <h3 className="mt-4 text-3xl leading-tight sm:text-4xl">
+      <h3 className="mt-4 text-h2">
         <span className="sr-only">Step {index + 1}: </span>
         {title}
       </h3>
@@ -74,7 +68,7 @@ export function PlanStep({ lesson }: { lesson: Lesson | undefined }) {
             short checklist for after each game, so every game teaches you something.
           </p>
           {lesson && <StepButton href={LESSON_HREF(lesson.id)}>Open the game plan</StepButton>}
-          <p className="mt-5 max-w-prose text-sm text-ink-muted">Coaching grades from your games: invited testers for now.</p>
+          <p className="mt-5 max-w-prose text-small text-ink-muted">Coaching grades from your games: invited testers for now.</p>
         </>
       }
       picture={lesson ? <PlanPeek lesson={lesson} /> : null}

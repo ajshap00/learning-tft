@@ -10,8 +10,9 @@ import { HeroItems } from "@/components/home/HeroItems";
 import { LessonPeek, LookupPeek, PracticePeek } from "@/components/home/Peeks";
 import { PracticeRound } from "@/components/home/PracticeRound";
 import { Reveal } from "@/components/home/Reveal";
-import { LESSON_HREF, PlanStep, SPLIT, SplitCells, type SplitProps, StepButton, StepHead, TesterStepThree, TONES } from "@/components/home/Steps";
+import { LESSON_HREF, PlanStep, SPLIT, SplitCells, type SplitProps, StepButton, StepHead, TesterStepThree } from "@/components/home/Steps";
 import { ArrowRightIcon, BookIcon, CheckIcon, QuestionIcon, StarIcon } from "@/components/lesson/icons";
+import { lookOf } from "@/components/hub/looks";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { getHeroRound } from "@/lib/hero-rounds/load";
@@ -36,7 +37,7 @@ function SplitStep(props: SplitProps) {
   );
 }
 
-/** The three levels, each with its lesson count, linking to its page. */
+/** The three levels, each with its lesson count, linking to its page. A level's colour shows only as a small dot (2026-11-16). */
 function LevelList({ tracks }: { tracks: LandingPreview["tracks"] }) {
   return (
     <ul className="m-0 mt-5 grid max-w-prose list-none gap-2 p-0">
@@ -46,10 +47,11 @@ function LevelList({ tracks }: { tracks: LandingPreview["tracks"] }) {
             href={`/lessons/${track.id}`}
             className="group flex min-h-12 items-center gap-3 rounded-control bg-surface px-4 py-2 text-ink no-underline transition-colors duration-fast hover:bg-raised"
           >
-            <span className={`w-7 font-display text-xl leading-none ${TONES[i % TONES.length].text}`}>{track.count}</span>
+            <span className="w-7 font-display text-h3 leading-none font-normal text-ink">{track.count}</span>
             <span className="min-w-0 flex-1 leading-tight">
+              <span aria-hidden="true" className={`mr-2 inline-block size-2 rounded-full align-middle ${lookOf(i).bg}`} />
               <span className="font-bold">{track.level}</span>
-              <span className="text-sm text-ink-muted"> · {track.levelLine}</span>
+              <span className="text-small text-ink-muted"> · {track.levelLine}</span>
             </span>
             <ArrowRightIcon size={18} className="shrink-0 text-primary transition-transform group-hover:translate-x-1" />
           </Link>
@@ -65,7 +67,7 @@ const PRACTICE_MOVES = ["Buy and sell units", "Move them on the board", "Give it
 /**
  * How it works, in four steps: learn, practice, plan your first game (play
  * and improve, for invited testers), look up. Each has its
- * own accent, one short line and a real piece of the product. Practice is
+ * yellow number, one short line and a real piece of the product. Practice is
  * the wide one: the picture of the game across the page, playable in place.
  */
 function HowItWorks({ preview }: { preview: LandingPreview }) {
@@ -75,7 +77,7 @@ function HowItWorks({ preview }: { preview: LandingPreview }) {
     <section id="how" aria-labelledby="how-title" className={`scroll-mt-16 border-t border-line/60 ${SECTION}`}>
       <Container>
         <Reveal>
-          <h2 id="how-title" className="text-4xl sm:text-5xl">
+          <h2 id="how-title" className="text-h2">
             How it works
           </h2>
           <p className="mt-3 max-w-prose text-lg text-ink-muted">Learn it, try it, take it into a game, and look things up whenever you need to.</p>
@@ -109,7 +111,7 @@ function HowItWorks({ preview }: { preview: LandingPreview }) {
                 </div>
                 <ul className="m-0 flex list-none flex-wrap gap-2 p-0 lg:justify-end">
                   {PRACTICE_MOVES.map((move) => (
-                    <li key={move} className="rounded-full bg-sky-tint px-3 py-1 text-sm font-bold text-ink sm:px-3.5 sm:py-1.5">
+                    <li key={move} className="rounded-full bg-raised px-3 py-1 text-small font-bold text-ink sm:px-3.5 sm:py-1.5">
                       {move}
                     </li>
                   ))}
@@ -123,7 +125,7 @@ function HowItWorks({ preview }: { preview: LandingPreview }) {
                 )}
               </div>
               {board && (
-                <p className="mt-3 text-center text-base text-ink-muted">
+                <p className="mt-3 text-center text-small text-ink-muted">
                   It is on the cheat sheet too:{" "}
                   <Link href="/cheat-sheet#screen" className={`inline-flex min-h-12 items-center ${TEXT_LINK}`}>
                     open the practice round there
@@ -171,17 +173,24 @@ function Boards({ picks }: { picks: LandingPreview["boardPicks"] }) {
         <Reveal>
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <h2 id="boards-title" className="text-4xl sm:text-5xl">
+              <h2 id="boards-title" className="text-h2">
                 Boards to aim for
               </h2>
               <p className="mt-3 max-w-prose text-lg text-ink-muted">
                 Pick a board that suits how you like to play. Each one comes with a short plan: what to buy, when to level and where units stand.
               </p>
-              <p className="mt-2 max-w-prose text-base text-ink-muted">
-                <span className="font-bold text-ink">Fast 8</span> or <span className="font-bold text-ink">Fast 9</span>: level up quickly to find the
-                expensive units the board is built around. <span className="font-bold text-ink">Reroll</span>: stay at the same level and refresh the shop for
-                copies of cheaper units, to upgrade them.
-              </p>
+              {/* Home-only stand-in for the Boards page's "What do the labels mean?" disclosure (phase 5 of the 2026-11-16 audit). */}
+              <details className="motion-details group/labels mt-2 max-w-prose">
+                <summary className="inline-flex min-h-12 cursor-pointer list-none items-center gap-1.5 text-small font-bold text-ink-muted underline-offset-4 hover:text-ink hover:underline [&::-webkit-details-marker]:hidden">
+                  What do the labels mean?
+                  <ArrowRightIcon size={16} className="rotate-90 transition-transform duration-fast group-open/labels:-rotate-90" />
+                </summary>
+                <p className="m-0 pb-1 text-small text-ink-muted">
+                  <span className="font-bold text-ink">Fast 8</span> or <span className="font-bold text-ink">Fast 9</span>: level up quickly to find the
+                  expensive units the board is built around. <span className="font-bold text-ink">Reroll</span>: stay at the same level and refresh the shop
+                  for copies of cheaper units, to upgrade them.
+                </p>
+              </details>
             </div>
             <Button href="/boards" variant="secondary" size="lg" className="group w-full shrink-0 sm:w-auto">
               Browse all boards
@@ -202,30 +211,26 @@ function Boards({ picks }: { picks: LandingPreview["boardPicks"] }) {
 }
 
 /** How the teaching works, not what the features are. */
-const APPROACH: { title: string; line: string; icon: ReactNode; tone: string }[] = [
+const APPROACH: { title: string; line: string; icon: ReactNode }[] = [
   {
     title: "One idea at a time",
     line: "Each lesson covers one thing, shows it, then checks it. No walls of text.",
     icon: <BookIcon size={22} />,
-    tone: "bg-accent-tint text-accent",
   },
   {
     title: "Game words, explained",
     line: "A new word comes with its meaning right where you meet it.",
     icon: <QuestionIcon size={22} />,
-    tone: "bg-sky-tint text-sky",
   },
   {
     title: "Real examples",
     line: "Ideas come with pictures of the game and real numbers, so you see how they play out.",
     icon: <StarIcon size={22} />,
-    tone: "bg-retry-tint text-retry",
   },
   {
     title: "Kind feedback",
     line: "A miss is “not quite”. You see why, and what to try next time.",
     icon: <CheckIcon size={22} />,
-    tone: "bg-correct-tint text-correct",
   },
 ];
 
@@ -237,29 +242,29 @@ function Approach({ firstLesson }: { firstLesson: LandingPreview["firstLesson"] 
       <Container>
         <Reveal className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
           <div>
-            <h2 id="approach-title" className="text-4xl sm:text-5xl">
+            <h2 id="approach-title" className="text-h2">
               Built for new players
             </h2>
             <p className="mt-3 max-w-prose text-lg text-ink-muted">
               Everyone loses while they learn. The lessons go at your pace and never assume you already know the game.
             </p>
             {term && (
-              <p className="mt-6 max-w-prose rounded-card bg-surface p-4 text-base shadow-card">
+              <p className="mt-6 max-w-prose rounded-card bg-surface p-4 text-body shadow-card">
                 <span className="font-bold text-sky">{term.term}</span>
                 <span className="text-ink-muted"> · {term.meaning}</span>
-                <span className="mt-1 block text-sm text-ink-muted">How lesson 1 explains a word the first time it comes up.</span>
+                <span className="mt-1 block text-small text-ink-muted">How lesson 1 explains a word the first time it comes up.</span>
               </p>
             )}
           </div>
           <ul className="m-0 grid list-none content-start gap-x-10 p-0 sm:grid-cols-2">
             {APPROACH.map((a) => (
               <li key={a.title} className="flex gap-4 border-t border-line py-5">
-                <span aria-hidden="true" className={`inline-flex size-11 shrink-0 items-center justify-center rounded-control ${a.tone}`}>
+                <span aria-hidden="true" className="inline-flex size-11 shrink-0 items-center justify-center rounded-control bg-raised text-ink">
                   {a.icon}
                 </span>
                 <div className="min-w-0">
-                  <h3 className="text-xl leading-tight">{a.title}</h3>
-                  <p className="mt-1 text-base text-ink-muted">{a.line}</p>
+                  <h3 className="text-h3">{a.title}</h3>
+                  <p className="mt-1 text-body text-ink-muted">{a.line}</p>
                 </div>
               </li>
             ))}
@@ -304,10 +309,10 @@ function Closing({ tracks }: { tracks: ClosingTrack[] }) {
       <Container>
         <Reveal className={`grid grid-cols-[minmax(0,1fr)] items-center gap-10 ${SECTION} lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:gap-16`}>
           <div className="text-center lg:text-left">
-            <h2 id="closing-title" className="font-display text-[clamp(1.85rem,8.2vw,3.25rem)] leading-[0.98] font-normal lg:text-[clamp(2.4rem,4vw,3.6rem)]">
+            <h2 id="closing-title" className="text-h2">
               <span className="block">Ready for your</span> <span className="block text-accent">next game?</span>
             </h2>
-            <p className="mx-auto mt-5 max-w-[45ch] text-lg text-ink-muted sm:text-xl lg:mx-0">
+            <p className="mx-auto mt-3 max-w-[45ch] text-body text-ink-muted lg:mx-0">
               Short lessons, one idea at a time. Start with the basics.
             </p>
           </div>
@@ -339,7 +344,7 @@ export default function HomePage() {
     <>
       <Hero
         firstLessonId={preview.firstLesson.id}
-        images={getShowcaseArt(6)}
+        images={getShowcaseArt(2)}
         videoSrc={existsSync(VIDEO_FILE) ? "/hero/gameplay.mp4" : undefined}
         card={round && <HeroItems view={round} />}
       />

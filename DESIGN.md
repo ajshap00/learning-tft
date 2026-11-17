@@ -370,7 +370,7 @@ One scale of seven steps (2026-11-16), tokens in `app/globals.css`, each a Tailw
 - **Hand** (Itim 400, 20px or larger): only what the teacher writes on a sheet: the teacher's note and "try this next!".
 - **Marker** (Permanent Marker, 1.875rem in a 48px mark, up to 3.75rem in the large one): circled grade letters on sheets, quiz results and the grade tags on game cards.
 
-Off-scale sizes still on some pages (13px, 11px, 16px outside form controls, 60px, weight 600, the hero and closing clamps) go as each page is reworked in phases 2 to 5.
+Off-scale sizes still on some pages (13px, 11px, 16px outside form controls, 60px, weight 600) go as each page is reworked in phases 2 to 5; the home page is on the scale since 2026-11-16.
 
 ### Named Rules
 **The Marquee Voice Rule.** Bungee carries four things only (2026-11-16): the wordmark, the hero headline, big numbers (lesson and step numbers, placements, stat values, counts) and grade letters. Page titles, section titles, level names, buttons, the footer name and the closing headline are Bricolage 800. Never paragraphs, never body copy. Bungee ships in one weight (400), so never set it bold or semibold.
@@ -428,7 +428,7 @@ Tactile and friendly: things look like lit studio tiles and press like buzzers. 
 
 ### Buttons
 Four styles only (2026-11-16): primary, secondary, quiet, and advance inside lessons. No coloured edge stripes, per-track fills or marquee labels.
-- **Shape:** 14px radius, Bricolage 800 label, icon gap 10px. Sizes: `md` 48px with an 18px label, `lg` 56px with a 20px label. `xl` (Bungee capitals, 64-80px) is retiring: only the home hero uses it until phase 3 moves the hero to `lg`. `fullWidth` is used for the main action on phones. `buttonClass(variant, size)` gives the same look to an element that cannot be a `Button`.
+- **Shape:** 14px radius, Bricolage 800 label, icon gap 10px. Sizes: `md` 48px with an 18px label, `lg` 56px with a 20px label. (`xl`, the old Bungee hero button, was removed 2026-11-16.) `fullWidth` is used for the main action on phones. `buttonClass(variant, size)` gives the same look to an element that cannot be a `Button`.
 - **Primary:** Buzzer Pink with Studio Ink text and the press shadow. Hover moves to Pressed Pink; press moves the button down 4px and drops the shadow.
 - **Secondary:** a 1px Edge Grey outline on transparent with a cream label. Hover lights it to Lit Tile with a Warm Grey edge; press nudges it down 1px.
 - **Quiet:** a text button in Warm Grey; hover turns it cream and underlines it. For small extras, Back and Previous.

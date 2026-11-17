@@ -9,7 +9,7 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "reac
  * outside the lessons. No coloured edges, per-track fills or marquee labels.
  */
 export type ButtonVariant = "primary" | "secondary" | "quiet" | "advance";
-export type ButtonSize = "md" | "lg" | "xl";
+export type ButtonSize = "md" | "lg";
 
 type CommonProps = {
   variant?: ButtonVariant;
@@ -43,11 +43,6 @@ const sizes: Record<ButtonSize, string> = {
   md: "min-h-12 px-5 py-3 font-sans text-body leading-tight font-extrabold",
   /** 56px, a screen's main call to action (20px label). */
   lg: "min-h-14 px-6 py-4 font-sans text-h3 leading-tight font-extrabold sm:px-8",
-  /**
-   * Retiring: the home hero's old marquee call to action (Bungee, 64-80px). Phase 3 of the 2026-11-16
-   * visual audit moves the hero to `lg`; then delete this size.
-   */
-  xl: "min-h-16 whitespace-nowrap leading-tight px-7 py-5 font-display text-xl tracking-wide sm:min-h-20 sm:px-14 sm:text-3xl",
 };
 
 /** Resting look, plus hover/press feedback that is dropped when disabled. */

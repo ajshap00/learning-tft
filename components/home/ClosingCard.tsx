@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { lookOf } from "@/components/hub/looks";
 import { ArrowRightIcon, CheckIcon } from "@/components/lesson/icons";
 import { useProgress } from "@/components/lesson/useProgress";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { hubState } from "@/lib/lessons/hub";
 import type { TrackId } from "@/lib/lessons/types";
@@ -12,11 +13,11 @@ import type { TrackId } from "@/lib/lessons/types";
 export type ClosingLesson = { id: string; title: string; tryIt: boolean };
 export type ClosingTrack = { id: TrackId; level: string; lessons: ClosingLesson[] };
 
-/** A lesson's steps as the lesson strip names them (lesson/LessonPlayer, short names on phones), each in one level accent. */
+/** A lesson's steps as the lesson strip names them (lesson/LessonPlayer, short names on phones): yellow numbers, cream names (2026-11-16, one role per colour). */
 const STEPS = [
-  { id: "idea", label: "The idea", short: "Idea", tone: "text-accent" },
-  { id: "try", label: "Try it", short: "Try it", tone: "text-sky" },
-  { id: "check", label: "Quick check", short: "Check", tone: "text-retry" },
+  { id: "idea", label: "The idea", short: "Idea" },
+  { id: "try", label: "Try it", short: "Try it" },
+  { id: "check", label: "Quick check", short: "Check" },
 ] as const;
 
 const lessonHref = (trackId: string, lessonId: string) => `/lessons/${trackId}/${lessonId}`;
@@ -47,19 +48,19 @@ export function ClosingCard({ tracks, note }: { tracks: ClosingTrack[]; note?: R
       <div className="rounded-card bg-raised p-5 text-left shadow-lift sm:p-6">
         {lesson && track && next ? (
           <>
-            <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-bold">
-              <span className={`rounded-full px-3 py-1 ${lookOf(next.track).tint} ${lookOf(next.track).text}`}>{track.level}</span>
+            <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-small font-bold">
+              <Badge dot={lookOf(next.track).bg}>{track.level}</Badge>
               <span className="text-ink-muted">{hub.done > 0 ? "Up next" : "Start here"}</span>
             </p>
-            <p className="m-0 mt-4 text-sm font-bold text-ink-muted">Lesson {next.index + 1}</p>
+            <p className="m-0 mt-4 text-small font-bold text-ink-muted">Lesson {next.index + 1}</p>
             {/* Two lines kept on phones, where a long title wraps; wider cards fit every title on one. */}
-            <p className="m-0 mt-1 text-xl leading-snug font-extrabold text-ink max-sm:min-h-[2lh]">{lesson.title}</p>
-            <ol aria-label="Steps in this lesson" className="m-0 mt-4 flex list-none flex-wrap items-center gap-x-1.5 gap-y-2 p-0 text-sm font-bold sm:gap-x-2">
+            <p className="m-0 mt-1 text-h3 font-extrabold text-ink max-sm:min-h-[2lh]">{lesson.title}</p>
+            <ol aria-label="Steps in this lesson" className="m-0 mt-4 flex list-none flex-wrap items-center gap-x-1.5 gap-y-2 p-0 text-small font-bold sm:gap-x-2">
               {STEPS.filter((s) => s.id !== "try" || lesson.tryIt).map((step, i) => (
                 <li key={step.id} className="flex items-center gap-1.5 sm:gap-2">
                   {i > 0 && <ArrowRightIcon size={14} className="text-ink-muted" />}
-                  <span className={`inline-flex items-center gap-1.5 whitespace-nowrap ${step.tone}`}>
-                    <span className="font-display text-sm leading-none font-normal">{i + 1}</span>
+                  <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-ink">
+                    <span className="font-display text-small leading-none font-normal text-accent">{i + 1}</span>
                     <span className="sm:hidden">{step.short}</span>
                     <span className="hidden sm:inline">{step.label}</span>
                   </span>
@@ -69,13 +70,13 @@ export function ClosingCard({ tracks, note }: { tracks: ClosingTrack[]; note?: R
           </>
         ) : (
           <>
-            <p className="m-0 flex items-center gap-3 text-sm font-bold">
+            <p className="m-0 flex items-center gap-3 text-small font-bold">
               <span className="inline-flex size-8 items-center justify-center rounded-full bg-correct-tint text-correct">
                 <CheckIcon size={18} />
               </span>
               <span className="text-correct">Every lesson done</span>
             </p>
-            <p className="m-0 mt-4 text-xl leading-snug font-extrabold text-ink">
+            <p className="m-0 mt-4 text-h3 font-extrabold text-ink">
               Test yourself with a quiz, or open any lesson again.
             </p>
           </>

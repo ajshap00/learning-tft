@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "fetch-set-data": "node scripts/fetch-set-data.mjs",
     "fetch-meta-boards": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/fetch-meta-boards.mjs",
     "check-pages": "node scripts/check-pages.mjs",

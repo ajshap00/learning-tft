@@ -943,7 +943,8 @@ export function generateLayout(units: readonly LayoutUnit[], options: LayoutOpti
 
 /**
  * The owner's hand placements applied to a layout, in order: each unit keeps its reason and build step (so the
- * guided build highlights the same units) and only changes hex. Problems: a unit not on the board, a step off the
+ * guided build highlights the same units) and only changes hex; a tie to a neighbor it no longer touches is dropped.
+ * The step lines (lib/boards/positioning-text) read every spot word from the final hexes, so they follow the move. Problems: a unit not on the board, a step off the
  * board or onto a taken hex, or any hard rule (`checkLayout`) the result breaks.
  */
 export function applyOwnerMoves(units: readonly LayoutUnit[], layout: Layout, moves: readonly OwnerMove[]): { layout: Layout; problems: string[] } {
@@ -961,6 +962,11 @@ export function applyOwnerMoves(units: readonly LayoutUnit[], layout: Layout, mo
     if (!onBoard(to)) problems.push(`${m.unit} would step off the board`);
     else if (taken) problems.push(`${m.unit} would step onto ${taken.unitId}'s hex`);
     else Object.assign(p, { hexes: [to], row: to.row, col: to.col });
+  }
+  // A unit stands next to another on purpose only while they still touch: a move that parts them drops the tie, so no word says "beside" a unit that is not.
+  for (const p of placements) {
+    const n = p.neighbor === null ? undefined : placements.find((q) => q.unitId === p.neighbor);
+    if (n && !hexesTouch(p.hexes[0], n.hexes[0])) p.neighbor = null;
   }
   const moved = { ...layout, placements };
   return { layout: moved, problems: [...problems, ...checkLayout(units, moved)] };

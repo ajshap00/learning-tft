@@ -4,6 +4,7 @@ Web app that teaches Teamfight Tactics from day 1: quick tutorial, practice game
 
 ## Read first
 - docs/README.md — index of every doc: what it is, when to read it.
+- docs/code-map.md — where each area lives and "Where to change X". Use it to find files instead of searching the repo; fix it when it is wrong.
 - docs/technical-spec.md — stack, layout, data model, routes, milestones. Source of truth.
 - docs/riot-api-reference.md — endpoints, limits, policy rules.
 - docs/rating-spec.md — grading formulas and test cases.

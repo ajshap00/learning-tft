@@ -106,7 +106,7 @@ export function AugmentChoice({ alt, view }: { alt: string; view: AugmentChoiceV
               onClick={() => pickSituation(s.id)}
               className={`flex flex-col items-center justify-center px-3 py-1.5 text-center leading-tight ${pickLook(s.id === now.id)}`}
             >
-              <span className="text-sm font-bold">{s.label}</span>
+              <span className="text-small font-bold">{s.label}</span>
               {s.facts && <span className="text-xs text-ink-muted tabular">Round {s.facts.round}</span>}
             </button>
           ))}
@@ -137,7 +137,7 @@ export function AugmentChoice({ alt, view }: { alt: string; view: AugmentChoiceV
         <div {...focusRegion("moment")} className="rounded-control">
           <Moment situation={now} part="facts" />
         </div>
-        <p className="mt-3 mb-2 text-center text-sm font-bold text-game-trim">Choose one</p>
+        <p className="mt-3 mb-2 text-center text-small font-bold text-game-trim">Choose one</p>
         <ul {...focusRegion("choices")} className="m-0 grid list-none grid-cols-1 gap-2 rounded-control p-0 sm:grid-cols-3" aria-label="Three augments to choose from">
           {SLOTS.map((slot) => {
             const card = cardAt(now.offers[slot], rerolls[slot]);
@@ -156,14 +156,14 @@ export function AugmentChoice({ alt, view }: { alt: string; view: AugmentChoiceV
                 >
                   <CardIcon card={card} />
                   <span className="flex min-w-0 flex-1 flex-col gap-1 sm:items-center">
-                    <span className="text-sm leading-tight font-extrabold text-balance">{card.name}</span>
+                    <span className="text-small leading-tight font-extrabold text-balance">{card.name}</span>
                     <span className="flex flex-wrap items-center gap-1.5 sm:justify-center">
                       {card.tier && (
-                        <span className="rounded-full px-1.5 py-px text-[0.6875rem] leading-tight font-extrabold text-game-deep" style={TIER_PLATE[card.tier].style}>
+                        <span className="rounded-full px-1.5 py-px text-xs leading-tight font-extrabold text-game-deep" style={TIER_PLATE[card.tier].style}>
                           {TIER_PLATE[card.tier].word}
                         </span>
                       )}
-                      <span className="text-[0.6875rem] leading-tight font-bold text-game-trim">{kindWords(card)}</span>
+                      <span className="text-xs leading-tight font-bold text-game-trim">{kindWords(card)}</span>
                     </span>
                     <span className="text-xs leading-snug text-ink-muted">{card.short}</span>
                   </span>
@@ -189,7 +189,7 @@ export function AugmentChoice({ alt, view }: { alt: string; view: AugmentChoiceV
           </div>
         )}
         {pickedCard?.full && (
-          <p key={pickedCard.id} className="m-0 mt-3 animate-rise rounded-sm bg-game-navy px-3 py-2 text-sm leading-snug motion-reduce:animate-none">
+          <p key={pickedCard.id} className="m-0 mt-3 animate-rise rounded-sm bg-game-navy px-3 py-2 text-small leading-snug motion-reduce:animate-none">
             <span className="font-bold">{pickedCard.name}: </span>
             <span className="text-ink-muted">{pickedCard.full}</span>
           </p>
@@ -215,7 +215,7 @@ function Moment({ situation, part }: { situation: SituationView; part: "facts" |
   if (!f) {
     if (part === "board") return null;
     return (
-      <p className="m-0 rounded-sm bg-game-navy px-3 py-2 text-sm">
+      <p className="m-0 rounded-sm bg-game-navy px-3 py-2 text-small">
         <span className="text-xs font-bold text-ink-muted">Example situation · </span>
         {situation.text}
       </p>
@@ -243,7 +243,7 @@ function Moment({ situation, part }: { situation: SituationView; part: "facts" |
       </p>
       )}
       {/* The moment's tab is neutral ("Moment 1"), so the facts the pick turns on (a strong opening, the 4-2 plan, missing items) are said here. */}
-      {part === "facts" && situation.quiz?.situation && <p className="m-0 max-w-prose text-sm leading-snug">{situation.quiz.situation}</p>}
+      {part === "facts" && situation.quiz?.situation && <p className="m-0 max-w-prose text-small leading-snug">{situation.quiz.situation}</p>}
       {/* Board and bench side by side from `sm`. */}
       {part === "board" && (
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] sm:gap-4">

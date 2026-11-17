@@ -111,7 +111,7 @@ export function ScenarioWalk({ scenarios, views, figures }: ScenarioWalkProps) {
                 tabIndex={selected ? 0 : -1}
                 onClick={() => setActive(i)}
                 onKeyDown={(event) => onTabKey(event, i)}
-                className={`relative -mb-px flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-t-control bg-transparent px-3 max-sm:focus-visible:-outline-offset-4 text-left text-base leading-tight font-bold transition-colors duration-150 hover:bg-surface ${
+                className={`relative -mb-px flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-t-control bg-transparent px-3 max-sm:focus-visible:-outline-offset-4 text-left text-body leading-tight font-bold transition-colors duration-150 hover:bg-surface ${
                   selected ? "text-ink" : done ? "text-ink" : "text-ink-muted hover:text-ink"
                 }`}
               >
@@ -119,7 +119,7 @@ export function ScenarioWalk({ scenarios, views, figures }: ScenarioWalkProps) {
                   aria-hidden="true"
                   className={`absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-accent transition-[scale,opacity] duration-200 ease-snap ${selected ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"}`}
                 />
-                <span aria-hidden="true" className={`text-sm tabular ${selected ? "text-accent" : "text-ink-muted"}`}>
+                <span aria-hidden="true" className={`text-small tabular ${selected ? "text-accent" : "text-ink-muted"}`}>
                   {i + 1}
                 </span>
                 <span className="min-w-0">{s.title}</span>
@@ -198,11 +198,11 @@ function Situation({
   return (
     <article aria-labelledby={`${baseId}-title`} className="animate-rise">
       {total > 1 && (
-        <p className="text-sm font-bold text-ink-muted">
+        <p className="text-small font-bold text-ink-muted">
           Situation {number} of {total}
         </p>
       )}
-      <h3 id={`${baseId}-title`} className="mt-0.5 text-2xl leading-tight">
+      <h3 id={`${baseId}-title`} className="mt-0.5 text-h2">
         {s.title}
       </h3>
 
@@ -269,7 +269,7 @@ function Situation({
               <button
                 type="button"
                 onClick={onOpen}
-                className="-mx-2 inline-flex min-h-12 cursor-pointer items-center rounded-control bg-transparent px-2 text-base font-bold text-ink-muted underline underline-offset-4 hover:bg-surface hover:text-ink"
+                className="-mx-2 inline-flex min-h-12 cursor-pointer items-center rounded-control bg-transparent px-2 text-body font-bold text-ink-muted underline underline-offset-4 hover:bg-surface hover:text-ink"
               >
                 Show the walkthrough without picking
               </button>
@@ -286,30 +286,30 @@ function Situation({
 
       {progress.open && (
         <section aria-labelledby={`${baseId}-walk`} className="mt-8 animate-rise border-t border-line pt-6">
-          <h4 ref={walkRef} id={`${baseId}-walk`} tabIndex={-1} className="font-display text-2xl font-normal tracking-normal text-accent outline-none sm:text-3xl">
+          <h4 ref={walkRef} id={`${baseId}-walk`} tabIndex={-1} className="text-h2 text-ink outline-none">
             The walkthrough
           </h4>
           <div className="mt-4 grid gap-6 lg:grid-cols-2 lg:gap-x-10 lg:gap-y-8">
-            <Panel title="What matters here" accent="text-sky">
+            <Panel title="What matters here" accent="text-ink">
               <ul className="m-0 grid list-none gap-2 p-0">
                 {s.matters.map((line) => (
                   <li key={line} className="flex gap-2.5 text-lg leading-normal">
-                    <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 rounded-full bg-sky" />
+                    <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 rounded-full bg-ink-muted" />
                     <span>{line}</span>
                   </li>
                 ))}
               </ul>
             </Panel>
-            <Panel title="Your options and their risks" accent="text-sky">
+            <Panel title="Your options and their risks" accent="text-ink">
               <ul className="m-0 grid list-none gap-3 p-0">
                 {options.map((o) => (
                   <li key={o.id} className={`rounded-control px-3 py-2.5 ${o.id === s.bestOptionId ? "bg-correct-tint" : "bg-surface"}`}>
                     <p className="flex flex-wrap items-baseline gap-x-2 text-lg leading-snug font-bold">
                       {o.text}
-                      {o.id === s.bestOptionId && <span className="text-sm text-correct">Best here</span>}
-                      {o.id === picked?.id && o.id !== s.bestOptionId && <span className="text-sm text-ink-muted">Your pick</span>}
+                      {o.id === s.bestOptionId && <span className="text-small text-correct">Best here</span>}
+                      {o.id === picked?.id && o.id !== s.bestOptionId && <span className="text-small text-ink-muted">Your pick</span>}
                     </p>
-                    <p className="mt-0.5 text-base leading-normal text-ink-muted">{o.risk}</p>
+                    <p className="mt-0.5 text-body leading-normal text-ink-muted">{o.risk}</p>
                   </li>
                 ))}
               </ul>
@@ -378,9 +378,9 @@ function Facts({ facts }: { facts: SceneFacts }) {
     <dl className="m-0 grid grid-cols-3 gap-1.5 sm:grid-cols-5">
       {tiles.map((t) => (
         <div key={t.label} className="min-w-0 rounded-control bg-surface px-2.5 py-2 shadow-card">
-          <dt className="text-xs font-bold tracking-wide text-ink-muted uppercase">{t.label}</dt>
+          <dt className="text-small font-bold tracking-wide text-ink-muted uppercase">{t.label}</dt>
           <dd className="m-0 mt-0.5 text-xl leading-tight font-extrabold tabular">{t.value}</dd>
-          {t.sub && <dd className="m-0 text-sm leading-tight text-ink-muted">{t.sub}</dd>}
+          {t.sub && <dd className="m-0 text-small leading-tight text-ink-muted">{t.sub}</dd>}
         </div>
       ))}
     </dl>

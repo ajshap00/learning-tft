@@ -15,7 +15,7 @@ type LessonRecapProps = {
 export function LessonRecap({ items, quiz }: LessonRecapProps) {
   return (
     <section aria-label="What you learned" className="mt-5 animate-rise rounded-card bg-surface px-4 py-4 shadow-card sm:px-5">
-      <h2 className="text-sm font-bold tracking-wide text-ink-muted uppercase">
+      <h2 className="text-small font-bold tracking-wide text-ink-muted uppercase">
         What you learned
       </h2>
       <ul className="m-0 mt-3 grid list-none gap-2.5 p-0">
@@ -30,7 +30,7 @@ export function LessonRecap({ items, quiz }: LessonRecapProps) {
         <p className="mt-2 mb-0">
           <Link
             href={quiz.href}
-            className="inline-flex min-h-11 items-center text-base font-bold text-primary underline underline-offset-4 hover:text-ink"
+            className="inline-flex min-h-11 items-center text-body font-bold text-primary underline underline-offset-4 hover:text-ink"
           >
             Practice it in the {quiz.name} quiz
           </Link>

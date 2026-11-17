@@ -82,7 +82,7 @@ export function StageTimeline({ alt }: { alt: string }) {
       }
     >
       <Scene className="px-1 sm:px-2">
-        <p className="m-0 mb-3 text-center text-sm font-bold text-ink tabular">
+        <p className="m-0 mb-3 text-center text-small font-bold text-ink tabular">
           Stage {at.stage}, round {at.round} of {roundsInStage(at.stage)}
         </p>
         <div className="flex justify-center">
@@ -114,7 +114,7 @@ export function StageTimeline({ alt }: { alt: string }) {
           );
         })}
       </div>
-      <ul className="mt-3 flex list-none flex-wrap gap-x-4 gap-y-2 p-0 text-sm text-ink-muted">
+      <ul className="mt-3 flex list-none flex-wrap gap-x-4 gap-y-2 p-0 text-small text-ink-muted">
         {(Object.keys(LABEL) as RoundKind[]).map((k) => (
           <li key={k} className="flex items-center gap-2">
             <span aria-hidden="true" className="flex size-6 items-center justify-center rounded-sm bg-game-navy text-ink">
@@ -130,4 +130,4 @@ export function StageTimeline({ alt }: { alt: string }) {
 
 /** The stage jumps: smaller and outlined, so they read apart from Back and Next round. */
 const STAGE_JUMP =
-  "inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-control px-2 text-sm font-bold whitespace-nowrap text-ink ring-1 ring-line-strong transition-[color,background-color,translate] duration-150 ease-snap hover:bg-raised active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-control px-2 text-small font-bold whitespace-nowrap text-ink ring-1 ring-line-strong transition-[color,background-color,translate] duration-150 ease-snap hover:bg-raised active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40";

@@ -34,7 +34,7 @@ export function BoardStages({ alt, stages }: { alt: string; stages: Stages | nul
   if (!stages) {
     return (
       <Stage alt={alt}>
-        <p className="text-base text-ink-muted">This set&apos;s units are not downloaded yet, so there is no example board.</p>
+        <p className="text-body text-ink-muted">This set&apos;s units are not downloaded yet, so there is no example board.</p>
       </Stage>
     );
   }
@@ -119,7 +119,7 @@ export function BoardStages({ alt, stages }: { alt: string; stages: Stages | nul
         />
       }
     >
-      <p className="mb-2 text-sm text-ink-muted tabular">
+      <p className="mb-2 text-small text-ink-muted tabular">
         {stages.board.madeUp ? "Example board" : stages.board.name} · {step.name} game · {stage.pieces.length} units{added.length > 0 ? ` · ${added.length} new, outlined` : ""}
       </p>
       <Scene ground="arena">

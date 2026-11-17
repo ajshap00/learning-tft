@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { GuestPrompt } from "@/components/account/GuestPrompt";
 import { ArrowRightIcon, CheckIcon } from "@/components/lesson/icons";
 import { paperLinkClass, SHEET_LABEL } from "@/components/paper/links";
@@ -54,8 +54,11 @@ export function QuizHome({
   icons = {},
   reviewLessons = {},
   tracks,
+  header,
 }: {
   kit: QuizKit;
+  /** The page's header (PageHeader): shown over the hub only, never over a quiz or its results, so the questions and the score lead. */
+  header?: ReactNode;
   icons?: SubjectIcons;
   /** Each subject's lesson to read again (hub.ts `reviewLessons`, from the full kit): the gradebook links it under a low grade. */
   reviewLessons?: ReviewLessons;
@@ -242,14 +245,15 @@ export function QuizHome({
     return (
       <div ref={topRef} className="mx-auto max-w-3xl scroll-mt-4">
         <div className="mb-5 flex items-center justify-between gap-3">
-          <p className="flex min-w-0 flex-col items-start gap-1 text-base font-bold text-ink-muted sm:flex-row sm:items-center sm:gap-2">
+          {/* The page's heading while a quiz is in front (the page header steps aside): the level and the quiz, small. */}
+          <h1 className="flex min-w-0 flex-col items-start gap-1 text-small font-bold text-ink-muted sm:flex-row sm:items-center sm:gap-2">
             <LevelTag choice={saved.choice} tracks={tracks} />
             <span>{choiceName(saved.choice)} quiz</span>
-          </p>
+          </h1>
           <button
             type="button"
             onClick={home}
-            className="inline-flex min-h-12 shrink-0 cursor-pointer items-center rounded-control bg-transparent px-3 text-base font-bold whitespace-nowrap text-ink-muted hover:bg-surface hover:text-ink"
+            className="inline-flex min-h-12 shrink-0 cursor-pointer items-center rounded-control bg-transparent px-3 text-small font-bold whitespace-nowrap text-ink-muted hover:bg-surface hover:text-ink"
           >
             Pause the quiz
           </button>
@@ -269,6 +273,8 @@ export function QuizHome({
 
   return (
     <div ref={topRef} className="scroll-mt-4">
+      {header}
+      <div className={header ? "mt-8" : undefined}>
       <QuizHub
         subjects={subjects}
         book={book}
@@ -284,6 +290,7 @@ export function QuizHome({
         onPrefetch={prefetch}
         onResume={resume}
       />
+      </div>
     </div>
   );
 }
@@ -368,11 +375,12 @@ function RunResults({
   return (
     <section aria-labelledby="run-score" className="mx-auto max-w-3xl">
       <Sheet className="px-5 pt-5 pb-6 shadow-lift sm:px-7 sm:pt-6 sm:pb-7">
-        <h2 id="run-score" ref={headingRef} tabIndex={-1} className="text-2xl leading-tight outline-none sm:text-3xl">
+        {/* The page's heading on the results (the page header steps aside); kept below the score's size so the score leads. */}
+        <h1 id="run-score" ref={headingRef} tabIndex={-1} className="text-h2 outline-none">
           {name} quiz results
-        </h2>
+        </h1>
         <Squiggle className="mt-1 w-24 text-marker sm:w-28" />
-        <p className="m-0 mt-2 flex flex-wrap items-center gap-x-1 gap-y-1 text-base text-ink-muted">
+        <p className="m-0 mt-2 flex flex-wrap items-center gap-x-1 gap-y-1 text-small text-ink-muted">
           <LevelTag choice={run.choice} tracks={tracks} />
           <span>
             <span className="font-bold text-ink">Practice quiz</span> · counts toward your gradebook
@@ -385,7 +393,7 @@ function RunResults({
           </dl>
           <div className="min-w-0 sm:pb-1">
             <p className="m-0 max-w-prose text-lg leading-snug">{line}</p>
-            <p className="m-0 mt-1 text-sm text-ink-muted tabular">
+            <p className="m-0 mt-1 text-small text-ink-muted tabular">
               Finished · all {total} answered{missed > 0 ? ` · ${missed} not quite` : ""}
             </p>
           </div>
@@ -409,7 +417,7 @@ function RunResults({
                 return (
                   <li key={now.subject} style={{ "--d": `${350 + i * 120}ms` } as CSSProperties} className="border-t border-line py-2.5 first:border-t-0">
                     <SubjectRow subject={row} index={i} showAction={false} emptyLabel="No grade yet" />
-                    <p className="mt-1 min-w-0 text-sm leading-snug text-ink-muted sm:pl-15">
+                    <p className="mt-1 min-w-0 text-small leading-snug text-ink-muted sm:pl-15">
                       {changeLine(before, now)}
                       {now.letter && !before.letter && <CheckIcon size={14} className="ml-1.5 inline -translate-y-px text-correct" />}
                     </p>
@@ -424,12 +432,12 @@ function RunResults({
       <QuizReview className="mt-6" questions={run.questions} picks={run.picks} />
 
       <section aria-labelledby="run-next" className="mt-8">
-        <h2 id="run-next" className="text-xl sm:text-2xl">
+        <h2 id="run-next" className="text-h2">
           What next
         </h2>
         {lessons.length > 0 && (
           <>
-            <p className="mt-1 max-w-prose text-base leading-snug text-ink-muted">
+            <p className="mt-1 max-w-prose text-body leading-snug text-ink-muted">
               {`The ${lessons.length === 1 ? "lesson" : "lessons"} behind the ${missed === 1 ? "one" : "ones"} you missed:`}
             </p>
             <LessonTiles lessons={lessons} />
@@ -481,10 +489,10 @@ function RecentTries({ now, earlier }: { now: AttemptResult; earlier: AttemptRes
   const tries = [now, ...earlier].slice(0, QUIZ_SELECTION.resultsKept);
   return (
     <div className="mt-5 border-t border-line pt-4">
-      <p className="m-0 max-w-prose text-base font-bold">{line}</p>
+      <p className="m-0 max-w-prose text-body font-bold">{line}</p>
       <ol className="m-0 mt-3 flex list-none flex-wrap gap-2 p-0" aria-label="Your recent tries, newest first">
         {tries.map((r, i) => (
-          <li key={`${r.at}-${i}`} className={`rounded-control px-3 py-1.5 text-sm ${i === 0 ? "bg-accent-tint font-bold text-ink" : "bg-sunken text-ink-muted"}`}>
+          <li key={`${r.at}-${i}`} className={`rounded-control px-3 py-1.5 text-small ${i === 0 ? "bg-accent-tint font-bold text-ink" : "bg-sunken text-ink-muted"}`}>
             <span className="tabular">
               {r.right} of {r.total}
             </span>{" "}

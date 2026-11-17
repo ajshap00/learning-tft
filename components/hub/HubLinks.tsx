@@ -24,8 +24,8 @@ export function HubLinks({ links }: { links: { href: string; title: string; line
               {link.icon}
             </span>
             <span className="min-w-0">
-              <span className="block text-base leading-tight font-bold">{link.title}</span>
-              <span className="mt-0.5 block text-sm leading-snug text-ink-muted">{link.line}</span>
+              <span className="block text-body leading-tight font-bold">{link.title}</span>
+              <span className="mt-0.5 block text-small leading-snug text-ink-muted">{link.line}</span>
             </span>
             <span aria-hidden="true" className="text-ink-muted transition-[translate,color] duration-fast ease-snap group-hover:translate-x-1 group-hover:text-ink">
               <ArrowRightIcon size={18} />

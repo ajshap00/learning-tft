@@ -135,13 +135,13 @@ function WalkEnd({ moments, answered, go, closing }: { moments: Moment[]; answer
   return (
     <div className="space-y-5">
       <aside aria-label="Coach" className="animate-rise rounded-card bg-surface p-5 shadow-card">
-        <p className="mb-2 text-sm font-bold tracking-wide text-ink-muted uppercase">Practice round on made-up moments</p>
+        <p className="mb-2 text-small font-bold tracking-wide text-ink-muted uppercase">Practice round on made-up moments</p>
         <div aria-live="polite">
-          <p className="flex items-center gap-2 text-2xl font-extrabold text-correct">
+          <p className="flex items-center gap-2 text-h2 text-correct">
             <CheckIcon size={26} />
             You played one game in {WORDS[moments.length] ?? moments.length} moments
           </p>
-          <p className="mt-2 max-w-prose text-base text-ink">
+          <p className="mt-2 max-w-prose text-body text-ink">
             From your opening to the last spend, each moment used a lesson you&apos;ve done. After a real game, look back with the
             checklist below, and pick one thing to try next game.
           </p>
@@ -181,7 +181,7 @@ function MomentStepper({ moments, index, answered, go }: { moments: Moment[]; in
             <span
               aria-hidden="true"
               className={`h-1.5 w-full rounded-full transition-colors duration-150 group-hover:h-2 ${
-                i === index ? "bg-sky" : answered[i] ? "bg-correct" : "bg-sunken ring-1 ring-line"
+                i === index ? "bg-accent" : answered[i] ? "bg-correct" : "bg-sunken ring-1 ring-line"
               }`}
             />
             <span className="sr-only">
@@ -243,7 +243,7 @@ function Practice({ plan, kit, screen, walk }: { plan: PracticePlan; kit: Sandbo
       {/* While a "press the part" task waits, every part of the picture shows its own outline (GameScreen `asking`), the same for all, so none gives the answer away. */}
       <div className="min-w-0" onClick={plan.mode === "look" ? (event) => setPress({ task: progress.current, at: picturePress(event.target, event.clientX, framed.rounds) }) : undefined}>
         {cues.explore && (
-          <p className="m-0 mb-3 text-sm font-bold text-sky">
+          <p className="m-0 mb-3 text-small font-bold text-ink-muted">
             Every part of the picture can be pressed, and so can the buttons above it.
           </p>
         )}
@@ -268,7 +268,7 @@ function Practice({ plan, kit, screen, walk }: { plan: PracticePlan; kit: Sandbo
         />
       </div>
       {/* Quiet, just above the step's own Next button. */}
-      {!cues.done && !walk && <p className="m-0 text-right text-sm text-ink-muted">You can press Next at any time.</p>}
+      {!cues.done && !walk && <p className="m-0 text-right text-small text-ink-muted">You can press Next at any time.</p>}
     </div>
   );
 }
@@ -442,12 +442,12 @@ function Coach({
                 {task && (
                   <div key={current} className={`animate-rise ${lastDone >= 0 ? "mt-3" : ""}`}>
                     {total > 1 && (
-                      <p className="mb-1 text-sm font-bold text-sky">
+                      <p className="mb-1 text-small font-bold text-ink-muted">
                         Task {current + 1} of {total}
                       </p>
                     )}
                     <p className="text-xl leading-snug font-extrabold">{task.instruction}</p>
-                    {task.why && <p className="mt-2 text-base text-ink-muted">{task.why}</p>}
+                    {task.why && <p className="mt-2 text-body text-ink-muted">{task.why}</p>}
                     {missed ? <MissLine key={presses} lead="Not that one: " text={missedLine(missed)} /> : notQuite && <MissLine key={notQuite} lead="Not quite. " text={notQuite} />}
                   </div>
                 )}
@@ -463,13 +463,13 @@ function Coach({
                 type="button"
                 aria-expanded={hintFor === current}
                 onClick={() => setHintFor(hintFor === current ? null : current)}
-                className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-control bg-transparent px-3 text-base font-bold text-primary hover:bg-raised"
+                className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-control bg-transparent px-3 text-body font-bold text-primary hover:bg-raised"
               >
                 <QuestionIcon size={18} />
                 {hintFor === current ? "Hide the hint" : "Show me how"}
               </button>
               <Collapse open={hintFor === current} className="pt-1">
-                <p className="m-0 rounded-control bg-sunken px-3 py-2.5 text-base">{task.hint}</p>
+                <p className="m-0 rounded-control bg-sunken px-3 py-2.5 text-body">{task.hint}</p>
               </Collapse>
             </div>
           )}
@@ -486,17 +486,17 @@ function Coach({
     >
       <div className="min-w-0">
       {/* The step's tab already says "Try it"; free play is a different way of working, so it says so. */}
-      {plan.checklist && <p className="mb-3 text-sm font-bold tracking-wide text-ink-muted uppercase">Free play</p>}
+      {plan.checklist && <p className="mb-3 text-small font-bold tracking-wide text-ink-muted uppercase">Free play</p>}
 
       {/* Spoken when a task is done or the next one appears. */}
       <div aria-live="polite">
         {allDone ? (
           <div className="animate-pop">
-            <p className="flex items-center gap-2 text-2xl font-extrabold text-correct">
+            <p className="flex items-center gap-2 text-h2 text-correct">
               <CheckIcon size={26} />
               You did it
             </p>
-            <p className="mt-2 text-base text-ink">
+            <p className="mt-2 text-body text-ink">
               {plan.checklist ? "Every item on the list is done." : praises[total - 1]} Press Next for a quick
               check, or keep playing.
             </p>
@@ -510,7 +510,7 @@ function Coach({
         ) : (
           <>
             {lastDone >= 0 && (
-              <p key={lastDone} className="mb-4 flex animate-rise gap-2 rounded-control bg-correct-tint px-3 py-2.5 text-base">
+              <p key={lastDone} className="mb-4 flex animate-rise gap-2 rounded-control bg-correct-tint px-3 py-2.5 text-body">
                 <CheckIcon size={20} className="mt-0.5 shrink-0 text-correct" />
                 <span>
                   <strong className="font-bold text-correct">Done. </strong>
@@ -521,14 +521,14 @@ function Coach({
             {task && !plan.checklist && (
               <div key={current} className="animate-rise">
                 {total > 1 && (
-                  <p className="mb-1 text-sm font-bold text-sky">
+                  <p className="mb-1 text-small font-bold text-ink-muted">
                     Task {current + 1} of {total}
                   </p>
                 )}
                 <p className="text-xl leading-snug font-extrabold">{task.instruction}</p>
-                {task.why && <p className="mt-2 text-base text-ink-muted">{task.why}</p>}
+                {task.why && <p className="mt-2 text-body text-ink-muted">{task.why}</p>}
                 {missed ? (
-                  <p key={presses} className="mt-3 flex animate-pop gap-2 rounded-control bg-retry-tint px-3 py-2.5 text-base">
+                  <p key={presses} className="mt-3 flex animate-pop gap-2 rounded-control bg-retry-tint px-3 py-2.5 text-body">
                     <RetryIcon size={20} className="mt-0.5 shrink-0 text-retry" />
                     <span>
                       <strong className="font-bold text-retry">Not that one: </strong>
@@ -537,7 +537,7 @@ function Coach({
                   </p>
                 ) : (
                   notQuite && (
-                    <p key={notQuite} className="mt-3 flex animate-pop gap-2 rounded-control bg-retry-tint px-3 py-2.5 text-base">
+                    <p key={notQuite} className="mt-3 flex animate-pop gap-2 rounded-control bg-retry-tint px-3 py-2.5 text-body">
                       <RetryIcon size={20} className="mt-0.5 shrink-0 text-retry" />
                       <span>
                         <strong className="font-bold text-retry">Not quite. </strong>
@@ -555,7 +555,7 @@ function Coach({
       {plan.checklist && (
         <ul className={`m-0 list-none space-y-2 p-0 ${allDone ? "mt-4" : ""}`}>
           {plan.tasks.map((t, i) => (
-            <li key={t.instruction} className="flex items-start gap-2.5 text-base">
+            <li key={t.instruction} className="flex items-start gap-2.5 text-body">
               <span
                 className={`mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                   ticked[i] ? "bg-correct text-on-accent" : "bg-sunken text-ink-muted ring-1 ring-line-strong"
@@ -580,13 +580,13 @@ function Coach({
             type="button"
             aria-expanded={hintFor === current}
             onClick={() => setHintFor(hintFor === current ? null : current)}
-            className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-control bg-transparent px-3 text-base font-bold text-primary hover:bg-raised"
+            className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-control bg-transparent px-3 text-body font-bold text-primary hover:bg-raised"
           >
             <QuestionIcon size={18} />
             {hintFor === current ? "Hide the hint" : "Show me how"}
           </button>
           <Collapse open={hintFor === current} className="pt-1">
-            <p className="m-0 rounded-control bg-sunken px-3 py-2.5 text-base">{task.hint}</p>
+            <p className="m-0 rounded-control bg-sunken px-3 py-2.5 text-body">{task.hint}</p>
           </Collapse>
         </div>
       )}
@@ -596,7 +596,7 @@ function Coach({
           {plan.tasks.map((t, i) => (
             <li
               key={t.instruction}
-              className={`h-1.5 flex-1 rounded-full ${ticked[i] ? "bg-correct" : i === current ? "bg-sky" : "bg-sunken"}`}
+              className={`h-1.5 flex-1 rounded-full ${ticked[i] ? "bg-correct" : i === current ? "bg-accent" : "bg-sunken"}`}
             >
               <span className="sr-only">
                 Task {i + 1}: {ticked[i] ? "done" : i === current ? "now" : "to do"}
@@ -654,7 +654,7 @@ function CoachStrip({ plan, progress, presses, moment }: { plan: PracticePlan; p
       <div ref={box} className="space-y-2">
         {/* A copy of the coach above (which speaks every change once); the buttons below are real. */}
         <div aria-hidden="true" className="space-y-2">
-          <p className="m-0 px-1 text-sm font-bold text-sky">
+          <p className="m-0 px-1 text-small font-bold text-ink-muted">
             Moment {walk.index + 1} of {walk.moments.length}: {walk.moments[walk.index].title}
           </p>
           {reply ? (
@@ -665,8 +665,8 @@ function CoachStrip({ plan, progress, presses, moment }: { plan: PracticePlan; p
             <>
               {line ? <MissLine key={line.key} lead={line.lead} text={line.text} compact /> : lastDone >= 0 && <DoneLine key={lastDone} text={praises[lastDone]} compact />}
               {task && (
-                <p key={current} className="m-0 animate-rise px-1 text-base leading-snug">
-                  {total > 1 && <span className="mr-1.5 text-sm font-bold text-sky">Task {current + 1} of {total}:</span>}
+                <p key={current} className="m-0 animate-rise px-1 text-body leading-snug">
+                  {total > 1 && <span className="mr-1.5 text-small font-bold text-ink-muted">Task {current + 1} of {total}:</span>}
                   <strong className="font-extrabold">{task.instruction}</strong>
                 </p>
               )}
@@ -711,7 +711,7 @@ function CoachStrip({ plan, progress, presses, moment }: { plan: PracticePlan; p
       {reply && (
         <p
           key={reply.key}
-          className={`m-0 flex animate-rise gap-2 rounded-control px-2.5 py-2 text-sm leading-snug ${reply.tone === "ok" ? "bg-correct-tint" : "bg-retry-tint"}`}
+          className={`m-0 flex animate-rise gap-2 rounded-control px-2.5 py-2 text-small leading-snug ${reply.tone === "ok" ? "bg-correct-tint" : "bg-retry-tint"}`}
         >
           {reply.tone === "ok" ? (
             <CheckIcon size={18} className="shrink-0 text-correct" />
@@ -725,8 +725,8 @@ function CoachStrip({ plan, progress, presses, moment }: { plan: PracticePlan; p
         </p>
       )}
       {task && (
-        <p key={current} className="m-0 animate-rise px-1 text-base leading-snug">
-          <span className="mr-1.5 text-sm font-bold text-sky">
+        <p key={current} className="m-0 animate-rise px-1 text-body leading-snug">
+          <span className="mr-1.5 text-small font-bold text-ink-muted">
             {plan.checklist ? `To do (${left} left):` : total > 1 ? `Task ${current + 1} of ${total}:` : "Your task:"}
           </span>
           <strong className="font-extrabold">{task.instruction}</strong>
@@ -745,12 +745,12 @@ function MomentHead({ moment, plan }: { moment: NonNullable<MomentView>; plan: P
   const level = game?.level ?? plan.setup?.level ?? 0;
   return (
     <div>
-      <p className="m-0 text-sm font-bold tracking-wide text-ink-muted uppercase">Practice round on made-up moments</p>
-      <p className="mt-1 mb-0 text-sm font-bold text-sky">
+      <p className="m-0 text-small font-bold tracking-wide text-ink-muted uppercase">Practice round on made-up moments</p>
+      <p className="mt-1 mb-0 text-small font-bold text-ink-muted">
         Moment {walk.index + 1} of {walk.moments.length} · {m.recalls}
       </p>
-      <h3 className="mt-0.5 text-2xl leading-tight">{m.title}</h3>
-      <p className="m-0 mt-1 text-base text-ink-muted tabular">
+      <h3 className="mt-0.5 text-h2">{m.title}</h3>
+      <p className="m-0 mt-1 text-body text-ink-muted tabular">
         Round {framed.stage} · {health} health · {gold} gold · level {level}
       </p>
     </div>
@@ -759,7 +759,7 @@ function MomentHead({ moment, plan }: { moment: NonNullable<MomentView>; plan: P
 
 /** The reply to End the round: what went well first, then "Not quite" with the reason. */
 function ReplyLines({ reply, compact = false }: { reply: Reply; compact?: boolean }) {
-  const box = compact ? "px-2.5 py-2 text-sm leading-snug" : "px-3 py-2.5 text-base";
+  const box = compact ? "px-2.5 py-2 text-small leading-snug" : "px-3 py-2.5 text-body";
   const size = compact ? 18 : 20;
   return (
     <div className="animate-rise space-y-2">
@@ -782,7 +782,7 @@ function ReplyLines({ reply, compact = false }: { reply: Reply; compact?: boolea
 
 function DoneLine({ text, compact = false }: { text: string; compact?: boolean }) {
   return (
-    <p className={`m-0 flex animate-rise gap-2 rounded-control bg-correct-tint ${compact ? "px-2.5 py-2 text-sm leading-snug" : "px-3 py-2.5 text-base"}`}>
+    <p className={`m-0 flex animate-rise gap-2 rounded-control bg-correct-tint ${compact ? "px-2.5 py-2 text-small leading-snug" : "px-3 py-2.5 text-body"}`}>
       <CheckIcon size={compact ? 18 : 20} className="mt-0.5 shrink-0 text-correct" />
       <span>
         <strong className="font-bold text-correct">Done. </strong>
@@ -794,7 +794,7 @@ function DoneLine({ text, compact = false }: { text: string; compact?: boolean }
 
 function MissLine({ lead, text, compact = false }: { lead: string; text: string; compact?: boolean }) {
   return (
-    <p className={`m-0 flex animate-pop gap-2 rounded-control bg-retry-tint ${compact ? "px-2.5 py-2 text-sm leading-snug" : "mt-3 px-3 py-2.5 text-base"}`}>
+    <p className={`m-0 flex animate-pop gap-2 rounded-control bg-retry-tint ${compact ? "px-2.5 py-2 text-small leading-snug" : "mt-3 px-3 py-2.5 text-body"}`}>
       <RetryIcon size={compact ? 18 : 20} className="mt-0.5 shrink-0 text-retry" />
       <span>
         <strong className="font-bold text-retry">{lead}</strong>

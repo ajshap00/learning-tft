@@ -65,7 +65,7 @@ export function Refresher({ sections, terms, figures, fresh, picture, guide, wid
           return (
             <li key={section.heading} className="border-b border-line py-4">
               <div className="flex gap-3">
-                <span aria-hidden="true" className="mt-1 w-5 shrink-0 text-sm font-bold text-accent tabular">
+                <span aria-hidden="true" className="mt-1 w-5 shrink-0 text-small font-bold text-accent tabular">
                   {i + 1}
                 </span>
                 <div className="min-w-0 flex-1">
@@ -78,7 +78,7 @@ export function Refresher({ sections, terms, figures, fresh, picture, guide, wid
                   {figure &&
                     (fresh[i] || !takeaway ? (
                       <div className="mt-3">
-                        {fresh[i] && <p className="m-0 mb-2 text-sm font-bold text-sky">New example</p>}
+                        {fresh[i] && <p className="m-0 mb-2 text-small font-bold text-ink-muted">New example</p>}
                         {figure}
                       </div>
                     ) : (
@@ -93,7 +93,7 @@ export function Refresher({ sections, terms, figures, fresh, picture, guide, wid
                       aria-expanded={isOpen}
                       aria-controls={panelId}
                       onClick={() => toggle(i)}
-                      className="-mx-3 mt-1 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-control bg-transparent px-3 text-base font-bold text-ink-muted underline underline-offset-4 hover:bg-surface hover:text-ink"
+                      className="-mx-3 mt-1 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-control bg-transparent px-3 text-body font-bold text-ink-muted underline underline-offset-4 hover:bg-surface hover:text-ink"
                     >
                       <span aria-hidden="true" className={`inline-flex transition-[rotate] duration-150 ${isOpen ? "-rotate-90" : "rotate-90"}`}>
                         <ArrowRightIcon size={14} />

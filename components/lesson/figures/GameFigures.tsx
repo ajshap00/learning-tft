@@ -75,7 +75,7 @@ export function HealthFigure({ view }: { view: View<"health"> }) {
             return (
               <li key={p.place} className={`flex flex-col items-center gap-1 rounded-game py-2 ${good ? "bg-correct-tint ring-1 ring-correct/50" : "game-well shadow-game-well"}`}>
                 <Tactician picture={p.picture} you={p.you} size={28} />
-                <span className={`font-display text-sm leading-none ${good ? "text-correct" : "text-ink-muted"}`}>{ordinal(p.place)}</span>
+                <span className={`font-display text-small leading-none ${good ? "text-correct" : "text-ink-muted"}`}>{ordinal(p.place)}</span>
               </li>
             );
           })}
@@ -87,7 +87,7 @@ export function HealthFigure({ view }: { view: View<"health"> }) {
   const { bar } = view;
   return (
     <div className="mx-auto flex max-w-sm flex-col gap-3">
-      <ul className="m-0 list-none divide-y divide-ink/10 p-0 text-sm">
+      <ul className="m-0 list-none divide-y divide-ink/10 p-0 text-small">
         <li className="flex items-center justify-between gap-3 py-1.5">
           <span className="text-ink">Lost a fight in stage {view.stage}</span>
           <span className="font-extrabold text-ink tabular">{view.base}</span>
@@ -106,7 +106,7 @@ export function HealthFigure({ view }: { view: View<"health"> }) {
           <span className="font-extrabold text-ink tabular">+{view.survivors.length * view.perUnit}</span>
         </li>
       </ul>
-      <p className="m-0 flex items-center justify-between border-t-2 border-game-lost/70 pt-1.5 text-sm font-extrabold text-ink">
+      <p className="m-0 flex items-center justify-between border-t-2 border-game-lost/70 pt-1.5 text-small font-extrabold text-ink">
         <span>Health lost</span>
         <span className="font-display text-xl leading-none text-game-lost tabular">−{view.damage}</span>
       </p>
@@ -141,8 +141,8 @@ export function AugmentsFigure({ view }: { view: View<"augments"> }) {
         <li key={card.name} className="flex items-start gap-2.5 rounded-game game-panel p-2.5 shadow-game-panel min-[30rem]:flex-col min-[30rem]:items-center min-[30rem]:text-center">
           <AugmentIcon augment={{ imageUrl: card.imageUrl, tier: card.tier }} size={40} />
           <span className="min-w-0">
-            <span className="block text-sm leading-tight font-extrabold text-ink">{card.name}</span>
-            <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[0.7rem] font-bold ${card.tier ? TIER_PLATE[card.tier] : "bg-ink/10 text-ink-muted"}`}>{card.kind}</span>
+            <span className="block text-small leading-tight font-extrabold text-ink">{card.name}</span>
+            <span className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-bold ${card.tier ? TIER_PLATE[card.tier] : "bg-ink/10 text-ink-muted"}`}>{card.kind}</span>
             <span className="mt-1 line-clamp-3 block text-xs leading-snug text-ink-muted">{card.short}</span>
           </span>
         </li>
@@ -158,7 +158,7 @@ export function ChecklistFigure({ view }: { view: View<"checklist"> }) {
       <Tag className="text-sky">{view.title}</Tag>
       <ul className="m-0 mt-2 grid list-none gap-1.5 p-0">
         {view.items.map((item) => (
-          <li key={item.text} className="flex items-start gap-2.5 text-base leading-snug text-ink">
+          <li key={item.text} className="flex items-start gap-2.5 text-body leading-snug text-ink">
             <span
               className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md ${item.ticked ? "bg-correct text-correct-tint" : "ring-2 ring-line-strong ring-inset"}`}
             >

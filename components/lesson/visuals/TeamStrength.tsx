@@ -51,7 +51,7 @@ export function TeamStrength({
     <StackOrMix alt={alt} setup={setup} tank={tank} madeUp={madeUp} />
   ) : (
     <Stage alt={alt}>
-      <p className="text-base text-ink-muted">{alt}</p>
+      <p className="text-body text-ink-muted">{alt}</p>
     </Stage>
   );
 }
@@ -96,7 +96,7 @@ function StackOrMix({ alt, setup, tank, madeUp }: { alt: string; setup: ToughSet
       }
       controls={
         <div className="grid w-full gap-1.5">
-          <span className="text-sm font-bold text-ink-muted">{full ? "Slots full: press a slot to empty it" : "Add an item"}</span>
+          <span className="text-small font-bold text-ink-muted">{full ? "Slots full: press a slot to empty it" : "Add an item"}</span>
           <div role="group" aria-label="Add an item to the next empty slot" className="grid grid-cols-3 gap-2">
             {TOUGH_KINDS.map((kind) => (
               <button
@@ -104,7 +104,7 @@ function StackOrMix({ alt, setup, tank, madeUp }: { alt: string; setup: ToughSet
                 type="button"
                 disabled={full}
                 onClick={() => add(kind)}
-                className={`flex flex-col items-center justify-center gap-1 px-2 py-2 text-center text-sm leading-tight font-bold disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-sunken ${pickLook(false)}`}
+                className={`flex flex-col items-center justify-center gap-1 px-2 py-2 text-center text-small leading-tight font-bold disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-sunken ${pickLook(false)}`}
               >
                 <KindPicture kind={kind} items={items} size={32} />
                 {TOUGH_WORDS[kind]}
@@ -128,7 +128,7 @@ function StackOrMix({ alt, setup, tank, madeUp }: { alt: string; setup: ToughSet
       }
     >
       <Scene>
-        <p className="m-0 text-sm font-bold text-ink">
+        <p className="m-0 text-small font-bold text-ink">
           Stack or mix{" "}
           <span className="font-normal text-ink-muted">
             · {tank.unit.name}, {setup.base.stars}-star
@@ -155,7 +155,7 @@ function StackOrMix({ alt, setup, tank, madeUp }: { alt: string; setup: ToughSet
               ))}
             </ul>
           </div>
-          <dl className="m-0 grid grid-cols-[auto_auto] items-baseline gap-x-4 gap-y-1 text-sm whitespace-nowrap text-ink-muted tabular">
+          <dl className="m-0 grid grid-cols-[auto_auto] items-baseline gap-x-4 gap-y-1 text-small whitespace-nowrap text-ink-muted tabular">
             <dt>Health</dt>
             <dd className="m-0 text-right font-display text-lg text-ink">{t.health}</dd>
             <dt>Armor</dt>
@@ -219,7 +219,7 @@ function Bar({ label, value, scale, worst }: { label: string; value: number; sca
   const change = useChange(value);
   return (
     <div>
-      <div className="flex items-baseline justify-between gap-2 text-sm">
+      <div className="flex items-baseline justify-between gap-2 text-small">
         <span className="font-bold">
           {label}
           {worst && <span className="ml-1.5 text-xs font-bold text-retry">weak spot</span>}

@@ -4,8 +4,7 @@ import { ArrowRightIcon, CheckIcon } from "@/components/lesson/icons";
 import { LessonIcon } from "@/components/lesson/LessonIcon";
 import { Button } from "@/components/ui/Button";
 import { FINAL_QUIZ } from "@/config/quiz";
-import { lookOf } from "@/components/hub/looks";
-import { TRACK_IDS, type TrackId } from "@/lib/lessons/types";
+import type { TrackId } from "@/lib/lessons/types";
 import { finalQuizHref, passMarkLine, useFinalStatus } from "./status";
 
 /**
@@ -25,15 +24,15 @@ export function FinalQuizCallout({ trackId, lessonIds, level }: { trackId: Track
     <section aria-labelledby="final-callout" className="mt-8 flex animate-rise flex-col items-start gap-4 rounded-card bg-surface p-5 shadow-card sm:flex-row sm:items-center sm:p-6">
       <span
         aria-hidden="true"
-        className={`inline-flex size-14 shrink-0 items-center justify-center rounded-control ${passed ? "bg-correct-tint text-correct" : status.unlocked ? `${lookOf(TRACK_IDS.indexOf(trackId)).bg} text-on-accent` : "bg-sunken text-ink-muted"}`}
+        className={`inline-flex size-14 shrink-0 items-center justify-center rounded-control ${passed ? "bg-correct-tint text-correct" : status.unlocked ? "bg-raised text-ink ring-1 ring-line-strong" : "bg-sunken text-ink-muted"}`}
       >
         {passed ? <CheckIcon size={28} /> : <LessonIcon name="flag" size={28} />}
       </span>
       <div className="min-w-0 flex-1">
-        <h2 id="final-callout" className="text-xl leading-tight">
+        <h2 id="final-callout" className="text-h3">
           {passed ? `${level} final quiz passed` : `${level} final quiz`}
         </h2>
-        <p className="mt-1 text-base leading-snug text-ink-muted">
+        <p className="mt-1 text-body leading-snug text-ink-muted">
           {passed && status.best
             ? `Best score ${status.best.right} of ${status.best.total}. Take it again any time to keep it fresh.`
             : status.unlocked

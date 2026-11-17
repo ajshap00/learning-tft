@@ -119,13 +119,13 @@ export function LessonVisual({ visual, alt, art, screen }: LessonVisualProps) {
         <LookAround alt={alt} screen={screen} />
       ) : (
         <Stage alt={alt}>
-          <p className="text-base text-ink-muted">{alt}</p>
+          <p className="text-body text-ink-muted">{alt}</p>
         </Stage>
       );
     default:
       return (
         <Stage alt={alt}>
-          <p className="text-base text-ink-muted">{alt}</p>
+          <p className="text-body text-ink-muted">{alt}</p>
         </Stage>
       );
   }

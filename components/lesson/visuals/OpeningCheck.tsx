@@ -112,7 +112,7 @@ export function OpeningCheck({ alt, example, parts }: { alt: string; example: Ex
             {pieces.length > 0 ? (
               <HexBoard pieces={pieces} label={`Your board: ${describe}.`} />
             ) : (
-              <p className="text-sm text-ink-muted">This set&apos;s units are not downloaded yet.</p>
+              <p className="text-small text-ink-muted">This set&apos;s units are not downloaded yet.</p>
             )}
           </div>
         </div>
@@ -141,7 +141,7 @@ export function OpeningCheck({ alt, example, parts }: { alt: string; example: Ex
                     <span aria-hidden="true" className={picked ? "text-accent" : ""}>
                       {a.icon}
                     </span>
-                    <span className="text-sm font-bold">{a.name}</span>
+                    <span className="text-small font-bold">{a.name}</span>
                     <span className="text-xs leading-tight">{a.text}</span>
                     {picked && <span className="sr-only">(you took this one)</span>}
                   </li>
@@ -169,14 +169,14 @@ export function OpeningCheck({ alt, example, parts }: { alt: string; example: Ex
               key={plan}
               className={`rounded-control p-3 transition-[background-color,opacity,box-shadow] duration-200 ${chosen ? "bg-raised ring-2 ring-accent" : "bg-sunken opacity-80"}`}
             >
-              <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-base leading-tight font-bold">
+              <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-body leading-tight font-bold">
                 {PLAN_WORDS[plan]}
                 {chosen && <span className="animate-pop rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-on-accent">fits this opening</span>}
               </p>
-              <p className="mt-1 mb-0 text-sm">
+              <p className="mt-1 mb-0 text-small">
                 <span className="font-bold">Sets up:</span> {PLAN_SETS_UP[plan].gives}
               </p>
-              <p className="mt-1 mb-0 text-sm text-ink-muted">
+              <p className="mt-1 mb-0 text-small text-ink-muted">
                 <span className="font-bold">Costs:</span> {PLAN_SETS_UP[plan].costs}
               </p>
             </div>

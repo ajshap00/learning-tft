@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { CheckIcon } from "@/components/lesson/icons";
 import { LessonIcon } from "@/components/lesson/LessonIcon";
-import { lookOf } from "@/components/hub/looks";
-import { TRACK_IDS, type TrackId } from "@/lib/lessons/types";
+import type { TrackId } from "@/lib/lessons/types";
 import { finalQuizHref, finalStatusLine, useFinalStatus } from "./status";
 
 /**
@@ -31,7 +30,6 @@ export function FinalQuizTile({
   const { status, ready } = useFinalStatus(trackId, lessonIds);
   const passed = ready && status.state === "passed";
   const open = ready && status.state !== "locked";
-  const look = lookOf(TRACK_IDS.indexOf(trackId));
   return (
     <Link
       href={finalQuizHref(trackId)}
@@ -43,7 +41,7 @@ export function FinalQuizTile({
         <span
           aria-hidden="true"
           className={`inline-flex size-12 items-center justify-center rounded-control transition-colors duration-300 ${
-            passed ? "bg-correct-tint text-correct" : open ? `${look.bg} text-on-accent` : "bg-sunken text-ink-muted ring-1 ring-line"
+            passed ? "bg-correct-tint text-correct" : open ? "bg-raised text-ink ring-1 ring-line-strong" : "bg-sunken text-ink-muted ring-1 ring-line"
           }`}
         >
           <LessonIcon name="flag" size={24} />
@@ -55,8 +53,8 @@ export function FinalQuizTile({
         )}
       </span>
       <span className="min-w-0 py-1">
-        <span className="block text-lg leading-tight font-extrabold">Final quiz</span>
-        <span className={`mt-0.5 block min-h-6 text-base leading-snug ${passed ? "font-bold text-correct" : open ? "font-bold text-ink" : "text-ink-muted"}`}>
+        <span className="block text-body leading-tight font-extrabold">Final quiz</span>
+        <span className={`mt-0.5 block min-h-6 text-small ${passed ? "font-bold text-correct" : open ? "font-bold text-ink" : "text-ink-muted"}`}>
           {ready ? finalStatusLine(status) : ""}
         </span>
       </span>

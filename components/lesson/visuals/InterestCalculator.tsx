@@ -72,7 +72,7 @@ export function InterestCalculator({ alt }: { alt: string }) {
             End the round (+{income})
           </StageButton>
           {said && (
-            <span key={said.key} aria-hidden="true" className="animate-rise text-sm text-ink-muted">
+            <span key={said.key} aria-hidden="true" className="animate-rise text-small text-ink-muted">
               {said.text}
             </span>
           )}
@@ -94,11 +94,11 @@ export function InterestCalculator({ alt }: { alt: string }) {
           ))}
         </div>
         <div className="flex min-w-0 flex-1 flex-col justify-between gap-3">
-          <p className="m-0 text-[0.8125rem] font-bold text-ink-muted">Interest piles: one for every {rules.interestPerGold} gold held, up to {rules.maxInterest}.</p>
+          <p className="m-0 text-small font-bold text-ink-muted">Interest piles: one for every {rules.interestPerGold} gold held, up to {rules.maxInterest}.</p>
           <div className="flex justify-center">
             <GoldTab gold={gold} spoken floats />
           </div>
-          <p className="m-0 flex flex-wrap items-center justify-center gap-x-1.5 rounded-sm bg-game-navy px-2 py-1.5 text-sm font-bold text-ink">
+          <p className="m-0 flex flex-wrap items-center justify-center gap-x-1.5 rounded-sm bg-game-navy px-2 py-1.5 text-small font-bold text-ink">
             {/* Each group stays on one line, so a narrow screen wraps between terms, never inside one. */}
             <span className="whitespace-nowrap">Next round</span>
             <span className="flex items-center gap-1 whitespace-nowrap tabular">
@@ -121,7 +121,7 @@ export function InterestCalculator({ alt }: { alt: string }) {
         </div>
       </Scene>
 
-      <label htmlFor={id} className="mt-4 block text-sm font-bold text-ink-muted">
+      <label htmlFor={id} className="mt-4 block text-small font-bold text-ink-muted">
         Gold you are holding
       </label>
       <input

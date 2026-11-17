@@ -159,10 +159,10 @@ export function SpendOrSave({
         <Step mark={<ArrowRightIcon size={16} />} last region="move">
           <div aria-live="polite">
             <Pop key={`${move}-${reason}`} enter={touched} className="rounded-control bg-accent-tint px-4 py-3">
-              <p className="m-0 text-sm font-bold text-accent">So the move is</p>
+              <p className="m-0 text-small font-bold text-accent">So the move is</p>
               <p className="m-0 mt-0.5 font-display text-3xl leading-tight text-ink">{MOVE_WORDS[move]}</p>
-              <p className="m-0 mt-2 text-base leading-normal text-ink">{reason}</p>
-              <p className="m-0 mt-2 text-sm leading-snug text-ink">
+              <p className="m-0 mt-2 text-body leading-normal text-ink">{reason}</p>
+              <p className="m-0 mt-2 text-small leading-snug text-ink">
                 <span className="font-bold text-accent">What would change it: </span>
                 {change ? `${change.text}, it would be ${MOVE_WORDS[change.move]}.` : "No single change would give another move."}
               </p>
@@ -198,7 +198,7 @@ function Step({
       {!last && <span aria-hidden="true" className="absolute top-8 bottom-0 left-3.75 w-0.5 bg-accent/50" />}
       <span
         aria-hidden="true"
-        className="relative flex size-8 items-center justify-center rounded-full bg-accent font-display text-base leading-none text-on-accent"
+        className="relative flex size-8 items-center justify-center rounded-full bg-accent font-display text-small leading-none text-on-accent"
       >
         {mark}
       </span>
@@ -216,8 +216,8 @@ function Pop({ enter, className, children }: { enter: boolean; className: string
 function Ask({ ask, hint }: { ask: string; hint?: string }) {
   return (
     <div className="pt-1">
-      <p className="m-0 text-base leading-snug font-bold text-ink">{ask}</p>
-      {hint && <p className="m-0 mt-0.5 text-sm leading-snug text-ink-muted">{hint}</p>}
+      <p className="m-0 text-body leading-snug font-bold text-ink">{ask}</p>
+      {hint && <p className="m-0 mt-0.5 text-small leading-snug text-ink-muted">{hint}</p>}
     </div>
   );
 }

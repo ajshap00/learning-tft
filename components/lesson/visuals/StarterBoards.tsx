@@ -21,7 +21,7 @@ function SwitchButton({ pressed, onClick, children }: { pressed: boolean; onClic
       type="button"
       aria-pressed={pressed}
       onClick={onClick}
-      className={`flex max-w-full items-center gap-2 px-4 py-2 text-left text-base leading-tight font-bold ${pickLook(pressed)}`}
+      className={`flex max-w-full items-center gap-2 px-4 py-2 text-left text-body leading-tight font-bold ${pickLook(pressed)}`}
     >
       {children}
     </button>
@@ -68,26 +68,26 @@ export function StarterBoards({ alt, boards, fallback }: { alt: string; boards: 
         </div>
         <div className="flex min-w-0 flex-col gap-4">
           <div {...focusRegion("items")} className="rounded-control">
-            <h3 className="mb-2 text-sm font-bold text-ink-muted">Items</h3>
+            <h3 className="mb-2 text-small font-bold text-ink-muted">Items</h3>
             <ItemHolders board={board} />
           </div>
           <div {...focusRegion("traits")} className="rounded-control">
-            <h3 className="mb-2 text-sm font-bold text-ink-muted">Traits it switches on</h3>
+            <h3 className="mb-2 text-small font-bold text-ink-muted">Traits it switches on</h3>
             <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
               {active.map((trait) => (
                 <TraitChip key={trait.id} trait={trait} />
               ))}
             </ul>
           </div>
-          <p {...focusRegion("level")} className="m-0 inline-flex w-fit items-center gap-2 rounded-control text-base">
-            <span className="text-sm font-bold text-ink-muted">Level needed</span>
+          <p {...focusRegion("level")} className="m-0 inline-flex w-fit items-center gap-2 rounded-control text-body">
+            <span className="text-small font-bold text-ink-muted">Level needed</span>
             <span className="font-display text-lg text-accent tabular">{board.level}</span>
           </p>
         </div>
       </div>
       {plan && (
-        <p {...focusRegion("plan")} className="mt-4 mb-0 rounded-control border-t border-line pt-3 text-base">
-          <span className="mr-1.5 text-sm font-bold text-ink-muted">Plan</span>
+        <p {...focusRegion("plan")} className="mt-4 mb-0 rounded-control border-t border-line pt-3 text-body">
+          <span className="mr-1.5 text-small font-bold text-ink-muted">Plan</span>
           {plan.text}
         </p>
       )}
@@ -101,7 +101,7 @@ function ExampleBoards({ alt, boards }: { alt: string; boards: StarterBoard[] })
   if (boards.length === 0) {
     return (
       <Stage alt={alt}>
-        <p className="text-base text-ink-muted">This set&apos;s units are not downloaded yet, so there are no example boards.</p>
+        <p className="text-body text-ink-muted">This set&apos;s units are not downloaded yet, so there are no example boards.</p>
       </Stage>
     );
   }
@@ -136,7 +136,7 @@ function ExampleBoards({ alt, boards }: { alt: string; boards: StarterBoard[] })
         </div>
       }
     >
-      <p className="mb-2 text-sm text-ink-muted">Picture: an example board from this set, enemy side at the top</p>
+      <p className="mb-2 text-small text-ink-muted">Picture: an example board from this set, enemy side at the top</p>
       <Scene ground="arena">
         <HexBoard pieces={pieces} label={`Example board built around ${board.trait.name}: ${names}.`} />
       </Scene>

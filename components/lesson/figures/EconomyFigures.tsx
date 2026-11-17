@@ -31,7 +31,7 @@ export function GoldFigure({ view }: { view: View<"gold"> }) {
               }`}
             >
               <span className="tabular">{step.at} gold</span>
-              <span className="text-sm tabular">+{rules.interestPerStep}</span>
+              <span className="text-small tabular">+{rules.interestPerStep}</span>
             </li>
           ))}
         </ol>
@@ -44,7 +44,7 @@ export function GoldFigure({ view }: { view: View<"gold"> }) {
       <div className="mx-auto max-w-xs">
         <ul className="m-0 list-none divide-y divide-ink/10 p-0">
           {view.rows.map((row) => (
-            <li key={row.word} className="flex items-center justify-between gap-3 py-1.5 text-sm">
+            <li key={row.word} className="flex items-center justify-between gap-3 py-1.5 text-small">
               <span className="text-ink">{row.word}</span>
               <span className="flex items-center gap-1 font-extrabold text-accent tabular">
                 +{row.gold}
@@ -53,7 +53,7 @@ export function GoldFigure({ view }: { view: View<"gold"> }) {
             </li>
           ))}
         </ul>
-        <p className="m-0 mt-1 flex items-center justify-between border-t-2 border-accent/60 pt-1.5 text-sm font-extrabold text-ink">
+        <p className="m-0 mt-1 flex items-center justify-between border-t-2 border-accent/60 pt-1.5 text-small font-extrabold text-ink">
           <span>This round</span>
           <span className="flex items-center gap-1 font-display text-lg leading-none text-accent tabular">
             {view.total}
@@ -113,7 +113,7 @@ export function OddsFigure({ view }: { view: View<"odds"> }) {
   return (
     <div className="flex flex-col gap-2">
       {cost && (
-        <p className="m-0 text-sm font-bold text-ink">
+        <p className="m-0 text-small font-bold text-ink">
           {cost}-cost units in the shop:{" "}
           <span className="tabular">
             {view.rows.map((row, i) => `${row.percents[cost - 1]}% at ${i === 0 ? "level " : ""}${row.level}`).join(" → ")}
@@ -122,21 +122,21 @@ export function OddsFigure({ view }: { view: View<"odds"> }) {
       )}
       {view.rows.map((row) => (
         <div key={row.level} className="flex items-center gap-2">
-          <span className="w-12 shrink-0 font-display text-sm text-ink">Lvl {row.level}</span>
+          <span className="w-12 shrink-0 font-display text-small text-ink">Lvl {row.level}</span>
           <span className="flex h-6 flex-1 overflow-hidden rounded-game-sm bg-game-deep ring-1 ring-ink/10">
             {row.percents.map((p, i) =>
               p > 0 ? (
                 <span
                   key={i}
                   style={{ width: `${p}%` }}
-                  className={`flex items-center justify-center text-[0.7rem] font-extrabold text-game-deep ${COST_FILL[i + 1]} ${view.cost && view.cost !== i + 1 ? "opacity-25" : ""} ${i > 0 ? "border-l border-game-deep/60" : ""}`}
+                  className={`flex items-center justify-center text-xs font-extrabold text-game-deep ${COST_FILL[i + 1]} ${view.cost && view.cost !== i + 1 ? "opacity-25" : ""} ${i > 0 ? "border-l border-game-deep/60" : ""}`}
                 >
                   {p >= 12 ? `${p}%` : ""}
                 </span>
               ) : null,
             )}
           </span>
-          {view.cost && <span className="w-10 shrink-0 text-right text-sm font-extrabold text-ink tabular">{row.percents[view.cost - 1]}%</span>}
+          {view.cost && <span className="w-10 shrink-0 text-right text-small font-extrabold text-ink tabular">{row.percents[view.cost - 1]}%</span>}
         </div>
       ))}
       <ul className="m-0 mt-1 flex list-none flex-wrap justify-center gap-x-3 gap-y-1 p-0">
@@ -158,13 +158,13 @@ export function StreakFigure({ view }: { view: View<"streak"> }) {
     <div className="flex flex-col gap-3">
       <div className="flex items-end justify-between gap-3">
         <GoldTab gold={EXAMPLE_GOLD} streak={view.length >= 2 ? view.length : undefined} streakKind={view.streakKind ?? "win"} />
-        <span className={`mb-1 text-sm font-extrabold ${view.gold > 0 ? "text-accent" : "text-ink-muted"}`}>{view.gold > 0 ? `+${view.gold} gold a round` : "No streak gold"}</span>
+        <span className={`mb-1 text-small font-extrabold ${view.gold > 0 ? "text-accent" : "text-ink-muted"}`}>{view.gold > 0 ? `+${view.gold} gold a round` : "No streak gold"}</span>
       </div>
       <ol className="m-0 flex list-none gap-1 p-0">
         {view.results.map((r, i) => (
           <li
             key={i}
-            className={`flex size-8 items-center justify-center rounded-game-sm text-sm font-extrabold ${
+            className={`flex size-8 items-center justify-center rounded-game-sm text-small font-extrabold ${
               r === "win" ? "bg-correct-tint text-correct" : "bg-retry-tint text-retry"
             } ${view.length >= 2 && i >= runFrom ? "ring-2 ring-accent" : ""}`}
           >
@@ -179,7 +179,7 @@ export function StreakFigure({ view }: { view: View<"streak"> }) {
             className={`flex flex-col items-center rounded-game-sm px-1 py-1 text-center text-xs leading-tight font-bold ${step.lit ? "bg-accent text-on-accent" : "game-well text-ink-muted shadow-game-well"}`}
           >
             <span>{step.words}</span>
-            <span className="text-sm tabular">+{step.gold} gold</span>
+            <span className="text-small tabular">+{step.gold} gold</span>
           </li>
         ))}
       </ol>

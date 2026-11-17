@@ -40,7 +40,7 @@ export function FaceTile({ unit, size = "md", name = true, dim = false }: { unit
       <span className={`relative ${unit.lit ? "rounded-game-sm ring-2 ring-accent ring-offset-2 ring-offset-game-deep" : ""}`}>
         <UnitPortrait unit={unit.face} card={false} sizes={s.px} quality={75} edge dim={dim} className={`${s.box} rounded-game-sm`} />
         {unit.stars >= 2 && (
-          <span className="absolute inset-x-0 -top-2 flex justify-center text-[0.7rem]">
+          <span className="absolute inset-x-0 -top-2 flex justify-center text-xs">
             <StarMark stars={unit.stars} />
           </span>
         )}

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { LaneGround, LaneTitle, LevelMeter, NextPanel, ProgressBar } from "@/components/hub/Hub";
 import { lookOf, rowNumber, type LaneLook } from "@/components/hub/looks";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Collapse } from "@/components/ui/Collapse";
 import { countWord } from "@/lib/format";
@@ -101,7 +102,7 @@ function ContinuePanel({ tracks, hub, ready }: { tracks: TrackBoard[]; hub: HubS
       ready={ready}
       ground={next?.track}
       srTitle={lesson ? "Your next lesson" : "Every lesson done"}
-      iconClass={lesson ? `${look.tint} ${look.text}` : "bg-correct-tint text-correct"}
+      iconClass={lesson ? "bg-surface text-ink" : "bg-correct-tint text-correct"}
       icon={lesson ? <LessonIcon name={lesson.icon} size={40} className="sm:size-14" /> : <CheckIcon size={40} />}
       label={
         levelStart && track ? (
@@ -125,7 +126,7 @@ function ContinuePanel({ tracks, hub, ready }: { tracks: TrackBoard[]; hub: HubS
       {lesson && hub.done === 0 && next && next.track > 0 && tracks[0]?.lessons[0] && (
         <Link
           href={lessonHref(tracks[0].id, tracks[0].lessons[0].id)}
-          className="inline-flex min-h-11 items-center text-base font-bold text-ink-muted underline decoration-line-strong underline-offset-4 transition-colors duration-150 hover:text-ink hover:decoration-ink"
+          className="inline-flex min-h-11 items-center text-small font-bold text-ink-muted underline decoration-line-strong underline-offset-4 transition-colors duration-150 hover:text-ink hover:decoration-ink"
         >
           New to TFT? Start with {tracks[0].level}
         </Link>
@@ -154,13 +155,13 @@ function CourseCount({ tracks, hub, ready }: { tracks: TrackBoard[]; hub: HubSta
     <div className={ready ? "" : "opacity-0"}>
       <p className="m-0 flex items-baseline gap-2.5">
         <span className="font-display text-3xl leading-none text-ink tabular">{course.state === "untouched" ? hub.total : hub.done}</span>
-        <span className="min-w-0 flex-1 text-base font-bold text-ink-muted">
+        <span className="min-w-0 flex-1 text-small font-bold text-ink-muted">
           {course.state === "untouched" ? `lessons in ${countWord(tracks.length)} levels` : `of ${hub.total} lessons done`}
         </span>
         {course.state !== "untouched" && <span className="font-display text-xl leading-none text-ink tabular">{course.percent}%</span>}
       </p>
       <ProgressBar share={hub.total > 0 ? hub.done / hub.total : 0} fill={course.state === "complete" ? "bg-correct" : "bg-ink"} ready={ready} className="mt-3 h-2" />
-      <p className="m-0 mt-3 text-base leading-snug font-bold text-ink-muted tabular">
+      <p className="m-0 mt-3 text-small font-bold text-ink-muted tabular">
         {track && next ? (
           <>
             Next: <span className={lookOf(next.track).text}>{track.level}</span> lesson {next.index + 1}
@@ -225,12 +226,9 @@ function TrackLane({
             level={track.level}
             title={track.title}
             last={last}
-            narrowColumn={false}
           />
           <LevelMeter t={t} progress={levelProgress({ done, total })} ready={ready} className="mt-3" />
-          <p className="mt-1 flex flex-wrap items-center gap-x-3 text-base font-bold text-ink-muted tabular">
-            {/* The level being worked through: a pill in its colour, on the same row in every lane so the lanes stay aligned. */}
-            {current && <span className={`rounded-full px-2 py-0.5 text-sm leading-tight font-bold text-on-accent ${look.bg}`}>You are here</span>}
+          <p className="mt-1 flex flex-wrap items-center gap-x-3 text-small font-bold text-ink-muted">
             {/* Above the header's open-and-close hit area, so it takes its own presses; hidden while the lane is closed. */}
             <button
               type="button"
@@ -259,8 +257,8 @@ function TrackLane({
       {/* Below lg the lane folds open and shut; from lg it is always open. */}
       <Collapse open={open} openFrom="lg" id={`${id}-lessons`}>
         <Collapse open={aboutOpen} id={`${id}-about`} className="mb-3">
-          <p className="max-w-prose text-base leading-relaxed text-ink-muted">{track.description}</p>
-          {track.needs && <p className="mt-2 max-w-prose text-base leading-snug text-ink">{track.needs}</p>}
+          <p className="max-w-prose text-body text-ink-muted">{track.description}</p>
+          {track.needs && <p className="mt-2 max-w-prose text-body leading-snug text-ink">{track.needs}</p>}
         </Collapse>
         <ol className="m-0 list-none p-0">
           {track.lessons.map((lesson, i) => {
@@ -277,28 +275,28 @@ function TrackLane({
                   href={lessonHref(track.id, lesson.id)}
                   aria-current={lit ? "step" : undefined}
                   className={`group relative grid min-h-12 grid-cols-[1.75rem_minmax(0,1fr)] items-center gap-x-2.5 rounded-control px-1.5 text-ink no-underline transition-[background-color,translate] duration-fast ease-snap ${
-                    lit ? `bg-raised py-3 ring-1 ${look.ringSoft}` : "py-2 hover:translate-x-0.5 hover:bg-surface active:translate-x-0"
+                    lit ? "bg-raised py-3 ring-2 ring-accent" : "py-2 hover:translate-x-0.5 hover:bg-surface active:translate-x-0"
                   }`}
                 >
                   <RowNode look={look} i={i} lit={lit} done={isDone} next={isNext && done > 0} />
                   <span className="min-w-0">
                     {lit && (
-                      <span className={`mb-1 ml-6 inline-block rounded-full px-2 py-0.5 text-sm leading-tight font-bold text-on-accent ${look.bg}`}>
+                      <Badge tone="accent" className="mb-1 ml-6">
                         {started || t === 0 ? "Up next" : "First lesson"}
-                      </span>
+                      </Badge>
                     )}
                     {/* The lesson's subject glyph sits on the title's first line, small and quiet so the title leads; decorative, the title carries the meaning. */}
                     <span
-                      className={`flex items-start gap-1.5 text-base leading-snug font-bold transition-colors duration-fast ${isDone ? "text-ink-muted group-hover:text-ink" : "text-ink"}`}
+                      className={`flex items-start gap-1.5 text-body leading-snug font-bold transition-colors duration-fast ${isDone ? "text-ink-muted group-hover:text-ink" : "text-ink"}`}
                     >
                       <LessonIcon
                         name={lesson.icon}
                         size={18}
-                        className={`mt-0.5 shrink-0 transition-colors duration-150 ${lit ? look.text : `text-ink-muted ${look.hoverText}`}`}
+                        className={`mt-1 shrink-0 transition-colors duration-150 ${lit ? "text-ink" : "text-ink-muted group-hover:text-ink"}`}
                       />
                       <span className="min-w-0 text-pretty">{lesson.title}</span>
                     </span>
-                    {lit && <span className="mt-0.5 ml-6 block text-base leading-snug text-ink-muted">{lesson.subtitle}</span>}
+                    {lit && <span className="mt-0.5 ml-6 block text-small text-ink-muted">{lesson.subtitle}</span>}
                   </span>
                 </Link>
               </li>
@@ -330,7 +328,7 @@ function RailHalf({ look, at, joined, delay }: { look: LaneLook; at: "top" | "bo
 function RowNode({ look, i, lit, done, next }: { look: LaneLook; i: number; lit: boolean; done: boolean; next: boolean }) {
   return (
     <span
-      className={`relative z-20 inline-flex size-7 items-center justify-center rounded-full font-display text-[0.8125rem] leading-none tabular transition-[background-color,color] duration-300 ${
+      className={`relative z-20 inline-flex size-7 items-center justify-center rounded-full font-display text-small leading-none tabular transition-[background-color,color] duration-300 ${
         lit
           ? `${look.bg} text-on-accent`
           : done

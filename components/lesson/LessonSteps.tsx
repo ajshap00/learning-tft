@@ -57,9 +57,9 @@ export function useStepNext() {
 /**
  * A lesson in short steps instead of one long page: the idea (with its
  * visual to play with), a guided try on the practice round, then the quick
- * check, plus an optional "Read more". The steps are tabs, so the player can
- * jump around; Next and Back buttons walk the steps that are not optional,
- * and a quiet link under them opens the optional one. Every step stays
+ * check, plus an optional "Read more". The walk steps are tabs, so the player can
+ * jump around; Next and Back buttons walk them, and a quiet link under every
+ * step opens the optional one (it has no tab, so it never reads as a fourth step). Every step stays
  * mounted, so a visual or a practice round keeps its state while the player
  * reads another step. The tabs read as a stepper: steps already passed (or
  * finished, like a quick check answered) carry a green tick, the open one a
@@ -99,17 +99,18 @@ export function LessonSteps({ steps, initialStepId }: { steps: LessonStep[]; /**
     });
   }
 
-  function onTabKey(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    const last = steps.length - 1;
+  /** Arrow keys, Home and End move between the walk steps' tabs (the optional step has no tab). */
+  function onTabKey(event: KeyboardEvent<HTMLButtonElement>, at: number) {
+    const last = walk.length - 1;
     let next: number | null = null;
-    if (event.key === "ArrowRight") next = index === last ? 0 : index + 1;
-    if (event.key === "ArrowLeft") next = index === 0 ? last : index - 1;
+    if (event.key === "ArrowRight") next = at === last ? 0 : at + 1;
+    if (event.key === "ArrowLeft") next = at === 0 ? last : at - 1;
     if (event.key === "Home") next = 0;
     if (event.key === "End") next = last;
     if (next === null) return;
     event.preventDefault();
-    show(next);
-    tabRefs.current[next]?.focus();
+    show(walk[next].i);
+    tabRefs.current[walk[next].i]?.focus();
   }
 
   // The step that opens fades up a little (fast, transform and opacity only; none under reduced motion).
@@ -127,13 +128,16 @@ export function LessonSteps({ steps, initialStepId }: { steps: LessonStep[]; /**
   return (
     <div ref={topRef} className="scroll-mt-4">
       {/*
-        The lesson's main navigation: one tab per step, read as a stepper. Each walk step has a bar along its top
-        (green once passed, yellow while open, grey ahead) with a marker and the step's name under it; the optional
-        "Read more" sits apart at the end, quieter, with no bar.
+        The lesson's main navigation: one tab per walk step, read as a stepper. Each has a bar along its top
+        (green once passed, yellow while open, grey ahead) with a marker and the step's name under it. The optional
+        "Read more" has no tab (2026-11-16, visual audit: at the end of the row it read as a fourth step); it opens
+        from the quiet link under each step.
       */}
       <div role="tablist" aria-label="Steps in this lesson" className="flex items-stretch gap-2 sm:gap-3">
-        {steps.map((step, i) => {
+        {walk.map(({ step, i }, at) => {
           const selected = i === active;
+          // While "Read more" is open no tab is selected: the last walk step keeps the tab stop, so the row stays reachable.
+          const tabStop = selected || (steps[active]?.optional === true && at === walk.length - 1);
           // Finished work ticks a step, even while it is open (a finished quick check). A step with work to do that was
           // left with Next before any of it is "skipped"; one passed with some of its work done is ticked.
           const worked = Boolean(ready[step.id] || started[step.id]);
@@ -159,35 +163,30 @@ export function LessonSteps({ steps, initialStepId }: { steps: LessonStep[]; /**
               id={`${baseId}-tab-${step.id}`}
               aria-selected={selected}
               aria-controls={`${baseId}-panel-${step.id}`}
-              tabIndex={selected ? 0 : -1}
+              tabIndex={tabStop ? 0 : -1}
               onClick={() => show(i)}
-              onKeyDown={(event) => onTabKey(event, i)}
-              className={`group relative flex min-h-14 min-w-0 cursor-pointer items-center gap-2 rounded-control bg-transparent pt-3 pb-1.5 text-left leading-tight font-bold transition-colors duration-150 ${
-                step.optional ? "shrink-0 justify-end px-2 text-sm sm:px-3 sm:text-base" : "flex-1 px-0.5 text-sm sm:gap-2.5 sm:text-lg"
-              } ${selected || done ? "text-ink" : "text-ink-muted hover:text-ink"}`}
+              onKeyDown={(event) => onTabKey(event, at)}
+              className={`group relative flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-control bg-transparent px-0.5 pt-3 pb-1.5 text-left text-small leading-tight font-bold transition-colors duration-150 sm:gap-2.5 sm:text-body sm:leading-tight ${
+                selected || done ? "text-ink" : "text-ink-muted hover:text-ink"
+              }`}
             >
-              {!step.optional && (
-                <span
-                  aria-hidden="true"
-                  className={`absolute inset-x-0 top-0 h-1 rounded-full transition-[background-color] duration-200 ${bar} ${selected || done ? "" : "group-hover:bg-line-strong"}`}
-                />
-              )}
-              {!step.optional && (
-                <span aria-hidden="true" className={`hidden size-5 shrink-0 items-center justify-center rounded-full transition-colors duration-200 sm:flex ${marker}`}>
-                  {done && <CheckIcon size={12} />}
-                  {skipped && <span className="h-0.5 w-2 rounded-full bg-current" />}
-                </span>
-              )}
-              <span className={`truncate sm:hidden ${step.optional && !selected ? "underline underline-offset-4" : ""}`}>{step.shortLabel}</span>
-              <span className={`hidden truncate sm:inline ${step.optional && !selected ? "font-semibold underline underline-offset-4" : ""}`}>{step.label}</span>
+              <span
+                aria-hidden="true"
+                className={`absolute inset-x-0 top-0 h-1 rounded-full transition-[background-color] duration-200 ${bar} ${selected || done ? "" : "group-hover:bg-line-strong"}`}
+              />
+              <span aria-hidden="true" className={`hidden size-5 shrink-0 items-center justify-center rounded-full transition-colors duration-200 sm:flex ${marker}`}>
+                {done && <CheckIcon size={12} />}
+                {skipped && <span className="h-0.5 w-2 rounded-full bg-current" />}
+              </span>
+              <span className="truncate sm:hidden">{step.shortLabel}</span>
+              <span className="hidden truncate sm:inline">{step.label}</span>
               {skipped && (
-                <span className="hidden shrink-0 text-sm font-semibold text-ink-muted sm:inline">
+                <span className="hidden shrink-0 text-small font-bold text-ink-muted sm:inline">
                   <span aria-hidden="true">· </span>skipped
                 </span>
               )}
               {skipped && <span className="sr-only sm:hidden">, skipped</span>}
               {done && <span className="sr-only">, done</span>}
-              {step.optional && <span className="sr-only">, optional</span>}
             </button>
           );
         })}
@@ -206,9 +205,9 @@ export function LessonSteps({ steps, initialStepId }: { steps: LessonStep[]; /**
             ref={(el) => {
               panelRefs.current[i] = el;
             }}
-            role="tabpanel"
+            role={step.optional ? "region" : "tabpanel"}
             id={`${baseId}-panel-${step.id}`}
-            aria-labelledby={`${baseId}-tab-${step.id}`}
+            {...(step.optional ? { "aria-label": step.label } : { "aria-labelledby": `${baseId}-tab-${step.id}` })}
             tabIndex={-1}
             hidden={i !== active}
             className="pt-5 outline-none sm:pt-6"
@@ -233,7 +232,7 @@ export function LessonSteps({ steps, initialStepId }: { steps: LessonStep[]; /**
                   <button
                     type="button"
                     onClick={() => walkTo(previous.i)}
-                    className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-control bg-transparent px-3 text-base font-bold text-ink-muted hover:bg-surface hover:text-ink sm:justify-start"
+                    className="inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-control bg-transparent px-3 text-body font-bold text-ink-muted hover:bg-surface hover:text-ink sm:justify-start"
                   >
                     <ArrowLeftIcon size={18} />
                     Back: {previous.step.label}
@@ -256,12 +255,14 @@ export function LessonSteps({ steps, initialStepId }: { steps: LessonStep[]; /**
                 )}
               </div>
             )}
-            {extra >= 0 && !step.optional && i > 0 && (
-              <p className="mt-4 text-center sm:text-right">
+            {/* The optional "Read more", under every step's content (it has no tab of its own). */}
+            {extra >= 0 && !step.optional && (
+              <p className="mt-4 text-center sm:text-left">
                 <button
                   type="button"
+                  aria-controls={`${baseId}-panel-${steps[extra].id}`}
                   onClick={() => walkTo(extra)}
-                  className="inline-flex min-h-12 cursor-pointer items-center rounded-control bg-transparent px-3 text-base text-ink-muted underline underline-offset-4 hover:text-ink"
+                  className="-mx-3 inline-flex min-h-12 cursor-pointer items-center rounded-control bg-transparent px-3 text-small text-ink-muted underline underline-offset-4 hover:text-ink"
                 >
                   {steps[extra].label}: tips from real games
                 </button>

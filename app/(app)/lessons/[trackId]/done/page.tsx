@@ -56,11 +56,11 @@ async function TrackDone({ params }: DonePageProps) {
           >
             <StarIcon size={40} />
           </div>
-          <h1 className="mt-6 text-4xl sm:text-5xl">
+          <h1 className="mt-6 text-h1">
             <span className="sr-only">{track.level} complete: </span>
             {track.finishTitle}
           </h1>
-          <p className="mx-auto mt-5 max-w-md text-lg leading-relaxed">{track.finishMessage}</p>
+          <p className="mx-auto mt-5 max-w-md text-body">{track.finishMessage}</p>
           <FirstTryLine lessonIds={lessonIds} />
         </Card>
 
@@ -79,7 +79,7 @@ async function TrackDone({ params }: DonePageProps) {
       <GuestPrompt text="Your progress is saved in this browser only." className="mt-8" />
       {trackId === "quick-start" && (
         <div className="mt-8 flex flex-col items-center gap-3 text-center">
-          <p className="text-base text-ink-muted">Want to check what stuck?</p>
+          <p className="text-body text-ink-muted">Want to check what stuck?</p>
           <Button href="/quizzes" variant="secondary" fullWidth className="sm:w-auto">
             Take a quiz
           </Button>
@@ -107,7 +107,7 @@ function NextSteps({ trackId, nextTrack, tester }: NextStepsProps) {
   const quickStart = trackId === "quick-start";
   return (
     <>
-      <p className="mx-auto mt-8 max-w-md text-center text-base text-ink-muted">
+      <p className="mx-auto mt-8 max-w-md text-center text-body text-ink-muted">
         {!quickStart
           ? "Quizzes ask about moments from a game, with this set's units and items."
           : tester

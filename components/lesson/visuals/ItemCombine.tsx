@@ -55,7 +55,7 @@ export function ItemCombine({ alt, builds, carry, madeUp = false }: { alt: strin
   if (!build) {
     return (
       <Stage alt={alt}>
-        <p className="text-base text-ink-muted">This set&apos;s item recipes are not downloaded yet, so there is no example.</p>
+        <p className="text-body text-ink-muted">This set&apos;s item recipes are not downloaded yet, so there is no example.</p>
       </Stage>
     );
   }
@@ -171,7 +171,7 @@ export function ItemCombine({ alt, builds, carry, madeUp = false }: { alt: strin
               )}
             </span>
           </div>
-          <p className="m-0 text-sm text-ink">
+          <p className="m-0 text-small text-ink">
             <span className="font-bold">{carry?.name ?? "Your carry"}</span>
             <span className="block text-xs text-ink-muted">Your carry: up to {slots} items, shown under the unit as in the game.</span>
           </p>

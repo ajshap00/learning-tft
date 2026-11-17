@@ -28,7 +28,7 @@ export function SlamOrWait({ alt, example, carry, madeUp = false }: { alt: strin
   if (!example) {
     return (
       <Stage alt={alt}>
-        <p className="text-base text-ink-muted">This set&apos;s item recipes are not downloaded yet, so there is no example.</p>
+        <p className="text-body text-ink-muted">This set&apos;s item recipes are not downloaded yet, so there is no example.</p>
       </Stage>
     );
   }
@@ -139,7 +139,7 @@ export function SlamOrWait({ alt, example, carry, madeUp = false }: { alt: strin
               </span>
             </div>
             <p className="m-0 max-w-32 text-xs text-ink-muted">
-              <span className="block text-sm font-bold text-ink">{carry?.name ?? "Your carry"}</span>
+              <span className="block text-small font-bold text-ink">{carry?.name ?? "Your carry"}</span>
               {onUnit ? onUnit.name : "no item yet"}
             </p>
           </div>
@@ -149,7 +149,7 @@ export function SlamOrWait({ alt, example, carry, madeUp = false }: { alt: strin
           {(done ? (["slam", "wait"] as Path[]) : path ? [path] : []).map((p) => (
             <RoundRow key={p} path={p} played={done ? ROUNDS : round} health={done ? healthTrack(p, start)[ROUNDS - 1] : health(p)} />
           ))}
-          {path === null && <p className="m-0 text-sm text-ink-muted">Choose, then play {ROUNDS} rounds.</p>}
+          {path === null && <p className="m-0 text-small text-ink-muted">Choose, then play {ROUNDS} rounds.</p>}
         </div>
       </Scene>
     </Stage>
@@ -161,7 +161,7 @@ function RoundRow({ path, played, health }: { path: Path; played: number; health
   const change = useChange(health);
   return (
     <div>
-      <div className="flex items-baseline justify-between gap-2 text-sm">
+      <div className="flex items-baseline justify-between gap-2 text-small">
         <span className="font-bold">{PATH_WORDS[path]}</span>
         <span className="tabular">
           {change.delta < 0 && <Delta key={change.count} value={change.delta} className="mr-1.5" />}

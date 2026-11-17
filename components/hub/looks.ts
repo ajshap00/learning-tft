@@ -11,9 +11,6 @@ export const LANE_LOOKS = [
     bg: "bg-level-1",
     tint: "bg-level-1-tint",
     ring: "ring-level-1",
-    /** A soft ring for the recommended card or row: the level colour at 45%. */
-    ringSoft: "ring-level-1/45",
-    hoverText: "group-hover:text-level-1",
     color: "var(--color-level-1)",
     texture: "radial-gradient(circle, var(--c) 1.3px, transparent 1.8px) 0 0 / 22px 22px",
   },
@@ -22,9 +19,6 @@ export const LANE_LOOKS = [
     bg: "bg-level-2",
     tint: "bg-level-2-tint",
     ring: "ring-level-2",
-    /** A soft ring for the recommended card or row: the level colour at 45%. */
-    ringSoft: "ring-level-2/45",
-    hoverText: "group-hover:text-level-2",
     color: "var(--color-level-2)",
     texture: "repeating-linear-gradient(135deg, var(--c) 0 1px, transparent 1px 15px)",
   },
@@ -33,9 +27,6 @@ export const LANE_LOOKS = [
     bg: "bg-level-3",
     tint: "bg-level-3-tint",
     ring: "ring-level-3",
-    /** A soft ring for the recommended card or row: the level colour at 45%. */
-    ringSoft: "ring-level-3/45",
-    hoverText: "group-hover:text-level-3",
     color: "var(--color-level-3)",
     texture: "repeating-radial-gradient(circle at 100% 0%, transparent 0 15px, var(--c) 15px 16px)",
   },

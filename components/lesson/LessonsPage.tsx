@@ -1,4 +1,5 @@
 import { HubLinks } from "@/components/hub/HubLinks";
+import { lookOf } from "@/components/hub/looks";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { countWord, listWords } from "@/lib/format";
@@ -39,7 +40,13 @@ export function LessonsPage({ trackId = TRACK_IDS[0], trackPage = false, finalQu
     <Container className="pt-8 pb-14 sm:pt-12 sm:pb-20">
       {track ? (
         <PageHeader
-          title={`${track.level}: ${track.title}`}
+          title={
+            <>
+              {/* The level's small dot (its colour is a dot or chip only, never the heading). */}
+              <span aria-hidden="true" className={`mr-3 inline-block size-3.5 -translate-y-1 rounded-full align-middle ${lookOf(TRACK_IDS.indexOf(track.id)).bg}`} />
+              {track.level}: {track.title}
+            </>
+          }
           intro={track.needs ?? `${levelsLine(tracks)} Each level builds on the one before, and this is where it starts.`}
         />
       ) : (

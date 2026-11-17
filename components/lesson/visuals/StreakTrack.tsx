@@ -74,7 +74,7 @@ export function StreakTrack({ alt }: { alt: string }) {
       <Scene>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <GoldTab gold={EXAMPLE_GOLD} streak={streak.length >= 2 ? streak.length : undefined} streakKind={streak.kind ?? "win"} spoken />
-          <p className="m-0 text-right text-sm font-bold text-ink tabular">
+          <p className="m-0 text-right text-small font-bold text-ink tabular">
             <span className="inline-flex items-center gap-1.5">
               {healthChange.delta < 0 && <Delta key={healthChange.count} value={healthChange.delta} />}
               Health <TickNumber value={health} className="font-display text-lg" />
@@ -105,7 +105,7 @@ export function StreakTrack({ alt }: { alt: string }) {
         </ol>
 
         <div className="mt-4">
-          <p className="m-0 text-sm font-bold text-ink">
+          <p className="m-0 text-small font-bold text-ink">
             Streak gold: <span className="text-accent">{goldText(gold)}</span>
           </p>
           <div aria-hidden="true" className="mt-2 grid grid-cols-3 gap-1">
@@ -117,7 +117,7 @@ export function StreakTrack({ alt }: { alt: string }) {
                 }`}
               >
                 <span>{stepLengths(i)}</span>
-                <span className="text-sm tabular">+{step.gold} gold</span>
+                <span className="text-small tabular">+{step.gold} gold</span>
               </span>
             ))}
           </div>

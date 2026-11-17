@@ -81,9 +81,9 @@ export function TermTip({ text, meaning }: { text: string; meaning: string }) {
           <span
             ref={tipRef}
             style={{ left: shift }}
-            className="absolute top-full z-20 mt-1.5 block w-max whitespace-normal max-w-[min(20rem,calc(100vw-2rem))] motion-pop rounded-control bg-raised px-3.5 py-2.5 text-left text-base leading-snug font-normal text-ink shadow-lift ring-1 ring-sky/50"
+            className="absolute top-full z-20 mt-1.5 block w-max whitespace-normal max-w-[min(20rem,calc(100vw-2rem))] motion-pop rounded-control bg-raised px-3.5 py-2.5 text-left text-body leading-snug font-normal text-ink shadow-lift ring-1 ring-sky/50"
           >
-            <span className="block text-sm font-bold text-sky">{text}</span>
+            <span className="block text-small font-bold text-sky">{text}</span>
             {meaning}
           </span>
         )}
@@ -111,7 +111,7 @@ export function WordList({ terms }: { terms: LessonTerm[] }) {
 export function NewWords({ terms, className = "" }: { terms: LessonTerm[]; className?: string }) {
   return (
     <details className={`motion-details group ${className}`}>
-      <summary className="-mx-3 inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-control px-3 text-base font-bold text-sky hover:bg-surface [&::-webkit-details-marker]:hidden">
+      <summary className="-mx-3 inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-control px-3 text-body font-bold text-sky hover:bg-surface [&::-webkit-details-marker]:hidden">
         <BookIcon size={18} />
         New words ({terms.length})
         <span aria-hidden="true" className="inline-flex transition-[rotate] duration-150 group-open:rotate-90">

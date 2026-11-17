@@ -1,6 +1,6 @@
 /** Link style on a school sheet: the site's pink link for the lesson that matters, quiet cream for the rest. */
 export function paperLinkClass(strong: boolean): string {
-  return `inline-flex min-h-12 items-center text-base font-bold underline decoration-2 underline-offset-4 ${
+  return `inline-flex min-h-12 items-center text-body font-bold underline decoration-2 underline-offset-4 ${
     strong
       ? "text-primary hover:text-ink"
       : "text-ink-muted decoration-ink/30 hover:text-ink hover:decoration-ink"

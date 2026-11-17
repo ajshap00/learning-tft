@@ -24,7 +24,7 @@ export function GuestPrompt({
   const href = pathname ? `/sign-in?next=${encodeURIComponent(pathname)}` : "/sign-in";
   return (
     <div className={`flex flex-col items-center gap-2 text-center sm:flex-row sm:justify-center sm:gap-3 ${className}`}>
-      <p className="m-0 text-base text-ink-muted">{text}</p>
+      <p className="m-0 text-body text-ink-muted">{text}</p>
       <Button href={href} variant="secondary">
         {action}
       </Button>

@@ -9,6 +9,7 @@ import { SheetFigure } from "@/components/paper/SheetFigure";
 import { Squiggle } from "@/components/paper/Squiggle";
 import { SubjectRow, type SheetSubject } from "@/components/paper/SubjectRow";
 import { Button } from "@/components/ui/Button";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { QUIZ, QUIZ_SELECTION } from "@/config/quiz";
 import { LETTER_LABELS } from "@/content/grading";
 import { timeAgo } from "@/lib/format";
@@ -376,16 +377,15 @@ function RunResults({
     <section aria-labelledby="run-score" className="mx-auto max-w-3xl">
       <Sheet className="px-5 pt-5 pb-6 shadow-lift sm:px-7 sm:pt-6 sm:pb-7">
         {/* The page's heading on the results (the page header steps aside); kept below the score's size so the score leads. */}
-        <h1 id="run-score" ref={headingRef} tabIndex={-1} className="text-h2 outline-none">
-          {name} quiz results
-        </h1>
-        <Squiggle className="mt-1 w-24 text-marker sm:w-28" />
-        <p className="m-0 mt-2 flex flex-wrap items-center gap-x-1 gap-y-1 text-small text-ink-muted">
-          <LevelTag choice={run.choice} tracks={tracks} />
-          <span>
-            <span className="font-bold text-ink">Practice quiz</span> · counts toward your gradebook
-          </span>
-        </p>
+        <PageHeader size="h2" headingId="run-score" headingRef={headingRef} tabIndex={-1} title={`${name} quiz results`}>
+          <Squiggle className="mt-1 w-24 text-marker sm:w-28" />
+          <p className="m-0 mt-2 flex flex-wrap items-center gap-x-1 gap-y-1 text-small text-ink-muted">
+            <LevelTag choice={run.choice} tracks={tracks} />
+            <span>
+              <span className="font-bold text-ink">Practice quiz</span> · counts toward your gradebook
+            </span>
+          </p>
+        </PageHeader>
 
         <div className="mt-5 grid gap-x-8 gap-y-3 border-t border-line pt-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-end">
           <dl className="m-0">

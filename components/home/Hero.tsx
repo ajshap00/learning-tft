@@ -33,13 +33,12 @@ export function Hero({ firstLessonId, images, videoSrc, card }: { firstLessonId:
           <p className="mx-auto mt-6 max-w-xl animate-rise text-body text-ink [animation-delay:120ms] lg:mx-0">
             New to Teamfight Tactics (TFT)? Short lessons take you from your first game to better decisions.
           </p>
-          {/* Both 56px: `py-3!` lets the 56px minimum set the height, so the outlined button's border does not add 2px. */}
           <div className="mt-8 flex animate-rise flex-col items-stretch gap-3 [animation-delay:220ms] sm:flex-row sm:flex-wrap sm:items-center sm:justify-center lg:justify-start">
-            <Button href={LESSON_HREF(firstLessonId)} size="lg" className="group py-3!">
+            <Button href={LESSON_HREF(firstLessonId)} size="lg" className="group">
               Start learning
               <ArrowRightIcon size={22} className="transition-transform group-hover:translate-x-1" />
             </Button>
-            <Button href={LESSONS_HREF} variant="secondary" size="lg" className="py-3!">
+            <Button href={LESSONS_HREF} variant="secondary" size="lg">
               Browse all lessons
             </Button>
           </div>

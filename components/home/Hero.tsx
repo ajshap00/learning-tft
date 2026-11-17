@@ -12,8 +12,8 @@ import { LESSONS_HREF } from "@/lib/lessons/types";
  * the free / no account line (for signed-in visitors, "progress saved to
  * your account" instead), and a card to try on the spot (`card`: the home
  * page's "Build your items" round).
- * The grid aligns to the top on wide screens, so the card grows
- * downward when its answer opens instead of re-centering the hero.
+ * The grid aligns to the top on wide screens; the card keeps about the same
+ * height when its answer replaces the build, so the hero does not jump.
  * Game art pinned around the edges (stage/HeroBackdrop).
  */
 export function Hero({ firstLessonId, images, videoSrc, card }: { firstLessonId: string; images: string[]; videoSrc?: string; card?: ReactNode }) {

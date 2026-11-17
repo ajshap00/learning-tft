@@ -10,7 +10,7 @@ export type HeroTier = "great" | "good" | "weak" | "oops";
 export type HeroRoundUnit = {
   unit: string;
   job: "carry" | "tank";
-  /** Held items; `clue` is a short label shown beside the icon ("Evenshroud: lowers enemy armor"). */
+  /** Held items; `clue` is one short tag shown under the board, kept to one line ("Evenshroud · lowers enemy armor"). */
   holds: { item: string; clue?: string }[];
 };
 

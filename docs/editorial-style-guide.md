@@ -184,5 +184,4 @@ Wording fixes (voice, terms, punctuation, spelling) are yours to make. Anything 
 
 ## Open questions for the owner
 
-- `docs/lesson-content.md` still says 2 to 4 sections (6 on deeper tracks); `TRACK_SHAPE` now allows 6 and 8. The code is right; the doc is stale.
 - The cheat sheet's section menu says "When to level" while its heading and the glossary say "When to level up".

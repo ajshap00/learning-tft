@@ -1,4 +1,4 @@
-# Lesson Content — First Draft
+# Lesson content rules
 
 > Update 2026-11-12 (wording rewrite): the live lesson text is in `content/lessons/*/*.json` and follows "Lesson shape and wording rules" just below. The first drafts are history, in `docs/archive/lesson-drafts.md`; edit the JSON files.
 

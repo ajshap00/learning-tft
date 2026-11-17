@@ -43,6 +43,8 @@ export type BoardDetail = {
   /** "Augment priority": Items, Combat and Economy, each once, best first. */
   augmentOrder: AugmentCategory[];
   augments: BoardView["augments"];
+  /** The code that pastes the board's units into the game's Team Planner, or null (no button then). */
+  teamCode: string | null;
   /** Cheat-sheet anchors of the glossary words (and trait names) this board's lines mark, and of the priority rows' labels, by lower-case term. */
   anchors: Record<string, string>;
 };
@@ -93,6 +95,7 @@ export function toBoardDetail(board: BoardView): BoardDetail {
     augmentOrder: board.augmentPriority,
     augments: board.augments,
     anchors,
+    teamCode: board.teamCode,
   };
 }
 

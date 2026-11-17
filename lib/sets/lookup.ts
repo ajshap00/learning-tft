@@ -171,8 +171,14 @@ export type SetDetails = {
       roleSite?: string;
       /** Build profiles (scripts/lib/unit-builds.mjs), with where they came from. */
       builds?: UnitBuilds & { source?: FactSource; site?: string };
+      /** The unit's Team Planner code (CommunityDragon tftchampions-teamplanner.json); a team code is built from these. Optional. */
+      teamPlannerCode?: number;
     }
   >;
+  /** The set's key in the Team Planner ("TFTSet18"), the end of every team code. Optional. */
+  teamPlannerSet?: string;
+  /** Where the Team Planner codes came from. Optional. */
+  teamPlannerSource?: string;
   traits: Record<string, { breakpoints: number[]; tiers?: ActiveTier[]; summary?: string; steps?: { units: number; text: string }[] }>;
   recipes: Record<string, string[]>;
   /** Item facts by item ID (scripts/lib/item-facts.mjs). Optional: older downloads lack it. */
@@ -350,7 +356,12 @@ export type SetLookup = {
   roleRules(): Record<string, RoleRule>;
   /** An augment saved in the set details, or undefined (an id that does not resolve). */
   augment(id: string): SetAugment | undefined;
+  /** The set's Team Planner key and each unit's planner code (lib/boards/team-code), or null when not downloaded. Server only: kept off SetUnit so it never reaches the browser. */
+  teamPlanner(): TeamPlanner | null;
 };
+
+/** The set's Team Planner key ("TFTSet18") and each unit's planner code by unit id. */
+export type TeamPlanner = { setKey: string; codes: Record<string, number> };
 
 export type SetFiles = {
   setNumber: number;
@@ -549,6 +560,11 @@ export function createSetLookup(files: SetFiles): SetLookup {
     return [...new Set([...held, ...recommended])].slice(0, MAX_UNIT_ITEMS);
   };
 
+  const plannerCodes = Object.fromEntries(
+    Object.entries(details?.units ?? {}).flatMap(([id, u]) => (typeof u.teamPlannerCode === "number" ? [[id, u.teamPlannerCode]] : [])),
+  );
+  const teamPlanner: TeamPlanner | null = details?.teamPlannerSet ? { setKey: details.teamPlannerSet, codes: plannerCodes } : null;
+
   return {
     setNumber: files.setNumber,
     unit: (id) => units.get(id),
@@ -563,6 +579,7 @@ export function createSetLookup(files: SetFiles): SetLookup {
     shopOdds: () => details?.shopOdds?.levels.slice(0, gameRules.maxLevel) ?? null,
     roleRules: () => details?.roles ?? {},
     augment: (id) => augments.get(id),
+    teamPlanner: () => teamPlanner,
     recommendedItems: (unitId) => cleanIds(files.unitItems?.units?.[unitId], (id) => items.has(id) && !items.get(id)?.isComponent),
     buildItems: (unitId, kind) => buildItems(unitId, kind),
     itemBuild: (unitId, itemId) => itemBuild(unitId, itemId),

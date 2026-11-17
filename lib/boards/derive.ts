@@ -12,6 +12,7 @@ import { itemsCarryId } from "./present";
 import { augmentPriority, carouselPriority, type AugmentCategory } from "./priority";
 import { boardStrength, type Strength } from "./strength";
 import { styleGroup, type StyleGroup } from "./styles";
+import { teamPlannerCode } from "./team-code";
 import { whenBox, type WhenBox, type WhenContext } from "./when";
 import { derivedNotes, fastLevelOf, fillTimings, playSteps, spacesOf, traitCounts, type PlayStep, type StyleFacts, type TipInput, type TipNotes, type TipUnit } from "./tips";
 
@@ -176,6 +177,8 @@ export type BoardView = {
   tipInput: TipInput;
   /** Where the stage plan comes from: the hand-written notes, the usual timings, or none (Plan, Early, Middle, Late). Kept in the data, never shown. */
   planFrom: "notes" | "timings" | null;
+  /** The code that pastes this board's units into the game's Team Planner (./team-code), or null when a unit has no planner code. */
+  teamCode: string | null;
 };
 
 /** The board's name: its top trait (or top two, to tell boards apart) and its carry, with no "with" between (owner, 2026-11-15: "Invoker Ahri"). */
@@ -314,6 +317,7 @@ export function toBoardViews(
   intents: FormationIntentsFile | null = null,
 ): BoardView[] {
   const guideRounds = levelGuideRounds(levelGuide);
+  const planner = lookup.teamPlanner();
   // The levelling guide's reroll round per level it stays at ("level 5, roll around 3-1"), for plans built without notes.
   const rollAt = Object.fromEntries(rerollGuide.flatMap((r) => (r.rollAt ? [[r.stayAt, r.rollAt]] : [])));
   const guideStay = new Map(rerollGuide.flatMap((r) => (r.cost !== undefined ? [[r.cost, r.stayAt] as const] : [])));
@@ -575,6 +579,7 @@ export function toBoardViews(
               return [{ item: view, short: componentShortName(view.name) }];
             }),
             ...guided,
+            teamCode: planner ? teamPlannerCode(board.units.map((u) => u.unit), planner.codes, planner.setKey) : null,
           },
         },
       ];

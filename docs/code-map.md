@@ -38,7 +38,7 @@ Where things live, so you can open the right file first. One line per folder: wh
 - `lib/matches/`: sync, grading and views for stored games. `lib/matches/sync.ts`, `lib/matches/grading.ts`, `lib/matches/detail-view.ts`.
 - `lib/lessons/`: lesson loader, placeholders, picture logic per lesson. `lib/lessons/index.ts`, `lib/lessons/types.ts`, `lib/lessons/figures.ts`.
 - `lib/quizzes/`: question banks, makers, attempts, gradebook. `lib/quizzes/bank.ts`, `lib/quizzes/makers.ts`, `lib/quizzes/final.ts`.
-- `lib/boards/`: recommended boards, strength labels, positions, tips. `lib/boards/index.ts`, `lib/boards/positioning.ts`, `lib/boards/tips.ts`.
+- `lib/boards/`: recommended boards, strength labels, positions, tips, Team Planner codes. `lib/boards/index.ts`, `lib/boards/positioning.ts`, `lib/boards/tips.ts`, `lib/boards/team-code.ts`.
 - `lib/sets/`: set data loader and catalog, cheat sheet, verified stamps. `lib/sets/index.ts`, `lib/sets/catalog.ts`, `lib/sets/verified.ts`.
 - `lib/game/`: practice round sandbox and game math. `lib/game/sandbox.ts`, `lib/game/practice-frame.ts`.
 - `lib/auth/`: Auth.js setup, adapter, callbacks, sign-in rules. `lib/auth/index.ts`, `lib/auth/sign-in.ts`.
@@ -67,7 +67,7 @@ Where things live, so you can open the right file first. One line per folder: wh
 
 ## scripts/
 
-- `scripts/fetch-set-data.mjs` (`npm run fetch-set-data`): downloads set data, portraits, companions.
+- `scripts/fetch-set-data.mjs` (`npm run fetch-set-data`): downloads set data, portraits, companions, Team Planner codes (`--planner` fetches only those).
 - `scripts/fetch-meta-boards.mjs` (`npm run fetch-meta-boards`): recommended boards and unit items, by hand per patch.
 - `scripts/review-after-patch.mjs` (`npm run review-content`): lists content last checked on an older patch.
 - `scripts/collect-sample.ts` (`npm run collect-sample`): milestone 4b sample; runs through `scripts/ts-hooks.mjs`.
@@ -95,6 +95,7 @@ Where things live, so you can open the right file first. One line per folder: wh
 - Board pictures: `components/game/HexBoard.tsx`, `components/boards/BoardCard.tsx`.
 - Board tips: `lib/boards/tips.ts`, `data/sets/18/board-notes.json`.
 - Board strength labels: `config/boards.ts`, `lib/boards/strength.ts`.
+- Team codes ("Copy team code" on a board): built by `lib/boards/team-code.ts` in `lib/boards/derive.ts` (`teamCode`) from each unit's `teamPlannerCode` and the set's `teamPlannerSet` in `data/sets/<set>/set-details.json` (`npm run fetch-set-data -- <set> --planner`); button in `components/boards/CopyTeamCode.tsx`.
 - Coaching grade weights and thresholds: `config/rating.ts`; formulas in `lib/rating/areas.ts`; grade words in `content/grading/index.ts`.
 - Riot calls and limits: `lib/riot/client.ts`, `lib/riot/rateLimiter.ts`, `config/riot.ts`.
 - Design tokens and colors: `app/globals.css`.

@@ -69,12 +69,16 @@ export function getRecommendedBoards(setNumber = currentSetNumber()): Recommende
   if (problems.length > 0) console.error(`board-notes.json for set ${setNumber} has problems and is not used:\n${problems.join("\n")}`);
   const formation = loadFormationIntents(setNumber, data);
   if (formation.problems.length > 0) console.error(`formation-intents.json for set ${setNumber} has problems and is not used:\n${formation.problems.join("\n")}`);
+  const boards = toBoardViews(data, lookup, getCatalog(lookup), rules, notes, levelling.normal, levelling.reroll, formation.intents);
+  // A board without a team code shows no "Copy team code" button: say which, so the planner codes get fetched (npm run fetch-set-data -- <set> --planner).
+  const noCode = boards.filter((b) => b.teamCode === null).map((b) => b.id);
+  if (noCode.length > 0) console.error(`Boards for set ${setNumber} with no team code (a unit has no Team Planner code, or over 10 units): ${noCode.join(", ")}`);
   return {
     setNumber,
     checkedOn: data.checkedOn,
     patch: data.patch,
     sources: data.sources,
-    boards: toBoardViews(data, lookup, getCatalog(lookup), rules, notes, levelling.normal, levelling.reroll, formation.intents),
+    boards,
   };
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 /**
  * How lesson pictures show that a value just changed, the same way in every
@@ -112,20 +112,6 @@ export function TickNumber({ value, className = "" }: { value: number; className
       {value}
     </span>
   );
-}
-
-/** Flashes the element's background once whenever `trigger` changes (not on the first render). */
-export function useFlash(ref: RefObject<HTMLElement | null>, trigger: unknown, tone: ChangeTone = "neutral") {
-  const first = useRef(true);
-  useEffect(() => {
-    if (first.current) {
-      first.current = false;
-      return;
-    }
-    const el = ref.current;
-    if (!el || reducedMotion() || typeof el.animate !== "function") return;
-    el.animate([{ backgroundColor: TONE_FLASH[tone] }, { backgroundColor: "transparent" }], { duration: 700, easing: "ease-out" });
-  }, [ref, trigger, tone]);
 }
 
 /** Flashes a background colour on any element, for callers that pick elements themselves. */

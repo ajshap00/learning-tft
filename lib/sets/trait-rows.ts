@@ -60,12 +60,3 @@ export function traitRows(fielded: UnitView[], traits: TraitView[], units: Trait
     // byTier puts inactive rows last, so this keeps every active row and fills up to `limit` with inactive ones.
     .filter((t, i) => t.active || i < limit);
 }
-
-/** The highest breakpoint the count has reached (index into `breakpoints`), or -1 when none. */
-export function reachedStep(breakpoints: number[], count: number): number {
-  let reached = -1;
-  breakpoints.forEach((n, i) => {
-    if (count >= n) reached = i;
-  });
-  return reached;
-}

@@ -5,7 +5,6 @@
 // storage is passed in.
 import { QUIZ, QUIZ_SELECTION } from "@/config/quiz";
 import type { Rng } from "@/lib/game/sandbox";
-import type { StorageLike } from "@/lib/lessons/progress";
 import type { RunChoice, SeenKeys } from "./bank";
 import { parseGradebook, type Gradebook } from "./gradebook";
 import { buildRun } from "./select";
@@ -129,15 +128,4 @@ export function parseAttempt(raw: string | null | undefined, now: number | null)
 
 export function serializeAttempt(attempt: QuizAttempt): string {
   return JSON.stringify(attempt);
-}
-
-// Storage wrappers: every access is guarded, so blocked storage never breaks a quiz.
-
-export function loadAttempt(storage: StorageLike | null | undefined, now: number): QuizAttempt | null {
-  if (!storage) return null;
-  try {
-    return parseAttempt(storage.getItem(ATTEMPT_KEY), now);
-  } catch {
-    return null;
-  }
 }

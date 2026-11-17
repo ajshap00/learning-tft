@@ -4,14 +4,13 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { currentPatch, getSetLookup, type SetLookup } from "@/lib/sets";
 import { toItemView, toUnitView, type ItemView, type UnitView } from "@/lib/sets/catalog";
-import { roleName } from "@/lib/sets/roles";
 import { pairKey, type HeroRound, type HeroRoundsFile } from "./types";
 import { validateHeroRounds, type HeroSetFacts } from "./validate";
 
 /** A round with everything its client card draws: unit faces, item pictures and what each pair of components makes. */
 export type HeroRoundView = {
   round: Pick<HeroRound, "id" | "title" | "units" | "components" | "itemLines" | "builds">;
-  units: Record<string, Pick<UnitView, "id" | "name" | "cost" | "portraitUrl" | "splashUrl"> & { role: string | null }>;
+  units: Record<string, Pick<UnitView, "id" | "name" | "cost" | "portraitUrl" | "splashUrl">>;
   /** Every item the card pictures (components, what they make, held items), without long extras. */
   items: Record<string, ItemView>;
   /** Pair of components (pairKey) to the item they make. */
@@ -62,7 +61,7 @@ export function getHeroRound(): HeroRoundView | null {
     const unit = lookup.unit(u.unit);
     if (!unit) continue;
     const view = toUnitView(unit, lookup);
-    units[u.unit] = { id: view.id, name: view.name, cost: view.cost, portraitUrl: view.portraitUrl, splashUrl: view.splashUrl, role: view.role ? roleName(view.role) : null };
+    units[u.unit] = { id: view.id, name: view.name, cost: view.cost, portraitUrl: view.portraitUrl, splashUrl: view.splashUrl };
   }
   // The owner's notes stay in the file.
   const builds = round.builds.map((b) => ({ tier: b.tier, ...(b.place ? { place: b.place } : {}), ...(b.items ? { items: b.items } : {}), reason: b.reason }));

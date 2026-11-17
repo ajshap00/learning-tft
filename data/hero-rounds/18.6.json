@@ -11,7 +11,7 @@
         {
           "unit": "DA_18_Hecarim",
           "job": "tank",
-          "holds": [{ "item": "DA_Evenshroud", "clue": "Evenshroud: lowers enemy armor" }, { "item": "DA_WarmogsArmor" }]
+          "holds": [{ "item": "DA_Evenshroud", "clue": "Evenshroud · lowers enemy armor" }, { "item": "DA_WarmogsArmor" }]
         },
         { "unit": "DA_18_Aphelios", "job": "carry", "holds": [{ "item": "DA_GuinsoosRageblade" }] }
       ],

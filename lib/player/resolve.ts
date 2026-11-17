@@ -16,7 +16,7 @@ export type ResolvedPlayer<R> = {
 };
 
 /**
- * Who the current player is (docs/milestone-4-plan.md, section 6): the
+ * Who the current player is (docs/archive/milestone-4-plan.md, section 6): the
  * signed-in user first; otherwise the guest cookie, but only when that row is
  * a guest (no sign-in methods), so a copied or leftover cookie can never act
  * as a signed-in account. Pure: the lookup is passed in.

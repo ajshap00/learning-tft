@@ -9,7 +9,7 @@ import { readGuestUserId } from "./cookies";
 import { resolvePlayer, type PlayerRow } from "./resolve";
 
 /**
- * The current player, in one place (docs/milestone-4-plan.md, section 6).
+ * The current player, in one place (docs/archive/milestone-4-plan.md, section 6).
  * A signed-in user (Auth.js session) comes first. Without one, a "guest"
  * User row whose ID is kept in the httpOnly `ltft_guest` cookie, accepted
  * only while that row has no sign-in methods. Every page and route that

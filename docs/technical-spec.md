@@ -1,6 +1,6 @@
 # Technical Spec — Version 1
 
-Where this differs from `app-instructions.md`, this document wins.
+Where this differs from the original brief (`docs/archive/app-instructions.md`), this document wins.
 
 ## Decisions made (change any of these before coding starts)
 
@@ -19,7 +19,7 @@ Where this differs from `app-instructions.md`, this document wins.
 
 - Next.js (App Router) with TypeScript: front end and server routes in one project
 - PostgreSQL with Prisma
-- Auth.js v5 (`next-auth@5.0.0-beta.32`, pinned, with `@auth/prisma-adapter@2.11.3`) for accounts: Google and Discord sign-in, database sessions, guests kept (owner, 2026-11-13; plan in `docs/milestone-4-plan.md`)
+- Auth.js v5 (`next-auth@5.0.0-beta.32`, pinned, with `@auth/prisma-adapter@2.11.3`) for accounts: Google and Discord sign-in, database sessions, guests kept (owner, 2026-11-13; plan in `docs/archive/milestone-4-plan.md`)
 - Tailwind CSS for styling
 - Recharts for the timeline
 - Vitest for unit tests, Playwright for a few end-to-end checks

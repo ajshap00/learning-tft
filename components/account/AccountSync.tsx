@@ -52,7 +52,7 @@ async function syncFinalResults() {
 
 /**
  * Brings this browser's lessons, quiz answers and final quiz results in step
- * with the account (docs/milestone-4-plan.md, section 5).
+ * with the account (docs/archive/milestone-4-plan.md, section 5).
  * - First time for this user here (no matching marker): give untimed
  *   answers a time, upload both, take the merged copies back, set the
  *   marker. The server also claims this browser's guest Riot ID and games

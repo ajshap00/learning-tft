@@ -5,7 +5,7 @@ import { QUIZ_SUBJECTS, type QuizSubject } from "@/lib/quizzes/types";
 
 /**
  * Lesson progress and the quiz gradebook kept on the server for a signed-in
- * player (docs/milestone-4-plan.md, section 5). The browser shapes are the
+ * player (docs/archive/milestone-4-plan.md, section 5). The browser shapes are the
  * source of truth (lib/lessons/progress.ts, lib/quizzes/gradebook.ts); the
  * server stores the same facts as rows, every one with a time.
  */

@@ -10,6 +10,7 @@ import { ReadAgain } from "@/components/quiz/ReadAgain";
 import { useFinalDevice } from "@/components/quiz/final/useFinalQuiz";
 import { useGradebook } from "@/components/quiz/useGradebook";
 import { GradeBar } from "@/components/paper/GradeBar";
+import { ProgressBar } from "@/components/ui/ProgressBar";
 import { paperLinkClass, SHEET_LABEL, TEACHER_HAND } from "@/components/paper/links";
 import { Sheet } from "@/components/paper/Sheet";
 import { Squiggle } from "@/components/paper/Squiggle";
@@ -239,7 +240,11 @@ function TeacherNote({ next, started, quizAnswers }: { next: NextStep | null; st
  */
 function LevelRow({ track, t, started }: { track: ReportTrackState; t: number; started: boolean }) {
   const look = lookOf(t);
-  const pct = track.total === 0 ? 0 : (track.done / track.total) * 100;
+  const share = track.total === 0 ? 0 : track.done / track.total;
+  // The level's soft wash along its row (atmosphere), fading out to the right.
+  const ground = (
+    <span aria-hidden="true" className={`pointer-events-none absolute inset-y-1 -inset-x-3 -z-10 rounded-control bg-linear-90 to-transparent to-70% ${look.wash}`} />
+  );
   const name = (
     <div className="min-w-0">
       <p className={`flex items-center gap-2 text-small leading-tight font-bold ${look.text}`}>
@@ -252,23 +257,28 @@ function LevelRow({ track, t, started }: { track: ReportTrackState; t: number; s
   if (!started) {
     // Before anything is started: just what the level covers, no row of zeros.
     return (
-      <li className="grid gap-x-5 gap-y-1 border-t border-line py-3.5 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] sm:items-center">
+      <li className="relative isolate grid gap-x-5 gap-y-1 border-t border-line py-3.5 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] sm:items-center">
+        {ground}
         {name}
-        <p className="text-sm leading-snug text-ink-muted">
-          {track.total} lessons, then a final quiz
-          {track.subjects > 0 ? ` · ${track.subjects} practice quiz ${track.subjects === 1 ? "subject" : "subjects"}` : ""}
-        </p>
+        <div className="min-w-0">
+          <ProgressBar share={0} fill={look.bg} className="h-2 max-w-40" />
+          <p className="mt-1.5 text-sm leading-snug text-ink-muted">
+            {track.total} lessons, then a final quiz
+            {track.subjects > 0 ? ` · ${track.subjects} practice quiz ${track.subjects === 1 ? "subject" : "subjects"}` : ""}
+          </p>
+        </div>
       </li>
     );
   }
   return (
     <li
       style={{ "--d": `${200 + t * 120}ms` } as CSSProperties}
-      className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-t border-line py-3.5 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto] min-[68.75rem]:grid-cols-[minmax(0,11rem)_minmax(3rem,1fr)_6.5rem_16rem_14rem] min-[68.75rem]:gap-x-5"
+      className="relative isolate grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-t border-line py-3.5 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_auto] min-[68.75rem]:grid-cols-[minmax(0,11rem)_minmax(3rem,1fr)_6.5rem_16rem_14rem] min-[68.75rem]:gap-x-5"
     >
+      {ground}
       <div className="col-span-2 md:col-span-1">{name}</div>
       {/* The level's own colour, matching its name and the lessons page: lesson progress, never a grade. */}
-      <GradeBar value={pct} fill={look.bg} />
+      <ProgressBar share={share} fill={look.bg} className="h-2" />
       <span className="text-sm text-ink-muted tabular">
         <span className="font-bold text-ink">{track.done}</span> / {track.total} lessons
       </span>

@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { baseName } from "@/lib/sets/catalog";
+import { parseRole } from "@/lib/sets/roles";
 import type { SetLookup } from "@/lib/sets/lookup";
 import { assessmentOf, consensus, type MetaComp, type MetaCompsFile } from "./consensus";
 import { boardName, type BoardView } from "./derive";
@@ -124,6 +125,10 @@ export function toMasterRecords(file: MetaCompsFile, lookup: SetLookup, boards: 
     });
     const name = names.get(c.id)!;
     const core = toFaces(comp.core).sort((a, b) => b.cost - a.cost);
+    // How the carry deals damage, from its game role, for the tile's hover light (none for hybrid or unknown).
+    const carryUnit = lookup.unit(carry.id);
+    const role = carryUnit?.roleSource === "estimated" ? "unknown" : parseRole(carryUnit?.role);
+    const carryDamage = role !== "unknown" && role.damage !== "hybrid" ? role.damage : null;
     const flex = toFaces(comp.flex).sort((a, b) => b.cost - a.cost);
     return {
       id: c.id,
@@ -131,6 +136,7 @@ export function toMasterRecords(file: MetaCompsFile, lookup: SetLookup, boards: 
       name,
       cardId: view?.id ?? null,
       carry,
+      ...(carryDamage ? { carryDamage } : {}),
       carries: comp.carries.map((id) => baseName(lookup.unit(id)?.name ?? id)).filter((n) => n !== carry.name),
       core,
       flex,
@@ -172,6 +178,7 @@ export function toTile(r: MasterRecord & { strength: RatedStrength }): BoardTile
     name: r.name,
     cardId: r.cardId,
     carry: r.carry,
+    ...(r.carryDamage ? { carryDamage: r.carryDamage } : {}),
     core: r.core,
     flex: r.flex,
     style: r.style,

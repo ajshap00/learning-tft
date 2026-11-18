@@ -99,7 +99,7 @@ export function GlossaryList({ glossary }: { glossary: Glossary }) {
             suppressHydrationWarning
             open={open.has(group.name)}
             onToggle={(event) => setGroupOpen(group.name, event.currentTarget.open)}
-            className="motion-details group/words rounded-card bg-surface shadow-card"
+            className="motion-details group/words rounded-card bg-surface gloss"
           >
             <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 rounded-card px-4 py-3 hover:bg-raised sm:px-5 [&::-webkit-details-marker]:hidden">
               <span className="min-w-0 flex-1">
@@ -111,7 +111,7 @@ export function GlossaryList({ glossary }: { glossary: Glossary }) {
                   {group.entries.map((e) => e.term).join(", ")}
                 </span>
               </span>
-              <span aria-hidden="true" className="shrink-0 text-accent transition-transform duration-200 group-open/words:rotate-45">
+              <span aria-hidden="true" className="shrink-0 text-accent transition-transform duration-base group-open/words:rotate-45">
                 <PlusIcon size={20} />
               </span>
             </summary>
@@ -131,7 +131,7 @@ export function GlossaryList({ glossary }: { glossary: Glossary }) {
                         <span className="text-sm text-ink-muted"> · also {entry.alsoCalled.join(", ")}</span>
                       )}
                     </dt>
-                    <dd className="mt-1 max-w-prose text-body">{entry.meaning}</dd>
+                    <dd className="mt-1 max-w-prose text-body text-pretty">{entry.meaning}</dd>
                     {entry.example && (
                       <dd className="mt-1.5 max-w-prose border-l-2 border-accent pl-3 text-sm text-ink-muted">
                         <span className="font-bold text-ink">Example: </span>

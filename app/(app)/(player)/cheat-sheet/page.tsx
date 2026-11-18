@@ -7,6 +7,7 @@ import { TraitsAndUnits } from "@/components/guide/TraitsAndUnits";
 import { GlossaryList } from "@/components/guide/GlossaryList";
 import { LevelGuide } from "@/components/guide/LevelGuide";
 import { ScreenPractice } from "@/components/guide/ScreenPractice";
+import { SECTION_ICONS } from "@/components/guide/SectionIcons";
 import { SectionNav } from "@/components/guide/SectionNav";
 import { SpecialItems } from "@/components/guide/SpecialItems";
 import { Button } from "@/components/ui/Button";
@@ -25,6 +26,16 @@ import { toDemoScreen, toSandboxKit } from "@/lib/sets/demo-screen";
 import { getSetNotes } from "@/lib/sets/set-notes";
 
 export const metadata: Metadata = { title: "Cheat sheet · Learning TFT" };
+
+/**
+ * The last sections, which hold no entries of their own ("New in this set", "The screen"), skip their rendering
+ * until they come near the view (content-visibility: auto), each with a measured placeholder height per width
+ * that the browser replaces with the real one once drawn; the clip margin keeps card shadows from being cut at
+ * the section's edge. Sections with entries stay out (2026-11-18, measured): an entry opened in a skipped
+ * section is scrolled to by its placeholder height and lands off target (a word from the search at 1440px, an
+ * artifact address on a fresh load at 390px).
+ */
+const LATER = "[content-visibility:auto] [overflow-clip-margin:2rem]";
 
 /** In page order (the section bar marks the one in view by this order). */
 const SECTIONS = [
@@ -87,7 +98,7 @@ export default function CheatSheetPage() {
       />
 
       <SectionNav
-        sections={SECTIONS.filter((s) => shown(s.id))}
+        sections={SECTIONS.filter((s) => shown(s.id)).map((s) => ({ ...s, icon: SECTION_ICONS[s.id] }))}
         search={<CheatSheetSearch payload={reference.search} setLabel={`set ${setNumber}, patch ${patch}`} augmentsLesson={topics.augments} />}
       />
 
@@ -167,7 +178,7 @@ export default function CheatSheetPage() {
         </section>
       )}
 
-      <section id="new" aria-labelledby="new-heading" className="mt-16 scroll-mt-20">
+      <section id="new" aria-labelledby="new-heading" className={`mt-16 scroll-mt-20 ${LATER} [contain-intrinsic-size:auto_580px] sm:[contain-intrinsic-size:auto_410px]`}>
         <SectionHeading
           id="new-heading"
           title="New in this set"
@@ -224,7 +235,7 @@ export default function CheatSheetPage() {
       </section>
 
       {screen && (
-        <section id="screen" aria-labelledby="screen-heading" className="mt-16 scroll-mt-20">
+        <section id="screen" aria-labelledby="screen-heading" className={`mt-16 scroll-mt-20 ${LATER} [contain-intrinsic-size:auto_1730px] sm:[contain-intrinsic-size:auto_1200px]`}>
           <SectionHeading
             id="screen-heading"
             title="The screen"

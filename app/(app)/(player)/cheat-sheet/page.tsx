@@ -28,13 +28,14 @@ import { getSetNotes } from "@/lib/sets/set-notes";
 export const metadata: Metadata = { title: "Cheat sheet · Learning TFT" };
 
 /**
- * The long sections below the first screen skip their rendering until they come near the view
- * (content-visibility: auto), each with a measured placeholder height per width that the browser replaces with
- * the real one once drawn. Their entry jumps (#word-…, a search result) and the browser's find still work; the
- * clip margin keeps card shadows from being cut at the section's edge. Units, traits and recipes stay out: their
- * entries open and measure in the same moment.
+ * The last sections, which hold no entries of their own ("New in this set", "The screen"), skip their rendering
+ * until they come near the view (content-visibility: auto), each with a measured placeholder height per width
+ * that the browser replaces with the real one once drawn; the clip margin keeps card shadows from being cut at
+ * the section's edge. Sections with entries stay out (2026-11-18, measured): an entry opened in a skipped
+ * section is scrolled to by its placeholder height and lands off target (a word from the search at 1440px, an
+ * artifact address on a fresh load at 390px).
  */
-const LATER = "";
+const LATER = "[content-visibility:auto] [overflow-clip-margin:2rem]";
 
 /** In page order (the section bar marks the one in view by this order). */
 const SECTIONS = [
@@ -135,7 +136,7 @@ export default function CheatSheetPage() {
 
       <LevelGuide levelling={getLevelling()} setNumber={setNumber} odds={odds} aside={setTag} learn={<LearnLink lesson={topics.levels} />} />
 
-      <section id="words" aria-labelledby="words-heading" className={`mt-16 scroll-mt-20 ${LATER} [contain-intrinsic-size:auto_5960px] sm:[contain-intrinsic-size:auto_2810px]`}>
+      <section id="words" aria-labelledby="words-heading" className="mt-16 scroll-mt-20">
         <SectionHeading
           id="words-heading"
           title="TFT words"
@@ -150,7 +151,7 @@ export default function CheatSheetPage() {
       </section>
 
       {sheet && sheet.radiants.length > 0 && (
-        <section id="radiant" aria-labelledby="radiant-heading" className={`mt-16 scroll-mt-20 ${LATER} [contain-intrinsic-size:auto_880px] sm:[contain-intrinsic-size:auto_730px]`}>
+        <section id="radiant" aria-labelledby="radiant-heading" className="mt-16 scroll-mt-20">
           <SectionHeading
             id="radiant-heading"
             title="Radiant items"
@@ -164,7 +165,7 @@ export default function CheatSheetPage() {
       )}
 
       {sheet && sheet.artifacts.length > 0 && (
-        <section id="artifacts" aria-labelledby="artifacts-heading" className={`mt-16 scroll-mt-20 ${LATER} [contain-intrinsic-size:auto_720px] sm:[contain-intrinsic-size:auto_580px]`}>
+        <section id="artifacts" aria-labelledby="artifacts-heading" className="mt-16 scroll-mt-20">
           <SectionHeading
             id="artifacts-heading"
             title="Artifacts"

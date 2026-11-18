@@ -111,13 +111,13 @@ export function ScenarioWalk({ scenarios, views, figures }: ScenarioWalkProps) {
                 tabIndex={selected ? 0 : -1}
                 onClick={() => setActive(i)}
                 onKeyDown={(event) => onTabKey(event, i)}
-                className={`relative -mb-px flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-t-control bg-transparent px-3 max-sm:focus-visible:-outline-offset-4 text-left text-body leading-tight font-bold transition-colors duration-150 hover:bg-surface ${
+                className={`relative -mb-px flex min-h-11 max-w-full cursor-pointer items-center gap-2 rounded-t-control bg-transparent px-3 max-sm:focus-visible:-outline-offset-4 text-left text-body leading-tight font-bold transition-colors duration-fast hover:bg-surface ${
                   selected ? "text-ink" : done ? "text-ink" : "text-ink-muted hover:text-ink"
                 }`}
               >
                 <span
                   aria-hidden="true"
-                  className={`absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-accent transition-[scale,opacity] duration-200 ease-snap ${selected ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"}`}
+                  className={`absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-accent transition-[scale,opacity] duration-base ease-snap ${selected ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"}`}
                 />
                 <span aria-hidden="true" className={`text-small tabular ${selected ? "text-accent" : "text-ink-muted"}`}>
                   {i + 1}

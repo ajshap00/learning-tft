@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { ItemArt, ItemFrame, ItemIcon } from "@/components/game/ItemIcon";
 import { COST_FILL, UnitPortrait } from "@/components/game/UnitPortrait";
 import { DragGhost, useDrag } from "@/components/game/useDrag";
+import { POP, RISE } from "@/components/home/motion";
 import { ArrowRightIcon } from "@/components/lesson/icons";
 import { Button } from "@/components/ui/Button";
 import type { HeroRoundView } from "@/lib/hero-rounds/load";
@@ -185,7 +186,7 @@ export function HeroItems({ view }: { view: HeroRoundView }) {
   const clues = round.units.flatMap((u) => u.holds.filter((x) => x.clue).map((x) => ({ item: x.item, clue: x.clue as string })));
 
   return (
-    <section ref={root} aria-labelledby="hero-items-title" className="rounded-card bg-surface p-5 text-left shadow-lift sm:p-6">
+    <section ref={root} aria-labelledby="hero-items-title" className="gloss rounded-card bg-surface p-5 text-left sm:p-6">
       <p className="m-0 text-small font-bold text-ink-muted">
         Try a round <span aria-hidden="true">·</span> Items
       </p>
@@ -232,7 +233,7 @@ export function HeroItems({ view }: { view: HeroRoundView }) {
                   <div className="absolute inset-x-0 bottom-[12%] flex justify-center gap-0.5" onClick={keepTap}>
                     {held.map((id, k) =>
                       items[id] ? (
-                        <span key={`${id}-${k}`} className={`rounded-md ring-2 ring-paper ${mine && k === held.length - 1 ? "animate-pop" : ""}`}>
+                        <span key={`${id}-${k}`} className={`rounded-md ring-2 ring-paper ${mine && k === held.length - 1 ? POP : ""}`}>
                           <ItemIcon item={items[id]} size={22} />
                         </span>
                       ) : null,
@@ -326,8 +327,8 @@ export function HeroItems({ view }: { view: HeroRoundView }) {
                     onBlur={() => setPeek((p) => (p === id ? null : p))}
                     aria-pressed={picked}
                     aria-label={name(id)}
-                    className={`flex min-h-14 w-18 cursor-grab touch-none flex-col items-center gap-1 rounded-control px-1 py-1.5 text-small leading-tight font-bold transition-[translate,background-color,box-shadow] duration-fast ease-snap active:cursor-grabbing ${
-                      picked ? "-translate-y-1 bg-raised ring-2 ring-accent" : partnerHere ? "bg-raised ring-2 ring-accent/60" : "bg-surface hover:-translate-y-0.5 hover:bg-raised"
+                    className={`flex min-h-14 w-18 cursor-grab touch-none flex-col items-center gap-1 rounded-control px-1 py-1.5 text-small leading-tight font-bold transition-[translate,background-color] duration-fast ease-snap active:cursor-grabbing ${
+                      picked ? "-translate-y-1 bg-raised shadow-halo-yellow ring-2 ring-accent" : partnerHere ? "bg-raised ring-2 ring-accent/60" : "bg-surface hover:-translate-y-0.5 hover:bg-raised"
                     } ${drag?.source.kind === "part" && drag.source.id === id ? "opacity-40" : ""}`}
                   >
                     {items[id] && <Art item={items[id]} size={32} />}
@@ -351,15 +352,15 @@ export function HeroItems({ view }: { view: HeroRoundView }) {
             </div>
           </>
         ) : (
-          <div className="animate-rise">
+          <div className={RISE}>
             {verdict && (
-              <p ref={verdictRef} tabIndex={-1} className={`m-0 text-xl leading-tight font-extrabold outline-none ${verdict.text}`}>
+              <p ref={verdictRef} tabIndex={-1} className={`m-0 text-xl leading-tight font-extrabold outline-none ${POP} ${verdict.text}`}>
                 {verdict.word}
               </p>
             )}
             <p className="m-0 mt-1.5 text-small">{result.reason}</p>
             {pro?.place && (
-              <div className="mt-3 rounded-control bg-raised/60 px-3 py-2.5">
+              <div className={`mt-3 rounded-control bg-raised/60 px-3 py-2.5 ${RISE} [animation-delay:var(--dur-base)]`}>
                 <p className="m-0 text-small font-bold text-accent">{result.tier === "great" ? "That's the pro pick" : "Pro pick"}</p>
                 <ul className="m-0 mt-2 flex list-none flex-wrap gap-x-6 gap-y-2 p-0">
                   {round.units.map((u) => {
@@ -433,7 +434,7 @@ function ItemChip({
   const nameText = item?.name ?? b.id;
   return (
     <span
-      className={`inline-flex min-w-0 shrink-0 animate-pop items-center rounded-control bg-surface ring-2 transition-[box-shadow,translate] duration-fast ${picked ? "-translate-y-1 ring-accent" : "ring-line-strong/60"} ${dim ? "opacity-40" : ""}`}
+      className={`inline-flex min-w-0 shrink-0 ${POP} items-center rounded-control bg-surface ring-2 transition-[translate] duration-fast ${picked ? "-translate-y-1 shadow-halo-yellow ring-accent" : "ring-line-strong/60"} ${dim ? "opacity-40" : ""}`}
     >
       <button
         type="button"

@@ -7,6 +7,7 @@ import { badgeClass } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import type { SandboxKit, SandboxSetup } from "@/lib/game/sandbox";
 import type { DemoScreen } from "@/lib/sets/demo-screen";
+import { RISE } from "@/components/home/motion";
 
 type Loaded = {
   Screen: ComponentType<React.ComponentProps<typeof GameScreenType>>;
@@ -55,7 +56,7 @@ export function PracticeRound({ still }: { still: ReactNode }) {
   if (loaded) {
     const { Screen } = loaded;
     return (
-      <div ref={frame} tabIndex={-1} aria-label="Practice round" className="animate-rise scroll-mt-20 outline-none">
+      <div ref={frame} tabIndex={-1} aria-label="Practice round" className={`${RISE} scroll-mt-20 outline-none`}>
         <p className={`m-0 mb-3 ${badgeClass()}`}>Picture of the game</p>
         <Screen screen={loaded.screen} mode="play" kit={loaded.kit} setup={loaded.setup} seed={11} variant="reference" parts={false} />
         <p className="m-0 mt-3 text-small text-ink-muted">A picture of the game, made up for practice. It never reads a live game.</p>

@@ -9,6 +9,7 @@ import { SheetFigure } from "@/components/paper/SheetFigure";
 import { Squiggle } from "@/components/paper/Squiggle";
 import { SubjectRow, type SheetSubject } from "@/components/paper/SubjectRow";
 import { Button } from "@/components/ui/Button";
+import { Burst, CountUp, ScoreWash } from "@/components/ui/Celebrate";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { QUIZ, QUIZ_SELECTION } from "@/config/quiz";
 import { LETTER_LABELS } from "@/content/grading";
@@ -24,7 +25,7 @@ import { seenWith } from "@/lib/quizzes/select";
 import type { QuizKit, QuizQuestion, QuizSubject } from "@/lib/quizzes/types";
 import { LessonTiles } from "./LessonTiles";
 import { GRADEBOOK_ID, leaveLocationHash, pushLocationHash, setLocationHash, useLocationHash } from "./locationHash";
-import { choiceName, LevelTag, LoadFailed, QuizHub, type QuizTrackInfo, type SubjectIcons } from "./QuizHub";
+import { choiceLook, choiceName, LevelTag, LoadFailed, QuizHub, type QuizTrackInfo, type SubjectIcons } from "./QuizHub";
 import { QuizQuestionView } from "./QuizQuestionView";
 import { QuizReview } from "./QuizReview";
 import { currentAttempt, deviceHistory, saveAttempt, saveDeviceHistory, useDeviceHistory, useSavedAttempt } from "./useAttempt";
@@ -367,6 +368,7 @@ function RunResults({
         ? "None this time, and that is how learning starts. Read why each answer wins below, then go again."
         : `Look over the ${missed === 1 ? "one" : missed} below, then ${againFirst ? "go again" : "try the next subject"}.`;
   const name = choiceName(run.choice);
+  const look = choiceLook(run.choice);
   // "See your score" leaves the page, so focus moves to the results heading instead of falling to the page.
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -387,9 +389,17 @@ function RunResults({
           </p>
         </PageHeader>
 
-        <div className="mt-5 grid gap-x-8 gap-y-3 border-t border-line pt-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-end">
+        <div className="relative isolate mt-5 grid gap-x-8 gap-y-3 border-t border-line pt-5 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-end">
+          {/* The quiz level's wash behind the score only (atmosphere), clear of the marker squiggle and grades. */}
+          <ScoreWash wash={look.washStrong} />
           <dl className="m-0">
-            <SheetFigure label="Correct" value={right} of={total} tone="text-accent" />
+            <SheetFigure
+              label="Correct"
+              value={<CountUp value={right} />}
+              of={total}
+              tone="text-accent"
+              decoration={missed === 0 ? <Burst tone={look.bg} className="-inset-10" delay={right * 120} /> : undefined}
+            />
           </dl>
           <div className="min-w-0 sm:pb-1">
             <p className="m-0 max-w-prose text-lg leading-snug">{line}</p>

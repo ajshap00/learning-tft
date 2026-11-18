@@ -11,7 +11,8 @@ import { LessonPeek, LookupPeek, PracticePeek } from "@/components/home/Peeks";
 import { PracticeRound } from "@/components/home/PracticeRound";
 import { Reveal } from "@/components/home/Reveal";
 import { LESSON_HREF, PlanStep, SPLIT, SplitCells, type SplitProps, StepButton, StepHead, TesterStepThree } from "@/components/home/Steps";
-import { ArrowRightIcon, BookIcon, CheckIcon, QuestionIcon, StarIcon } from "@/components/lesson/icons";
+import { APPROACH_ICONS } from "@/components/home/ApproachIcons";
+import { ArrowRightIcon } from "@/components/lesson/icons";
 import { lookOf } from "@/components/hub/looks";
 import { Button } from "@/components/ui/Button";
 import { BoardLabelsHelp } from "@/components/boards/BoardLabelsHelp";
@@ -75,7 +76,7 @@ function HowItWorks({ preview }: { preview: LandingPreview }) {
   const { firstLesson, board, recipe, byCost, tracks } = preview;
   const planLesson = getLesson(TRACK_IDS[0], PLAN_LESSON_ID);
   return (
-    <section id="how" aria-labelledby="how-title" className={`scroll-mt-16 border-t border-line/60 ${SECTION}`}>
+    <section id="how" aria-labelledby="how-title" className={`scroll-mt-16 border-t border-line/60 bg-linear-to-b from-wash-yellow/40 to-transparent to-25% ${SECTION}`}>
       <Container>
         <Reveal>
           <h2 id="how-title" className="text-h2">
@@ -118,13 +119,13 @@ function HowItWorks({ preview }: { preview: LandingPreview }) {
                   ))}
                 </ul>
               </div>
-              <div className="mt-8">
+              <Reveal late className="mt-8">
                 {board ? (
                   <PracticeRound still={<PracticePeek board={board} boardClassName="max-w-md lg:max-w-xl" />} />
                 ) : (
                   <StepButton href="/cheat-sheet#screen">Try the practice round</StepButton>
                 )}
-              </div>
+              </Reveal>
               {board && (
                 <p className="mt-3 text-center text-small text-ink-muted">
                   It is on the cheat sheet too:{" "}
@@ -205,22 +206,22 @@ const APPROACH: { title: string; line: string; icon: ReactNode }[] = [
   {
     title: "One idea at a time",
     line: "Each lesson covers one thing, shows it, then checks it. No walls of text.",
-    icon: <BookIcon size={22} />,
+    icon: APPROACH_ICONS.idea,
   },
   {
     title: "Game words, explained",
     line: "A new word comes with its meaning right where you meet it.",
-    icon: <QuestionIcon size={22} />,
+    icon: APPROACH_ICONS.words,
   },
   {
     title: "Real examples",
     line: "Ideas come with pictures of the game and real numbers, so you see how they play out.",
-    icon: <StarIcon size={22} />,
+    icon: APPROACH_ICONS.examples,
   },
   {
     title: "Kind feedback",
     line: "A miss is “not quite”. You see why, and what to try next time.",
-    icon: <CheckIcon size={22} />,
+    icon: APPROACH_ICONS.feedback,
   },
 ];
 
@@ -228,7 +229,7 @@ const APPROACH: { title: string; line: string; icon: ReactNode }[] = [
 function Approach({ firstLesson }: { firstLesson: LandingPreview["firstLesson"] }) {
   const term = firstLesson.terms?.[0];
   return (
-    <section aria-labelledby="approach-title" className={SECTION}>
+    <section aria-labelledby="approach-title" className={`bg-linear-to-b from-transparent via-wash-sky/40 to-transparent ${SECTION}`}>
       <Container>
         <Reveal className="grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
           <div>
@@ -239,7 +240,7 @@ function Approach({ firstLesson }: { firstLesson: LandingPreview["firstLesson"] 
               Everyone loses while they learn. The lessons go at your pace and never assume you already know the game.
             </p>
             {term && (
-              <p className="mt-6 max-w-prose rounded-card bg-surface p-4 text-body shadow-card">
+              <p className="mt-6 max-w-prose gloss rounded-card bg-surface p-4 text-body">
                 <span className="font-bold text-sky">{term.term}</span>
                 <span className="text-ink-muted"> · {term.meaning}</span>
                 <span className="mt-1 block text-small text-ink-muted">How lesson 1 explains a word the first time it comes up.</span>
@@ -249,7 +250,7 @@ function Approach({ firstLesson }: { firstLesson: LandingPreview["firstLesson"] 
           <ul className="m-0 grid list-none content-start gap-x-10 p-0 sm:grid-cols-2">
             {APPROACH.map((a) => (
               <li key={a.title} className="flex gap-4 border-t border-line py-5">
-                <span aria-hidden="true" className="inline-flex size-11 shrink-0 items-center justify-center rounded-control bg-raised text-ink">
+                <span aria-hidden="true" className="inline-flex size-12 shrink-0 items-center justify-center rounded-control bg-raised text-ink shadow-highlight">
                   {a.icon}
                 </span>
                 <div className="min-w-0">
@@ -294,7 +295,7 @@ function Closing({ tracks }: { tracks: ClosingTrack[] }) {
     <section aria-labelledby="closing-title" className="relative isolate overflow-hidden bg-surface/70">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_70%_at_50%_30%,rgb(255_202_44/0.08),transparent_70%)] lg:bg-[radial-gradient(ellipse_45%_75%_at_22%_50%,rgb(255_202_44/0.08),transparent_70%)]"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_55%_at_50%_25%,var(--color-glow-yellow),transparent_70%)] lg:bg-[radial-gradient(ellipse_40%_70%_at_22%_50%,var(--color-glow-yellow),transparent_70%)]"
       />
       <Container>
         <Reveal className={`grid grid-cols-[minmax(0,1fr)] items-center gap-10 ${SECTION} lg:grid-cols-[minmax(0,1fr)_minmax(0,27rem)] lg:gap-16`}>

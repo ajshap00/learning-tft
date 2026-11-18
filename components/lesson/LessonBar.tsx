@@ -10,7 +10,7 @@ export function LessonBar() {
       <Container>
         <Link
           href={LESSONS_HREF}
-          className="-ml-3 inline-flex min-h-12 items-center gap-2 rounded-control px-3 text-body font-bold text-ink-muted no-underline transition-colors duration-150 hover:bg-surface hover:text-ink"
+          className="-ml-3 inline-flex min-h-12 items-center gap-2 rounded-control px-3 text-body font-bold text-ink-muted no-underline transition-colors duration-fast hover:bg-surface hover:text-ink"
         >
           <ArrowLeftIcon size={18} />
           All lessons

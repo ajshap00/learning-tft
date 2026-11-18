@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { RISE } from "@/components/home/motion";
 import { lookOf } from "@/components/hub/looks";
 import { ArrowRightIcon, CheckIcon } from "@/components/lesson/icons";
 import { useProgress } from "@/components/lesson/useProgress";
@@ -45,7 +46,7 @@ export function ClosingCard({ tracks, note }: { tracks: ClosingTrack[]; note?: R
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-md lg:mx-0 lg:max-w-none">
-      <div className="rounded-card bg-raised p-5 text-left shadow-lift sm:p-6">
+      <div className="gloss rounded-card bg-raised p-5 text-left sm:p-6">
         {lesson && track && next ? (
           <>
             <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-small font-bold">
@@ -57,8 +58,16 @@ export function ClosingCard({ tracks, note }: { tracks: ClosingTrack[]; note?: R
             <p className="m-0 mt-1 text-h3 font-extrabold text-ink max-sm:min-h-[2lh]">{lesson.title}</p>
             <ol aria-label="Steps in this lesson" className="m-0 mt-4 flex list-none flex-wrap items-center gap-x-1.5 gap-y-2 p-0 text-small font-bold sm:gap-x-2">
               {STEPS.filter((s) => s.id !== "try" || lesson.tryIt).map((step, i) => (
-                <li key={step.id} className="flex items-center gap-1.5 sm:gap-2">
-                  {i > 0 && <ArrowRightIcon size={14} className="text-ink-muted" />}
+                // The steps walk in one after another, each arrow drawing out from the step before (transform and opacity only; instant under reduced motion).
+                <li key={step.id} className={`flex items-center gap-1.5 sm:gap-2 ${RISE}`} style={{ animationDelay: `calc(var(--dur-base) * ${i})` }}>
+                  {i > 0 && (
+                    <span
+                      className="inline-flex origin-left animate-[fill-x_var(--dur-slow)_var(--ease)_both]"
+                      style={{ animationDelay: `calc(var(--dur-base) * ${i})` }}
+                    >
+                      <ArrowRightIcon size={14} className="text-ink-muted" />
+                    </span>
+                  )}
                   <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-ink">
                     <span className="font-display text-small leading-none font-normal text-accent">{i + 1}</span>
                     <span className="sm:hidden">{step.short}</span>

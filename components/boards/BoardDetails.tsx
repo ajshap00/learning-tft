@@ -65,7 +65,7 @@ class CardBoundary extends Component<{ fallback: ReactNode; children: ReactNode 
 /** Shaped like the card's top (header, plan, stage blocks, board), so nothing jumps when it arrives. */
 function CardSkeleton() {
   return (
-    <Skeleton label="Loading the board…" className="sm:rounded-card sm:bg-surface sm:p-5 sm:shadow-card">
+    <Skeleton label="Loading the board…" className="sm:rounded-card sm:bg-surface sm:p-5 sm:gloss">
       <Bone className="h-8 w-72 max-w-full" />
       <Bone className="mt-3 h-6 w-40" />
       <Bone className="mt-6 h-5 w-32" />
@@ -107,7 +107,7 @@ export function BoardDetails({ id, version }: { id: string; version: string }) {
     setAttempt((n) => n + 1);
   };
   const failure = (
-    <div role="alert" className="flex flex-col items-start gap-3 rounded-card bg-surface p-5 shadow-card">
+    <div role="alert" className="flex flex-col items-start gap-3 rounded-card bg-surface p-5 gloss">
       <p className="m-0 text-body">This board didn&apos;t load. Check your connection and try again.</p>
       <Button variant="secondary" onClick={retry}>
         Try again

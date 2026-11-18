@@ -172,7 +172,7 @@ export function BoardSearch({ filters, pool, noun, onChange }: { filters: Filter
         {showing ? (options.length > 0 ? `${options.length} ${options.length === 1 ? "suggestion" : "suggestions"}` : alreadyPicked.length ? `${alreadyPicked.join(", ")} already picked.` : "") : ""}
       </span>
       {popupShown && (
-        <div ref={popup} className="absolute inset-x-1.5 top-full z-40 mt-2 max-h-[min(28rem,calc(100dvh-9rem))] overflow-y-auto overscroll-contain rounded-card bg-surface p-1.5 shadow-lift motion-pop sm:right-auto sm:w-[min(30rem,calc(100%-0.75rem))]">
+        <div ref={popup} className="absolute inset-x-1.5 top-full z-40 mt-2 max-h-[min(28rem,calc(100dvh-9rem))] overflow-y-auto overscroll-contain rounded-card bg-surface p-1.5 shadow-elevation-overlay motion-pop sm:right-auto sm:w-[min(30rem,calc(100%-0.75rem))]">
           {options.length > 0 ? (
             <ul id={listId} role="listbox" aria-label="Units and traits on these boards" className="m-0 flex list-none flex-col gap-1 p-0">
               {PICK_KEYS.map((kind) =>

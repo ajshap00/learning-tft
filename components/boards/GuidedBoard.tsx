@@ -32,7 +32,7 @@ const ROW_WORD = ["Front row", "Second row", "Third row", "Back row"];
 const ROLE_WORD = { carry: "carry", tank: "main tank" } as const;
 
 const pick = (on: boolean) =>
-  `min-h-11 rounded-control px-3 py-1.5 text-left text-sm leading-tight font-bold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+  `min-h-11 rounded-control px-3 py-1.5 text-left text-sm leading-tight font-bold transition-colors duration-fast focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${
     on ? "bg-raised text-ink ring-2 ring-accent" : "bg-surface text-ink-muted ring-1 ring-line hover:bg-raised hover:text-ink"
   }`;
 

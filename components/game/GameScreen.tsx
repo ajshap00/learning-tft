@@ -467,7 +467,7 @@ export function GameScreen({
   }
 
   const part = (id: ScreenAreaId, className: string, children: ReactNode) => (
-    <Part id={id} picked={picked} onPick={pick} className={className} playing={playing} asking={asking}>
+    <Part id={id} picked={picked} onPick={pick} className={className} playing={playing} asking={asking} glow={reference}>
       {children}
     </Part>
   );
@@ -1071,6 +1071,7 @@ function Part({
   className,
   playing,
   asking,
+  glow = false,
   children,
 }: {
   id: ScreenAreaId;
@@ -1079,6 +1080,8 @@ function Part({
   className: string;
   playing: boolean;
   asking: boolean;
+  /** A soft halo around the part while it is picked (the cheat sheet's reference picture only). */
+  glow?: boolean;
   children: ReactNode;
 }) {
   const on = id === picked;
@@ -1117,6 +1120,10 @@ function Part({
             : "hover:ring-1 hover:ring-ink/40"
       }`}
     >
+      {/* The cheat sheet: a soft yellow halo around the picked part, beside its ring and tag (atmosphere; it fades in, instant under reduced motion). */}
+      {on && glow && (
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-lg shadow-halo-yellow transition-opacity duration-base ease-snap starting:opacity-0" />
+      )}
       {/* The tag over the part's top edge, 0.5rem in from its left. */}
       {on && (
         <span className="pointer-events-none absolute -top-2.5 left-2 z-20 rounded-full bg-accent px-2 py-px text-xs font-bold whitespace-nowrap text-on-accent">

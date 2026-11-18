@@ -3,7 +3,8 @@
 import { createContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useScrollFade } from "@/components/ui/useScrollFade";
 
-export type Section = { id: string; label: string };
+/** A section of the page: its id, its link's words and, optionally, a small decorative icon before them. */
+export type Section = { id: string; label: string; icon?: ReactNode };
 
 /**
  * What the bar tells the search in its start slot: on phones the search is an icon until pressed, then its
@@ -16,7 +17,7 @@ export const SectionBarSearch = createContext<{ searching: boolean; setSearching
 
 /** The Top link at the bar's end: 44px, icon only, the word kept for screen readers and a tooltip. */
 const END_LINK =
-  "inline-flex size-11 shrink-0 items-center justify-center rounded-control text-ink-muted no-underline transition-colors duration-150 hover:bg-raised hover:text-ink focus-visible:-outline-offset-3";
+  "inline-flex size-11 shrink-0 items-center justify-center rounded-control text-ink-muted no-underline transition-colors duration-fast hover:bg-raised hover:text-ink focus-visible:-outline-offset-3";
 
 /**
  * One sticky bar for a long page (the cheat sheet): the page's search first
@@ -89,15 +90,20 @@ export function SectionNav({
     };
   }, [sections]);
 
-  // The strip (never the page) slides the section in view to its middle when that section changes.
+  // The strip (never the page) slides the section in view to its middle when that section changes, and back to
+  // its start once no section is in view (the page scrolled back above the first one).
   useEffect(() => {
     const el = strip.current;
-    if (!el || !current || el.scrollWidth <= el.clientWidth) return;
-    const link = el.querySelector<HTMLElement>(`[data-section="${current}"]`);
-    if (!link) return;
-    const offset = link.getBoundingClientRect().left - el.getBoundingClientRect().left + el.scrollLeft;
+    if (!el || el.scrollWidth <= el.clientWidth) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    el.scrollTo({ left: Math.max(0, offset - (el.clientWidth - link.offsetWidth) / 2), behavior: reduce ? "auto" : "smooth" });
+    const behavior = reduce ? "auto" : "smooth";
+    const link = current ? el.querySelector<HTMLElement>(`[data-section="${current}"]`) : null;
+    if (!link) {
+      if (!current) el.scrollTo({ left: 0, behavior });
+      return;
+    }
+    const offset = link.getBoundingClientRect().left - el.getBoundingClientRect().left + el.scrollLeft;
+    el.scrollTo({ left: Math.max(0, offset - (el.clientWidth - link.offsetWidth) / 2), behavior });
   }, [current]);
 
   // While a phone's search field fills the bar, the links and Top step aside (from `sm` they always show).
@@ -117,15 +123,19 @@ export function SectionNav({
                     href={`#${s.id}`}
                     data-section={s.id}
                     aria-current={on ? "location" : undefined}
-                    className={`relative inline-flex min-h-11 items-center rounded-control px-2 text-sm font-bold whitespace-nowrap no-underline transition-colors duration-150 focus-visible:-outline-offset-3 ${
+                    className={`group/jump relative inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 text-sm font-bold whitespace-nowrap no-underline transition-colors duration-fast focus-visible:-outline-offset-3 ${
                       on ? "text-ink" : "text-ink-muted hover:text-ink"
                     }`}
                   >
+                    {/* The section's own icon (./SectionIcons) nudges up a little on hover (instant under reduced motion). */}
+                    {s.icon && (
+                      <span className="inline-flex transition-transform duration-fast ease-snap group-hover/jump:-translate-y-px">{s.icon}</span>
+                    )}
                     {s.label}
                     {/* The section in view: a short yellow bar resting on the hairline, like the main nav's mark. */}
                     <span
                       aria-hidden="true"
-                      className={`absolute inset-x-2 bottom-0 h-[3px] rounded-full bg-accent transition-opacity duration-150 ${on ? "opacity-100" : "opacity-0"}`}
+                      className={`absolute inset-x-2 bottom-0 h-[3px] rounded-full bg-accent transition-opacity duration-fast ${on ? "opacity-100" : "opacity-0"}`}
                     />
                   </a>
                 </li>

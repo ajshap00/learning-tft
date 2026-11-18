@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { SCREEN_AREA_BY_LESSON } from "@/components/guide/screen-areas";
 import { lookOf } from "@/components/hub/looks";
 import { LessonCheck } from "@/components/lesson/LessonCheck";
+import { LessonDone } from "@/components/lesson/LessonDone";
 import { LessonVisual, isWideVisual, shownByVisual } from "@/components/lesson/LessonVisual";
 import { LessonNav } from "@/components/lesson/LessonNav";
 import { LessonRecap } from "@/components/lesson/LessonRecap";
@@ -209,6 +210,15 @@ async function LessonContent({ params }: LessonPageProps) {
       checks={checks}
       replayId={replayId}
       recap={recap}
+      done={
+        <LessonDone
+          lessonId={lesson.id}
+          t={TRACK_IDS.indexOf(trackId)}
+          level={getTrack(trackId).level}
+          lessonIds={lessons.map((l) => l.id)}
+          next={next ? { number: index + 2, title: next.title } : undefined}
+        />
+      }
       cards={cards}
       nextHref={next ? `${BASE}/${next.id}` : `${BASE}/done`}
       nextLabel={next ? `Next lesson: ${next.title}` : "Finish: see what is next"}
@@ -238,17 +248,25 @@ async function LessonContent({ params }: LessonPageProps) {
     check: checkStep(replay.checks, replay.id),
   }));
 
+  const look = lookOf(TRACK_IDS.indexOf(trackId));
   return (
-    <Container className="pt-1 pb-12 sm:pt-2 sm:pb-16">
+    <Container className="relative isolate pt-1 pb-12 sm:pt-2 sm:pb-16">
+      {/* The level's faint ambient light at the top of the page (atmosphere), on the page ground and gone before the steps. */}
+      <span
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-x-0 top-0 -z-10 h-64 bg-radial-[ellipse_40%_100%_at_35%_0%] to-transparent to-70% ${look.glow}`}
+      />
       <LessonNav
         basePath={BASE}
         level={getTrack(trackId).level}
-        levelDot={lookOf(TRACK_IDS.indexOf(trackId)).bg}
+        levelDot={look.bg}
         lessons={lessons.map(({ id, title }) => ({ id, title }))}
         currentIndex={index}
       />
 
       <article className="mt-2 sm:mt-3">
+        {/* The level's 3px edge over the lesson, as on its card on the lessons page. */}
+        <span aria-hidden="true" className={`mt-3 block h-[3px] w-16 rounded-full ${look.bg}`} />
         {/* The page's one header, built like every page's: the lesson number in Bungee (a big number, neutral), the title, then one line, what you can do after it. (The subtitle stays in the lesson list and the page's description.) */}
         <PageHeader
           className="mb-4 sm:mb-5"
@@ -276,7 +294,7 @@ async function LessonContent({ params }: LessonPageProps) {
                   <Link
                     key={id}
                     href={link.href}
-                    className="inline-flex min-h-11 shrink-0 items-center font-bold text-ink-muted underline decoration-line-strong underline-offset-4 transition-colors duration-150 hover:text-ink hover:decoration-ink"
+                    className="inline-flex min-h-11 shrink-0 items-center font-bold text-ink-muted underline decoration-line-strong underline-offset-4 transition-colors duration-fast hover:text-ink hover:decoration-ink"
                   >
                     {link.title}
                   </Link>

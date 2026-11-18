@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { LaneGround } from "@/components/hub/Hub";
-import { MeterDone, ProgressBar } from "@/components/hub/Hub";
+import { LevelGround, MeterDone, ProgressBar } from "@/components/hub/Hub";
 import { HubLinks } from "@/components/hub/HubLinks";
 import { lookOf, type LaneLook } from "@/components/hub/looks";
 import { ArrowRightIcon, BookIcon, CheckIcon, ChevronDownIcon, RetryIcon, SheetIcon } from "@/components/lesson/icons";
@@ -53,6 +52,8 @@ export function choiceName(choice: RunChoice): string {
 const subjectOf = (id: QuizSubject) => QUIZ_SUBJECTS.find((s) => s.id === id)!;
 /** A track's lane look, the same as on /lessons. */
 const trackLook = (track: TrackId) => lookOf(TRACK_IDS.indexOf(track));
+/** A quiz's level look (its colour and washes), for its results. */
+export const choiceLook = (choice: RunChoice): LaneLook => trackLook(choiceTrack(choice));
 const ago = (at: number | null, now: number | null) => (at !== null && now !== null ? timeAgo(new Date(at), new Date(now)) : null);
 
 /** A quiz's level as a neutral badge with its level's dot ("• Intermediate"), on a run, its results and the waiting quiz. */
@@ -316,8 +317,8 @@ function PausedBanner({
   const t = TRACK_IDS.indexOf(choiceTrack(attempt.choice));
   const name = isMix(attempt.choice) ? "mixed" : choiceName(attempt.choice);
   return (
-    <section aria-labelledby="quiz-paused-title" className="relative isolate overflow-hidden rounded-card bg-raised p-5 shadow-lift sm:p-6">
-      <LaneGround t={t} strong className="inset-0 -z-10" fade="120deg, black, transparent 40%" />
+    <section aria-labelledby="quiz-paused-title" className="gloss rounded-card bg-raised p-5 sm:p-6">
+      <LevelGround t={t} strong />
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
         <div className="min-w-0">
           <LevelTag choice={attempt.choice} tracks={tracks} />
@@ -414,15 +415,15 @@ function TrackPractice({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className={`relative isolate scroll-mt-6 overflow-hidden rounded-card bg-surface shadow-card transition-[box-shadow] duration-fast ease-snap hover:shadow-lift ${
-        recommended ? "ring-2 ring-accent" : ""
-      }`}
+      className={`gloss scroll-mt-6 overflow-hidden rounded-card border-t-3 bg-surface ${look.edge} ${recommended ? "ring-2 ring-accent" : ""}`}
     >
-      <header className="relative grid grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-x-3 gap-y-3 p-4 sm:grid-cols-[minmax(0,1fr)_17rem_2.75rem] sm:gap-x-4 sm:px-5">
+      <header className="relative isolate grid grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-x-3 gap-y-3 p-4 sm:grid-cols-[minmax(0,1fr)_17rem_2.75rem] sm:gap-x-4 sm:px-5">
+        {/* The level's wash and texture stay in the header band, so the body's link sits on the plain card. */}
+        <LevelGround t={t} strong={recommended} />
         <div className="flex min-w-0 items-center gap-3.5">
           <span
             aria-hidden="true"
-            className="relative inline-flex size-11 shrink-0 items-center justify-center rounded-control bg-raised font-display text-xl text-ink"
+            className={`relative inline-flex size-11 shrink-0 items-center justify-center rounded-control font-display text-xl shadow-highlight ${look.badge}`}
           >
             {t + 1}
             {allGraded && (
@@ -572,12 +573,12 @@ function SubjectButton({
       onClick={() => onStart(subject.id)}
       onPointerEnter={() => onPrefetch(subject.id)}
       onFocus={() => onPrefetch(subject.id)}
-      className="group grid min-h-14 w-full cursor-pointer grid-cols-[2.75rem_minmax(0,1fr)_1.25rem] items-start gap-x-3 rounded-control p-2 text-left text-ink transition-[background-color,translate] duration-150 ease-snap hover:translate-x-0.5 hover:bg-raised active:translate-x-0 disabled:cursor-wait aria-busy:bg-raised"
+      className="group grid min-h-14 w-full cursor-pointer grid-cols-[2.75rem_minmax(0,1fr)_1.25rem] items-start gap-x-3 rounded-control p-2 text-left text-ink transition-[background-color,translate] duration-fast ease-snap hover:translate-x-0.5 hover:bg-raised active:translate-x-0 disabled:cursor-wait aria-busy:bg-raised"
     >
       <span className="relative mt-0.5">
         <span
           aria-hidden="true"
-          className={`inline-flex size-11 items-center justify-center rounded-control transition-colors duration-150 ${
+          className={`inline-flex size-11 items-center justify-center rounded-control transition-colors duration-fast ${
             graded ? "bg-raised text-ink" : "bg-sunken text-ink-muted ring-1 ring-line group-hover:text-ink"
           }`}
         >
@@ -609,7 +610,7 @@ function SubjectButton({
       </span>
       <span
         aria-hidden="true"
-        className="mt-3 text-ink-muted transition-[translate,color] duration-150 ease-snap group-hover:translate-x-0.5 group-hover:text-ink group-focus-visible:text-ink"
+        className="mt-3 text-ink-muted transition-[translate,color] duration-fast ease-snap group-hover:translate-x-0.5 group-hover:text-ink group-focus-visible:text-ink"
       >
         <ArrowRightIcon size={20} />
       </span>

@@ -45,6 +45,8 @@ export function QuizQuestionView({
   const baseId = useId();
   const [selected, setSelected] = useState<string | null>(answered ?? null);
   const [checked, setChecked] = useState(answered !== undefined);
+  // Feedback motion (pulse, shake, the tick drawing) plays only on a check made now, not on a resumed answer.
+  const fresh = checked && answered === undefined;
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const actionsRef = useRef<HTMLDivElement | null>(null);
   const feedbackRef = useRef<HTMLDivElement | null>(null);
@@ -119,14 +121,14 @@ export function QuizQuestionView({
             const missed = checked && isPicked && !isAnswer;
             let look = "border-transparent bg-surface shadow-card hover:-translate-y-0.5 hover:bg-raised";
             if (isPicked && !checked) look = "border-accent bg-raised shadow-lift";
-            if (isAnswer) look = "animate-flip-in border-correct bg-correct-tint";
-            if (missed) look = "border-transparent bg-retry-tint";
+            if (isAnswer) look = `border-correct bg-correct-tint ${fresh ? "animate-pulse-correct" : ""}`;
+            if (missed) look = `border-transparent bg-retry-tint ${fresh ? "animate-shake" : ""}`;
             // Options not picked step back in ink-muted, not faded opacity, so they stay clearly above 4.5:1.
             if (checked && !isAnswer && !missed) look = "border-transparent bg-surface text-ink-muted";
             return (
               <label
                 key={option.id}
-                className={`relative flex min-h-16 items-center gap-3 rounded-card ${hasCards ? "md:flex-wrap md:content-start" : ""} border-2 px-4 py-3 text-lg leading-snug font-bold transition-[translate,background-color,border-color] duration-150 ease-snap has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-focus ${look} ${checked ? "cursor-default" : "cursor-pointer"}`}
+                className={`relative flex min-h-16 items-center gap-3 rounded-card ${hasCards ? "md:flex-wrap md:content-start" : ""} border-2 px-4 py-3 text-lg leading-snug font-bold transition-[translate,background-color,border-color] duration-fast ease-snap has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-focus ${look} ${checked ? "cursor-default" : "cursor-pointer"}`}
               >
                 <input
                   type="radio"
@@ -149,7 +151,7 @@ export function QuizQuestionView({
                           : "border-line-strong bg-sunken"
                   }`}
                 >
-                  {isAnswer && <CheckIcon size={16} />}
+                  {isAnswer && <CheckIcon size={16} draw={fresh} />}
                   {missed && <RetryIcon size={14} />}
                   {isPicked && !checked && <span className="size-3 rounded-full bg-accent" />}
                 </span>
@@ -187,7 +189,7 @@ export function QuizQuestionView({
                 <span
                   className={`mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full ${right ? "bg-correct text-correct-tint" : "bg-paper text-retry"}`}
                 >
-                  {right ? <CheckIcon size={20} /> : <RetryIcon size={20} />}
+                  {right ? <CheckIcon size={20} draw={fresh} /> : <RetryIcon size={20} />}
                 </span>
                 <div className="leading-snug">
                   <p className="m-0">

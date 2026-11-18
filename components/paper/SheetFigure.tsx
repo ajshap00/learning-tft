@@ -14,6 +14,7 @@ export function SheetFigure({
   of,
   note,
   tone = "text-ink",
+  decoration,
   className = "",
 }: {
   label: string;
@@ -22,10 +23,13 @@ export function SheetFigure({
   of?: ReactNode;
   note?: ReactNode;
   tone?: string;
+  /** Optional: a celebration drawn around the figure (ui/Celebrate Burst); the figure becomes its `relative` host. */
+  decoration?: ReactNode;
   className?: string;
 }) {
   return (
-    <div className={`min-w-0 ${className}`}>
+    <div className={`min-w-0 ${decoration ? "relative" : ""} ${className}`}>
+      {decoration}
       <dt className={SHEET_LABEL}>{label}</dt>
       <dd className="m-0 mt-1.5">
         <span className="flex items-baseline gap-1.5">

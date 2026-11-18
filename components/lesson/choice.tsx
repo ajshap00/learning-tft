@@ -1,4 +1,4 @@
-import { EASE_SNAP, play } from "@/components/game/motion";
+import { play } from "@/components/game/motion";
 import { CheckIcon, RetryIcon } from "./icons";
 import { Badge } from "@/components/ui/Badge";
 
@@ -16,7 +16,7 @@ export type ChoiceState = "idle" | "picked" | "wrong" | "right" | "muted";
 /** Shape and type shared by every answer tile (add a min height to suit). */
 export const CHOICE_BASE =
   "flex w-full items-center gap-3 rounded-card px-4 py-3 text-left text-lg leading-snug font-bold ring-2 ring-inset " +
-  "transition-[translate,background-color,box-shadow,opacity] duration-150 ease-snap";
+  "transition-[translate,background-color,box-shadow,opacity] duration-fast ease-snap";
 
 export const CHOICE_LOOK: Record<ChoiceState, string> = {
   idle: "cursor-pointer bg-surface ring-transparent shadow-card hover:-translate-y-0.5 hover:bg-raised active:translate-y-0",
@@ -37,8 +37,8 @@ export function ChoiceMark({ state }: { state: ChoiceState }) {
           ? "border-accent"
           : "border-line-strong bg-sunken";
   return (
-    <span aria-hidden="true" className={`flex size-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-150 ${look}`}>
-      {state === "right" && <CheckIcon size={15} />}
+    <span aria-hidden="true" className={`flex size-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors duration-fast ${look}`}>
+      {state === "right" && <CheckIcon size={15} draw />}
       {state === "wrong" && <RetryIcon size={13} />}
       {state === "picked" && <span className="size-3 rounded-full bg-accent" />}
     </span>
@@ -51,24 +51,27 @@ export function ChoiceTag({ tone, children }: { tone: "retry" | "correct" | "mut
 }
 
 /**
- * The tile's answer to a check, played once on the element: the answer settles
- * in from a touch smaller; a try that was not right gives a short sideways
- * nudge. Fast, transform only, nothing under reduced motion.
+ * The tile's answer to a check, played once on the element: the answer gives a
+ * quick pulse (its tick draws itself in ChoiceMark); a try that was not right
+ * gives a gentle sideways shake. The same keyframes as animate-pulse-correct
+ * and animate-shake in globals.css, at the slow duration on the one curve;
+ * transform only, nothing under reduced motion.
  */
 export function playChoice(el: Element | null | undefined, result: "right" | "wrong") {
   if (result === "right") {
-    play(el, [{ transform: "scale(0.96)" }, { transform: "none" }], { speed: "base", id: "choice-right" });
+    play(el, [{ transform: "none" }, { transform: "scale(1.02)", offset: 0.4 }, { transform: "none" }], { speed: "move", id: "choice-right" });
   } else {
     play(
       el,
       [
-        { transform: "translateX(0)" },
-        { transform: "translateX(-6px)", offset: 0.25 },
-        { transform: "translateX(5px)", offset: 0.55 },
-        { transform: "translateX(-2px)", offset: 0.8 },
-        { transform: "translateX(0)" },
+        { transform: "none" },
+        { transform: "translateX(-4px)", offset: 0.2 },
+        { transform: "translateX(4px)", offset: 0.4 },
+        { transform: "translateX(-3px)", offset: 0.6 },
+        { transform: "translateX(2px)", offset: 0.8 },
+        { transform: "none" },
       ],
-      { ms: 300, id: "choice-wrong", easing: EASE_SNAP },
+      { speed: "move", id: "choice-wrong" },
     );
   }
 }

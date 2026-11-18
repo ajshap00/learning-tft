@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { GuestPrompt } from "@/components/account/GuestPrompt";
+import { LevelGround } from "@/components/hub/Hub";
+import { lookOf } from "@/components/hub/looks";
 import { LessonBar } from "@/components/lesson/LessonBar";
 import { FinishGate, FirstTryLine } from "@/components/lesson/FinishSummary";
 import { StarIcon } from "@/components/lesson/icons";
 import { FinalQuizCallout } from "@/components/quiz/final/FinalQuizCallout";
 import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
+import { Burst } from "@/components/ui/Celebrate";
+import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Container } from "@/components/ui/Container";
 import { getRiotTester } from "@/lib/access/riot-gate";
 import { TRACK_IDS, type TrackId, getLessons, getTrack, isTrackId } from "@/lib/lessons";
@@ -42,27 +45,36 @@ async function TrackDone({ params }: DonePageProps) {
   const lessons = getLessons(trackId).map((l) => ({ id: l.id, title: l.title, href: `/lessons/${trackId}/${l.id}` }));
   const lessonIds = lessons.map((lesson) => lesson.id);
   const nextTrack = TRACK_IDS[TRACK_IDS.indexOf(trackId) + 1];
-  const finalTrack = { id: trackId, level: track.level, title: track.title, t: TRACK_IDS.indexOf(trackId) };
+  const t = TRACK_IDS.indexOf(trackId);
+  const look = lookOf(t);
+  const finalTrack = { id: trackId, level: track.level, title: track.title, t };
 
   return (
     <Container width="narrow" className="pt-6 pb-14 sm:pt-10 sm:pb-20">
       {/* The celebration shows only once every lesson is done (decided in the browser); before that, the lessons to go. */}
       <FinishGate track={finalTrack} lessons={lessons}>
-        <Card className="animate-rise text-center">
-          {/* The one lemon reward moment of the track. */}
-          <div
-            aria-hidden="true"
-            className="mx-auto flex size-20 items-center justify-center rounded-full bg-accent text-on-accent shadow-glow"
-          >
-            <StarIcon size={40} />
+        <section className={`gloss animate-rise rounded-card border-t-3 bg-surface p-4 text-center sm:p-6 ${look.edge}`}>
+          <LevelGround t={t} />
+          {/* The one lemon reward moment of the track, with a short burst in the level's colour. */}
+          <div className="relative mx-auto size-20">
+            <Burst tone={look.bg} className="-inset-12" delay={160} />
+            <div aria-hidden="true" className="relative flex size-20 animate-pop items-center justify-center rounded-full bg-accent text-on-accent shadow-glow">
+              <StarIcon size={40} />
+            </div>
           </div>
           <h1 className="mt-6 text-h1">
             <span className="sr-only">{track.level} complete: </span>
             {track.finishTitle}
           </h1>
           <p className="mx-auto mt-5 max-w-md text-body">{track.finishMessage}</p>
+          <div className="mx-auto mt-5 max-w-xs">
+            <ProgressBar share={1} fill={look.bg} className="h-2" />
+            <p className="mt-2 text-small font-bold text-ink-muted tabular">
+              All {lessons.length} <span className={look.text}>{track.level}</span> lessons done
+            </p>
+          </div>
           <FirstTryLine lessonIds={lessonIds} />
-        </Card>
+        </section>
 
         {/* The track's final quiz: the page's one yellow button once it is open. */}
         <FinalQuizCallout trackId={trackId} lessonIds={lessonIds} level={track.level} />

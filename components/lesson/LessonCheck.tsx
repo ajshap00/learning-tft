@@ -25,6 +25,8 @@ export type LessonCheckProps = {
   replayId?: string;
   /** "What you learned" (LessonRecap), shown once the last question is answered, above the way on. */
   recap?: ReactNode;
+  /** The lesson-done celebration (LessonDone), shown once the last question is answered (not on a replay), above the recap. */
+  done?: ReactNode;
   /**
    * "From the cards": a short recap of the lesson's cards, beside the question on wide screens and a
    * press-to-open list under it on phones. A "not quite" points back at it.
@@ -44,7 +46,7 @@ type Feedback = "none" | "retry" | "correct";
  * of the lesson's cards sits beside the question (wide screens) or folds under
  * it (phones), and a "not quite" offers a way back to it, never the answer.
  */
-export function LessonCheck({ lessonId, checks, nextHref, nextLabel, replayId, recap, cards }: LessonCheckProps) {
+export function LessonCheck({ lessonId, checks, nextHref, nextLabel, replayId, recap, done, cards }: LessonCheckProps) {
   const router = useRouter();
   const baseId = useId();
   const [index, setIndex] = useState(0);
@@ -315,7 +317,7 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel, replayId, r
       {solved && (
         <div ref={feedbackRef} className="mt-5 flex scroll-mb-28 animate-rise items-start gap-3 rounded-control bg-correct-tint px-4 py-4 text-ink sm:px-5">
           <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-correct text-correct-tint">
-            <CheckIcon size={20} />
+            <CheckIcon size={20} draw />
           </span>
           <p className="leading-snug">
             <strong className="block text-lg text-correct">Correct</strong>
@@ -329,6 +331,7 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel, replayId, r
         </div>
       )}
 
+      {solved && isLast && !replayId && done}
       {solved && isLast && recap}
 
       <div ref={actionRef} className="sticky bottom-0 z-10 -mx-5 mt-6 border-t border-line bg-paper px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:mt-8 sm:border-0 sm:bg-transparent sm:p-0">

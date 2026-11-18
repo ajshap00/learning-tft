@@ -12,6 +12,7 @@ import { SheetFigure } from "@/components/paper/SheetFigure";
 import { Squiggle } from "@/components/paper/Squiggle";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { Burst, CountUp, ScoreWash } from "@/components/ui/Celebrate";
 import { Card, Well } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { FINAL_QUIZ } from "@/config/quiz";
@@ -451,14 +452,23 @@ function Results({
           </div>
         </div>
 
-        <dl className="m-0 mt-6 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-5 sm:grid-cols-3">
-          <SheetFigure label="Correct" value={result.right} of={result.total} tone={passed ? "text-correct" : "text-accent"} />
+        <dl className="relative isolate m-0 mt-6 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-5 sm:grid-cols-3">
+          {/* The level's wash behind the figures only (atmosphere), clear of the marker squiggle above. */}
+          <ScoreWash wash={lookOf(track.t).washStrong} />
+          <SheetFigure
+            label="Correct"
+            value={<CountUp value={result.right} />}
+            of={result.total}
+            tone={passed ? "text-correct" : "text-accent"}
+            decoration={result.right === result.total ? <Burst tone={lookOf(track.t).bg} className="-inset-10" delay={result.right * 120} /> : undefined}
+          />
           <SheetFigure label="Pass mark" value={mark} of={result.total} note={`${Math.round(FINAL_QUIZ.passShare * 100)}% right`} />
           <div className="col-span-2 min-w-0 sm:col-span-1">
             <dt className={SHEET_LABEL}>Result</dt>
             <dd className="m-0 mt-1.5">
               {passed ? (
-                <span className="inline-flex items-center gap-2 text-2xl leading-none font-extrabold text-correct">
+                // Stamped on (animate-stamp-in, after the score counts), landing a little tilted; at rest under reduced motion.
+                <span className="inline-flex animate-stamp-in items-center gap-2 rounded-control px-2.5 py-1 text-2xl leading-none font-extrabold text-correct ring-2 ring-correct/60 [animation-delay:calc(var(--dur-slow)*2)]">
                   <StarIcon size={24} className="text-accent" />
                   Passed
                 </span>

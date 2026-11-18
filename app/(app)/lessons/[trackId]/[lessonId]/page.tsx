@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { SCREEN_AREA_BY_LESSON } from "@/components/guide/screen-areas";
 import { lookOf } from "@/components/hub/looks";
 import { LessonCheck } from "@/components/lesson/LessonCheck";
+import { LessonDone } from "@/components/lesson/LessonDone";
 import { LessonVisual, isWideVisual, shownByVisual } from "@/components/lesson/LessonVisual";
 import { LessonNav } from "@/components/lesson/LessonNav";
 import { LessonRecap } from "@/components/lesson/LessonRecap";
@@ -209,6 +210,15 @@ async function LessonContent({ params }: LessonPageProps) {
       checks={checks}
       replayId={replayId}
       recap={recap}
+      done={
+        <LessonDone
+          lessonId={lesson.id}
+          t={TRACK_IDS.indexOf(trackId)}
+          level={getTrack(trackId).level}
+          lessonIds={lessons.map((l) => l.id)}
+          next={next ? { number: index + 2, title: next.title } : undefined}
+        />
+      }
       cards={cards}
       nextHref={next ? `${BASE}/${next.id}` : `${BASE}/done`}
       nextLabel={next ? `Next lesson: ${next.title}` : "Finish: see what is next"}

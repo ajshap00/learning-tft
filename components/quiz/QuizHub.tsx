@@ -52,6 +52,8 @@ export function choiceName(choice: RunChoice): string {
 const subjectOf = (id: QuizSubject) => QUIZ_SUBJECTS.find((s) => s.id === id)!;
 /** A track's lane look, the same as on /lessons. */
 const trackLook = (track: TrackId) => lookOf(TRACK_IDS.indexOf(track));
+/** A quiz's level look (its colour and washes), for its results. */
+export const choiceLook = (choice: RunChoice): LaneLook => trackLook(choiceTrack(choice));
 const ago = (at: number | null, now: number | null) => (at !== null && now !== null ? timeAgo(new Date(at), new Date(now)) : null);
 
 /** A quiz's level as a neutral badge with its level's dot ("• Intermediate"), on a run, its results and the waiting quiz. */

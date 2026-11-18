@@ -534,7 +534,7 @@ function SubjectsMeter({ t, graded, total, ready, className = "" }: { t: number;
   if (total === 0) return null;
   const subjects = `${total} ${total === 1 ? "subject" : "subjects"}`;
   return (
-    <span className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 ${className}`}>
+    <span className={`flex flex-col items-start gap-1.5 ${className}`}>
       <ProgressBar share={graded / total} fill={lookOf(t).bg} ready={ready} className="w-20 shrink-0 sm:w-32" />
       <span className="min-h-5 text-small leading-tight font-bold whitespace-nowrap text-ink-muted tabular">
         {!ready ? "" : graded === total ? <MeterDone>All {subjects} graded</MeterDone> : graded > 0 ? `${graded} of ${subjects} graded` : `No grades yet · ${subjects}`}

@@ -87,7 +87,8 @@ export function LearningReport({
 
 function ReportSkeleton() {
   return (
-    <div aria-hidden="true" className="px-5 pt-6 pb-6 sm:px-6">
+    // Tall enough that what follows the card starts below the first screen, so the report arriving never moves it in view.
+    <div aria-hidden="true" className="min-h-[40rem] px-5 pt-6 pb-6 sm:px-6">
       <div className="grid grid-cols-3 gap-4">
         {[0, 1, 2].map((i) => (
           <div key={i} className="h-16 rounded-control bg-sunken" />

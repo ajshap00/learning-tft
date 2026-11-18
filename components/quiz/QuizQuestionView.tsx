@@ -45,8 +45,10 @@ export function QuizQuestionView({
   const baseId = useId();
   const [selected, setSelected] = useState<string | null>(answered ?? null);
   const [checked, setChecked] = useState(answered !== undefined);
-  // Feedback motion (pulse, shake, the tick drawing) plays only on a check made now, not on a resumed answer.
-  const fresh = checked && answered === undefined;
+  // Feedback motion (pulse, shake, the tick drawing) plays only on a check made now, not on a resumed answer
+  // (decided when the question opens: the parent passes the pick back as `answered` right after Check).
+  const [opensUnanswered] = useState(answered === undefined);
+  const fresh = checked && opensUnanswered;
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const actionsRef = useRef<HTMLDivElement | null>(null);
   const feedbackRef = useRef<HTMLDivElement | null>(null);
@@ -121,7 +123,7 @@ export function QuizQuestionView({
             const missed = checked && isPicked && !isAnswer;
             let look = "border-transparent bg-surface shadow-card hover:-translate-y-0.5 hover:bg-raised";
             if (isPicked && !checked) look = "border-accent bg-raised shadow-lift";
-            if (isAnswer) look = `border-correct bg-correct-tint ${fresh ? "animate-pulse-correct" : ""}`;
+            if (isAnswer) look = `border-correct bg-correct-tint ${fresh && right ? "animate-pulse-correct" : ""}`;
             if (missed) look = `border-transparent bg-retry-tint ${fresh ? "animate-shake" : ""}`;
             // Options not picked step back in ink-muted, not faded opacity, so they stay clearly above 4.5:1.
             if (checked && !isAnswer && !missed) look = "border-transparent bg-surface text-ink-muted";
@@ -151,7 +153,7 @@ export function QuizQuestionView({
                           : "border-line-strong bg-sunken"
                   }`}
                 >
-                  {isAnswer && <CheckIcon size={16} draw={fresh} />}
+                  {isAnswer && <CheckIcon size={16} draw={fresh && right} />}
                   {missed && <RetryIcon size={14} />}
                   {isPicked && !checked && <span className="size-3 rounded-full bg-accent" />}
                 </span>

@@ -258,7 +258,7 @@ export function LessonCheck({ lessonId, checks, nextHref, nextLabel, replayId, r
           >
             <BookIcon size={18} />
             <span className="flex-1">From the cards</span>
-            <ChevronDownIcon size={18} className={`transition-transform duration-200 ease-snap ${cardsOpen ? "rotate-180" : ""}`} />
+            <ChevronDownIcon size={18} className={`transition-transform duration-base ease-snap ${cardsOpen ? "rotate-180" : ""}`} />
           </button>
           <Collapse open={cardsOpen} instant={cardsJump} id={`${baseId}-cards`} className="px-4 pb-4">
             {cards}

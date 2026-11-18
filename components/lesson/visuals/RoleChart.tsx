@@ -103,7 +103,7 @@ export function RoleChart({ alt, chart }: { alt: string; chart: Chart | null }) 
             return (
               <li
                 key={r.job}
-                className={`grid gap-2 rounded-control p-2 transition-[background-color,box-shadow] duration-150 motion-reduce:transition-none @md:grid-cols-[12rem_minmax(0,1fr)] @md:items-center ${
+                className={`grid gap-2 rounded-control p-2 transition-[background-color,box-shadow] duration-fast motion-reduce:transition-none @md:grid-cols-[12rem_minmax(0,1fr)] @md:items-center ${
                   on ? "bg-raised ring-2 ring-accent" : "bg-sunken"
                 }`}
               >
@@ -173,7 +173,7 @@ function MiniBoard({ spaces, label }: { spaces: [number, number][]; label: strin
               height: `${H}%`,
               clipPath: HEX,
             }}
-            className={`absolute scale-90 transition-colors duration-200 motion-reduce:transition-none ${on ? "bg-accent" : "bg-ink/[0.12]"}`}
+            className={`absolute scale-90 transition-colors duration-base motion-reduce:transition-none ${on ? "bg-accent" : "bg-ink/[0.12]"}`}
           />
         );
       })}

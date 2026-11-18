@@ -145,7 +145,7 @@ function StackOrMix({ alt, setup, tank, madeUp }: { alt: string; setup: ToughSet
                     disabled={kind === null}
                     onClick={() => remove(i)}
                     aria-label={kind ? `Slot ${i + 1}: ${items[kind].name}, ${TOUGH_WORDS[kind].toLowerCase()}. Press to empty it.` : `Slot ${i + 1}: empty`}
-                    className={`flex size-11 cursor-pointer items-center justify-center rounded-control border transition-[background-color,box-shadow,border-color] duration-150 motion-reduce:transition-none enabled:hover:ring-2 enabled:hover:ring-accent disabled:cursor-default ${
+                    className={`flex size-11 cursor-pointer items-center justify-center rounded-control border transition-[background-color,box-shadow,border-color] duration-fast motion-reduce:transition-none enabled:hover:ring-2 enabled:hover:ring-accent disabled:cursor-default ${
                       kind ? "border-game-slate bg-game-deep" : "border-dashed border-game-slate bg-sunken"
                     }`}
                   >
@@ -232,7 +232,7 @@ function Bar({ label, value, scale, worst }: { label: string; value: number; sca
       <div className="mt-1 h-3 overflow-hidden rounded-full bg-game-navy" aria-hidden="true">
         {/* Full width, slid in from the left: a transform animates smoothly where width would re-lay out the page. */}
         <div
-          className={`h-full w-full rounded-full transition-transform duration-300 ease-out motion-reduce:transition-none ${worst ? "bg-retry" : "bg-correct"}`}
+          className={`h-full w-full rounded-full transition-transform duration-slow ease-out motion-reduce:transition-none ${worst ? "bg-retry" : "bg-correct"}`}
           style={{ transform: `translateX(${pct - 100}%)` }}
         />
       </div>

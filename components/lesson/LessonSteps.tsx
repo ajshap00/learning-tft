@@ -166,15 +166,15 @@ export function LessonSteps({ steps, initialStepId }: { steps: LessonStep[]; /**
               tabIndex={tabStop ? 0 : -1}
               onClick={() => show(i)}
               onKeyDown={(event) => onTabKey(event, at)}
-              className={`group relative flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-control bg-transparent px-0.5 pt-3 pb-1.5 text-left text-small leading-tight font-bold transition-colors duration-150 sm:gap-2.5 sm:text-body sm:leading-tight ${
+              className={`group relative flex min-h-14 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-control bg-transparent px-0.5 pt-3 pb-1.5 text-left text-small leading-tight font-bold transition-colors duration-fast sm:gap-2.5 sm:text-body sm:leading-tight ${
                 selected || done ? "text-ink" : "text-ink-muted hover:text-ink"
               }`}
             >
               <span
                 aria-hidden="true"
-                className={`absolute inset-x-0 top-0 h-1 rounded-full transition-[background-color] duration-200 ${bar} ${selected || done ? "" : "group-hover:bg-line-strong"}`}
+                className={`absolute inset-x-0 top-0 h-1 rounded-full transition-[background-color] duration-base ${bar} ${selected || done ? "" : "group-hover:bg-line-strong"}`}
               />
-              <span aria-hidden="true" className={`hidden size-5 shrink-0 items-center justify-center rounded-full transition-colors duration-200 sm:flex ${marker}`}>
+              <span aria-hidden="true" className={`hidden size-5 shrink-0 items-center justify-center rounded-full transition-colors duration-base sm:flex ${marker}`}>
                 {done && <CheckIcon size={12} />}
                 {skipped && <span className="h-0.5 w-2 rounded-full bg-current" />}
               </span>

@@ -205,7 +205,7 @@ function Locked({ track, heading, remaining, passedBest }: { track: FinalTrack; 
       {n > 3 && (
         <details className="motion-details group">
           <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-2 text-body font-bold text-ink-muted hover:text-ink [&::-webkit-details-marker]:hidden">
-            <ArrowRightIcon size={16} className="shrink-0 transition-transform duration-150 ease-snap group-open:rotate-90 motion-reduce:transition-none" />
+            <ArrowRightIcon size={16} className="shrink-0 transition-transform duration-fast ease-snap group-open:rotate-90 motion-reduce:transition-none" />
             And {n - 3} more
           </summary>
           <LessonLinks lessons={remaining.slice(3)} />
@@ -228,7 +228,7 @@ function LessonLinks({ lessons }: { lessons: FinalLesson[] }) {
         <li key={l.id}>
           <Link
             href={l.href}
-            className="group flex min-h-12 items-center gap-3 rounded-control px-2 text-lg font-bold text-ink no-underline transition-colors duration-150 hover:bg-raised"
+            className="group flex min-h-12 items-center gap-3 rounded-control px-2 text-lg font-bold text-ink no-underline transition-colors duration-fast hover:bg-raised"
           >
             <span className="flex-1">{l.title}</span>
             <ArrowRightIcon size={18} className="shrink-0 text-ink-muted group-hover:text-ink" />
@@ -364,7 +364,7 @@ function Run({
           {attempt.questions.map((q, i) => (
             <span
               key={q.id}
-              className={`h-2 flex-1 rounded-full transition-colors duration-300 ${i < done ? lookOf(track.t).bg : i === attempt.index ? "bg-line-strong" : "bg-sunken"}`}
+              className={`h-2 flex-1 rounded-full transition-colors duration-slow ${i < done ? lookOf(track.t).bg : i === attempt.index ? "bg-line-strong" : "bg-sunken"}`}
             />
           ))}
         </div>

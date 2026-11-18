@@ -276,7 +276,7 @@ async function LessonContent({ params }: LessonPageProps) {
                   <Link
                     key={id}
                     href={link.href}
-                    className="inline-flex min-h-11 shrink-0 items-center font-bold text-ink-muted underline decoration-line-strong underline-offset-4 transition-colors duration-150 hover:text-ink hover:decoration-ink"
+                    className="inline-flex min-h-11 shrink-0 items-center font-bold text-ink-muted underline decoration-line-strong underline-offset-4 transition-colors duration-fast hover:text-ink hover:decoration-ink"
                   >
                     {link.title}
                   </Link>

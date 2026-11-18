@@ -25,10 +25,11 @@ function Svg({
   );
 }
 
-export function CheckIcon(props: IconProps) {
+/** A tick. `draw`: it draws itself once (animate-tick, a right answer), static under reduced motion. */
+export function CheckIcon({ draw = false, ...props }: IconProps & { draw?: boolean }) {
   return (
     <Svg strokeWidth={3} {...props}>
-      <path d="M5 12.5l4.5 4.5L19 7.5" />
+      {draw ? <path d="M5 12.5l4.5 4.5L19 7.5" pathLength={1} strokeDasharray={1} className="animate-tick" /> : <path d="M5 12.5l4.5 4.5L19 7.5" />}
     </Svg>
   );
 }

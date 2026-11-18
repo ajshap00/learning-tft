@@ -33,14 +33,14 @@ export function FinalQuizTile({
   return (
     <Link
       href={finalQuizHref(trackId)}
-      className={`group grid min-h-14 grid-cols-[3rem_minmax(0,1fr)] items-center gap-x-3.5 rounded-control text-ink no-underline transition-[background-color,translate] duration-150 ease-snap hover:translate-x-0.5 hover:bg-raised ${
+      className={`group grid min-h-14 grid-cols-[3rem_minmax(0,1fr)] items-center gap-x-3.5 rounded-control text-ink no-underline transition-[background-color,translate] duration-fast ease-snap hover:translate-x-0.5 hover:bg-raised ${
         compact ? "p-1.5 pr-3" : "bg-surface p-2 pr-4 shadow-card"
       } ${className}`}
     >
       <span className="relative">
         <span
           aria-hidden="true"
-          className={`inline-flex size-12 items-center justify-center rounded-control transition-colors duration-300 ${
+          className={`inline-flex size-12 items-center justify-center rounded-control transition-colors duration-slow ${
             passed ? "bg-correct-tint text-correct" : open ? "bg-raised text-ink ring-1 ring-line-strong" : "bg-sunken text-ink-muted ring-1 ring-line"
           }`}
         >

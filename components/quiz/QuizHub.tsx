@@ -572,12 +572,12 @@ function SubjectButton({
       onClick={() => onStart(subject.id)}
       onPointerEnter={() => onPrefetch(subject.id)}
       onFocus={() => onPrefetch(subject.id)}
-      className="group grid min-h-14 w-full cursor-pointer grid-cols-[2.75rem_minmax(0,1fr)_1.25rem] items-start gap-x-3 rounded-control p-2 text-left text-ink transition-[background-color,translate] duration-150 ease-snap hover:translate-x-0.5 hover:bg-raised active:translate-x-0 disabled:cursor-wait aria-busy:bg-raised"
+      className="group grid min-h-14 w-full cursor-pointer grid-cols-[2.75rem_minmax(0,1fr)_1.25rem] items-start gap-x-3 rounded-control p-2 text-left text-ink transition-[background-color,translate] duration-fast ease-snap hover:translate-x-0.5 hover:bg-raised active:translate-x-0 disabled:cursor-wait aria-busy:bg-raised"
     >
       <span className="relative mt-0.5">
         <span
           aria-hidden="true"
-          className={`inline-flex size-11 items-center justify-center rounded-control transition-colors duration-150 ${
+          className={`inline-flex size-11 items-center justify-center rounded-control transition-colors duration-fast ${
             graded ? "bg-raised text-ink" : "bg-sunken text-ink-muted ring-1 ring-line group-hover:text-ink"
           }`}
         >
@@ -609,7 +609,7 @@ function SubjectButton({
       </span>
       <span
         aria-hidden="true"
-        className="mt-3 text-ink-muted transition-[translate,color] duration-150 ease-snap group-hover:translate-x-0.5 group-hover:text-ink group-focus-visible:text-ink"
+        className="mt-3 text-ink-muted transition-[translate,color] duration-fast ease-snap group-hover:translate-x-0.5 group-hover:text-ink group-focus-visible:text-ink"
       >
         <ArrowRightIcon size={20} />
       </span>

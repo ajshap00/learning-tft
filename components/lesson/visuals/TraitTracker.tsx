@@ -148,7 +148,7 @@ function UnitButton({
       disabled={full}
       aria-label={`${u.name}: ${u.traits.map((t) => t.name).join(", ")}. ${on ? "On the board" : full ? "On the bench; the board is full" : "On the bench"}`}
       onClick={onClick}
-      className={`relative flex min-h-24 min-w-0 cursor-pointer flex-col items-center gap-1 rounded-sm p-1.5 transition-[background-color,translate] duration-150 ease-snap disabled:cursor-not-allowed disabled:opacity-60 ${
+      className={`relative flex min-h-24 min-w-0 cursor-pointer flex-col items-center gap-1 rounded-sm p-1.5 transition-[background-color,translate] duration-fast ease-snap disabled:cursor-not-allowed disabled:opacity-60 ${
         on ? "bg-game-navy ring-2 ring-game-trim" : "bg-game-navy/50 hover:-translate-y-0.5 hover:bg-game-navy"
       }`}
     >

@@ -126,7 +126,7 @@ export function QuizQuestionView({
             return (
               <label
                 key={option.id}
-                className={`relative flex min-h-16 items-center gap-3 rounded-card ${hasCards ? "md:flex-wrap md:content-start" : ""} border-2 px-4 py-3 text-lg leading-snug font-bold transition-[translate,background-color,border-color] duration-150 ease-snap has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-focus ${look} ${checked ? "cursor-default" : "cursor-pointer"}`}
+                className={`relative flex min-h-16 items-center gap-3 rounded-card ${hasCards ? "md:flex-wrap md:content-start" : ""} border-2 px-4 py-3 text-lg leading-snug font-bold transition-[translate,background-color,border-color] duration-fast ease-snap has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-3 has-[:focus-visible]:outline-focus ${look} ${checked ? "cursor-default" : "cursor-pointer"}`}
               >
                 <input
                   type="radio"

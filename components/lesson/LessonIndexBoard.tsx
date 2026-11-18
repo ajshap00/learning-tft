@@ -126,7 +126,7 @@ function ContinuePanel({ tracks, hub, ready }: { tracks: TrackBoard[]; hub: HubS
       {lesson && hub.done === 0 && next && next.track > 0 && tracks[0]?.lessons[0] && (
         <Link
           href={lessonHref(tracks[0].id, tracks[0].lessons[0].id)}
-          className="inline-flex min-h-11 items-center text-small font-bold text-ink-muted underline decoration-line-strong underline-offset-4 transition-colors duration-150 hover:text-ink hover:decoration-ink"
+          className="inline-flex min-h-11 items-center text-small font-bold text-ink-muted underline decoration-line-strong underline-offset-4 transition-colors duration-fast hover:text-ink hover:decoration-ink"
         >
           New to TFT? Start with {tracks[0].level}
         </Link>
@@ -235,10 +235,10 @@ function TrackLane({
               aria-expanded={aboutOpen}
               aria-controls={`${id}-about`}
               onClick={() => setAboutOpen((o) => !o)}
-              className={`relative z-10 -mx-1 inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-control px-1 font-bold text-ink-muted transition-colors duration-150 hover:text-ink ${open ? "" : "max-lg:hidden"}`}
+              className={`relative z-10 -mx-1 inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-control px-1 font-bold text-ink-muted transition-colors duration-fast hover:text-ink ${open ? "" : "max-lg:hidden"}`}
             >
               About this level
-              <ChevronDownIcon size={16} className={`transition-transform duration-200 ease-snap ${aboutOpen ? "rotate-180" : ""}`} />
+              <ChevronDownIcon size={16} className={`transition-transform duration-base ease-snap ${aboutOpen ? "rotate-180" : ""}`} />
             </button>
           </p>
         </div>
@@ -249,9 +249,9 @@ function TrackLane({
           aria-controls={`${id}-lessons`}
           aria-labelledby={`${id}-title`}
           onClick={onToggle}
-          className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-control text-ink-muted transition-colors duration-150 after:absolute after:inset-0 after:rounded-card after:content-[''] hover:text-ink focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-focus focus-visible:after:outline-solid lg:hidden"
+          className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-control text-ink-muted transition-colors duration-fast after:absolute after:inset-0 after:rounded-card after:content-[''] hover:text-ink focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-focus focus-visible:after:outline-solid lg:hidden"
         >
-          <ChevronDownIcon size={22} className={`transition-transform duration-200 ease-snap ${open ? "rotate-180" : ""}`} />
+          <ChevronDownIcon size={22} className={`transition-transform duration-base ease-snap ${open ? "rotate-180" : ""}`} />
         </button>
       </header>
       {/* Below lg the lane folds open and shut; from lg it is always open. */}
@@ -292,7 +292,7 @@ function TrackLane({
                       <LessonIcon
                         name={lesson.icon}
                         size={18}
-                        className={`mt-1 shrink-0 transition-colors duration-150 ${lit ? "text-ink" : "text-ink-muted group-hover:text-ink"}`}
+                        className={`mt-1 shrink-0 transition-colors duration-fast ${lit ? "text-ink" : "text-ink-muted group-hover:text-ink"}`}
                       />
                       <span className="min-w-0 text-pretty">{lesson.title}</span>
                     </span>
@@ -317,7 +317,7 @@ function RailHalf({ look, at, joined, delay }: { look: LaneLook; at: "top" | "bo
       className={`pointer-events-none absolute left-5 z-10 w-0.5 -translate-x-1/2 bg-line ${at === "top" ? "top-0 bottom-1/2" : "top-1/2 bottom-0"}`}
     >
       <span
-        className={`block h-full rounded-full origin-top ${look.bg} transition-[scale] duration-300 ease-snap ${joined ? "scale-y-100" : "scale-y-0"}`}
+        className={`block h-full rounded-full origin-top ${look.bg} transition-[scale] duration-slow ease-snap ${joined ? "scale-y-100" : "scale-y-0"}`}
         style={{ transitionDelay: delay }}
       />
     </span>
@@ -328,7 +328,7 @@ function RailHalf({ look, at, joined, delay }: { look: LaneLook; at: "top" | "bo
 function RowNode({ look, i, lit, done, next }: { look: LaneLook; i: number; lit: boolean; done: boolean; next: boolean }) {
   return (
     <span
-      className={`relative z-20 inline-flex size-7 items-center justify-center rounded-full font-display text-small leading-none tabular transition-[background-color,color] duration-300 ${
+      className={`relative z-20 inline-flex size-7 items-center justify-center rounded-full font-display text-small leading-none tabular transition-[background-color,color] duration-slow ${
         lit
           ? `${look.bg} text-on-accent`
           : done

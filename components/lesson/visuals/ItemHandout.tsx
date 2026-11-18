@@ -176,7 +176,7 @@ export function ItemHandout({ alt, board }: { alt: string; board: ExampleBoard |
                 disabled={!pickedItem}
                 onClick={() => handTo(m.unit.id)}
                 aria-label={`${m.unit.name}, ${ROLE_WORDS[m.role].toLowerCase()}, holds ${held.length} of ${cap} items${held.length ? `: ${held.map((i) => i.name).join(", ")}` : ""}.${pickedItem ? ` Give ${pickedItem.name}.` : ""}`}
-                className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-control px-2.5 py-1.5 text-left transition-[background-color,box-shadow] duration-150 disabled:cursor-default ${
+                className={`flex min-h-14 cursor-pointer items-center gap-3 rounded-control px-2.5 py-1.5 text-left transition-[background-color,box-shadow] duration-fast disabled:cursor-default ${
                   pickedItem ? "bg-raised ring-2 ring-accent/60 hover:ring-accent" : "bg-sunken"
                 }`}
               >

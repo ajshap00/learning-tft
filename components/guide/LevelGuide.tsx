@@ -56,16 +56,16 @@ export function LevelGuide({
       </p>
       {learn}
       <ul className="mt-4 grid max-w-prose list-none gap-2 p-0 text-body">
-        <li className="rounded-control bg-surface px-4 py-2.5 shadow-card">
+        <li className="rounded-control bg-surface px-4 py-2.5 gloss">
           <span className="font-extrabold text-accent">Hold</span> in stages 2 and 3 while you&apos;re healthy and on
           pace: saving toward {rules.maxInterestGold} gold pays the most interest and pays for your big roll later.
         </li>
-        <li className="rounded-control bg-surface px-4 py-2.5 shadow-card">
+        <li className="rounded-control bg-surface px-4 py-2.5 gloss">
           <span className="font-extrabold text-accent">Level</span> when your next level is due, even if it takes you
           below {rules.maxInterestGold}. From stage 5, level when one more unit helps your board more than an upgrade
           would.
         </li>
-        <li className="rounded-control bg-surface px-4 py-2.5 shadow-card">
+        <li className="rounded-control bg-surface px-4 py-2.5 gloss">
           <span className="font-extrabold text-accent">Roll</span> when your health is low; at your plan&apos;s level on
           a reroll plan, only the gold above {rules.maxInterestGold} while you&apos;re healthy; at level 8 for a 4-cost
           carry, or 9 for a 5-cost carry; or a roll or two for pairs of units you&apos;ll keep, or to keep a strong
@@ -80,7 +80,7 @@ export function LevelGuide({
           <p className="mt-1 text-sm text-ink-muted">
             4-2 means stage 4, round 2. These are about when, not exact: it depends on your gold and health.
           </p>
-          <div className="mt-3 overflow-x-auto rounded-card bg-surface p-2 shadow-card sm:p-3">
+          <div className="mt-3 overflow-x-auto rounded-card bg-surface p-2 shadow-[var(--shadow-highlight),var(--shadow-elevation-rest)] sm:p-3">
             <table className="w-full border-collapse text-center text-small tabular sm:text-body">
               <caption className="sr-only">
                 About which round to reach each level, by how the game is going. A rough guide, not a rule.
@@ -127,7 +127,7 @@ export function LevelGuide({
           </p>
           <ul className="mt-3 grid list-none gap-2 p-0">
             {levelling.reroll.map((plan) => (
-              <li key={plan.cost} className="flex gap-3 rounded-control bg-surface p-3 shadow-card">
+              <li key={plan.cost} className="flex gap-3 rounded-control bg-surface p-3 gloss">
                 <span className="flex w-14 shrink-0 flex-col items-center justify-center rounded-control bg-sunken py-1">
                   <span className="text-small text-ink-muted">level</span>
                   <span className="font-display text-xl text-accent">{plan.stayAt}</span>

@@ -141,7 +141,7 @@ export function BoardCard({ board }: { board: BoardDetail }) {
   // Inside "How to play it" its (screen-reader) heading sits one level down; without a plan it stands alone.
   const WhenHeading = hasSteps ? "h4" : "h3";
   const when = (board.when.play.length > 0 || board.when.skip.length > 0) && (
-    <section aria-labelledby={`${headingId}-when`} className="@container min-w-0 rounded-control bg-surface px-4 py-3 shadow-card sm:bg-sunken">
+    <section aria-labelledby={`${headingId}-when`} className="@container min-w-0 rounded-control bg-surface px-4 py-3 gloss sm:bg-sunken">
       {/* The two halves carry their own visible headings, so this one is for screen readers only. */}
       <WhenHeading id={`${headingId}-when`} className="sr-only">
         When to play it
@@ -161,7 +161,7 @@ export function BoardCard({ board }: { board: BoardDetail }) {
     <article
       id={board.id}
       aria-labelledby={headingId}
-      className="@container flex min-w-0 scroll-mt-20 flex-col gap-4 sm:scroll-mt-36 sm:rounded-card sm:bg-surface sm:p-5 sm:shadow-card"
+      className="@container flex min-w-0 scroll-mt-20 flex-col gap-4 sm:scroll-mt-36 sm:rounded-card sm:bg-surface sm:p-5 sm:gloss"
     >
       <header className="flex items-start gap-3">
         <div className="flex min-w-0 flex-row flex-wrap items-center gap-x-3 gap-y-2">

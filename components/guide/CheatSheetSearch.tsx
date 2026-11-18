@@ -51,7 +51,7 @@ export function FindButton({ filter, label }: { filter: Exclude<SearchFilter, "a
       type="button"
       onClick={() => openSearch(filter)}
       aria-keyshortcuts="/"
-      className="inline-flex h-11 w-full min-w-0 cursor-pointer items-center gap-2 rounded-control border-2 border-line-strong bg-sunken px-3 text-left text-base text-ink-muted transition-colors duration-150 hover:border-ink-muted hover:text-ink sm:w-56"
+      className="inline-flex h-11 w-full min-w-0 cursor-pointer items-center gap-2 rounded-control border-2 border-line-strong bg-sunken px-3 text-left text-base text-ink-muted transition-colors duration-fast hover:border-ink-muted hover:text-ink sm:w-56"
     >
       <SearchGlyph className="shrink-0" />
       {label}
@@ -185,7 +185,7 @@ function typingInField(target: EventTarget | null): boolean {
 }
 
 const ROW =
-  "flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-control px-2 py-2 text-left no-underline transition-colors duration-150 hover:bg-raised sm:px-3";
+  "flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-control px-2 py-2 text-left no-underline transition-colors duration-fast hover:bg-raised sm:px-3";
 
 /**
  * The cheat sheet's search, in the start slot of the sticky section bar
@@ -382,7 +382,7 @@ export function CheatSheetSearch({
         }}
         aria-expanded={searching}
         aria-controls={PANEL_ID}
-        className={`h-11 shrink-0 cursor-pointer items-center gap-1.5 self-center rounded-control border-2 border-line-strong bg-sunken px-3 text-sm font-bold text-ink-muted transition-colors duration-150 hover:border-ink-muted hover:text-ink sm:hidden ${searching ? "hidden" : "inline-flex"}`}
+        className={`h-11 shrink-0 cursor-pointer items-center gap-1.5 self-center rounded-control border-2 border-line-strong bg-sunken px-3 text-sm font-bold text-ink-muted transition-colors duration-fast hover:border-ink-muted hover:text-ink sm:hidden ${searching ? "hidden" : "inline-flex"}`}
       >
         <SearchGlyph />
         Search<span className="sr-only"> the cheat sheet</span>
@@ -415,7 +415,7 @@ export function CheatSheetSearch({
           enterKeyHint="search"
           aria-describedby="search-status"
           aria-controls={PANEL_ID}
-          className="peer block h-11 w-full min-w-0 rounded-control border-2 border-line-strong bg-sunken pr-11 pl-9 text-base text-ink transition-colors duration-150 placeholder:text-ink-muted hover:border-ink-muted focus-visible:border-ink-muted focus-visible:outline-offset-1 [&::-webkit-search-cancel-button]:appearance-none"
+          className="peer block h-11 w-full min-w-0 rounded-control border-2 border-line-strong bg-sunken pr-11 pl-9 text-base text-ink transition-colors duration-fast placeholder:text-ink-muted hover:border-ink-muted focus-visible:border-ink-muted focus-visible:outline-offset-1 [&::-webkit-search-cancel-button]:appearance-none"
         />
         {query === "" && (
           // A quiet reminder of the shortcut, from sm while the field is not in use (phones have no keyboard to press it on).
@@ -458,7 +458,7 @@ export function CheatSheetSearch({
         data-search-panel
         data-state={open ? "open" : "closed"}
         inert={!open}
-        className="motion-pop absolute top-full right-0 left-0 z-10 max-h-[calc(100dvh-4.5rem)] origin-top-left overflow-y-auto overscroll-contain rounded-b-card bg-surface p-3 shadow-lift ring-1 ring-line sm:mt-2 sm:right-auto sm:w-[min(40rem,100%)] sm:rounded-card sm:p-4"
+        className="motion-pop absolute top-full right-0 left-0 z-10 max-h-[calc(100dvh-4.5rem)] origin-top-left overflow-y-auto overscroll-contain rounded-b-card bg-surface p-3 shadow-elevation-overlay ring-1 ring-line sm:mt-2 sm:right-auto sm:w-[min(40rem,100%)] sm:rounded-card sm:p-4"
       >
         <div role="group" aria-label="Show" className="flex flex-wrap gap-1">
           {SEARCH_FILTERS.map((f) => {
@@ -470,7 +470,7 @@ export function CheatSheetSearch({
                 type="button"
                 aria-pressed={on}
                 onClick={() => change({ filter: on && f.id !== "all" ? "all" : f.id })}
-                className={`inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-sm font-bold transition-colors duration-150 ${
+                className={`inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-sm font-bold transition-colors duration-fast ${
                   on ? "bg-ink text-surface" : "text-ink-muted hover:bg-raised hover:text-ink"
                 }`}
               >
@@ -572,7 +572,7 @@ export function CheatSheetSearch({
                         trailing={
                           <span className="inline-flex shrink-0 items-center gap-1 text-sm font-bold text-ink-muted">
                             <span className="max-sm:sr-only">{open ? "Less" : "More"}</span>
-                            <ChevronDownIcon size={16} className={`transition-transform duration-150 ease-snap ${open ? "rotate-180" : ""}`} />
+                            <ChevronDownIcon size={16} className={`transition-transform duration-fast ease-snap ${open ? "rotate-180" : ""}`} />
                           </span>
                         }
                       />

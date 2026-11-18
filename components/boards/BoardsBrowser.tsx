@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent } from "react";
 import {
   activeCount,
@@ -64,7 +65,7 @@ function go(href: string, state: unknown = null, replace = false) {
 const plainClick = (e: MouseEvent) => !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0);
 /** Marks a history entry made by opening a board from the page, so closing it can simply go back. */
 const OPENED = { boardsOpened: true };
-/** How long the details panel stays drawn on close: its exit below runs for the base duration (220ms). */
+/** How long the details panel stays drawn on close: its exit below runs for the base duration (200ms). */
 const LEAVE_MS = 240;
 
 /** Shows its children once the box scrolls into view (one entrance per section; none with reduced motion or before the script runs). */
@@ -156,6 +157,8 @@ export function BoardsBrowser({
   const openTabs = panelOpen ? (tabs[panelOpen] ?? null) : null;
   const shownRecord = shownCard ? (tiles.find((r) => r.cardId === shownCard) ?? null) : null;
   const openRecord = panelOpen ? (tiles.find((r) => r.cardId === panelOpen) ?? shownRecord) : null;
+  // The art behind the panel's header: the carry of the version on show.
+  const bandArt = (shownRecord ?? openRecord)?.carry.splashUrl ?? null;
 
   const listHref = (f: Filters = filters) => `${PAGE}${queryOf(f)}`;
   const setFilters = (f: Filters) => go(listHref(f), window.history.state, true);
@@ -262,13 +265,13 @@ export function BoardsBrowser({
     <>
       <div ref={list}>
         {/* The one control bar: search and Filters. Sticky on every screen. */}
-        <div className="sticky top-2 z-30 mt-8 flex items-center gap-1.5 rounded-card bg-surface/90 p-1.5 shadow-card backdrop-blur-md">
+        <div className="sticky top-2 z-30 mt-8 flex items-center gap-1.5 rounded-card bg-surface/90 p-1.5 gloss backdrop-blur-md">
           <BoardSearch filters={filters} pool={pool} noun={["board", "boards"]} onChange={setFilters} />
           <button
             type="button"
             onClick={() => filterDialog.current?.showModal()}
             aria-haspopup="dialog"
-            className={`inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-2 rounded-control px-3 text-body font-bold transition-colors duration-150 motion-reduce:transition-none ${
+            className={`inline-flex min-h-12 shrink-0 cursor-pointer items-center gap-2 rounded-control px-3 text-body font-bold transition-colors duration-fast motion-reduce:transition-none ${
               picked ? "bg-ink text-surface" : "text-ink hover:bg-raised"
             }`}
           >
@@ -301,7 +304,7 @@ export function BoardsBrowser({
                         className="group/chip inline-flex min-h-11 cursor-pointer items-center rounded-full"
                       >
                         {/* The pill keeps its 36px look; the button around it is the 44px touch target. */}
-                        <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-raised pr-2 pl-1 text-sm font-bold text-ink transition-colors duration-150 group-hover/chip:bg-line motion-reduce:transition-none">
+                        <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-raised pr-2 pl-1 text-sm font-bold text-ink transition-colors duration-fast group-hover/chip:bg-line motion-reduce:transition-none">
                           <PickIcon kind={key} name={known?.name ?? value} face={known?.face} size={28} />
                           <span className="sr-only">Remove {PICK_WORDS[key].toLowerCase()}: </span>
                           {known?.name ?? value}
@@ -322,7 +325,7 @@ export function BoardsBrowser({
                       onClick={() => setFilters({ ...filters, [key]: (filters[key] as string[]).filter((v) => v !== value) })}
                       className="group/chip inline-flex min-h-11 cursor-pointer items-center rounded-full"
                     >
-                      <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-raised pr-2 pl-3 text-sm font-bold text-ink transition-colors duration-150 group-hover/chip:bg-line motion-reduce:transition-none">
+                      <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-raised pr-2 pl-3 text-sm font-bold text-ink transition-colors duration-fast group-hover/chip:bg-line motion-reduce:transition-none">
                         <span className="sr-only">Remove {FILTER_WORDS[key]}: </span>
                         {facetWord(universe, key, value)}
                         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
@@ -352,7 +355,7 @@ export function BoardsBrowser({
         ))}
         {shownCards.length === 0 && (
           // A real empty state, with the way out as buttons (audit B-12).
-          <div className="mt-6 flex flex-col items-start gap-4 rounded-card bg-surface p-5 shadow-card sm:p-6">
+          <div className="mt-6 flex flex-col items-start gap-4 rounded-card bg-surface p-5 gloss sm:p-6">
             <div>
               <h2 className="m-0 text-h3">
                 No boards match{typed ? <> “<span className="break-words">{filters.q.trim()}</span>”</> : null}
@@ -401,13 +404,32 @@ export function BoardsBrowser({
             aria-modal="true"
             aria-labelledby="panel-title"
             tabIndex={-1}
-            className={`relative flex h-full w-full flex-col overflow-y-auto overscroll-contain bg-paper shadow-lift outline-none transition-[translate,opacity] starting:translate-x-8 starting:opacity-0 lg:w-[calc(100vw-4rem)] lg:max-w-[72rem] lg:border-l lg:border-line ${leaving ? "translate-x-8 opacity-0 duration-base ease-glide" : "duration-slow ease-snap"}`}
+            className={`relative flex h-full w-full flex-col overflow-y-auto overscroll-contain bg-paper shadow-elevation-overlay outline-none transition-[translate,opacity] starting:translate-x-8 starting:opacity-0 lg:w-[calc(100vw-4rem)] lg:max-w-[72rem] lg:border-l lg:border-line ${leaving ? "translate-x-8 opacity-0 duration-base ease-glide" : "duration-slow ease-snap"}`}
           >
-            <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-line/60 bg-paper/90 px-4 py-2 backdrop-blur-md sm:px-6">
+            {/*
+              The board's own art behind the panel's header (atmosphere): its carry's splash, darkened to about a third
+              and fading into the panel's ground, so each board feels distinct while the words on it keep AA. It scrolls
+              away with the content; a new version's art fades in (instant under reduced motion).
+            */}
+            {bandArt && (
+              <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-56 overflow-hidden">
+                <Image
+                  key={bandArt}
+                  src={bandArt}
+                  alt=""
+                  fill
+                  quality={60}
+                  sizes="(min-width: 1024px) min(72rem, calc(100vw - 4rem)), 100vw"
+                  className="object-cover object-[50%_20%] opacity-50 transition-opacity duration-slow ease-snap starting:opacity-0"
+                />
+                <div className="absolute inset-0 bg-linear-to-b from-paper/30 via-paper/70 to-paper" />
+              </div>
+            )}
+            <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-line/60 bg-paper/75 px-4 py-2 backdrop-blur-md sm:px-6">
               <button
                 type="button"
                 onClick={close}
-                className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full bg-sunken px-4 text-body font-bold text-ink transition-colors duration-150 hover:bg-raised motion-reduce:transition-none"
+                className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full bg-sunken px-4 text-body font-bold text-ink transition-colors duration-fast hover:bg-raised motion-reduce:transition-none"
               >
                 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M10 3 5 8l5 5" />
@@ -423,14 +445,14 @@ export function BoardsBrowser({
                 onClick={close}
                 aria-label="Close"
                 title="Close (Esc)"
-                className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-muted transition-colors duration-150 hover:bg-raised hover:text-ink motion-reduce:transition-none"
+                className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full text-ink-muted transition-colors duration-fast hover:bg-raised hover:text-ink motion-reduce:transition-none"
               >
                 <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
                   <path d="m4.5 4.5 9 9M13.5 4.5l-9 9" />
                 </svg>
               </button>
             </div>
-            <div className="flex flex-col gap-4 px-4 pt-3 pb-10 sm:px-6">
+            <div className="relative flex flex-col gap-4 px-4 pt-3 pb-10 sm:px-6 sm:pt-12">
               {openTabs && (
                 // The version switch.
                 <div className="flex flex-col gap-2">
@@ -453,7 +475,7 @@ export function BoardsBrowser({
                             tabIndex={on ? 0 : -1}
                             onClick={() => pickTab(t.id)}
                             onKeyDown={tabKeys}
-                            className={`min-h-11 shrink-0 cursor-pointer rounded-full px-4 text-body font-bold whitespace-nowrap transition-colors focus-visible:outline-offset-1 duration-150 motion-reduce:transition-none ${
+                            className={`min-h-11 shrink-0 cursor-pointer rounded-full px-4 text-body font-bold whitespace-nowrap transition-colors focus-visible:outline-offset-1 duration-fast motion-reduce:transition-none ${
                               on ? "bg-ink text-surface" : "text-ink-muted hover:bg-raised hover:text-ink"
                             }`}
                           >
@@ -563,7 +585,7 @@ function FilterDialog({
       onClick={(e) => {
         if (e.target === e.currentTarget) dialogRef.current?.close();
       }}
-      className="m-auto w-full max-w-2xl rounded-card bg-paper p-0 text-ink shadow-lift backdrop:bg-sunken/75 max-sm:mb-0 max-sm:max-h-[85dvh] max-sm:max-w-none max-sm:rounded-b-none sm:max-h-[85dvh] motion-dialog"
+      className="m-auto w-full max-w-2xl rounded-card bg-paper p-0 text-ink shadow-elevation-overlay backdrop:bg-sunken/75 max-sm:mb-0 max-sm:max-h-[85dvh] max-sm:max-w-none max-sm:rounded-b-none sm:max-h-[85dvh] motion-dialog"
     >
       <div className="flex max-h-[inherit] flex-col">
         <div className="flex items-center justify-between gap-3 px-5 pt-4 pb-2">
@@ -598,7 +620,7 @@ function FilterDialog({
                         aria-pressed={on}
                         disabled={none}
                         onClick={() => toggle(key, value)}
-                        className={`inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 text-small font-bold transition-colors duration-150 motion-reduce:transition-none ${
+                        className={`inline-flex min-h-11 items-center gap-2 rounded-full px-3.5 text-small font-bold transition-colors duration-fast motion-reduce:transition-none ${
                           on ? "cursor-pointer bg-ink text-surface" : none ? "cursor-not-allowed bg-transparent text-ink-muted ring-1 ring-line ring-inset" : "cursor-pointer bg-surface text-ink hover:bg-raised"
                         }`}
                       >

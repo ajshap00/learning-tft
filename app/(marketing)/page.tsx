@@ -119,12 +119,7 @@ function HowItWorks({ preview }: { preview: LandingPreview }) {
                   ))}
                 </ul>
               </div>
-              <Reveal late className="relative isolate mt-8">
-                {/* Step 2's accent: a soft sky light on the page behind the game picture (atmosphere; no pink text inside). */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 -z-10 bg-radial-[ellipse_60%_70%_at_50%_45%] from-wash-sky to-transparent to-70%"
-                />
+              <Reveal late className="mt-8">
                 {board ? (
                   <PracticeRound still={<PracticePeek board={board} boardClassName="max-w-md lg:max-w-xl" />} />
                 ) : (

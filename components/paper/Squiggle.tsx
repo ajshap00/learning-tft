@@ -11,7 +11,7 @@ export function Squiggle({ className = "" }: { className?: string }) {
         strokeLinecap="round"
         strokeDasharray={1}
         vectorEffect="non-scaling-stroke"
-        className="animate-draw [animation-delay:300ms]"
+        className="animate-draw [animation-delay:var(--dur-slow)]"
       />
     </svg>
   );

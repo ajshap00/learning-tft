@@ -388,14 +388,16 @@
   /* A bare `transition` or `transition-colors` uses the fast duration and the one curve too. */
   --default-transition-duration: var(--dur-fast);
   --default-transition-timing-function: var(--ease);
-  --animate-rise: rise 560ms var(--ease-snap) both;
-  --animate-pop: pop 520ms var(--ease-snap) both;
-  --animate-flip-in: flip-in 640ms var(--ease-snap) both;
+  /* Entrances (2026-11-18: retimed from 520-700ms to the slow duration and the one curve). A longer
+     entrance is composed from these with delays (a stagger via --d), never a longer timing. */
+  --animate-rise: rise var(--dur-slow) var(--ease) both;
+  --animate-pop: pop var(--dur-slow) var(--ease) both;
+  --animate-flip-in: flip-in var(--dur-slow) var(--ease) both;
   /* Paper: the sheet slides out, red pen draws circles and lines. */
-  --animate-slide-out: slide-out 700ms var(--ease-snap) both;
-  --animate-draw: draw 520ms ease-out both;
+  --animate-slide-out: slide-out var(--dur-slow) var(--ease) both;
+  --animate-draw: draw var(--dur-slow) var(--ease) both;
   /* A grade bar filling from the left once its letter is marked. */
-  --animate-fill: fill-x 640ms var(--ease-snap) both;
+  --animate-fill: fill-x var(--dur-slow) var(--ease) both;
   /* The game-screen picture's motion (dealt shop, ticks, unit moves, star-ups) is played from
      components/game/motion.ts with the Web Animations API, gated on reduced motion there. */
   /* Celebrations and feedback (2026-11-18): played once, transform and opacity only (the tick draws its
@@ -438,18 +440,6 @@
     }
     to {
       transform: none;
-      opacity: 1;
-    }
-  }
-  /* The landing's "More below" nudge (used as animate-[cue_..._3], a few times, never forever). */
-  @keyframes cue {
-    0%,
-    100% {
-      transform: translateY(0);
-      opacity: 0.6;
-    }
-    50% {
-      transform: translateY(6px);
       opacity: 1;
     }
   }
@@ -681,7 +671,8 @@
 
 /* The loading bar (components/site/NavProgress): 3px yellow, under the site
    header (its `top` is set when the load starts), never on the top stripe
-   (2026-11-16). Fast at first, then slower; it never loops. */
+   (2026-11-16). Fast at first, then slower; it never loops. Its length follows the network, not a
+   gesture, so it is a multiple of the slow duration (about 10s) on the one curve, after a fast delay. */
 .nav-progress {
   position: fixed;
   inset-inline: 0;
@@ -691,7 +682,7 @@
   transform-origin: left;
   background: var(--color-accent);
   box-shadow: 0 0 10px rgb(255 202 44 / 0.55);
-  animation: nav-progress 10s ease-out 150ms both;
+  animation: nav-progress calc(var(--dur-slow) * 30) var(--ease) var(--dur-fast) both;
 }
 @keyframes nav-progress {
   from {

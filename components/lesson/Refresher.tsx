@@ -95,7 +95,7 @@ export function Refresher({ sections, terms, figures, fresh, picture, guide, wid
                       onClick={() => toggle(i)}
                       className="-mx-3 mt-1 inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-control bg-transparent px-3 text-body font-bold text-ink-muted underline underline-offset-4 hover:bg-surface hover:text-ink"
                     >
-                      <span aria-hidden="true" className={`inline-flex transition-[rotate] duration-150 ${isOpen ? "-rotate-90" : "rotate-90"}`}>
+                      <span aria-hidden="true" className={`inline-flex transition-[rotate] duration-fast ${isOpen ? "-rotate-90" : "rotate-90"}`}>
                         <ArrowRightIcon size={14} />
                       </span>
                       {isOpen ? "Fold the card" : "Read the card"}

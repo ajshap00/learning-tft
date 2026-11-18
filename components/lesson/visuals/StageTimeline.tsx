@@ -104,7 +104,7 @@ export function StageTimeline({ alt }: { alt: string }) {
               aria-pressed={now}
               aria-label={`Round ${round.name}: ${LABEL[round.kind]}`}
               onClick={() => setAt({ stage: at.stage, round: Number(round.name.split("-")[1]) })}
-              className={`flex min-h-11 min-w-11 cursor-pointer flex-col items-center justify-center rounded-control px-1.5 text-xs font-bold tabular transition-[background-color,color,translate] duration-150 ease-snap active:translate-y-0.5 ${
+              className={`flex min-h-11 min-w-11 cursor-pointer flex-col items-center justify-center rounded-control px-1.5 text-xs font-bold tabular transition-[background-color,color,translate] duration-fast ease-snap active:translate-y-0.5 ${
                 now ? "bg-raised text-ink ring-2 ring-accent" : "bg-sunken text-ink-muted hover:bg-raised hover:text-ink"
               }`}
             >
@@ -130,4 +130,4 @@ export function StageTimeline({ alt }: { alt: string }) {
 
 /** The stage jumps: smaller and outlined, so they read apart from Back and Next round. */
 const STAGE_JUMP =
-  "inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-control px-2 text-small font-bold whitespace-nowrap text-ink ring-1 ring-line-strong transition-[color,background-color,translate] duration-150 ease-snap hover:bg-raised active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40";
+  "inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-control px-2 text-small font-bold whitespace-nowrap text-ink ring-1 ring-line-strong transition-[color,background-color,translate] duration-fast ease-snap hover:bg-raised active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-40";

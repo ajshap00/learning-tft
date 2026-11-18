@@ -96,7 +96,7 @@ export function UnitPortrait({
         onError={() => setFailed(src)}
         // Where the unit is in this picture (data/sets/art-focus.json): one fix for every portrait of it in the app.
         style={unit.portraitUrl ? focusStyle(artFocus(unit.id, "portrait"), { imageAspect: 1 }) : focusStyle(artFocus(unit.id, "splash"), { imageAspect: 2, fallback: "76% 30%" })}
-        className={`object-cover transition-[filter] duration-200 ${dim ? "grayscale" : ""}`}
+        className={`object-cover transition-[filter] duration-base ${dim ? "grayscale" : ""}`}
       />
     ) : unit.name ? (
       <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center font-display text-[1.1em] text-ink-muted">

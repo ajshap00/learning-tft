@@ -550,7 +550,7 @@ export function GameScreen({
               data-area={id}
               aria-pressed={id === picked}
               onClick={() => pickAndShow(id)}
-              className={`relative inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-control px-3 text-small font-bold whitespace-nowrap transition-[background-color,color,scale] duration-150 active:scale-[0.96] ${
+              className={`relative inline-flex min-h-11 shrink-0 cursor-pointer items-center rounded-control px-3 text-small font-bold whitespace-nowrap transition-[background-color,color,scale] duration-fast active:scale-[0.96] ${
                 // The picked part: a yellow ring on a lit tile, never a yellow fill (in lessons that means the next step).
                 id === picked ? "bg-raised text-ink ring-2 ring-accent ring-inset" : "bg-transparent text-ink-muted hover:bg-raised hover:text-ink"
               }`}
@@ -593,7 +593,7 @@ export function GameScreen({
                   key={by}
                   type="button"
                   onClick={() => stepPart(by)}
-                  className="inline-flex size-11 cursor-pointer items-center justify-center rounded-control text-ink-muted ring-1 ring-line transition-colors duration-150 hover:bg-raised hover:text-ink"
+                  className="inline-flex size-11 cursor-pointer items-center justify-center rounded-control text-ink-muted ring-1 ring-line transition-colors duration-fast hover:bg-raised hover:text-ink"
                 >
                   <svg aria-hidden="true" width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                     <path d={by === 1 ? "M5 2.5 9.5 7 5 11.5" : "M9 2.5 4.5 7 9 11.5"} />
@@ -783,7 +783,7 @@ export function GameScreen({
                 aria-label={playing ? "Your bench" : undefined}
               >
                 {Array.from({ length: BENCH_SLOTS }, (_, i) => {
-                  const well = "relative aspect-square rounded-game game-well shadow-game-well ring-1 ring-ink/[0.06] transition-transform duration-150";
+                  const well = "relative aspect-square rounded-game game-well shadow-game-well ring-1 ring-ink/[0.06] transition-transform duration-fast";
                   // The still picture clips the portrait to the slot; in play the piece clips itself, so the button's
                   // invisible hit area can reach past the slot's edge.
                   const slot = `${well} overflow-hidden`;
@@ -960,7 +960,7 @@ export function GameScreen({
             disabled={!playing}
             aria-hidden={playing ? undefined : true}
             tabIndex={playing ? undefined : -1}
-            className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 self-end rounded-control px-3 font-bold sm:self-center text-ink ring-1 ring-line-strong transition-[background-color,scale] duration-150 hover:bg-raised active:scale-[0.97] ${playing ? "" : `invisible ${reference ? "max-sm:hidden" : ""}`}`}
+            className={`inline-flex min-h-11 shrink-0 cursor-pointer items-center justify-center gap-2 self-end rounded-control px-3 font-bold sm:self-center text-ink ring-1 ring-line-strong transition-[background-color,scale] duration-fast hover:bg-raised active:scale-[0.97] ${playing ? "" : `invisible ${reference ? "max-sm:hidden" : ""}`}`}
           >
             <RetryIcon size={18} />
             Start over
@@ -1112,7 +1112,7 @@ function Part({
             }
           : undefined
       }
-      className={`${/\babsolute\b/.test(className) ? "" : "relative"} scroll-mt-24 scroll-mb-6 cursor-pointer rounded-lg p-1.5 transition-shadow duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${className} ${
+      className={`${/\babsolute\b/.test(className) ? "" : "relative"} scroll-mt-24 scroll-mb-6 cursor-pointer rounded-lg p-1.5 transition-shadow duration-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus ${className} ${
         on
           ? "bg-accent/[0.05] ring-2 ring-accent"
           : asking

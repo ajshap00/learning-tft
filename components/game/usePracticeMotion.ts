@@ -86,7 +86,7 @@ export function usePracticeMotion(
   }
 
   function starUp(el: HTMLElement, delay: number) {
-    play(el, [{ transform: "none" }, { transform: "scale(1.22)", offset: 0.35 }, { transform: "none" }], { ms: 460, id: "star-up", delay });
+    play(el, [{ transform: "none" }, { transform: "scale(1.22)", offset: 0.35 }, { transform: "none" }], { speed: "move", id: "star-up", delay });
     play(
       el.querySelector("[data-burst]"),
       [
@@ -94,7 +94,7 @@ export function usePracticeMotion(
         { opacity: 1, transform: "scale(1)", offset: 0.3 },
         { opacity: 0, transform: "scale(1.4)" },
       ],
-      { ms: 640, id: "star-burst", delay },
+      { speed: "move", id: "star-burst", delay },
     );
   }
 

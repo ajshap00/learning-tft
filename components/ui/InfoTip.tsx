@@ -11,7 +11,7 @@ const EDGE = 16;
  * second click, Escape or a press elsewhere closes it). The tip is always in
  * the page (display: none while closed, so it never widens the page), named by the trigger's
  * `aria-describedby`, so screen readers hear it with the button. It fades in
- * under the trigger in 150ms (instant under reduced motion) and slides
+ * under the trigger in 120ms, the fast duration (instant under reduced motion) and slides
  * sideways to stay inside the window. Without `children` the trigger is the
  * ⓘ mark, named by `label`; with `children` (a word such as "Level 8") the
  * word is the trigger, with a dotted underline.

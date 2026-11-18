@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
  * so a tap on any link answers at once even when the page takes a moment.
  * It starts on a click on a same-site link to another address and ends when
  * the address changes (Next.js updates it once the new page is ready), on
- * back/forward, or after 15 seconds at most. It waits 150ms before showing,
+ * back/forward, or after 15 seconds at most. It waits 120ms (--dur-fast) before showing,
  * so a page that opens at once never flashes it. Under reduced motion it
  * shows straight away at its end width, without moving. The header is not
  * sticky, so the bar is fixed to the window at the header's bottom edge as

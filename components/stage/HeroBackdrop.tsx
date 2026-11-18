@@ -5,13 +5,13 @@ import { HeroVideo } from "./HeroVideo";
  * Where each picture sits, like a photo pinned to the edge of the set, both
  * outside the text column (2026-11-16, visual audit): one top right, mostly
  * behind the hero card, one bottom left, under the text. Each is tilted its
- * own way and drifts in from its own side once. Wide screens only: below
+ * own way and slides in a little from its own side once (the slow duration, 2026-11-18). Wide screens only: below
  * 1024px the text is centred over the whole width, so there is no free edge
  * (and phones never fetch them).
  */
 const SPOTS = [
-  { place: "right-[-7%] top-[5%]", tilt: "rotate-[7deg]", from: "starting:translate-x-16" },
-  { place: "left-[-6%] bottom-[-4%]", tilt: "-rotate-[4deg]", from: "starting:-translate-x-16" },
+  { place: "right-[-7%] top-[5%]", tilt: "rotate-[7deg]", from: "starting:translate-x-8" },
+  { place: "left-[-6%] bottom-[-4%]", tilt: "-rotate-[4deg]", from: "starting:-translate-x-8" },
 ];
 
 /**
@@ -36,8 +36,8 @@ export function HeroBackdrop({ images, videoSrc }: { images: string[]; videoSrc?
           return (
             <div
               key={src}
-              style={{ transitionDelay: `${i * 90}ms` }}
-              className={`absolute ${spot.place} ${spot.tilt} hidden aspect-[2/1] w-[clamp(20rem,30vw,32rem)] overflow-hidden rounded-card opacity-40 shadow-lift transition-[translate,opacity] duration-[2600ms] ease-[var(--ease-snap)] starting:opacity-0 ${spot.from} lg:block`}
+              style={{ transitionDelay: `calc(var(--dur-fast) * ${i})` }}
+              className={`absolute ${spot.place} ${spot.tilt} hidden aspect-[2/1] w-[clamp(20rem,30vw,32rem)] overflow-hidden rounded-card opacity-40 shadow-lift transition-[translate,opacity] duration-slow ease-snap starting:opacity-0 ${spot.from} lg:block`}
             >
               <Image src={src} alt="" fill sizes="30vw" className="object-cover saturate-[0.75]" />
             </div>

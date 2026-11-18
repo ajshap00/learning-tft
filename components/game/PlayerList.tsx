@@ -49,7 +49,7 @@ export function PlayerList({ players }: { players: PlayerRow[] }) {
             </span>
           ) : null)}
           <span
-            className={`flex items-center justify-end gap-1 transition-opacity duration-300 @max-5xl/screen:flex-col-reverse ${out ? "opacity-55" : ""}`}
+            className={`flex items-center justify-end gap-1 transition-opacity duration-slow @max-5xl/screen:flex-col-reverse ${out ? "opacity-55" : ""}`}
           >
           {player.you ? (
             // A tag pointing left; in the row, a plain box under the picture.

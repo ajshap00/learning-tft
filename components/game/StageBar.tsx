@@ -87,7 +87,7 @@ export function StageBar({
                 aria-pressed={round.when === "now"}
                 aria-label={roundLabel?.(round) ?? `Round ${round.name}${round.result ? `, ${round.result}` : ""}`}
                 onClick={() => onPickRound(round)}
-                className="flex size-7 cursor-pointer items-center justify-center rounded-game-sm transition-colors duration-150 hover:bg-game-slate"
+                className="flex size-7 cursor-pointer items-center justify-center rounded-game-sm transition-colors duration-fast hover:bg-game-slate"
               >
                 <RoundIcon kind={round.kind} size={round.when === "now" ? 20 : 16} className={`transition-transform ${roundTone(round)}`} />
               </button>

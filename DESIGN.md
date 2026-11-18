@@ -366,7 +366,7 @@ One scale of seven steps (2026-11-16), tokens in `app/globals.css`, each a Tailw
 - **Body** (`text-body`, Bricolage 400, 18px, line height 1.6): reading text, held to `max-w-prose` (65ch), and the `md` button label (at 800).
 - **Small** (`text-small`, Bricolage 400 or 700, 14px, line height 1.5): captions, meta lines, supporting text, nav on phones. The smallest size for information.
 - **Micro** (`text-micro`, Bricolage 700, 12px): badges only.
-- **Number** (Bungee 400, at a scale size): big numbers only: stat values, lesson numbers, counts, placements, `SheetFigure` counts, grade letters on a `GradeTile`.
+- **Number** (Bungee 400, at a scale size): big numbers only: stat values, lesson numbers, counts, placements, `SheetFigure` counts, grade letters.
 - **Hand** (Itim 400, 20px or larger): only what the teacher writes on a sheet: the teacher's note and "try this next!".
 - **Marker** (Permanent Marker, 1.875rem in a 48px mark, up to 3.75rem in the large one): circled grade letters on sheets, quiz results and the grade tags on game cards.
 
@@ -465,7 +465,6 @@ Four styles only (2026-11-16): primary, secondary, quiet, and advance inside les
 The report cards, test results, quiz results and the gradebook are the site's own dark tiles (`paper/Sheet`: Lit Tile, 20px radius, card shadow, the 22px `ruled` grid, rising in once), never pale paper. Cream ink and the site's type print everything; the teacher's hand and the marker colour are the flourish.
 - **Shared parts** (`components/paper`, 2026-11-14): `grades.ts` holds the one grade language; `SubjectRow` is the one subject row (circled grade, bold name, word and count, a bar, a quiet 44px link), laid out by its list's width; `GradeBar` is the one thin bar, sunken with a hairline ring, filled in the letter's colour after the letter lands; `SubjectMark` gives "Strongest" (a small green tag with a gold star), "try this next!" (in the red hand) and a quiet printed "Lowest grade"; `SheetFigure` is one big real count in Bungee with "of N" beside it (never a made-up overall figure); `SubjectSheet` is the one layout for the coaching report card and test results.
 - **MarkerGrade:** the grade letter in Permanent Marker in its letter colour, with a hand-drawn circle that draws itself after the letter pops in; S gets a gold star sticker. An ungraded subject is a dashed "?" circle.
-- **GradeTile:** the letter in Bungee on a small square tile in its own colour on its tint (S solid `grade-s` gold with the glow), for places where the circled mark is too loud. Sizes 48px, 56px and large (80px, 112px from 640px). Not used on a page yet.
 - **Report cards on My progress:** the learning report card comes first for everyone, guests too ("Report card": lessons done, final quizzes passed and quiz subjects graded as `SheetFigure`s, the teacher's note with one pink next step (2026-11-16), a row per level, quiz highlights). The coaching report card follows for invited testers with enough graded games.
 
 ### Lesson Rows and the Hubs (signature)

@@ -17,7 +17,18 @@ export { ProgressBar };
  * opposite corner, fading out before the text. Put it first inside a `relative isolate` card (or a header
  * band within one); it fills its host and keeps its corners. Decorative, never behind pink or marker text.
  */
-export function LevelGround({ t, strong = false, className = "inset-0" }: { t: number; strong?: boolean; className?: string }) {
+export function LevelGround({
+  t,
+  strong = false,
+  edge = false,
+  className = "inset-0",
+}: {
+  t: number;
+  strong?: boolean;
+  /** The level's 3px top edge: a straight bar along the top, kept clear of the rounded corners. */
+  edge?: boolean;
+  className?: string;
+}) {
   const look = lookOf(t);
   const texture = {
     "--c": look.color,
@@ -28,6 +39,7 @@ export function LevelGround({ t, strong = false, className = "inset-0" }: { t: n
     <span aria-hidden="true" className={`pointer-events-none absolute -z-10 rounded-[inherit] ${className}`}>
       <span className={`absolute inset-0 rounded-[inherit] bg-linear-135 to-transparent to-70% ${strong ? look.washStrong : look.wash}`} />
       <span className="absolute inset-0 rounded-[inherit] opacity-[0.14]" style={texture} />
+      {edge && <span className={`absolute inset-x-5 top-0 h-[3px] rounded-b-full ${look.bg}`} />}
     </span>
   );
 }

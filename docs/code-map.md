@@ -6,7 +6,7 @@ Where things live, so you can open the right file first. One line per folder: wh
 
 - `app/layout.tsx`, `app/globals.css`: root layout; design tokens (colors, type) as CSS variables in `globals.css`.
 - `app/(marketing)/`: home page. `app/(marketing)/page.tsx`, `app/(marketing)/layout.tsx` (uses `components/site/SiteHeader.tsx`).
-- `app/(auth)/`: sign-in and the "your data" page. `app/(auth)/sign-in/page.tsx`, `app/(auth)/your-data/page.tsx`.
+- `app/(auth)/`: sign-in, the "your data" page and the plain legal pages (`privacy/`, `terms/`, `contact/`). `app/(auth)/sign-in/page.tsx`, `app/(auth)/your-data/page.tsx`, `app/(auth)/privacy/page.tsx`.
 - `app/(app)/lessons/`: lessons hub, track page, lesson player, track done and final quiz. `app/(app)/lessons/[trackId]/[lessonId]/page.tsx`.
 - `app/(app)/(player)/`: player pages: `boards/`, `cheat-sheet/`, `quizzes/`, `matches/` (My progress), `link/` (link Riot ID). Each has a `page.tsx`.
 - `app/(app)/settings/`: account settings. `app/(app)/settings/page.tsx`.
@@ -16,7 +16,7 @@ Where things live, so you can open the right file first. One line per folder: wh
 ## components/
 
 - `components/ui/`: shared building blocks (buttons, cards, inputs, notices). `components/ui/Button.tsx`, `components/ui/Card.tsx`, `components/ui/PageHeader.tsx`.
-- `components/site/`: header, nav, footer, account menu. `components/site/AppHeader.tsx`, `components/site/sections.ts`, `components/site/SiteFooter.tsx`.
+- `components/site/`: header, nav, footer, account menu, legal page frame. `components/site/AppHeader.tsx`, `components/site/sections.ts`, `components/site/SiteFooter.tsx`, `components/site/LegalPage.tsx`.
 - `components/home/`: home page sections. `components/home/Hero.tsx`, `components/home/PracticeRound.tsx`, `components/home/Steps.tsx`.
 - `components/stage/`: home hero backdrop and video. `components/stage/HeroBackdrop.tsx`.
 - `components/lesson/`: lesson player, steps, checks, recap. `components/lesson/LessonPlayer.tsx`, `components/lesson/LessonVisual.tsx`, `components/lesson/TryIt.tsx`.
@@ -54,7 +54,7 @@ Where things live, so you can open the right file first. One line per folder: wh
 
 ## config/, content/, data/, prisma/
 
-- `config/`: tunable numbers and settings. `config/rating.ts` (grade), `config/boards.ts` (strength labels), `config/riot.ts`, `config/regions.ts`, `config/auth.ts`, `config/quiz.ts`, `config/items.ts`, `config/patches.ts`, `config/lesson-routes.ts`.
+- `config/`: tunable numbers and settings. `config/rating.ts` (grade), `config/boards.ts` (strength labels), `config/riot.ts`, `config/regions.ts`, `config/auth.ts`, `config/quiz.ts`, `config/items.ts`, `config/patches.ts`, `config/lesson-routes.ts`, `config/site.ts` (contact email, legal pages' date and links).
 - `content/lessons/`: lesson JSON per track (`quick-start/`, `next-steps/`, `decisions/`), registry and track list. `content/lessons/index.ts`, `content/lessons/tracks.json`, `content/lessons/practice.ts`.
 - `content/lessons/replays/`: replay situations per track. `content/lessons/replays/index.ts`.
 - `content/quizzes/`: hand-written quiz banks; `final/` per track. `content/quizzes/level-or-roll.json`, `content/quizzes/final/quick-start.json`.
@@ -108,6 +108,7 @@ Where things live, so you can open the right file first. One line per folder: wh
 - Auth and sign-in: `lib/auth/index.ts`, `lib/auth/sign-in.ts`, `config/auth.ts`, `app/(auth)/sign-in/page.tsx`.
 - Tester access (Riot features): `RIOT_TESTERS` env, `lib/access/riot-testers.ts`, `lib/access/riot-gate.ts`.
 - Database tables: `prisma/schema.prisma`, then `npx prisma migrate dev`.
+- Privacy Policy, Terms, Contact: `app/(auth)/privacy/page.tsx`, `app/(auth)/terms/page.tsx`, `app/(auth)/contact/page.tsx` (frame in `components/site/LegalPage.tsx`); contact email and "Last updated" date in `config/site.ts` (`CONTACT_EMAIL`, `LEGAL_LAST_UPDATED`); footer links in `components/site/SiteFooter.tsx`.
 
 ## Which doc rules which area
 

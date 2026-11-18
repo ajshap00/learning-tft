@@ -8,7 +8,7 @@
  *   npm run dev            (in another terminal)
  *   npm run check-pages    [base URL, default http://localhost:3000]
  *
- * Pages: /, /lessons, /cheat-sheet, /boards, /quizzes, /matches, /link, /sign-in, /settings, every
+ * Pages: /, /lessons, /cheat-sheet, /boards, /quizzes, /matches, /link, /sign-in, /your-data, /privacy, /terms, /contact, /settings, every
  * track page (with its finish page and final quiz) and lesson in content/lessons, and the first stored game page when /matches lists one.
  * Unknown lesson and track URLs must answer 404 (config/lesson-routes.ts).
  * A guest cookie is sent when LTFT_GUEST is set, and a sign-in session cookie
@@ -62,7 +62,7 @@ async function check(route) {
 }
 
 // Pages that must answer 200 (a 404 here is a broken link target, not just a missing page).
-const MUST_EXIST = ["/lessons"];
+const MUST_EXIST = ["/lessons", "/privacy", "/terms", "/contact"];
 const routes = ["/", ...MUST_EXIST, "/cheat-sheet", "/boards", "/quizzes", "/matches", "/link", "/sign-in", "/your-data", "/settings", ...lessonPaths()];
 let failed = 0;
 for (const route of routes) {

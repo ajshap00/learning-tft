@@ -44,6 +44,7 @@ See [code-map.md](code-map.md) for where each part of the code lives.
 11. **Lesson library**: quick-start and advanced, locked and recommended states.
 12. **Timeline**: overall and per-area lines, placement, milestones.
 13. **Settings**: Riot ID, tips default, delete account.
+14. **Privacy Policy, Terms of Service, Contact** (`/privacy`, `/terms`, `/contact`, added 2026-11-18): plain reading pages in `app/(auth)/`, linked from the footer and the sign-in page. The contact address lives only in `config/site.ts` (`CONTACT_EMAIL`). The Privacy Policy must match "Privacy basics" below and `docs/compliance-notes.md`; change it in the same commit as any change to what is stored.
 
 ### Cheat sheet (`/cheat-sheet`, added 2026-11-12)
 Reference to read between games, built from saved set files: a labelled map of the game screen, item recipes (pick a part, see what it makes), the set's radiant items and artifacts (each a compact grid of picture, name, stats, what it does and, for a radiant item, the item it upgrades; every entry opens its card; phones show three until "Show all"; `components/guide/SpecialItems.tsx`), traits with the unit counts that switch them on, and every unit by cost with its traits. Static: it never reads a live game. A switch above the screen picture turns it into the practice round ("Look around" / "Practice round").
@@ -375,8 +376,10 @@ Aggregates are rebuilt from the sample after each run. Comp names are generated 
 
 ## Privacy basics
 
+The public notice is the Privacy Policy at `/privacy` (`app/(auth)/privacy/page.tsx`); keep it in step with this section.
+
 - Store only what the features need.
-- Show only the linked player's own data. Do not build public profile pages. Exception (owner, 2026-11-13): a game's private match page shows each lobby player's current rank (TFT-LEAGUE-V1, cached one hour), as match information, never a leaderboard.
+- Show only the linked player's own data. Do not build public profile pages. Exception (owner, 2026-11-13): a game's private match page shows each lobby player's current rank (TFT-LEAGUE-V1, saved by PUUID and asked for again once more than an hour old; rows are not removed on a timer), as match information, never a leaderboard.
 - Other players in a match: lobby comparison numbers, and the lobby view of a game the player was in (place, units, items, traits, tactician from Riot's match record). Stored: their results and PUUIDs inside that match record, never their names (removed when the match is saved). Their current game names are looked up from Riot when the player opens that game, kept in server memory for 12 minutes, and shown only on that player's own match history.
 - A match is stored once and shared by every site user who played in it. Deleting an account (`DELETE /api/account`, `lib/player/delete.ts`) deletes that user's PlayerMatch and Grade rows with the user, then any Match no other user still links to, the player's name in matches others keep, and their cached ranks.
 - Provide account deletion from day one.

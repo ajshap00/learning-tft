@@ -46,7 +46,7 @@ Genuine obligations:
 1. **Act on Riot's GDPR deletion lists** when they arrive (Terms, GDPR section above). Delete or scrub the listed players' data.
 2. **Delete all Game Information if the API licence ends** (Terms, Termination).
 3. **Comply with applicable law** (Terms warranty (i); General Policies). For any EU/UK user or lobby player this means honouring erasure requests within the GDPR deadline.
-4. **Privacy Policy and Terms of Service on the site before the production-key application** (FAQ). The technical spec's milestone 8 already lists a "privacy page".
+4. **Privacy Policy and Terms of Service on the site before the production-key application** (FAQ). The technical spec's milestone 8 already lists a "privacy page". **Done 2026-11-18:** `/privacy`, `/terms` and `/contact` (`app/(auth)/`), linked from the footer and the sign-in page. Contact address: support@learningtft.com (`CONTACT_EMAIL`, config/site.ts).
 5. **Key type:** stop public use on a development or personal key (portal). **Built 2026-11-14, in effect once deployed with `RIOT_TESTERS` set:** every Riot-powered feature is limited on the server to the emails in `RIOT_TESTERS` (docs/technical-spec.md, "Riot access"); the public site only shows lessons, quizzes, cheat sheet, practice and boards, which use no Riot key. That fits the personal key's "small private community". Still needing Riot approval before opening Riot features to everyone: a production key (with the site, Terms of Service and Privacy Policy in place, item 4), and RSO if we want sign-in with Riot (not used today).
 
 Nice to have now (cheap, recommended):
@@ -73,8 +73,8 @@ Nice to have now (cheap, recommended):
 ## 6. Open questions for the owner
 
 1. The site is publicly reachable while on a development key (personal key pending). Should it be limited to invited testers, e.g. behind Vercel protection, until the production key arrives? **Answered 2026-11-14:** the site stays public; only the Riot-powered features are limited to `RIOT_TESTERS` (section 4, item 5).
-2. Which contact email should the privacy page use?
+2. Which contact email should the privacy page use? **Answered 2026-11-18:** support@learningtft.com, in `config/site.ts` (`CONTACT_EMAIL`).
 3. Will the stored PUUIDs still work after moving from the development key to the personal or production key? PUUIDs are tied to the app that owns the key. If they do not, deletion lookups and lobby names break for old matches. Ask Riot or test once the personal key arrives.
-4. Should we add a short privacy page now (recommended), or wait for milestone 8?
+4. Should we add a short privacy page now (recommended), or wait for milestone 8? **Done 2026-11-18:** the Privacy Policy is at `/privacy`.
 5. Should we add a retention limit for other players' `LeagueEntries` rows and a cap on how long `Match.raw` and Sample tables are kept?
 6. Should we add a suppression list (PUUIDs whose data is never stored or looked up again) so a non-user's deletion sticks after later syncs? This is a code change.

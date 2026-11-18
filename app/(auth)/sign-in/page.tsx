@@ -8,7 +8,9 @@ import { Card } from "@/components/ui/Card";
 import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { StatusNotice } from "@/components/ui/StatusNotice";
+import { TextLink } from "@/components/site/LegalPage";
 import { YOUR_DATA_HREF, YourData } from "@/components/site/YourData";
+import { PRIVACY_HREF, TERMS_HREF } from "@/config/site";
 import { SIGN_IN_PROVIDERS, providerReady, safeNext, signInErrorMessage, type SignInProviderId } from "@/lib/auth/sign-in";
 import { LESSONS_HREF } from "@/lib/lessons/types";
 import { getSessionUser } from "@/lib/player/session";
@@ -131,6 +133,15 @@ async function SignInOptions({ searchParams }: { searchParams: SearchParams }) {
           </form>
         );
       })}
+      {anyReady && (
+        <p className="m-0 text-small text-ink-muted">
+          By signing in you agree to the{" "}
+          <TextLink href={TERMS_HREF}>Terms</TextLink>{" "}
+          and{" "}
+          <TextLink href={PRIVACY_HREF}>Privacy Policy</TextLink>
+          .
+        </p>
+      )}
       {!anyReady && (
         <p className="m-0 text-body text-ink-muted">Sign-in is not switched on yet. Everything else works without it.</p>
       )}

@@ -2,6 +2,7 @@ import { unstable_rethrow } from "next/navigation";
 import { Suspense } from "react";
 import { CheckIcon } from "@/components/lesson/icons";
 import { getSessionUser } from "@/lib/player/session";
+import { RISE } from "@/components/home/motion";
 
 /*
  * The home page's "Free, no account needed." lines, for guests only. Reading
@@ -33,7 +34,7 @@ const TICK = <CheckIcon size={16} className="mr-1.5 inline-block -translate-y-px
  */
 function HeroLine({ member = false }: { member?: boolean }) {
   return (
-    <p className="mt-5 animate-rise text-center text-small text-ink-muted [animation-delay:300ms] lg:text-left">
+    <p className={`mt-5 ${RISE} text-center text-small text-ink-muted [animation-delay:var(--dur-slow)] lg:text-left`}>
       {member ? (
         <span className="grid">
           <span aria-hidden="true" className="invisible col-start-1 row-start-1">

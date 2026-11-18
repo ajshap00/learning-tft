@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { CoachingPeek, PlanPeek } from "@/components/home/Peeks";
+import { Reveal } from "@/components/home/Reveal";
 import { ArrowRightIcon } from "@/components/lesson/icons";
 import { Button } from "@/components/ui/Button";
 import { getRiotTester } from "@/lib/access/riot-gate";
@@ -45,12 +46,14 @@ export const SPLIT = "grid items-center gap-8 lg:grid-cols-2 lg:gap-16";
 
 export type SplitProps = { text: ReactNode; picture: ReactNode; flip?: boolean };
 
-/** A step's text and picture as two grid cells; `flip` puts the picture first on wide screens. */
+/** A step's text and picture as two grid cells; `flip` puts the picture first on wide screens. The picture fades up just after the text. */
 export function SplitCells({ text, picture, flip = false }: SplitProps) {
   return (
     <>
       <div className={flip ? "lg:order-2" : undefined}>{text}</div>
-      <div className="min-w-0">{picture}</div>
+      <Reveal late className="min-w-0">
+        {picture}
+      </Reveal>
     </>
   );
 }

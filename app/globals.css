@@ -104,9 +104,15 @@
  *   retry (orange)    try again: wrong answers, common mistakes (never "Hard" or "Advanced")
  *   sky               info: glossary words and "in a real game" notes only
  *   marker            the teacher: notes and grades on the school sheets
- *   level-1..3        a lesson level's own colour, only as a small dot or chip plus the level name
- *                     at body or small size; never a big heading, a fill or a button
- * The ground and tiles stay neutral so these do the talking. Never colour alone: always a word or
+ *   level-1..3        a lesson level's own colour: in the semantic layer only a small dot or chip plus
+ *                     the level name at body or small size, never a big heading, a fill or a button
+ * The ground and tiles stay neutral so these do the talking.
+ *
+ * Two layers (owner's polish brief, 2026-11-18; docs/design-system.md "Two layers"). The roles above
+ * are the semantic layer: text, buttons, links, feedback and badges, strict. The atmosphere layer
+ * (backgrounds, washes, glows, edges, progress fills, art, icons, motion) may use the accents and the
+ * level colours, through the wash-*, glow-* and halo-* tokens below, as long as text on it passes AA
+ * (tests/contrast.test.ts), it never imitates a semantic state and it stays behind the content. Never colour alone: always a word or
  * icon too. Contrast is checked in tests/contrast.test.ts.
  */
 @theme {
@@ -202,7 +208,9 @@
 
   /* Lesson levels (Fundamentals, Intermediate, Advanced; components/hub/looks.ts): the same hues as
      accent, sky and retry, named for their own role so a level never borrows the highlight, info or
-     try-again job. Small dots, chips, thin bars and the level name only (2026-11-16). */
+     try-again job. In the semantic layer: small dots, chips, thin bars and the level name only (2026-11-16).
+     In the atmosphere layer (2026-11-18): washes, glows, a 3px top edge, number-badge fills and progress
+     fills, through the wash-level-* and glow-level-* aliases below. */
   --color-level-1: #ffca2c;
   --color-level-1-tint: #35290c;
   --color-level-2: #37b6e6;
@@ -236,6 +244,50 @@
   --color-grade-c-tint: #2c2116;
   --color-grade-d: #ff6b84;
   --color-grade-d-tint: #3b1423;
+
+  /* Atmosphere layer (owner's polish brief, 2026-11-18): accent light behind the content, never text,
+     never a semantic state. Each is its accent at a fixed opacity, so it reads the same on every ground.
+     Every one is composited over its grounds in tests/contrast.test.ts with the text that may sit on it:
+     ink, ink-muted, accent, correct, retry, sky and the level colours pass AA on all of them. Never put
+     pink (primary) or marker text straight on a wash or glow (pink fails on a wash over surface); a link
+     there goes on a plain inner tile. Gradients: Tailwind's own, e.g. `bg-linear-135 from-wash-yellow
+     to-transparent to-70%` or `bg-radial-[at_50%_0%] from-glow-yellow to-transparent to-70%`. */
+  /* wash: a section or card tint, 12%. On paper, surface or raised. */
+  --color-wash-yellow: color-mix(in srgb, var(--color-accent) 12%, transparent);
+  --color-wash-sky: color-mix(in srgb, var(--color-sky) 12%, transparent);
+  --color-wash-orange: color-mix(in srgb, var(--color-retry) 12%, transparent);
+  --color-wash-green: color-mix(in srgb, var(--color-correct) 12%, transparent);
+  --color-wash-pink: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  /* wash-strong: the one "next" card or a results card, 14% (its maximum on raised: ink-muted on a yellow
+     wash over raised fails above 15%, sky text above 14%). On paper, surface or raised. */
+  --color-wash-strong-yellow: color-mix(in srgb, var(--color-accent) 14%, transparent);
+  --color-wash-strong-sky: color-mix(in srgb, var(--color-sky) 14%, transparent);
+  --color-wash-strong-orange: color-mix(in srgb, var(--color-retry) 14%, transparent);
+  --color-wash-strong-green: color-mix(in srgb, var(--color-correct) 14%, transparent);
+  --color-wash-strong-pink: color-mix(in srgb, var(--color-primary) 14%, transparent);
+  /* glow: the bright centre of a soft radial light behind a headline or at a page's top, 20% (its
+     maximum: ink-muted on a yellow glow over surface fails above 20%). On paper or surface only. */
+  --color-glow-yellow: color-mix(in srgb, var(--color-accent) 20%, transparent);
+  --color-glow-sky: color-mix(in srgb, var(--color-sky) 20%, transparent);
+  --color-glow-orange: color-mix(in srgb, var(--color-retry) 20%, transparent);
+  --color-glow-green: color-mix(in srgb, var(--color-correct) 20%, transparent);
+  --color-glow-pink: color-mix(in srgb, var(--color-primary) 20%, transparent);
+  /* Level aliases: Fundamentals yellow, Intermediate sky, Advanced orange. */
+  --color-wash-level-fundamentals: var(--color-wash-yellow);
+  --color-wash-level-intermediate: var(--color-wash-sky);
+  --color-wash-level-advanced: var(--color-wash-orange);
+  --color-wash-strong-level-fundamentals: var(--color-wash-strong-yellow);
+  --color-wash-strong-level-intermediate: var(--color-wash-strong-sky);
+  --color-wash-strong-level-advanced: var(--color-wash-strong-orange);
+  --color-glow-level-fundamentals: var(--color-glow-yellow);
+  --color-glow-level-intermediate: var(--color-glow-sky);
+  --color-glow-level-advanced: var(--color-glow-orange);
+  /* Grade washes: behind a coaching grade, from the grade scale (never a level colour), 12%. */
+  --color-wash-grade-s: color-mix(in srgb, var(--color-grade-s) 12%, transparent);
+  --color-wash-grade-a: color-mix(in srgb, var(--color-grade-a) 12%, transparent);
+  --color-wash-grade-b: color-mix(in srgb, var(--color-grade-b) 12%, transparent);
+  --color-wash-grade-c: color-mix(in srgb, var(--color-grade-c) 12%, transparent);
+  --color-wash-grade-d: color-mix(in srgb, var(--color-grade-d) 12%, transparent);
 
   --color-focus: #ffca2c;
 
@@ -305,17 +357,37 @@
   /* A yellow glow for the two earned-moment tiles: the wordmark's TFT tile and S grades. */
   --shadow-glow: 0 8px 20px -12px rgb(255 202 44 / 0.55);
 
-  /* Motion: snappy, played once. Reduced motion shortens all of it (below). The system (docs/design-system.md,
-     "Motion"): three durations, the same as components/game/motion.ts (quick 150, base 220, move 340), read
-     by Tailwind's duration-fast, duration-base and duration-slow; ease-snap (ease-out) for anything that
-     arrives or answers a press, ease-glide (ease-in-out) for things that change size in place or leave. */
-  --transition-duration-fast: 150ms; /* hover, press, small cues, a menu closing */
-  --transition-duration-base: 220ms; /* open and close: menus, folds, a version fade */
-  --transition-duration-slow: 340ms; /* large panels arriving (the board details) */
-  --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-glide: cubic-bezier(0.65, 0, 0.35, 1);
-  /* A bare `transition` or `transition-colors` (150ms, Tailwind's default) uses the snap ease too. */
-  --default-transition-timing-function: var(--ease-snap);
+  /* The gloss finish (owner's polish brief, 2026-11-18; docs/design-system.md "Gloss"): one recipe for
+     cards and panels, applied through the `gloss` and `gloss-lift` utilities below. A 1px cream highlight
+     inside the top edge, and three soft, wide, low elevations (resting, hover, overlay). */
+  --shadow-highlight: inset 0 1px 0 0 rgb(247 234 216 / 0.06);
+  --shadow-elevation-rest: 0 1px 2px 0 rgb(0 0 0 / 0.3), 0 12px 32px -16px rgb(0 0 0 / 0.6);
+  --shadow-elevation-hover: 0 2px 4px 0 rgb(0 0 0 / 0.3), 0 24px 48px -20px rgb(0 0 0 / 0.7);
+  --shadow-elevation-overlay: 0 4px 10px 0 rgb(0 0 0 / 0.35), 0 36px 72px -24px rgb(0 0 0 / 0.8);
+  /* Atmosphere halos: a soft accent light around a picked or selected thing (a picked component, the
+     screen part in view, a board tile by its carry's damage type). Always beside the semantic state
+     (ring, word, icon), never instead of it. Not the earned yellow glow above. */
+  --shadow-halo-yellow: 0 0 0 1px color-mix(in srgb, var(--color-accent) 35%, transparent), 0 0 24px -4px color-mix(in srgb, var(--color-accent) 45%, transparent);
+  --shadow-halo-sky: 0 0 0 1px color-mix(in srgb, var(--color-sky) 35%, transparent), 0 0 24px -4px color-mix(in srgb, var(--color-sky) 45%, transparent);
+  --shadow-halo-orange: 0 0 0 1px color-mix(in srgb, var(--color-retry) 35%, transparent), 0 0 24px -4px color-mix(in srgb, var(--color-retry) 45%, transparent);
+  --shadow-halo-green: 0 0 0 1px color-mix(in srgb, var(--color-correct) 35%, transparent), 0 0 24px -4px color-mix(in srgb, var(--color-correct) 45%, transparent);
+  --shadow-halo-pink: 0 0 0 1px color-mix(in srgb, var(--color-primary) 35%, transparent), 0 0 24px -4px color-mix(in srgb, var(--color-primary) 45%, transparent);
+  --shadow-halo-attack: 0 18px 40px -18px color-mix(in srgb, var(--color-attack) 45%, transparent);
+  --shadow-halo-magic: 0 18px 40px -18px color-mix(in srgb, var(--color-magic) 45%, transparent);
+
+  /* Motion (owner's polish brief, 2026-11-18; docs/design-system.md "Motion"): one easing curve and three
+     durations, defined once as --ease and --dur-fast / --dur-base / --dur-slow (base layer, below) and read
+     by Tailwind's duration-fast, duration-base, duration-slow and ease-snap. ease-glide is kept as a name
+     for older call sites and is the same one curve. Animate transform (translate, scale, rotate) and
+     opacity only. components/game/motion.ts still holds the earlier 150/220/340 numbers. */
+  --transition-duration-fast: var(--dur-fast); /* 120ms: hover, press, small cues, a menu closing */
+  --transition-duration-base: var(--dur-base); /* 200ms: reveals and toggles: menus, folds, a version fade */
+  --transition-duration-slow: var(--dur-slow); /* 320ms: celebrations and large panels (the board details) */
+  --ease-snap: var(--ease);
+  --ease-glide: var(--ease);
+  /* A bare `transition` or `transition-colors` uses the fast duration and the one curve too. */
+  --default-transition-duration: var(--dur-fast);
+  --default-transition-timing-function: var(--ease);
   --animate-rise: rise 560ms var(--ease-snap) both;
   --animate-pop: pop 520ms var(--ease-snap) both;
   --animate-flip-in: flip-in 640ms var(--ease-snap) both;
@@ -326,6 +398,15 @@
   --animate-fill: fill-x 640ms var(--ease-snap) both;
   /* The game-screen picture's motion (dealt shop, ticks, unit moves, star-ups) is played from
      components/game/motion.ts with the Web Animations API, gated on reduced motion there. */
+  /* Celebrations and feedback (2026-11-18): played once, transform and opacity only (the tick draws its
+     stroke, as `draw` does), and every last keyframe is the resting state, so under reduced motion each
+     becomes that state at once. */
+  --animate-burst: burst var(--dur-slow) var(--ease) both; /* one shape of a perfect-score or lesson-done burst */
+  --animate-count-tick: count-tick var(--dur-fast) var(--ease) both; /* a counted-up number settling as it changes */
+  --animate-stamp-in: stamp-in var(--dur-slow) var(--ease) both; /* the final quiz's "Passed" stamp */
+  --animate-pulse-correct: pulse-correct var(--dur-slow) var(--ease) both; /* a right answer's quick pulse */
+  --animate-tick: draw var(--dur-slow) var(--ease) both; /* a tick drawing itself (pathLength="1") */
+  --animate-shake: shake var(--dur-slow) var(--ease) both; /* a tried answer's gentle shake */
 
   @keyframes rise {
     from {
@@ -398,9 +479,84 @@
       stroke-dashoffset: 0;
     }
   }
+  /* A burst shape flies from the centre to (--burst-x, --burst-y) and fades out (set those per shape). */
+  @keyframes burst {
+    from {
+      opacity: 1;
+      translate: 0 0;
+      scale: 0.4;
+    }
+    to {
+      opacity: 0;
+      translate: var(--burst-x, 0) var(--burst-y, -2rem);
+      scale: 1;
+    }
+  }
+  @keyframes count-tick {
+    from {
+      opacity: 0.6;
+      scale: 1.12;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+    }
+  }
+  /* Lands slightly tilted (--stamp-tilt, -6deg) and stays that way. */
+  @keyframes stamp-in {
+    from {
+      opacity: 0;
+      scale: 1.6;
+      rotate: -14deg;
+    }
+    to {
+      opacity: 1;
+      scale: 1;
+      rotate: var(--stamp-tilt, -6deg);
+    }
+  }
+  @keyframes pulse-correct {
+    0%,
+    100% {
+      scale: 1;
+    }
+    40% {
+      scale: 1.02;
+    }
+  }
+  @keyframes shake {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    20% {
+      translate: -4px 0;
+    }
+    40% {
+      translate: 4px 0;
+    }
+    60% {
+      translate: -3px 0;
+    }
+    80% {
+      translate: 2px 0;
+    }
+  }
 }
 
 @layer base {
+  /* Motion and gloss primitives (2026-11-18): the one curve, the three durations, the gloss edge's two
+     ends and the focus ring's glow. Read through the tokens and utilities; no other timings. */
+  :root {
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --dur-fast: 120ms; /* hover and press */
+    --dur-base: 200ms; /* reveals and toggles */
+    --dur-slow: 320ms; /* celebrations and panels */
+    --edge-top: rgb(247 234 216 / 0.16);
+    --edge-bottom: rgb(247 234 216 / 0.04);
+    --focus-glow: 0 0 14px 2px rgb(255 202 44 / 0.3);
+  }
+
   /* The two type steps that grow on wider screens (the scale above): h1 48px and h2 30px from 640px. */
   @media (width >= 40rem) {
     :root {
@@ -464,9 +620,14 @@
     color: var(--color-on-accent);
   }
 
+  /* The 3px yellow ring with a faint matching glow (2026-11-18). The glow rides Tailwind's ring-offset
+     shadow slot, so an element with its own shadow-* or ring-* utility (a pressed button's key edge, a
+     card) keeps that shadow and gains the glow; an element with none gets the glow alone. */
   :focus-visible {
     outline: 3px solid var(--color-focus);
     outline-offset: 3px;
+    --tw-ring-offset-shadow: var(--focus-glow);
+    box-shadow: var(--focus-glow);
   }
 
   input::placeholder {
@@ -746,6 +907,183 @@
     @starting-style {
       opacity: 0;
     }
+  }
+}
+
+/*
+ * The gloss finish (owner's polish brief, 2026-11-18; docs/design-system.md "Gloss"). Pseudo-elements:
+ * `gloss` draws its edge on ::before; `gloss-lift`, `shine`, `skeleton-shimmer` and `progress-fill` use
+ * ::after, so combine `gloss` with one of those at most, and never two ::after users on one element.
+ */
+
+/* A card or panel as slightly raised glass: the cream top highlight, a hairline edge lighter at the top,
+   and the resting elevation. Replaces shadow-card on that element (do not use both). It composes with
+   Tailwind's ring slots, so `ring-2 ring-accent` (the one highlight) still shows. Give it a background
+   (bg-surface). */
+@utility gloss {
+  position: relative;
+  isolation: isolate;
+  --tw-shadow: var(--shadow-highlight), var(--shadow-elevation-rest);
+  box-shadow: var(--tw-inset-shadow, 0 0 #0000), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(to bottom, var(--edge-top), var(--edge-bottom));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+}
+
+/* Hover (and keyboard focus) lifts a tile one level: it rises 2px while a hover-shadow layer behind it
+   fades in. Only translate and opacity move; no box-shadow transition. Put it on the link or button that
+   is the tile (with `gloss`). The host must not clip: no overflow-hidden on it (clip an inner wrapper). */
+@utility gloss-lift {
+  position: relative;
+  isolation: isolate;
+  transition-property: translate;
+  transition-duration: var(--dur-fast);
+  transition-timing-function: var(--ease);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: var(--shadow-elevation-hover);
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease);
+  }
+  &:focus-visible {
+    translate: 0 -2px;
+  }
+  &:focus-visible::after {
+    opacity: 1;
+  }
+  @media (hover: hover) {
+    &:hover {
+      translate: 0 -2px;
+    }
+    &:hover::after {
+      opacity: 1;
+    }
+  }
+}
+
+/* The primary button's shine: one soft sweep across it each time the pointer arrives (transform and
+   opacity only). Add beside the primary style; it keeps the press shadow (the clip is on its content). */
+@utility shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.3) 50%, transparent 70%);
+    translate: -110% 0;
+    opacity: 0;
+  }
+  @media (hover: hover) {
+    &:hover::after {
+      animation: shine-sweep var(--dur-slow) var(--ease) 1 both;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:hover::after {
+      animation: none;
+    }
+  }
+}
+@keyframes shine-sweep {
+  from {
+    opacity: 1;
+    translate: -110% 0;
+  }
+  to {
+    opacity: 1;
+    translate: 110% 0;
+  }
+}
+
+/* Loading placeholders (ui/Skeleton): a block in the raised tone at 60%, visible on the page ground and
+   inside a surface card. Size and round it with utilities (rounded-control, rounded-card). */
+@utility skeleton {
+  background-color: color-mix(in srgb, var(--color-raised) 60%, transparent);
+}
+/* A soft sweep across a placeholder or a group of them while content loads, the one loop allowed (it
+   ends when the content arrives). Static under reduced motion. */
+@utility skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgb(247 234 216 / 0.06), transparent);
+    translate: -100% 0;
+    animation: skeleton-shimmer calc(var(--dur-slow) * 5) var(--ease) infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &::after {
+      animation: none;
+      opacity: 0;
+    }
+  }
+}
+@keyframes skeleton-shimmer {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 100% 0;
+  }
+}
+
+/* A progress bar's fill in its level colour (atmosphere): set its share as `scale: <0 to 1> 1` (style),
+   never a width, so it grows without layout. Set data-sheen when progress changes (remount it to replay)
+   and a short light runs along it once. */
+@utility progress-fill {
+  position: relative;
+  overflow: hidden;
+  transform-origin: left;
+  transition: scale var(--dur-slow) var(--ease);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.35), transparent);
+    translate: -100% 0;
+    opacity: 0;
+  }
+  &[data-sheen]::after {
+    will-change: translate, opacity;
+    animation: progress-sheen var(--dur-slow) var(--ease) both;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &[data-sheen]::after {
+      animation: none;
+    }
+  }
+}
+@keyframes progress-sheen {
+  from {
+    opacity: 1;
+    translate: -100% 0;
+  }
+  to {
+    opacity: 0;
+    translate: 100% 0;
   }
 }
 

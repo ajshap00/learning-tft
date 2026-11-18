@@ -285,7 +285,7 @@ components:
 
 # Design System: Learning TFT
 
-Updated 2026-11-16 (visual audit, phase 1): one seven-step type scale, one role per colour, four button styles, one card and one badge. Where a page still differs, `docs/design-system.md` ("One role per colour") lists it with the phase that moves it.
+Updated 2026-11-16 (visual audit, phase 1): one seven-step type scale, one role per colour, four button styles, one card and one badge. Updated 2026-11-18 (owner's polish brief, phase 2): two layers (strict semantic, free atmosphere), the gloss finish, one motion curve with three durations, and celebration motion. Where a page still differs, `docs/design-system.md` ("One role per colour") lists it with the phase that moves it.
 
 ## Overview
 
@@ -301,10 +301,12 @@ Confirmed visual rejections: anything that makes the site's own screens resemble
 - Near-black graph-paper ground (44px cream hairlines), film grain, a faint light from above, a four-accent stripe along the top.
 - Flat dark tiles with a cream hairline ring and a soft drop. No borders on resting tiles.
 - One role per colour (pink action, yellow highlight, green success, orange try again, sky info). Every coloured signal also has a word, letter or icon.
-- Bungee only for the wordmark, the hero headline, big numbers and grade letters. Bricolage Grotesque for everything else, on a seven-step scale.
+- Bungee only for the wordmark, the hero headline, big numbers, grade letters and celebration moments (a results score counting up, the lessons-done count). Bricolage Grotesque for everything else, on a seven-step scale.
+- Two layers (2026-11-18): the semantic layer (text, buttons, links, feedback, badges) keeps one role per colour; the atmosphere layer (washes, glows, edges, progress fills, art, icons, motion) brings the accents and level colours back behind the content.
+- Glossy tiles: a cream top highlight, a hairline edge lighter at the top, and soft wide elevations; hover lifts a tile one level.
 - On the school sheets only: Itim for the teacher's handwriting and Permanent Marker for circled grade letters, in the marker's red-pink.
 - Pressable things have a short key edge that sinks when pressed.
-- One shared motion vocabulary: three durations, two eases, one fold, one popover and one dialog pattern. Nothing loops except the landing page's hero video.
+- One shared motion vocabulary: three durations (120, 200, 320ms), one ease, one fold, one popover and one dialog pattern, plus short celebrations. Nothing loops except the landing page's hero video and the loading shimmer.
 
 ## Colors
 
@@ -325,7 +327,7 @@ A night-studio palette: neutral near-black tiles, cream text, and five bright si
 - **Note Sky** (#37b6e6), info: a lesson's new words (glossary words) and "In a real game" notes only. It sits on **Deep Sky** (#0d2a38).
 - **Retry Orange** (#ff9548), try again: "Not quite", tried answers, "Watch out for this", unbuilt components, input errors, and in lesson pictures a loss or a cost (health lost, gold spent). Never "Hard" or "Advanced". It sits on **Ember Brown** (#3a200f). It is warm, never an alarm red.
 - **Teacher's Marker** (#ff6b84): the teacher's red-pink marker on the school sheets only: circled grade letters, "try this next!", the teacher's "next time" note and the squiggle under a sheet title.
-- **Level colours** (`level-1` #ffca2c, `level-2` #37b6e6, `level-3` #ff9548, each with a tint): Fundamentals, Intermediate and Advanced, the yellow, sky and orange hues under their own token names (2026-11-16) so a level never borrows the highlight, info or try-again job. Only as a small dot or chip, a thin bar, and the level name at body or small size; never a large heading, a fill or a button.
+- **Level colours** (`level-1` #ffca2c, `level-2` #37b6e6, `level-3` #ff9548, each with a tint): Fundamentals, Intermediate and Advanced, the yellow, sky and orange hues under their own token names (2026-11-16) so a level never borrows the highlight, info or try-again job. In the semantic layer only as a small dot or chip, a thin bar, and the level name at body or small size; never a large heading, a fill or a button. In the atmosphere layer (reopened by the owner's 2026-11-18 polish brief) also as section washes, glows, a 3px top edge, the level's number-badge fill and progress fills (`wash-level-*`, `glow-level-*`).
 - **Grade colours** (`grade-s` to `grade-d`): their own scale, see the One Grade Language Rule.
 
 ### Neutral
@@ -341,7 +343,9 @@ A night-studio palette: neutral near-black tiles, cream text, and five bright si
 Game-picture tokens (`cost-*`, `game-*`, the `arena` ground) exist only inside `components/game/*` and the lesson pictures. Retired pale-paper tokens (`card`, `card-ink`, `pen`, `envelope` and kin) are kept in `app/globals.css` but unused.
 
 ### Named Rules
-**The One Role Rule (2026-11-16, replaces the Fixed Roles Rule).** Pink is the action. Yellow is the highlight, and inside lessons the next step. Green is success. Orange is try again. Sky is info (game words, real-game notes). The marker is the teacher. A colour never borrows another colour's job. The three lesson levels have their own `level-*` tokens in the yellow, sky and orange hues, shown only as a dot or chip with the level name (green and pink stay out, because they mean "done" and "the action"). Difficulty is muted dots plus the word, never coloured. Home step numbers are all yellow. One highlight per set of cards.
+**The One Role Rule (2026-11-16, replaces the Fixed Roles Rule).** Pink is the action. Yellow is the highlight, and inside lessons the next step. Green is success. Orange is try again. Sky is info (game words, real-game notes). The marker is the teacher. A colour never borrows another colour's job. The three lesson levels have their own `level-*` tokens in the yellow, sky and orange hues, shown in the semantic layer only as a dot or chip with the level name (the atmosphere layer may use them more widely, see the Two Layers Rule) (green and pink stay out, because they mean "done" and "the action"). Difficulty is muted dots plus the word, never coloured. Home step numbers are all yellow. One highlight per set of cards.
+
+**The Two Layers Rule (owner's polish brief, 2026-11-18).** The semantic layer is strict: text colours, buttons, links, feedback states and badges follow the One Role Rule, with four button styles and the seven-step scale. The atmosphere layer (backgrounds, washes, glows, borders and edges, progress fills, illustrations, game art, icons, motion) may use the accents and level colours, as long as text on it passes AA (measured in `tests/contrast.test.ts`), it never imitates a semantic state, it stays behind the content (washes at 8 to 20%: `wash-*` 12%, `wash-strong-*` 14%, `glow-*` 20% at most, glows never on a raised tile) without competing with the page's one primary action, and every animation respects reduced motion. Pink and marker text never sit straight on a wash or glow. Grade washes (`wash-grade-*`) come from the grade scale, never the level colours. Tokens and where each goes: `docs/design-system.md`, "Two layers".
 
 **The Word Beside the Colour Rule.** No signal is carried by colour alone. Grades show a letter and a word ("A, Strong"). Answers show an icon and a word ("Correct", "Tried"). A top-4 finish shows a "Top 4" chip. A final quiz says "Passed" or "Not yet". Every new colour token gets a WCAG AA pair in `tests/contrast.test.ts`.
 
@@ -366,14 +370,14 @@ One scale of seven steps (2026-11-16), tokens in `app/globals.css`, each a Tailw
 - **Body** (`text-body`, Bricolage 400, 18px, line height 1.6): reading text, held to `max-w-prose` (65ch), and the `md` button label (at 800).
 - **Small** (`text-small`, Bricolage 400 or 700, 14px, line height 1.5): captions, meta lines, supporting text, nav on phones. The smallest size for information.
 - **Micro** (`text-micro`, Bricolage 700, 12px): badges only.
-- **Number** (Bungee 400, at a scale size): big numbers only: stat values, lesson numbers, counts, placements, `SheetFigure` counts, grade letters.
+- **Number** (Bungee 400, at a scale size): big numbers only: stat values, lesson numbers, counts, placements, `SheetFigure` counts, grade letters, and the celebration counts (a quiz's results score counting up, the lessons-done count on a lesson's done screen).
 - **Hand** (Itim 400, 20px or larger): only what the teacher writes on a sheet: the teacher's note and "try this next!".
 - **Marker** (Permanent Marker, 1.875rem in a 48px mark, up to 3.75rem in the large one): circled grade letters on sheets, quiz results and the grade tags on game cards.
 
 Off-scale sizes still on some pages (13px, 11px, 16px outside form controls, 60px, weight 600) go as each page is reworked in phases 2 to 5; the home page is on the scale since 2026-11-16.
 
 ### Named Rules
-**The Marquee Voice Rule.** Bungee carries four things only (2026-11-16): the wordmark, the hero headline, big numbers (lesson and step numbers, placements, stat values, counts) and grade letters. Page titles, section titles, level names, buttons, the footer name and the closing headline are Bricolage 800. Never paragraphs, never body copy. Bungee ships in one weight (400), so never set it bold or semibold.
+**The Marquee Voice Rule.** Bungee carries five things only: the wordmark, the hero headline, big numbers (lesson and step numbers, placements, stat values, counts), grade letters (2026-11-16) and celebration moments, which are the results score and the lesson-complete count (reopened by the owner's 2026-11-18 polish brief). Page titles, section titles, level names, buttons, the footer name and the closing headline are Bricolage 800. Never paragraphs, never body copy. Bungee ships in one weight (400), so never set it bold or semibold.
 
 **The Sentence Case Rule.** Bricolage text stays in sentence case. Bungee already gives the system its capitals. One exception: the school sheets' small printed labels (`SHEET_LABEL` in `components/paper/links.ts`: kickers like "Lessons and quizzes · private to you" and `SheetFigure` labels) are tracked capitals, like a printed form. Nowhere else.
 
@@ -407,12 +411,24 @@ The system is a hybrid: flat tiles on a dark ground, each drawn with a cream hai
 - **Quiet press** (`box-shadow: 0 3px 0 0 #050406, 0 12px 24px -14px rgb(0 0 0 / 0.8)`): a lesson picture's `StageButton`. The secondary button has no key edge since 2026-11-16 (it is an outline).
 - **Glow** (`box-shadow: 0 8px 20px -12px rgb(255 202 44 / 0.55)`): the wordmark's TFT tile and S grades only.
 
+### The Gloss Finish (2026-11-18)
+One recipe for every card and panel, defined once in `app/globals.css`:
+- **Surface highlight** (`shadow-highlight`): `inset 0 1px 0 0` cream at 6%.
+- **Edge**: a hairline lighter at the top, cream 16% fading to 4% (`--edge-top`, `--edge-bottom`).
+- **Elevation**: `shadow-elevation-rest`, `-hover` and `-overlay`. Each is soft and wide, about 0.3 to 0.8 black. Overlay is for menus, popovers, dialogs and the board panel.
+- **`gloss`** puts all three on a card in place of the card shadow, and still composes with the 2px highlight ring.
+- **`gloss-lift`** moves a linked tile up one level on hover or keyboard focus. The tile rises 2px (`translate`) while a hover-shadow layer fades in. No box-shadow is transitioned.
+- **Primary button**: keeps its press shadow and adds `shine`, one soft sweep each time the pointer arrives.
+- **Focus**: the 3px yellow ring now carries a faint matching glow.
+- **Loading**: placeholders use `skeleton` blocks and a soft `skeleton-shimmer`.
+- **Atmosphere halos** (`shadow-halo-*`): a picked thing's soft light, always beside its state.
+
 ### Named Rules
-**The Hairline Edge Rule.** Tiles get depth from the cream hairline ring and the soft drop, never from a border. Borders and rings appear only on inputs, the secondary and disabled buttons, dashed empty tiles, and state (a picked or right answer, the lit lesson row's yellow ring, the viewer's own lobby row, and the one highlighted card's 2px yellow ring).
+**The Hairline Edge Rule.** Tiles get depth from the cream hairline ring (or the gloss edge, 2026-11-18) and the soft drop, never from a border. Borders and rings appear only on inputs, the secondary and disabled buttons, dashed empty tiles, and state (a picked or right answer, the lit lesson row's yellow ring, the viewer's own lobby row, and the one highlighted card's 2px yellow ring).
 
 **The Key Edge Rule.** The short vertical key edge belongs only to things you press. When pressed, the element moves down by the edge height and the shadow drops away, like a game-show buzzer. Never put a key edge on a static card, a badge or a decoration.
 
-**The Earned Glow Rule.** The yellow glow marks an earned moment: an S grade, plus the wordmark. Do not spread it to other elements.
+**The Earned Glow Rule.** The yellow glow (`shadow-glow`) marks an earned moment: an S grade, plus the wordmark. Do not spread it to other elements. The atmosphere halos and glows (2026-11-18) are a separate, softer light and never stand in for it.
 
 ## Shapes
 
@@ -477,26 +493,27 @@ Each answer is a lit tile (`lesson/choice`, 20px radius) with no outline at rest
 
 ### Motion
 Quick, subtle and the same everywhere (2026-11-14). Nothing pops in or out and nothing jumps in height: things fade and move a few pixels, and folds grow and shrink.
-- **Durations** (`@theme`, the same numbers as `game/motion.ts`): `duration-fast` 150ms for hover, press, small cues and anything closing; `duration-base` 220ms for opening and closing menus, folds and dialogs; `duration-slow` 340ms for a large panel arriving (the board details).
-- **Eases:** `ease-snap` (`cubic-bezier(0.16, 1, 0.3, 1)`) for whatever arrives or answers a press, and the site-wide default; `ease-glide` (`cubic-bezier(0.65, 0, 0.35, 1)`) for things that change size in place and for exits.
-- **What moves:** opacity, `translate` and `scale` only (a transition list names `translate`, not `transform`), plus height in the fold patterns.
-- **Patterns:** `ui/Collapse` (`motion-collapse`) for every show and hide in the page flow (the height animates through grid rows, the content fades and drops 4px, closed content is `inert`); `motion-details` on native `<details>` (`ui/Disclosure`, the one card or quiet-link fold a reader opens, carries it; 2026-11-16); `motion-pop` for a menu, popover or list from a control (fades and drops 6px in, leaves in 150ms); `motion-dialog` for a modal `<dialog>` (rises 16px and fades in with its backdrop).
+- **Durations** (owner's polish brief, 2026-11-18: `--dur-fast`, `--dur-base` and `--dur-slow`, read by `duration-fast`/`-base`/`-slow`). `duration-fast` is 120ms, for hover and press. `duration-base` is 200ms, for reveals and toggles. `duration-slow` is 320ms, for celebrations and panels. No other timings, except the loading shimmer's 1.6s sweep (five times the slow duration). `components/game/motion.ts` still holds the earlier 150/220/340ms numbers until a later phase.
+- **Ease:** one curve, `--ease` (`cubic-bezier(0.2, 0.8, 0.2, 1)`). `ease-snap` and `ease-glide` both read it, and so does the site-wide default.
+- **What moves:** opacity, `translate`, `scale` and `rotate` only (a transition list names `translate`, not `transform`), plus height in the fold patterns and a drawn stroke. No box-shadow transitions on large elements (fade a shadow layer's opacity instead), no layout shift, and `will-change` only while an animation runs.
+- **Celebrations** (2026-11-18): `animate-burst` (shapes in the level's colour for a perfect score or a finished lesson), `animate-count-tick` (a count-up settling), `animate-stamp-in` (the final quiz's "Passed"), `animate-pulse-correct` with `animate-tick` (a right answer), and `animate-shake` (a tried answer). Each one ends on its resting state, so reduced motion shows that state at once.
+- **Patterns:** `ui/Collapse` (`motion-collapse`) for every show and hide in the page flow (the height animates through grid rows, the content fades and drops 4px, closed content is `inert`); `motion-details` on native `<details>` (`ui/Disclosure`, the one card or quiet-link fold a reader opens, carries it; 2026-11-16); `motion-pop` for a menu, popover or list from a control (fades and drops 6px in over 200ms, leaves in 120ms); `motion-dialog` for a modal `<dialog>` (rises 16px and fades in with its backdrop).
 - **Entrances:** `rise` (560ms), `pop` (520ms, the only overshoot), `flip-in` (640ms), `draw` (the marker circle) and `fill` (a grade bar), each played once per screen or once per change.
-- **Reduced motion:** a global rule makes every transition instant (0s) and ends animations at once (0.01ms). Scripted motion goes through `game/motion` and skips itself.
+- **Reduced motion:** a global rule makes every transition instant (0s) and ends animations at once (0.01ms). The shine, the loading shimmer and the progress sheen switch off. Scripted motion goes through `game/motion` and skips itself.
 
-**The Played Once Rule.** Each screen has one entrance sequence (for example: the Continue panel rises, the progress bars grow, the rails fill). Then the screen holds still. Nothing loops, pulses or spins; the landing page's hero video is the one exception. Interactive lesson pictures and the practice round may animate in response to each press. Never override the reduced-motion rule.
+**The Played Once Rule.** Each screen has one entrance sequence (for example: the Continue panel rises, the progress bars grow, the rails fill). Then the screen holds still. Nothing loops or spins; the landing page's hero video and the loading shimmer (while content loads) are the only loops. A celebration or answer pulse plays once, for the moment it marks (2026-11-18). Interactive lesson pictures and the practice round may animate in response to each press. Never override the reduced-motion rule.
 
 ## Do's and Don'ts
 
 ### Do:
-- **Do** use the semantic tokens only (`bg-surface`, `text-ink-muted`, `rounded-card`, `shadow-press`, `duration-base`, `ease-snap`). Default Tailwind colours are switched off. A new colour needs a role token in `app/globals.css` and a contrast pair in `tests/contrast.test.ts`.
+- **Do** use the semantic tokens only (`bg-surface`, `text-ink-muted`, `rounded-card`, `shadow-press`, `duration-base`, `ease-snap`), and the atmosphere tokens (`wash-*`, `glow-*`, `shadow-halo-*`) for colour behind the content. Default Tailwind colours are switched off. A new colour needs a role token in `app/globals.css` and a contrast pair in `tests/contrast.test.ts`.
 - **Do** keep one primary action per screen: pink outside the lessons, the yellow `advance` button for the next step through a lesson. Make repeats and alternatives secondary or quiet.
 - **Do** pair every coloured signal with a word, letter or icon: "A, Strong", "Correct", "Tried", "Top 4", "Passed".
 - **Do** take grade colours and words from `components/paper/grades.ts`, and build sheets from the shared paper parts (`SubjectRow`, `GradeBar`, `SubjectMark`, `SheetFigure`, `SubjectSheet`).
 - **Do** call the score a "coaching grade", and say it is private to the player.
-- **Do** keep tiles flat with the hairline ring and soft drop (the card and lift shadows), and give the key edge only to things you press.
-- **Do** keep Bungee to the wordmark, the hero headline, big numbers and grade letters, and set everything else in Bricolage Grotesque on the seven-step scale (`text-display` ... `text-micro`).
-- **Do** use the shared motion: `ui/Collapse` for folds, `motion-details`, `motion-pop` and `motion-dialog`, the three duration tokens and the two eases.
+- **Do** give cards and panels the gloss finish (`gloss`, `gloss-lift` on linked tiles), and give the key edge only to things you press.
+- **Do** keep Bungee to the wordmark, the hero headline, big numbers, grade letters and the celebration counts, and set everything else in Bricolage Grotesque on the seven-step scale (`text-display` ... `text-micro`).
+- **Do** use the shared motion: `ui/Collapse` for folds, `motion-details`, `motion-pop` and `motion-dialog`, the three duration tokens and the one ease.
 - **Do** keep reading text within 65ch, keep tap targets at 48px (44px only for compact secondary controls), and keep the 3px yellow focus ring.
 - **Do** show game art only to identify a unit, item or tactician: Data Dragon pictures and the saved square portraits (`public/sets/<set>/units`) through `next/image`, tactician pictures from CommunityDragon (the one other allowed image host), with the name written beside them.
 
@@ -508,6 +525,7 @@ Quick, subtle and the same everywhere (2026-11-14). Nothing pops in or out and n
 - **Don't** give a final quiz a letter grade, or invent an overall figure that the data does not hold.
 - **Don't** set Bungee in paragraphs, or bold or semibold (it has one weight).
 - **Don't** add tracked uppercase labels above headings outside the school sheets' printed labels, or use typed characters as icons. Draw icons as SVG.
-- **Don't** pop menus in, jump folds in height, loop, pulse or spin anything, and don't override the global reduced-motion rule.
+- **Don't** pop menus in, jump folds in height, or loop or spin anything (the loading shimmer aside), and don't override the global reduced-motion rule.
+- **Don't** put pink or marker text straight on a wash or glow, use a wash to mean a state, or let atmosphere compete with the page's one primary action.
 - **Don't** use the yellow glow outside S grades and the wordmark, or the key edge on static elements.
 - **Don't** outline resting tiles. Depth comes from the hairline ring and the tonal steps; borders and rings mark state only.

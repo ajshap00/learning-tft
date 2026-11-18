@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { calm } from "@/components/game/motion";
 
 /**
  * A thin progress bar (atmosphere layer, docs/design-system.md "Gloss"): a recessed track and a
@@ -37,7 +38,8 @@ export function ProgressBar({
   useEffect(() => {
     const grew = target > last.current;
     last.current = target;
-    if (!grew) return;
+    // No sheen under reduced motion (its animation is off there, so it would never end and clear).
+    if (!grew || calm()) return;
     // Off, then on in the next frame, so a sheen already running starts again.
     let inner = 0;
     const outer = requestAnimationFrame(() => {

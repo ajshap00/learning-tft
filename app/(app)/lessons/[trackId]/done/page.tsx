@@ -53,8 +53,8 @@ async function TrackDone({ params }: DonePageProps) {
     <Container width="narrow" className="pt-6 pb-14 sm:pt-10 sm:pb-20">
       {/* The celebration shows only once every lesson is done (decided in the browser); before that, the lessons to go. */}
       <FinishGate track={finalTrack} lessons={lessons}>
-        <section className={`gloss animate-rise rounded-card border-t-3 bg-surface p-4 text-center sm:p-6 ${look.edge}`}>
-          <LevelGround t={t} />
+        <section className="gloss animate-rise rounded-card bg-surface p-4 text-center sm:p-6">
+          <LevelGround t={t} edge />
           {/* The one lemon reward moment of the track, with a short burst in the level's colour. */}
           <div className="relative mx-auto size-20">
             <Burst tone={look.bg} className="-inset-12" delay={160} />

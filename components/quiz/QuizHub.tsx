@@ -415,11 +415,11 @@ function TrackPractice({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className={`gloss scroll-mt-6 overflow-hidden rounded-card border-t-3 bg-surface ${look.edge} ${recommended ? "ring-2 ring-accent" : ""}`}
+      className={`gloss scroll-mt-6 overflow-hidden rounded-card bg-surface ${recommended ? "ring-2 ring-accent" : ""}`}
     >
       <header className="relative isolate grid grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-x-3 gap-y-3 p-4 sm:grid-cols-[minmax(0,1fr)_17rem_2.75rem] sm:gap-x-4 sm:px-5">
         {/* The level's wash and texture stay in the header band, so the body's link sits on the plain card. */}
-        <LevelGround t={t} strong={recommended} />
+        <LevelGround t={t} strong={recommended} edge />
         <div className="flex min-w-0 items-center gap-3.5">
           <span
             aria-hidden="true"
@@ -534,7 +534,7 @@ function SubjectsMeter({ t, graded, total, ready, className = "" }: { t: number;
   if (total === 0) return null;
   const subjects = `${total} ${total === 1 ? "subject" : "subjects"}`;
   return (
-    <span className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 ${className}`}>
+    <span className={`flex flex-col items-start gap-1.5 ${className}`}>
       <ProgressBar share={graded / total} fill={lookOf(t).bg} ready={ready} className="w-20 shrink-0 sm:w-32" />
       <span className="min-h-5 text-small leading-tight font-bold whitespace-nowrap text-ink-muted tabular">
         {!ready ? "" : graded === total ? <MeterDone>All {subjects} graded</MeterDone> : graded > 0 ? `${graded} of ${subjects} graded` : `No grades yet · ${subjects}`}

@@ -327,7 +327,7 @@ export function HeroItems({ view }: { view: HeroRoundView }) {
                     onBlur={() => setPeek((p) => (p === id ? null : p))}
                     aria-pressed={picked}
                     aria-label={name(id)}
-                    className={`flex min-h-14 w-18 cursor-grab touch-none flex-col items-center gap-1 rounded-control px-1 py-1.5 text-small leading-tight font-bold transition-[translate,background-color,box-shadow] duration-fast ease-snap active:cursor-grabbing ${
+                    className={`flex min-h-14 w-18 cursor-grab touch-none flex-col items-center gap-1 rounded-control px-1 py-1.5 text-small leading-tight font-bold transition-[translate,background-color] duration-fast ease-snap active:cursor-grabbing ${
                       picked ? "-translate-y-1 bg-raised shadow-halo-yellow ring-2 ring-accent" : partnerHere ? "bg-raised ring-2 ring-accent/60" : "bg-surface hover:-translate-y-0.5 hover:bg-raised"
                     } ${drag?.source.kind === "part" && drag.source.id === id ? "opacity-40" : ""}`}
                   >
@@ -434,7 +434,7 @@ function ItemChip({
   const nameText = item?.name ?? b.id;
   return (
     <span
-      className={`inline-flex min-w-0 shrink-0 ${POP} items-center rounded-control bg-surface ring-2 transition-[box-shadow,translate] duration-fast ${picked ? "-translate-y-1 shadow-halo-yellow ring-accent" : "ring-line-strong/60"} ${dim ? "opacity-40" : ""}`}
+      className={`inline-flex min-w-0 shrink-0 ${POP} items-center rounded-control bg-surface ring-2 transition-[translate] duration-fast ${picked ? "-translate-y-1 shadow-halo-yellow ring-accent" : "ring-line-strong/60"} ${dim ? "opacity-40" : ""}`}
     >
       <button
         type="button"

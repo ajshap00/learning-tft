@@ -28,8 +28,8 @@ const LABEL = "text-small font-bold tracking-wider text-ink-muted uppercase";
 /**
  * Each step's picture as a glass card with its own accent wash from the top
  * left (atmosphere only, docs/design-system.md "Two layers"): step 1 yellow,
- * 3 green, 4 pink (step 2's game picture keeps its arena, with a sky light
- * behind it on the page). No pink text sits on these cards.
+ * 3 green, 4 pink (step 2's game picture keeps its arena, with a sky wash
+ * laid over it). No pink text sits on these cards.
  */
 const CARD = "rounded-card bg-surface gloss bg-linear-135 to-transparent to-70%";
 const WASH = { yellow: "from-wash-yellow", green: "from-wash-green", pink: "from-wash-pink" } as const;
@@ -96,6 +96,8 @@ export function PracticePeek({ board, boardClassName = "max-w-md" }: { board: No
   return (
     <figure className="m-0">
       <div className="arena gloss rounded-card p-4 pt-14 sm:p-6 sm:pt-16">
+        {/* Step 2's accent: a sky wash over the arena, under the board (gloss isolates, so -z-10 stays inside the card). */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] bg-linear-135 from-wash-sky to-transparent to-70%" />
         <span className={`absolute top-4 left-4 sm:top-5 sm:left-5 ${badgeClass()}`}>
           Picture of the game
         </span>

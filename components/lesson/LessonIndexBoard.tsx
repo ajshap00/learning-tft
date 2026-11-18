@@ -217,9 +217,9 @@ function TrackLane({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className={`gloss scroll-mt-6 rounded-card border-t-3 bg-surface px-3 pt-4 pb-3 sm:px-4 lg:row-span-2 lg:grid lg:grid-rows-subgrid ${look.edge}`}
+      className="gloss scroll-mt-6 rounded-card bg-surface px-3 pt-4 pb-3 sm:px-4 lg:row-span-2 lg:grid lg:grid-rows-subgrid"
     >
-      <LevelGround t={t} />
+      <LevelGround t={t} edge />
       <header className="relative flex items-start gap-3 pt-1 pb-3">
         <div className="min-w-0 flex-1">
           <LaneTitle id={`${id}-title`} t={t} level={track.level} title={track.title} />

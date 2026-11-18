@@ -415,11 +415,11 @@ function TrackPractice({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className={`gloss scroll-mt-6 overflow-hidden rounded-card border-t-3 bg-surface ${look.edge} ${recommended ? "ring-2 ring-accent" : ""}`}
+      className={`gloss scroll-mt-6 overflow-hidden rounded-card bg-surface ${recommended ? "ring-2 ring-accent" : ""}`}
     >
       <header className="relative isolate grid grid-cols-[minmax(0,1fr)_2.75rem] items-center gap-x-3 gap-y-3 p-4 sm:grid-cols-[minmax(0,1fr)_17rem_2.75rem] sm:gap-x-4 sm:px-5">
         {/* The level's wash and texture stay in the header band, so the body's link sits on the plain card. */}
-        <LevelGround t={t} strong={recommended} />
+        <LevelGround t={t} strong={recommended} edge />
         <div className="flex min-w-0 items-center gap-3.5">
           <span
             aria-hidden="true"

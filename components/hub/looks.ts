@@ -7,7 +7,7 @@
  *
  * Atmosphere (2026-11-18, docs/design-system.md "Two layers"): `wash` / `washStrong` / `glow` are gradient
  * start colours (pair with `bg-linear-*` or `bg-radial-*` and `to-transparent`), measured in
- * tests/contrast.test.ts; `edge` is the 3px top edge of a level's card; `badge` fills its number tile.
+ * tests/contrast.test.ts; `badge` fills its number tile. A level card's 3px top edge is `hub/LevelGround edge`.
  */
 export const LANE_LOOKS = [
   {
@@ -18,7 +18,6 @@ export const LANE_LOOKS = [
     wash: "from-wash-level-fundamentals",
     washStrong: "from-wash-strong-level-fundamentals",
     glow: "from-glow-level-fundamentals",
-    edge: "border-t-level-1",
     badge: "bg-level-1 text-on-accent",
     color: "var(--color-level-1)",
     texture: "radial-gradient(circle, var(--c) 1.3px, transparent 1.8px) 0 0 / 22px 22px",
@@ -31,7 +30,6 @@ export const LANE_LOOKS = [
     wash: "from-wash-level-intermediate",
     washStrong: "from-wash-strong-level-intermediate",
     glow: "from-glow-level-intermediate",
-    edge: "border-t-level-2",
     badge: "bg-level-2 text-on-accent",
     color: "var(--color-level-2)",
     texture: "repeating-linear-gradient(135deg, var(--c) 0 1px, transparent 1px 15px)",
@@ -44,7 +42,6 @@ export const LANE_LOOKS = [
     wash: "from-wash-level-advanced",
     washStrong: "from-wash-strong-level-advanced",
     glow: "from-glow-level-advanced",
-    edge: "border-t-level-3",
     badge: "bg-level-3 text-on-accent",
     color: "var(--color-level-3)",
     texture: "repeating-radial-gradient(circle at 100% 0%, transparent 0 15px, var(--c) 15px 16px)",

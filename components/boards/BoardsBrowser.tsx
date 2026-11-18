@@ -407,9 +407,11 @@ export function BoardsBrowser({
             className={`relative flex h-full w-full flex-col overflow-y-auto overscroll-contain bg-paper shadow-elevation-overlay outline-none transition-[translate,opacity] starting:translate-x-8 starting:opacity-0 lg:w-[calc(100vw-4rem)] lg:max-w-[72rem] lg:border-l lg:border-line ${leaving ? "translate-x-8 opacity-0 duration-base ease-glide" : "duration-slow ease-snap"}`}
           >
             {/*
-              The board's own art behind the panel's header (atmosphere): its carry's splash, darkened to about a third
-              and fading into the panel's ground, so each board feels distinct while the words on it keep AA. It scrolls
-              away with the content; a new version's art fades in (instant under reduced motion).
+              The board's own art behind the panel's header (atmosphere): its carry's splash, darkened (40% art under a
+              paper fade from 40% to solid, so even white art behind the first line of text, a third of the way down,
+              adds under 14% light: ink-muted keeps 5:1) and fading into the panel's ground, so each board feels
+              distinct while the words on it keep AA. It scrolls away with the content; a new version's art fades in
+              (instant under reduced motion).
             */}
             {bandArt && (
               <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-56 overflow-hidden">
@@ -420,9 +422,9 @@ export function BoardsBrowser({
                   fill
                   quality={60}
                   sizes="(min-width: 1024px) min(72rem, calc(100vw - 4rem)), 100vw"
-                  className="object-cover object-[50%_20%] opacity-50 transition-opacity duration-slow ease-snap starting:opacity-0"
+                  className="object-cover object-[50%_20%] opacity-40 transition-opacity duration-slow ease-snap starting:opacity-0"
                 />
-                <div className="absolute inset-0 bg-linear-to-b from-paper/30 via-paper/70 to-paper" />
+                <div className="absolute inset-0 bg-linear-to-b from-paper/40 via-paper/80 to-paper" />
               </div>
             )}
             <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-line/60 bg-paper/75 px-4 py-2 backdrop-blur-md sm:px-6">

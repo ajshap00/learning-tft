@@ -43,8 +43,8 @@ export function LessonDone({
     return typeof at === "number" && Date.now() - at < FRESH_MS;
   });
   return (
-    <section aria-label="Lesson done" className={`gloss mt-5 animate-rise rounded-card border-t-3 bg-surface px-4 pt-4 pb-4 sm:px-5 ${look.edge}`}>
-      <LevelGround t={t} />
+    <section aria-label="Lesson done" className="gloss mt-5 animate-rise rounded-card bg-surface px-4 pt-4 pb-4 sm:px-5">
+      <LevelGround t={t} edge />
       <div className="flex items-center gap-4">
         <p className="relative m-0 shrink-0 font-display text-4xl leading-none text-ink">
           {fresh && <Burst tone={look.bg} className="-inset-10" />}

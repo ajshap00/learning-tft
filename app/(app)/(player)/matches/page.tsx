@@ -70,8 +70,9 @@ export default function MatchesPage() {
           </Suspense>
           <div className="mt-8">
             <ProfileTabPanel tab="learning">
-              <GuestPrompt text="Your lessons and quiz grades are saved in this browser only." className="mb-6 sm:justify-start" />
               <LearningReport tracks={reportTracks()} subjects={quizzes.subjects} reviewLessons={quizzes.lessons} />
+              {/* Under the report card, as on the quiz results: it appears only once the browser knows this is a guest, so above the card it pushed the card down. */}
+              <GuestPrompt text="Your lessons and quiz grades are saved in this browser only." className="mt-6 sm:justify-start" />
             </ProfileTabPanel>
             <Suspense fallback={null}>
               <GamesTab />

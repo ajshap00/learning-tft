@@ -17,7 +17,18 @@ export { ProgressBar };
  * opposite corner, fading out before the text. Put it first inside a `relative isolate` card (or a header
  * band within one); it fills its host and keeps its corners. Decorative, never behind pink or marker text.
  */
-export function LevelGround({ t, strong = false, className = "inset-0" }: { t: number; strong?: boolean; className?: string }) {
+export function LevelGround({
+  t,
+  strong = false,
+  edge = false,
+  className = "inset-0",
+}: {
+  t: number;
+  strong?: boolean;
+  /** The level's 3px top edge: a straight bar along the top, kept clear of the rounded corners. */
+  edge?: boolean;
+  className?: string;
+}) {
   const look = lookOf(t);
   const texture = {
     "--c": look.color,
@@ -28,6 +39,7 @@ export function LevelGround({ t, strong = false, className = "inset-0" }: { t: n
     <span aria-hidden="true" className={`pointer-events-none absolute -z-10 rounded-[inherit] ${className}`}>
       <span className={`absolute inset-0 rounded-[inherit] bg-linear-135 to-transparent to-70% ${strong ? look.washStrong : look.wash}`} />
       <span className="absolute inset-0 rounded-[inherit] opacity-[0.14]" style={texture} />
+      {edge && <span className={`absolute inset-x-5 top-0 h-[3px] rounded-b-full ${look.bg}`} />}
     </span>
   );
 }
@@ -120,9 +132,9 @@ export function LevelMeter({ t, progress, ready, className = "" }: { t: number; 
   const look = lookOf(t);
   const { done, total, state } = progress;
   return (
-    <span className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 ${className}`}>
+    <span className={`flex flex-col items-start gap-1.5 ${className}`}>
       <ProgressBar share={total > 0 ? done / total : 0} fill={look.bg} ready={ready} className="w-20 shrink-0 sm:w-32" />
-      {/* Never broken mid-phrase: where the column is narrow the count drops under the bar instead. */}
+      {/* The count sits under the bar at every width (2026-11-18), so it arriving after stored progress loads never re-wraps the row; never broken mid-phrase. */}
       <span className="min-h-5 text-small leading-tight font-bold whitespace-nowrap text-ink-muted tabular">
         {!ready ? (
           ""

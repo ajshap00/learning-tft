@@ -7,11 +7,10 @@ import { LESSONS_HREF } from "@/lib/lessons/types";
  * so it is named for what it shows. The route stays /matches.
  * A plain module (not "use client"), so the server-rendered footer can read it too.
  */
-export const LEARNING_SECTIONS = [
+export const SECTIONS = [
   { href: LESSONS_HREF, match: "/lessons", label: "Lessons" },
   { href: "/quizzes", match: "/quizzes", label: "Quizzes" },
   { href: "/cheat-sheet", match: "/cheat-sheet", label: "Cheat sheet" },
   { href: "/boards", match: "/boards", label: "Boards" },
+  { href: "/matches", match: "/matches", label: "My progress" },
 ] as const;
-
-export const SECTIONS = [...LEARNING_SECTIONS, { href: "/matches", match: "/matches", label: "My progress" }] as const;

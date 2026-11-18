@@ -34,7 +34,8 @@ export function CountUp({ value, from = 0, delay = 0 }: { value: number; from?: 
   }, [start, value, delay]);
   return (
     <>
-      <span aria-hidden="true" className="inline-block tabular">
+      {/* As wide as the final value from the start (right-aligned), so "of N" never moves while it counts past 9. */}
+      <span aria-hidden="true" className="inline-block text-right tabular" style={{ minWidth: `${String(value).length}ch` }}>
         <span key={shown} className={`inline-block ${shown === start ? "" : "animate-count-tick"}`}>
           {shown}
         </span>

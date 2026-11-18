@@ -132,9 +132,9 @@ export function LevelMeter({ t, progress, ready, className = "" }: { t: number; 
   const look = lookOf(t);
   const { done, total, state } = progress;
   return (
-    <span className={`flex flex-wrap items-center gap-x-3 gap-y-1.5 ${className}`}>
+    <span className={`flex flex-col items-start gap-1.5 ${className}`}>
       <ProgressBar share={total > 0 ? done / total : 0} fill={look.bg} ready={ready} className="w-20 shrink-0 sm:w-32" />
-      {/* Never broken mid-phrase: where the column is narrow the count drops under the bar instead. */}
+      {/* The count sits under the bar at every width (2026-11-18), so it arriving after stored progress loads never re-wraps the row; never broken mid-phrase. */}
       <span className="min-h-5 text-small leading-tight font-bold whitespace-nowrap text-ink-muted tabular">
         {!ready ? (
           ""

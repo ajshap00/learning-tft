@@ -60,7 +60,7 @@ export function TraitList({ traits, spoken = false, emptyText }: { traits: DemoT
             { opacity: 1, transform: "none", offset: 0.25 },
             { opacity: 0, transform: "none" },
           ],
-          { ms: 760, id: "trait-on" },
+          { speed: "move", id: "trait-on" },
         );
       }
     }
@@ -75,7 +75,7 @@ export function TraitList({ traits, spoken = false, emptyText }: { traits: DemoT
         <li key={trait.id} data-trait={trait.id} data-count={trait.count} data-active={trait.active ? "1" : "0"} className="relative">
           <HoverCard
             card={<TraitInfo trait={trait} members={trait.members} count={trait.count} nextAt={trait.nextAt} onBoard={trait.onBoard} />}
-            className={`relative flex items-center rounded-l-game rounded-r-full bg-gradient-to-r py-1 pr-1.5 pl-1 @max-lg/screen:pr-1 @max-lg/screen:pl-0.5 transition-colors duration-150 hover:from-game-slate ${
+            className={`relative flex items-center rounded-l-game rounded-r-full bg-gradient-to-r py-1 pr-1.5 pl-1 @max-lg/screen:pr-1 @max-lg/screen:pl-0.5 transition-colors duration-fast hover:from-game-slate ${
               trait.active
                 ? "w-full from-game-navy-hi via-game-navy/90 to-game-navy/50 shadow-game-panel ring-1 ring-ink/[0.07]"
                 : "w-[96%] from-game-navy/70 to-game-navy/20 @max-lg/screen:w-full"

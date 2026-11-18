@@ -120,7 +120,7 @@ export function HexBoard({
   const cells = [];
   /** A unit's look on a `fade` board: shown, or faded out over its empty space. */
   const fadeLook = (piece: HexPiece) =>
-    `absolute inset-0 transition-[opacity,scale] duration-300 ease-snap ${piece.hidden ? "scale-75 opacity-0" : ""}`;
+    `absolute inset-0 transition-[opacity,scale] duration-slow ease-snap ${piece.hidden ? "scale-75 opacity-0" : ""}`;
   for (let row = 0; row < ROWS; row++) {
     for (let col = 0; col < COLS; col++) {
       const piece = pieces.find((p) => p.row === row && p.col === col);
@@ -167,7 +167,7 @@ export function HexBoard({
           key={`${row}-${col}`}
           style={style}
           data-drop={onHex ? dropId({ at: "board", row, col }) : undefined}
-          className={`absolute transition-[translate,opacity] duration-150 ${onHex ? "group/hex pointer-events-none" : ""} ${piece?.held ? "z-10 -translate-y-[8%]" : ""} ${piece?.fallen ? "opacity-40 grayscale" : ""} ${piece?.dimmed ? "opacity-40" : ""}`}
+          className={`absolute transition-[translate,opacity] duration-fast ${onHex ? "group/hex pointer-events-none" : ""} ${piece?.held ? "z-10 -translate-y-[8%]" : ""} ${piece?.fallen ? "opacity-40 grayscale" : ""} ${piece?.dimmed ? "opacity-40" : ""}`}
         >
           {piece && card ? (
             <HoverCard
@@ -251,7 +251,7 @@ function Hex({
     return (
       <span
         aria-hidden="true"
-        className={`absolute inset-[5%] transition-[scale] duration-150 ease-snap ${aimed ? "scale-[1.06]" : ""}`}
+        className={`absolute inset-[5%] transition-[scale] duration-fast ease-snap ${aimed ? "scale-[1.06]" : ""}`}
       >
         {lit ? (
           <>
@@ -276,7 +276,7 @@ function Hex({
         {/* Something is held (or a drag aims here): the space lights up as a place to put it. Opacity only. */}
         <span
           style={{ clipPath: HEX }}
-          className={`absolute inset-0 transition-opacity duration-150 ${lit ? "bg-radial from-ink/[0.32] to-ink/[0.14]" : "bg-ink/[0.16]"} ${
+          className={`absolute inset-0 transition-opacity duration-fast ${lit ? "bg-radial from-ink/[0.32] to-ink/[0.14]" : "bg-ink/[0.16]"} ${
             inviting ? "opacity-100" : "opacity-0"
           } ${interactive && !inviting ? "group-hover/hex:opacity-50" : ""}`}
         />
@@ -291,7 +291,7 @@ function Hex({
     <span
       aria-hidden="true"
       data-piece={piece.id}
-      className={`absolute inset-0 ${interactive ? "transition-[translate,scale] duration-150 ease-snap" : ""} ${
+      className={`absolute inset-0 ${interactive ? "transition-[translate,scale] duration-fast ease-snap" : ""} ${
         held ? "scale-[1.06]" : interactive ? "group-hover/hex:-translate-y-[4%]" : ""
       }`}
     >

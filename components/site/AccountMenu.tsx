@@ -20,7 +20,7 @@ export function SignInLink() {
     <Link
       href={href}
       aria-current={here ? "page" : undefined}
-      className="hidden min-h-12 items-center rounded-control pl-3 text-body font-bold whitespace-nowrap text-ink-muted no-underline decoration-line-strong decoration-[3px] underline-offset-[8px] transition-colors duration-150 hover:text-ink hover:underline focus-visible:text-ink focus-visible:underline sm:inline-flex"
+      className="hidden min-h-12 items-center rounded-control pl-3 text-body font-bold whitespace-nowrap text-ink-muted no-underline decoration-line-strong decoration-[3px] underline-offset-[8px] transition-colors duration-fast hover:text-ink hover:underline focus-visible:text-ink focus-visible:underline sm:inline-flex"
     >
       Sign in
     </Link>
@@ -52,7 +52,7 @@ export function AccountMenu({ email }: { email: string | null }) {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={toggle}
-        className={`inline-flex size-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-surface text-body font-bold text-ink shadow-card transition-colors duration-150 hover:bg-raised sm:w-auto sm:rounded-control sm:px-4 ${
+        className={`inline-flex size-12 cursor-pointer items-center justify-center gap-2 rounded-full bg-surface text-body font-bold text-ink shadow-card transition-colors duration-fast hover:bg-raised sm:w-auto sm:rounded-control sm:px-4 ${
           open ? "bg-raised" : ""
         }`}
       >
@@ -87,7 +87,7 @@ export function AccountMenu({ email }: { email: string | null }) {
                     href={item.href}
                     aria-current={current ? "page" : undefined}
                     onClick={() => close(true)}
-                    className={`flex min-h-12 items-center justify-between rounded-control px-4 text-body font-bold no-underline transition-colors duration-150 ${
+                    className={`flex min-h-12 items-center justify-between rounded-control px-4 text-body font-bold no-underline transition-colors duration-fast ${
                       current ? PANEL_ITEM_CURRENT : "text-ink hover:bg-raised"
                     }`}
                   >
@@ -103,7 +103,7 @@ export function AccountMenu({ email }: { email: string | null }) {
               );
             })}
             <li>
-              <SignOutButton className="flex min-h-12 w-full cursor-pointer items-center rounded-control px-4 text-left text-body font-bold text-ink transition-colors duration-150 hover:bg-raised" />
+              <SignOutButton className="flex min-h-12 w-full cursor-pointer items-center rounded-control px-4 text-left text-body font-bold text-ink transition-colors duration-fast hover:bg-raised" />
             </li>
           </ul>
         </div>

@@ -49,7 +49,7 @@ function NavView({ pathname }: { pathname: string | null }) {
               <Link
                 href={s.href}
                 aria-current={current ? "page" : undefined}
-                className={`inline-flex min-h-12 items-center rounded-control px-3 text-body font-bold whitespace-nowrap underline-offset-[8px] decoration-[3px] transition-colors duration-150 ${
+                className={`inline-flex min-h-12 items-center rounded-control px-3 text-body font-bold whitespace-nowrap underline-offset-[8px] decoration-[3px] transition-colors duration-fast ${
                   current
                     ? "text-ink underline decoration-accent"
                     : "text-ink-muted no-underline decoration-line-strong hover:text-ink hover:underline focus-visible:text-ink focus-visible:underline"
@@ -70,7 +70,7 @@ function NavView({ pathname }: { pathname: string | null }) {
           aria-expanded={open}
           aria-controls={panelId}
           onClick={toggle}
-          className="inline-flex min-h-12 min-w-12 cursor-pointer items-center justify-center gap-2 rounded-control bg-surface px-4 text-body font-bold text-ink shadow-card transition-colors duration-150 hover:bg-raised max-[359px]:px-0"
+          className="inline-flex min-h-12 min-w-12 cursor-pointer items-center justify-center gap-2 rounded-control bg-surface px-4 text-body font-bold text-ink shadow-card transition-colors duration-fast hover:bg-raised max-[359px]:px-0"
         >
           <MenuGlyph open={open} />
           <span className="max-[359px]:sr-only">Menu</span>
@@ -91,7 +91,7 @@ function NavView({ pathname }: { pathname: string | null }) {
                     href={s.href}
                     aria-current={current ? "page" : undefined}
                     onClick={() => close(true)}
-                    className={`flex min-h-14 items-center justify-between rounded-control px-4 text-body font-bold no-underline transition-colors duration-150 ${
+                    className={`flex min-h-14 items-center justify-between rounded-control px-4 text-body font-bold no-underline transition-colors duration-fast ${
                       current ? PANEL_ITEM_CURRENT : "text-ink hover:bg-raised"
                     }`}
                   >
@@ -110,7 +110,7 @@ function NavView({ pathname }: { pathname: string | null }) {
                 <Link
                   href={pathname && pathname !== "/" && pathname !== "/sign-in" ? `/sign-in?next=${encodeURIComponent(pathname)}` : "/sign-in"}
                   onClick={() => close(true)}
-                  className="flex min-h-14 items-center rounded-control px-4 text-body font-bold text-ink-muted no-underline transition-colors duration-150 hover:bg-raised hover:text-ink"
+                  className="flex min-h-14 items-center rounded-control px-4 text-body font-bold text-ink-muted no-underline transition-colors duration-fast hover:bg-raised hover:text-ink"
                 >
                   Sign in
                 </Link>

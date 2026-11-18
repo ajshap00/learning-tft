@@ -379,7 +379,7 @@
      durations, defined once as --ease and --dur-fast / --dur-base / --dur-slow (base layer, below) and read
      by Tailwind's duration-fast, duration-base, duration-slow and ease-snap. ease-glide is kept as a name
      for older call sites and is the same one curve. Animate transform (translate, scale, rotate) and
-     opacity only. components/game/motion.ts still holds the earlier 150/220/340 numbers. */
+     opacity only. components/game/motion.ts uses the same three numbers (quick 120, base 200, move 320). */
   --transition-duration-fast: var(--dur-fast); /* 120ms: hover, press, small cues, a menu closing */
   --transition-duration-base: var(--dur-base); /* 200ms: reveals and toggles: menus, folds, a version fade */
   --transition-duration-slow: var(--dur-slow); /* 320ms: celebrations and large panels (the board details) */

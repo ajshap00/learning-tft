@@ -145,7 +145,7 @@ export function LevelBox({
         <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-game-deep ring-1 ring-ink/10">
           {/* A full-width fill slid in from the left (transform, not width, so it animates off the main thread); the track's rounding clips its left end. */}
           <span
-            className="block h-full w-full rounded-full bg-gradient-to-r from-game-xp-deep to-game-xp shadow-[0_0_8px_var(--color-game-xp)] transition-transform duration-300 ease-snap motion-reduce:transition-none"
+            className="block h-full w-full rounded-full bg-gradient-to-r from-game-xp-deep to-game-xp shadow-[0_0_8px_var(--color-game-xp)] transition-transform duration-slow ease-snap motion-reduce:transition-none"
             style={{ transform: `translateX(${Math.round(xpShare * 100) - 100}%)` }}
           />
         </span>
@@ -215,7 +215,7 @@ function PanelButton({
       type="button"
       onClick={onClick}
       disabled={off}
-      className={`${box} cursor-pointer transition-[box-shadow,filter,translate,scale] duration-150 hover:brightness-115 active:translate-y-px active:shadow-game-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:brightness-100 ${
+      className={`${box} cursor-pointer transition-[box-shadow,filter,translate,scale] duration-fast hover:brightness-115 active:translate-y-px active:shadow-game-pressed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-55 disabled:hover:brightness-100 ${
         short ? "saturate-50" : ""
       }`}
     >
@@ -351,7 +351,7 @@ export function ShopCard({
             quality={90}
             // Where the unit is in its picture (data/sets/art-focus.json), the same fix as every other crop of it.
             style={unit.splashUrl ? focusStyle(artFocus(unit.id, "splash"), { imageAspect: 2, boxAspect: 1.6, fallback: "72% 22%" }) : focusStyle(artFocus(unit.id, "portrait"), { imageAspect: 1, boxAspect: 1.6 })}
-            className={`object-cover transition-[filter] duration-200 ${short ? "grayscale-[60%] brightness-75" : ""}`}
+            className={`object-cover transition-[filter] duration-base ${short ? "grayscale-[60%] brightness-75" : ""}`}
           />
         )}
         {/* Fade to dark at the lower left, where the traits sit; a soft sheen across the top. */}
@@ -385,7 +385,7 @@ export function ShopCard({
       </span>
     </span>
   );
-  const frame = `relative h-full overflow-hidden rounded-game bg-game-deep ring-2 shadow-game-panel transition-[translate,scale,box-shadow,opacity] duration-150 ${
+  const frame = `relative h-full overflow-hidden rounded-game bg-game-deep ring-2 shadow-game-panel transition-[translate,scale,box-shadow,opacity] duration-fast ${
     COST_RING[unit.cost] ?? COST_RING[1]
   } ${upgrade ? "shadow-[0_0_0_2px_var(--color-game-tier-gold),0_0_14px_2px_color-mix(in_srgb,var(--color-game-tier-gold)_55%,transparent)]" : ""} ${
     short ? "opacity-80" : `hover:-translate-y-1 has-focus-visible:-translate-y-1 active:scale-[0.97] ${upgrade ? "" : (COST_GLOW[unit.cost] ?? COST_GLOW[1])}`
@@ -437,7 +437,7 @@ export function SellZone({ name, value, onSell, aimed = false }: { name: string;
       ref={ref}
       type="button"
       onClick={onSell}
-      className={`absolute inset-0 z-10 flex w-full cursor-pointer items-center justify-center gap-3 rounded-game border-2 border-dashed border-game-sell text-lg font-extrabold text-ink shadow-game-well transition-colors duration-150 hover:bg-game-sell/30 ${aimed ? "bg-game-sell/30" : "bg-game-sell-tint"} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus`}
+      className={`absolute inset-0 z-10 flex w-full cursor-pointer items-center justify-center gap-3 rounded-game border-2 border-dashed border-game-sell text-lg font-extrabold text-ink shadow-game-well transition-colors duration-fast hover:bg-game-sell/30 ${aimed ? "bg-game-sell/30" : "bg-game-sell-tint"} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus`}
     >
       <span>Sell {name} for</span>
       <span className="flex items-center gap-1.5 text-accent tabular">

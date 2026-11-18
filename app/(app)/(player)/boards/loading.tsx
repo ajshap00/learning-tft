@@ -49,7 +49,7 @@ export default function BoardsLoading() {
 /** One square tile: the art in its frame, then the name, play style, difficulty and unit faces over its lower part. */
 function TileBone() {
   return (
-    <div className="relative aspect-square overflow-hidden rounded-card bg-surface shadow-card">
+    <div className="relative aspect-square overflow-hidden rounded-card bg-surface gloss">
       <Bone className="absolute inset-1 rounded-[calc(var(--radius-card)-0.25rem)] sm:inset-1.5 sm:rounded-[calc(var(--radius-card)-0.375rem)]" />
       <div className="absolute inset-x-1 bottom-1 flex flex-col gap-1.5 rounded-b-[calc(var(--radius-card)-0.25rem)] bg-surface/80 px-1.5 pt-3 pb-2 sm:inset-x-1.5 sm:bottom-1.5 sm:px-3 sm:pb-3">
         <Bone className="h-4 w-4/5 sm:h-5" />

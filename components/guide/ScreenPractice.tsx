@@ -28,7 +28,7 @@ export function ScreenPractice({ screen, kit }: { screen: DemoScreen; kit: Sandb
       <div role="group" aria-label="How to use the picture" className="relative mb-3 inline-grid grid-cols-2 gap-1 rounded-card bg-sunken p-1 ring-1 ring-line max-sm:mb-2 max-sm:grid max-sm:w-full">
         <span
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.375rem)] rounded-control bg-raised shadow-lift transition-[translate] duration-200 ease-snap ${
+          className={`pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.375rem)] rounded-control bg-raised shadow-lift transition-[translate] duration-base ease-snap ${
             mode === "play" ? "translate-x-[calc(100%+0.25rem)]" : ""
           }`}
         />
@@ -38,7 +38,7 @@ export function ScreenPractice({ screen, kit }: { screen: DemoScreen; kit: Sandb
             type="button"
             aria-pressed={mode === m.id}
             onClick={() => setMode(m.id)}
-            className={`relative min-h-11 cursor-pointer rounded-control px-4 text-body font-bold transition-[color,scale] duration-150 active:scale-[0.97] ${
+            className={`relative min-h-11 cursor-pointer rounded-control px-4 text-body font-bold transition-[color,scale] duration-fast active:scale-[0.97] ${
               mode === m.id ? "text-ink" : "text-ink-muted hover:text-ink"
             }`}
           >

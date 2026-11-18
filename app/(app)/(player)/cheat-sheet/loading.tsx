@@ -25,7 +25,7 @@ export default function CheatSheetLoading() {
           </div>
           <Bone className="mt-3 h-28 max-w-prose sm:h-15" />
           <Bone className="mt-4 h-5 w-52" />
-          <div className="mt-5 rounded-card bg-surface p-2 shadow-card sm:p-4">
+          <div className="mt-5 rounded-card bg-surface p-2 gloss sm:p-4">
             <Bone className="h-11 sm:ml-auto sm:w-72" />
             <Bone className="mt-3 h-4 w-36" />
             <div className="mt-3 grid grid-cols-3 gap-1.5 sm:grid-cols-5 lg:grid-cols-10">

@@ -19,6 +19,15 @@ import { traitAnchor, unitAnchor } from "@/lib/search/match";
 import { FindButton } from "./CheatSheetSearch";
 import { bringIntoView, useOpenEntry } from "./open-entry";
 
+/** A unit card's thin edge in its cost colour (a game colour, exempt from the palette; the same colours as the portrait's ring, components/game/UnitPortrait COST_RING), inside the card so the marked ring outside it stays distinct. */
+const COST_EDGE: Record<number, string> = {
+  1: "inset-ring-cost-1/50",
+  2: "inset-ring-correct/50",
+  3: "inset-ring-sky/50",
+  4: "inset-ring-cost-4/50",
+  5: "inset-ring-accent/50",
+};
+
 /**
  * The cheat sheet's Units and Traits sections, connected (Units first, the
  * lookup players reach for most). Each trait tile is a toggle that sets the
@@ -230,7 +239,7 @@ export function TraitsAndUnits({
                   >
                     {open ? "Hide" : "Show"}
                     <span className="sr-only"> {cost}-cost units</span>
-                    <ChevronDownIcon size={16} className={`transition-transform duration-150 ease-snap ${open ? "rotate-180" : ""}`} />
+                    <ChevronDownIcon size={16} className={`transition-transform duration-fast ease-snap ${open ? "rotate-180" : ""}`} />
                   </button>
                 )}
               </div>
@@ -250,7 +259,7 @@ export function TraitsAndUnits({
                           focusable
                           label={`${unit.name}, ${unit.cost}-cost, ${traitWords.join(", ")}`}
                           card={<UnitInfo unit={unit} />}
-                          className={`flex h-full flex-col items-center gap-1.5 rounded-card bg-surface p-2 text-center shadow-card transition-[background-color,translate] duration-fast ease-snap hover:-translate-y-0.5 hover:bg-raised sm:p-3 ${
+                          className={`flex h-full flex-col items-center gap-1.5 rounded-card bg-surface p-2 text-center gloss inset-ring ${COST_EDGE[unit.cost] ?? "inset-ring-cost-1/50"} transition-[background-color,translate] duration-fast ease-snap hover:-translate-y-0.5 hover:bg-raised sm:p-3 ${
                             marked ? "ring-2 ring-accent" : ""
                           }`}
                         >
@@ -284,7 +293,7 @@ export function TraitsAndUnits({
               <li
                 key={trait.id}
                 id={traitAnchor(trait.id)}
-                className={`relative scroll-mt-20 rounded-card p-4 shadow-card transition-colors duration-150 ${
+                className={`relative scroll-mt-20 rounded-card p-4 gloss transition-colors duration-fast ${
                   on || lit === traitAnchor(trait.id) ? "bg-raised ring-2 ring-accent" : "bg-surface hover:bg-raised"
                 } ${!allTraits && !on && index >= PHONE_TRAITS ? "hidden sm:block" : ""}`}
               >

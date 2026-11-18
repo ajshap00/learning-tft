@@ -40,6 +40,9 @@ export function RecipePicker({
   const [lit, setLit] = useState<string | null>(null);
   // The other component of the tile under the pointer or focus, ringed in the row.
   const [partner, setPartner] = useState<string | null>(null);
+  // Set once a component is picked by hand: only then do the tiles below animate their change (never on load, so the
+  // first paint is not held back, and never for a jump from the search, which wants the tile at once).
+  const [changed, setChanged] = useState(false);
 
   useOpenEntry((anchor) => {
     const part = components.find((c) => itemAnchor(c.id) === anchor);
@@ -61,7 +64,7 @@ export function RecipePicker({
   });
 
   return (
-    <div className="rounded-card bg-surface p-2 ring-1 ring-line sm:p-4">
+    <div className="gloss rounded-card bg-surface p-2 ring-1 ring-line sm:p-4">
       <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
         {/* Right above the row it names, at every width (on a phone the finder sits above it). */}
         <p id="recipe-pick-label" className="order-2 m-0 px-1 text-sm font-bold text-ink-muted sm:order-1 sm:p-0">
@@ -80,10 +83,13 @@ export function RecipePicker({
                 type="button"
                 id={itemAnchor(part.id)}
                 aria-pressed={selected}
-                onClick={() => setPicked(part.id)}
+                onClick={() => {
+                  setPicked(part.id);
+                  setChanged(true);
+                }}
                 className={`flex h-full min-h-12 w-full cursor-pointer flex-col items-center gap-1 rounded-control px-0.5 pt-1.5 pb-2 text-center text-small leading-tight font-bold transition-[background-color,color,scale] duration-fast ease-snap active:scale-[0.97] sm:text-sm ${
                   selected
-                    ? "bg-accent text-on-accent"
+                    ? "bg-accent text-on-accent shadow-halo-yellow"
                     : `bg-raised text-ink hover:bg-sunken ${paired ? "ring-2 ring-sky ring-inset" : ""}`
                 }`}
               >
@@ -105,12 +111,12 @@ export function RecipePicker({
           "Pick a component to see what it makes."
         )}
       </p>
-      <ul className="mt-2 grid list-none gap-1.5 p-0 sm:grid-cols-2 lg:grid-cols-3">
+      <ul key={picked} className="mt-2 grid list-none gap-1.5 p-0 sm:grid-cols-2 lg:grid-cols-3">
         {made.map(({ item, other }) => (
           <li
             key={item.id}
             id={itemAnchor(item.id)}
-            className="scroll-mt-20"
+            className={`scroll-mt-20 ${changed ? "transition-[opacity,translate] duration-base ease-snap starting:translate-y-1 starting:opacity-0" : ""}`}
             onPointerEnter={() => setPartner(other.id)}
             onPointerLeave={() => setPartner(null)}
             onFocus={() => setPartner(other.id)}
@@ -120,10 +126,17 @@ export function RecipePicker({
               focusable
               label={`${item.name}, made from ${first?.name ?? ""} and ${other.name}`}
               card={<ItemInfo item={item} />}
-              className={`flex h-full items-center gap-2.5 rounded-control bg-sunken p-2 pr-3 transition-colors duration-fast ease-snap hover:bg-raised ${
+              className={`relative flex h-full items-center gap-2.5 rounded-control bg-sunken p-2 pr-3 transition-colors duration-fast ease-snap hover:bg-raised ${
                 lit === itemAnchor(item.id) ? "ring-2 ring-accent" : ""
               }`}
             >
+              {/* A newly picked component lights up what it makes: a soft halo that shows as the tile arrives, then fades (none under reduced motion). */}
+              {changed && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-control opacity-0 shadow-halo-yellow transition-opacity delay-(--dur-base) duration-slow ease-snap starting:opacity-100"
+                />
+              )}
               {/* The other component, then what the pair makes. */}
               <span aria-hidden="true" className="flex shrink-0 items-center gap-1 text-ink-muted">
                 <span className="text-sm font-bold">+</span>
@@ -298,7 +311,7 @@ function FinishedItemFinder({ items, shorthand, className = "" }: { items: ItemV
         {open && typed !== "" ? (options.length > 0 ? `${options.length} ${options.length === 1 ? "item" : "items"}` : `No finished item called ${typed}.`) : ""}
       </span>
       {open && (
-        <div className="absolute inset-x-0 top-full z-40 mt-1.5 max-h-[min(24rem,calc(100dvh-10rem))] overflow-y-auto overscroll-contain rounded-card bg-surface p-1.5 shadow-lift motion-pop">
+        <div className="absolute inset-x-0 top-full z-40 mt-1.5 max-h-[min(24rem,calc(100dvh-10rem))] overflow-y-auto overscroll-contain rounded-card bg-surface p-1.5 shadow-elevation-overlay motion-pop">
           {options.length > 0 ? (
             <ul id={listId} role="listbox" aria-label="Finished items" className="m-0 flex list-none flex-col gap-1 p-0">
               {groups.map((group) => (

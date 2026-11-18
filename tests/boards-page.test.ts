@@ -11,7 +11,7 @@ import { STRENGTH_MEANING, STRENGTH_ORDER } from "@/lib/boards/tiers";
  * browser gets each board's tier name and never a number, rank or score.
  */
 
-const TILE_KEYS = ["cardId", "carry", "core", "difficulty", "emblem", "flex", "id", "name", "requires", "search", "style", "tier", "traits"];
+const TILE_KEYS = ["cardId", "carry", "carryDamage", "core", "difficulty", "emblem", "flex", "id", "name", "requires", "search", "style", "tier", "traits"];
 /** Key names and words that would mean a statistic reached the browser. */
 const STAT = /"(rank|strength|numbers|assessment|popularity|games|share|avgPlace|top4Rate|winRate|itemsDependent|carries|lifts|gain|score)"\s*:|places better|avg place|average place/i;
 
@@ -41,6 +41,7 @@ describe("what the browser gets", () => {
     name: "Elderwood Draven",
     cardId: "board-1",
     carry: { id: "d", name: "Draven", cost: 4, portraitUrl: null, splashUrl: null },
+    carryDamage: "attack",
     carries: ["Ezreal"],
     core: [],
     flex: [],

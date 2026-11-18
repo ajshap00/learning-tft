@@ -27,6 +27,8 @@ export type BoardTile = {
   /** The saved board with a full card (meta-boards.json id; a variation opens on its main board). */
   cardId: string | null;
   carry: UnitFace;
+  /** How the carry deals damage (its game role), for the tile's hover light; absent for hybrid or unknown. */
+  carryDamage?: "attack" | "magic";
   core: UnitFace[];
   flex: UnitFace[];
   style: StyleGroup;

@@ -177,3 +177,78 @@ describe("colour contrast", () => {
     expect(ratio("line-strong", "paper")).toBeGreaterThanOrEqual(1.8);
   });
 });
+
+// The atmosphere layer (2026-11-18): every wash-* and glow-* token is an accent at a fixed opacity
+// (`color-mix(in srgb, var(--color-X) N%, transparent)`) or an alias of one. Each is composited over the
+// grounds it may sit on and checked with the text that may sit on it. Pink (primary) and marker text are
+// kept off washes and glows (docs/design-system.md), so they are not in the list. A new wash-* or glow-*
+// token fails here until it has a rule below.
+describe("atmosphere washes and glows keep text at AA", () => {
+  const atmosphere = new Map<string, { base: string; alpha: number }>();
+  const mixes = [...css.matchAll(/--color-((?:wash|glow)-[a-z0-9-]+):\s*color-mix\(in srgb, var\(--color-([a-z0-9-]+)\) (\d+(?:\.\d+)?)%, transparent\)/g)];
+  for (const m of mixes) atmosphere.set(m[1], { base: m[2], alpha: Number(m[3]) / 100 });
+  for (const m of css.matchAll(/--color-((?:wash|glow)-[a-z0-9-]+):\s*var\(--color-([a-z0-9-]+)\)/g)) {
+    const target = atmosphere.get(m[2]);
+    if (target) atmosphere.set(m[1], target);
+  }
+  const declared = [...new Set([...css.matchAll(/--color-((?:wash|glow)-[a-z0-9-]+):/g)].map((m) => m[1]))];
+
+  const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const toHex = (c: number[]) => `#${c.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("")}`;
+  const over = (token: string, ground: string) => {
+    const { base, alpha } = atmosphere.get(token)!;
+    const [f, g] = [rgb(tokens[base]), rgb(tokens[ground])];
+    return toHex(f.map((v, i) => v * alpha + g[i] * (1 - alpha)));
+  };
+  const ratioHex = (a: string, b: string) => {
+    const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+    return (x + 0.05) / (y + 0.05);
+  };
+
+  const TEXT = ["ink", "ink-muted", "accent", "correct", "retry", "sky", "level-1", "level-2", "level-3"];
+  // Which grounds each family may sit on (glows stay off raised: a hovered or lit tile).
+  const rule = (token: string): { grounds: string[]; text: string[] } => {
+    const grade = /^wash-grade-([sabcd])$/.exec(token);
+    if (grade) return { grounds: ["paper", "surface", "raised"], text: ["ink", "ink-muted", `grade-${grade[1]}`] };
+    if (token.startsWith("glow-")) return { grounds: ["paper", "surface"], text: TEXT };
+    return { grounds: ["paper", "surface", "raised"], text: TEXT };
+  };
+
+  it("found every wash and glow token and resolved it to an accent", () => {
+    expect(declared.length).toBeGreaterThanOrEqual(29);
+    for (const token of declared) {
+      expect(atmosphere.get(token), token).toBeDefined();
+      expect(tokens[atmosphere.get(token)!.base], token).toMatch(/^#/);
+    }
+  });
+
+  it("washes stay between 8% and 20%", () => {
+    for (const token of declared) {
+      const { alpha } = atmosphere.get(token)!;
+      expect(alpha, token).toBeGreaterThanOrEqual(0.08);
+      expect(alpha, token).toBeLessThanOrEqual(0.2);
+    }
+  });
+
+  const CASES = declared.flatMap((token) => {
+    const { grounds, text } = rule(token);
+    return grounds.flatMap((ground) => text.map((fg) => [token, ground, fg] as const));
+  });
+  it.each(CASES)("%s over %s keeps %s at 4.5:1", (token, ground, fg) => {
+    expect(tokens[fg], fg).toMatch(/^#/);
+    expect(ratioHex(tokens[fg], over(token, ground))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  // A grade letter (a large mark: 48px and up) may sit on a wash or strong wash, such as a quiz's results
+  // card: 3:1, the large-text level. Small grade text stays on a plain tile or its own grade wash.
+  const GRADE_CASES = declared
+    .filter((token) => /^wash-(strong-)?(yellow|sky|orange|green|pink)$/.test(token))
+    .flatMap((token) =>
+      ["paper", "surface", "raised"].flatMap((ground) =>
+        ["grade-s", "grade-a", "grade-b", "grade-c", "grade-d"].map((fg) => [token, ground, fg] as const),
+      ),
+    );
+  it.each(GRADE_CASES)("%s over %s keeps the large %s mark at 3:1", (token, ground, fg) => {
+    expect(ratioHex(tokens[fg], over(token, ground))).toBeGreaterThanOrEqual(3);
+  });
+});

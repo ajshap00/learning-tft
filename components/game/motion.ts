@@ -13,22 +13,26 @@ import { useEffect, useRef, type RefObject } from "react";
  * rather than in globals.css also means they reach the browser with the
  * component: a running dev server keeps serving the globals.css it started
  * with (Turbopack, seen 2026-11-13), so keyframes added there stayed invisible
- * until a restart. Hover and press transitions use Tailwind's own
- * `duration-150` (the `quick` token) with `ease-snap`.
+ * until a restart. Hover and press transitions use Tailwind's
+ * `duration-fast` (the `quick` token) with `ease-snap`.
  *
  * Only transform and opacity are animated, once per real change: nothing loops.
  */
 
-/** Durations in ms: quick for hover, press and small cues; base for cards, ticks and fades; move for units travelling and the dealt shop. */
-export const MOTION = { quick: 150, base: 220, move: 340 } as const;
+/**
+ * Durations in ms, the site's three (--dur-fast / --dur-base / --dur-slow in globals.css, 2026-11-18): quick for
+ * hover, press and small cues; base for cards, ticks and fades; move for units travelling, the dealt shop and
+ * celebrations.
+ */
+export const MOTION = { quick: 120, base: 200, move: 320 } as const;
 export type MotionSpeed = keyof typeof MOTION;
 
 export function duration(speed: MotionSpeed): number {
   return MOTION[speed];
 }
 
-/** The site's snappy ease-out (the same curve as --ease-snap in globals.css). */
-export const EASE_SNAP = "cubic-bezier(0.16, 1, 0.3, 1)";
+/** The site's one curve (the same as --ease in globals.css). */
+export const EASE_SNAP = "cubic-bezier(0.2, 0.8, 0.2, 1)";
 
 /** True when the player asked for less motion: scripted animations are skipped. */
 export function calm(): boolean {

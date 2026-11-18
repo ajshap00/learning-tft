@@ -195,7 +195,7 @@ export function UnitMerge({
               {Array.from({ length: rules.copiesToUpgrade }, (_, i) => (
                 <span
                   key={i}
-                  className={`size-2.5 rounded-full transition-colors duration-150 ${i < rules.copiesToUpgrade - toNext ? "bg-accent" : "bg-ink/15"}`}
+                  className={`size-2.5 rounded-full transition-colors duration-fast ${i < rules.copiesToUpgrade - toNext ? "bg-accent" : "bg-ink/15"}`}
                 />
               ))}
             </span>

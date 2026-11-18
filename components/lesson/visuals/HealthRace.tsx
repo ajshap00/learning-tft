@@ -234,7 +234,7 @@ export function HealthRace({ alt, pictures = [] }: { alt: string; pictures?: (st
                       data-drain={hit ? `${before} ${share}` : undefined}
                     />
                     <span
-                      className={`absolute inset-y-0 left-0 w-full origin-left rounded-full transition-[scale] duration-300 ease-snap ${
+                      className={`absolute inset-y-0 left-0 w-full origin-left rounded-full transition-[scale] duration-slow ease-snap ${
                         winner ? "bg-accent" : p.you ? "bg-game-trim" : "bg-correct"
                       }`}
                       style={{ scale: `${share} 1` }}

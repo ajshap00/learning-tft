@@ -1,41 +1,42 @@
 import type { CSSProperties, ReactNode } from "react";
 import { CheckIcon } from "@/components/lesson/icons";
+import { ProgressBar } from "@/components/ui/ProgressBar";
 import type { LevelProgress } from "@/lib/lessons/hub";
 import { lookOf } from "./looks";
+
+export { ProgressBar };
 
 // The parts the hub pages share (the lessons hub, lesson/LessonIndexBoard, and
 // the quizzes hub, quiz/QuizHub): the next-up panel, the progress bar and a
 // level's meter, a lane's ground and its heading. Presentational only: each page works out its own
 // progress and passes it in.
 
-/** A lane's texture with a soft wash of its accent from above, fading out downwards. Decorative and kept faint (toned down 2026-11-15), so it never competes with the text. */
-export function LaneGround({
-  t,
-  strong,
-  className = "",
-  fade = "to bottom, black 35%, transparent",
-}: {
-  t: number;
-  strong: boolean;
-  className?: string;
-  /** Where the ground fades out (a linear-gradient direction and stops). */
-  fade?: string;
-}) {
+/**
+ * A level's card ground (atmosphere layer, 2026-11-18): a diagonal wash of its colour from the top-left
+ * corner (`wash`, or `washStrong` on the one "next" card), plus a faint return of its texture in the
+ * opposite corner, fading out before the text. Put it first inside a `relative isolate` card (or a header
+ * band within one); it fills its host and keeps its corners. Decorative, never behind pink or marker text.
+ */
+export function LevelGround({ t, strong = false, className = "inset-0" }: { t: number; strong?: boolean; className?: string }) {
   const look = lookOf(t);
-  const style = {
+  const texture = {
     "--c": look.color,
-    background: `radial-gradient(70% 90% at 20% 0%, color-mix(in srgb, var(--c) ${strong ? 12 : 6}%, transparent), transparent 70%), ${look.texture}`,
-    opacity: strong ? 0.4 : 0.12,
-    maskImage: `linear-gradient(${fade})`,
+    background: look.texture,
+    maskImage: "radial-gradient(60% 90% at 100% 0%, black, transparent 75%)",
   } as CSSProperties;
-  return <span aria-hidden="true" className={`pointer-events-none absolute ${className}`} style={style} />;
+  return (
+    <span aria-hidden="true" className={`pointer-events-none absolute -z-10 rounded-[inherit] ${className}`}>
+      <span className={`absolute inset-0 rounded-[inherit] bg-linear-135 to-transparent to-70% ${strong ? look.washStrong : look.wash}`} />
+      <span className="absolute inset-0 rounded-[inherit] opacity-[0.14]" style={texture} />
+    </span>
+  );
 }
 
 /**
  * The next thing to open, big: an icon tile, an optional small label over a
  * title and a line, then the actions (the page's one yellow button) and a
  * short "where this sits" line.
- * Lit on its lane's ground; hidden until stored progress has loaded.
+ * On its level's stronger wash with the 2px yellow ring (the one "next" card); hidden until stored progress has loaded.
  */
 export function NextPanel({
   ready,
@@ -50,7 +51,7 @@ export function NextPanel({
   children,
 }: {
   ready: boolean;
-  /** The lane whose ground it sits on; none for a panel that belongs to no lane. */
+  /** The level whose ground it sits on (and then it wears the "next" ring); none for a panel that belongs to no level. */
   ground?: number;
   /** The panel's heading for screen readers ("Your next lesson"). */
   srTitle: string;
@@ -68,7 +69,7 @@ export function NextPanel({
 }) {
   const main = (
     <div className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-4 gap-y-4 sm:gap-x-6">
-      <span aria-hidden="true" className={`inline-flex size-16 items-center justify-center rounded-card shadow-card sm:size-24 ${iconClass}`}>
+      <span aria-hidden="true" className={`inline-flex size-16 items-center justify-center rounded-card shadow-highlight sm:size-24 ${iconClass}`}>
         {icon}
       </span>
       <div className="min-w-0 self-center">
@@ -82,9 +83,9 @@ export function NextPanel({
   return (
     <section
       aria-labelledby="hub-next-title"
-      className={`relative isolate flex flex-col justify-center overflow-hidden rounded-card bg-raised p-5 shadow-lift sm:p-7 ${ready ? "animate-rise" : "opacity-0"}`}
+      className={`gloss flex flex-col justify-center rounded-card bg-raised p-5 sm:p-7 ${ground !== undefined ? "ring-2 ring-accent" : ""} ${ready ? "animate-rise" : "opacity-0"}`}
     >
-      {ground !== undefined && <LaneGround t={ground} strong className="inset-0 -z-10" fade="135deg, black, transparent 28%" />}
+      {ground !== undefined && <LevelGround t={ground} strong />}
       <h2 id="hub-next-title" className="sr-only">
         {srTitle}
       </h2>
@@ -97,22 +98,6 @@ export function NextPanel({
         main
       )}
     </section>
-  );
-}
-
-/**
- * A thin progress bar: a recessed track and a fill grown from the left with
- * the `scale` property (never width), so it moves smoothly when progress
- * changes and is instant under reduced motion. It stays empty until `ready`,
- * so stored progress grows in rather than flashing. Decorative: the count
- * beside it carries the meaning.
- */
-export function ProgressBar({ share, fill, ready = true, className = "" }: { share: number; fill: string; ready?: boolean; className?: string }) {
-  const scale = ready ? Math.max(0, Math.min(1, share)) : 0;
-  return (
-    <span aria-hidden="true" className={`relative block h-1.5 overflow-hidden rounded-full bg-sunken ring-1 ring-line ${className}`}>
-      <span className={`absolute inset-0 origin-left rounded-full transition-[scale] duration-slow ease-snap ${fill}`} style={{ scale: `${scale} 1` }} />
-    </span>
   );
 }
 
@@ -154,21 +139,16 @@ export function LevelMeter({ t, progress, ready, className = "" }: { t: number; 
 }
 
 /**
- * A lane's heading: its number tile (neutral, the number in Bungee) with the route on to the next lane
- * beside it, then the level as a small dot and its name in its colour at body size, then the lane's
- * title. The route starts from the fixed-width tile, so every lane's rule is the same length
- * (2026-11-16, visual audit: level colours only as a dot and the name, never a large heading).
+ * A lane's heading: its number tile (filled with the level's colour, the number in Bungee: atmosphere,
+ * 2026-11-18), then the level as a small dot and its name in its colour at body size (the semantic layer
+ * keeps the 2026-11-16 rule: never a large coloured heading), then the lane's title.
  */
-export function LaneTitle({ id, t, level, title, last, className }: { id: string; t: number; level: string; title: string; last: boolean; className?: string }) {
+export function LaneTitle({ id, t, level, title, className }: { id: string; t: number; level: string; title: string; className?: string }) {
   const look = lookOf(t);
   return (
     <h2 id={id} className={className}>
-      <span className="flex items-center gap-3">
-        <span aria-hidden="true" className="inline-flex size-12 shrink-0 items-center justify-center rounded-control bg-raised font-display text-2xl text-ink shadow-card">
-          {t + 1}
-        </span>
-        {/* The route on to the next lane, across the gap between lanes. */}
-        {!last && <span aria-hidden="true" className="hidden h-0.5 min-w-6 flex-1 rounded-full bg-line-strong/60 lg:-mr-8 lg:block xl:-mr-10" />}
+      <span aria-hidden="true" className={`inline-flex size-12 shrink-0 items-center justify-center rounded-control font-display text-2xl shadow-highlight ${look.badge}`}>
+        {t + 1}
       </span>
       <span className={`mt-3 flex items-center gap-2 text-body leading-tight font-bold ${look.text}`}>
         <span aria-hidden="true" className={`size-2.5 shrink-0 rounded-full ${look.bg}`} />

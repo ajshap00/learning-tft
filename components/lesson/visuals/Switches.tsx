@@ -3,7 +3,7 @@ import { CheckIcon } from "@/components/lesson/icons";
 
 /** The look every pick-one and on/off button in a lesson picture shares. */
 const PICK_BASE =
-  "min-h-12 cursor-pointer rounded-control transition-[background-color,box-shadow,translate] duration-150 ease-snap active:translate-y-0.5 motion-reduce:transition-none";
+  "min-h-12 cursor-pointer rounded-control transition-[background-color,box-shadow,translate] duration-fast ease-snap active:translate-y-0.5 motion-reduce:transition-none";
 const PICK_ON = "bg-raised text-ink ring-2 ring-accent";
 const PICK_OFF = "bg-sunken text-ink hover:bg-raised";
 
@@ -87,7 +87,7 @@ export function Toggle({ on, onFlip, children }: { on: boolean; onFlip: () => vo
     >
       <span
         aria-hidden="true"
-        className={`flex size-5 shrink-0 items-center justify-center rounded-sm transition-colors duration-150 ${on ? "bg-accent text-on-accent" : "ring-2 ring-line-strong"}`}
+        className={`flex size-5 shrink-0 items-center justify-center rounded-sm transition-colors duration-fast ${on ? "bg-accent text-on-accent" : "ring-2 ring-line-strong"}`}
       >
         {on && <CheckIcon size={14} />}
       </span>

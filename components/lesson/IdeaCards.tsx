@@ -176,7 +176,7 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
                       aria-current={isCurrent ? "step" : undefined}
                       aria-controls={panelId}
                       onClick={() => open(i, false)}
-                      className="group flex h-12 w-11 cursor-pointer items-center justify-center rounded-control bg-transparent transition-colors duration-150 hover:bg-surface"
+                      className="group flex h-12 w-11 cursor-pointer items-center justify-center rounded-control bg-transparent transition-colors duration-fast hover:bg-surface"
                     >
                       {read ? (
                         <span aria-hidden="true" className="flex size-4 items-center justify-center rounded-full bg-correct text-correct-tint">
@@ -185,7 +185,7 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
                       ) : (
                         <span
                           aria-hidden="true"
-                          className={`block h-2 rounded-full transition-[width,background-color] duration-200 ease-snap motion-reduce:transition-none ${
+                          className={`block h-2 rounded-full transition-[width,background-color] duration-base ease-snap motion-reduce:transition-none ${
                             isCurrent ? "w-6 bg-accent" : "w-2 bg-line-strong group-hover:bg-ink-muted"
                           }`}
                         />
@@ -242,7 +242,7 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
               {figure && !figureAside && picture && (
                 <details className="motion-details group mt-3">
                   <summary className="-mx-3 inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-control px-3 text-body font-bold text-ink-muted underline underline-offset-4 hover:bg-surface hover:text-ink [&::-webkit-details-marker]:hidden">
-                    <span aria-hidden="true" className="inline-flex transition-[rotate] duration-150 group-open:rotate-90">
+                    <span aria-hidden="true" className="inline-flex transition-[rotate] duration-fast group-open:rotate-90">
                       <ArrowRightIcon size={14} />
                     </span>
                     {/* Phones also show the "In the picture below" link above it, so this one says it is a different picture. */}
@@ -288,7 +288,7 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
       */}
       <div
         ref={barRef}
-        className={`sticky bottom-[-1px] z-10 -mx-5 flex items-center gap-3 border-t border-line bg-paper px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] transition-colors duration-150 motion-reduce:transition-none sm:-mx-8 sm:px-8 lg:col-start-1 lg:row-start-2 lg:mx-0 lg:mt-4 lg:px-0 lg:py-3 ${
+        className={`sticky bottom-[-1px] z-10 -mx-5 flex items-center gap-3 border-t border-line bg-paper px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] transition-colors duration-fast motion-reduce:transition-none sm:-mx-8 sm:px-8 lg:col-start-1 lg:row-start-2 lg:mx-0 lg:mt-4 lg:px-0 lg:py-3 ${
           stuck ? "" : "lg:border-transparent lg:bg-transparent"
         } ${wide ? "lg:max-w-2xl" : "lg:max-w-prose"}`}
       >
@@ -296,7 +296,7 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
           <button
             type="button"
             onClick={() => open(stepCard(current, -1, items.length), true)}
-            className="inline-flex min-h-12 min-w-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-control bg-transparent px-3 text-body font-bold text-ink-muted transition-colors duration-150 hover:bg-surface hover:text-ink"
+            className="inline-flex min-h-12 min-w-12 shrink-0 cursor-pointer items-center justify-center gap-2 rounded-control bg-transparent px-3 text-body font-bold text-ink-muted transition-colors duration-fast hover:bg-surface hover:text-ink"
           >
             <ArrowLeftIcon size={18} />
             <span className="sr-only sm:not-sr-only">Previous</span>
@@ -323,7 +323,7 @@ export function IdeaCards({ sections, terms, seeAlso, picture, guide, figures, w
         <div className="min-w-0 lg:col-start-1 lg:row-start-3 lg:mt-4">
           <Link
             href={seeAlso.href}
-            className="inline-flex min-h-12 items-center gap-2 rounded-control bg-surface px-4 text-body font-bold text-ink no-underline transition-colors duration-150 hover:bg-raised"
+            className="inline-flex min-h-12 items-center gap-2 rounded-control bg-surface px-4 text-body font-bold text-ink no-underline transition-colors duration-fast hover:bg-raised"
           >
             {seeAlso.label}
             <ArrowRightIcon size={16} />

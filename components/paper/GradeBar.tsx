@@ -28,7 +28,7 @@ export function GradeBar({
     <span aria-hidden="true" className={`block h-2 overflow-hidden rounded-full bg-sunken ring-1 ring-line ${className}`}>
       {width !== null && width > 0 && (
         <span
-          className={`block h-full origin-left animate-fill rounded-full ${colour} [animation-delay:calc(var(--d,0ms)_+_250ms)]`}
+          className={`block h-full origin-left animate-fill rounded-full ${colour} [animation-delay:calc(var(--d,0ms)_+_var(--dur-base))]`}
           style={{ width: `${Math.max(width, 4)}%` }}
         />
       )}

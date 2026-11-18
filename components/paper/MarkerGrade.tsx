@@ -73,13 +73,13 @@ export function MarkerGrade({
           strokeWidth={s.stroke}
           strokeLinecap="round"
           strokeDasharray={1}
-          className="animate-draw [animation-delay:calc(var(--d)_+_200ms)]"
+          className="animate-draw [animation-delay:calc(var(--d)_+_var(--dur-base))]"
         />
       </svg>
       {letter === "S" && (
         <span
           aria-hidden="true"
-          className="absolute -top-1.5 -right-2 grid rotate-12 animate-pop place-items-center [animation-delay:calc(var(--d)_+_500ms)]"
+          className="absolute -top-1.5 -right-2 grid rotate-12 animate-pop place-items-center [animation-delay:calc(var(--d)_+_var(--dur-slow))]"
         >
           <StarIcon size={s.star + 5} className="col-start-1 row-start-1 text-sunken" />
           <StarIcon size={s.star} className={`col-start-1 row-start-1 ${S_STAR_INK}`} />

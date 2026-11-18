@@ -134,7 +134,7 @@ export function OpeningCheck({ alt, example, parts }: { alt: string; example: Ex
                 return (
                   <li
                     key={a.id}
-                    className={`flex flex-col items-center gap-0.5 rounded-control px-1 py-2 text-center ring-1 transition-[background-color,opacity] duration-200 ${
+                    className={`flex flex-col items-center gap-0.5 rounded-control px-1 py-2 text-center ring-1 transition-[background-color,opacity] duration-base ${
                       picked ? "bg-game-navy-hi text-ink ring-2 ring-accent" : "bg-game-navy text-ink-muted opacity-80 ring-game-slate"
                     }`}
                   >
@@ -167,7 +167,7 @@ export function OpeningCheck({ alt, example, parts }: { alt: string; example: Ex
           return (
             <div
               key={plan}
-              className={`rounded-control p-3 transition-[background-color,opacity,box-shadow] duration-200 ${chosen ? "bg-raised ring-2 ring-accent" : "bg-sunken opacity-80"}`}
+              className={`rounded-control p-3 transition-[background-color,opacity,box-shadow] duration-base ${chosen ? "bg-raised ring-2 ring-accent" : "bg-sunken opacity-80"}`}
             >
               <p className="m-0 flex flex-wrap items-center gap-x-2 gap-y-1 text-body leading-tight font-bold">
                 {PLAN_WORDS[plan]}

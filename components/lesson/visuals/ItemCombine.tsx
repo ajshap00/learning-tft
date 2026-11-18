@@ -126,7 +126,7 @@ export function ItemCombine({ alt, builds, carry, madeUp = false }: { alt: strin
             {[first, second].map((part, i) => (
               <div
                 key={`${onCarry}-${i}`}
-                className={`flex w-[4.5rem] flex-col items-center gap-1.5 sm:w-20 transition-opacity duration-300 ${ready || full ? "opacity-30" : ""}`}
+                className={`flex w-[4.5rem] flex-col items-center gap-1.5 sm:w-20 transition-opacity duration-slow ${ready || full ? "opacity-30" : ""}`}
               >
                 <span data-part>
                   <ItemIcon item={part} size={64} focusable className="rounded-md ring-1 ring-game-trim/50" />

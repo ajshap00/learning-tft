@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { StarIcon } from "@/components/lesson/icons";
-import { LETTER_INK, S_STAR_INK } from "@/components/paper/grades";
+import { LETTER_INK, LETTER_WASH, S_STAR_INK } from "@/components/paper/grades";
 import { InfoTip } from "@/components/ui/InfoTip";
 import { LETTER_LABELS } from "@/content/grading";
 import { ordinal } from "@/lib/format";
@@ -166,8 +166,10 @@ function GradeBadge({ game }: { game: GameRow }) {
       aria-hidden="true"
       className="ruled relative flex w-[4.75rem] shrink-0 -rotate-2 flex-col items-center rounded-control bg-paper px-1 pt-1.5 pb-1.5 text-center ring-1 ring-line transition-transform duration-base ease-snap group-hover/card:rotate-0"
     >
-      <span className={`font-marker text-5xl leading-none ${LETTER_INK[letter]}`}>{letter}</span>
-      <span className="mt-0.5 text-micro leading-tight font-bold whitespace-nowrap text-ink">{LETTER_LABELS[letter]}</span>
+      {/* The grade's own soft wash behind the letter (the grade scale, never a level colour). */}
+      <span aria-hidden="true" className={`pointer-events-none absolute inset-0 rounded-[inherit] bg-radial-[at_50%_35%] to-transparent to-75% ${LETTER_WASH[letter]}`} />
+      <span className={`relative font-marker text-5xl leading-none ${LETTER_INK[letter]}`}>{letter}</span>
+      <span className="relative mt-0.5 text-micro leading-tight font-bold whitespace-nowrap text-ink">{LETTER_LABELS[letter]}</span>
       {letter === "S" && (
         <span className="absolute -top-2 -right-2 grid rotate-12 place-items-center">
           <StarIcon size={21} className="col-start-1 row-start-1 text-sunken" />

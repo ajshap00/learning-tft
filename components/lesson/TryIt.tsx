@@ -180,7 +180,7 @@ function MomentStepper({ moments, index, answered, go }: { moments: Moment[]; in
           >
             <span
               aria-hidden="true"
-              className={`h-1.5 w-full rounded-full transition-colors duration-150 group-hover:h-2 ${
+              className={`h-1.5 w-full rounded-full transition-colors duration-fast group-hover:h-2 ${
                 i === index ? "bg-accent" : answered[i] ? "bg-correct" : "bg-sunken ring-1 ring-line"
               }`}
             />

@@ -15,7 +15,7 @@ Where things live, so you can open the right file first. One line per folder: wh
 
 ## components/
 
-- `components/ui/`: shared building blocks (buttons, cards, inputs, notices). `components/ui/Button.tsx`, `components/ui/Card.tsx`, `components/ui/PageHeader.tsx`.
+- `components/ui/`: shared building blocks (buttons, cards, inputs, notices, progress bar, celebrations). `components/ui/Button.tsx`, `components/ui/Card.tsx`, `components/ui/PageHeader.tsx`, `components/ui/ProgressBar.tsx`, `components/ui/Celebrate.tsx`.
 - `components/site/`: header, nav, footer, account menu, legal page frame. `components/site/AppHeader.tsx`, `components/site/sections.ts`, `components/site/SiteFooter.tsx`, `components/site/LegalPage.tsx`.
 - `components/home/`: home page sections. `components/home/Hero.tsx`, `components/home/PracticeRound.tsx`, `components/home/Steps.tsx`.
 - `components/stage/`: home hero backdrop and video. `components/stage/HeroBackdrop.tsx`.

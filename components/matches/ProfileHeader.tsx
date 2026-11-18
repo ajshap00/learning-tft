@@ -31,9 +31,13 @@ export function ProfileHeader({ identity, children }: { identity: ProfileIdentit
   return (
     <div className="mt-6">
       <div className="flex items-center gap-4 sm:gap-5">
-        <div className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-card bg-sunken ring-1 ring-line-strong">
-          {/* Decoration: the name is beside it. A picture that fails to load shows the tactician glyph. */}
-          <TacticianPicture src={card?.companion?.imageUrl ?? null} sizes="64px" />
+        <div className="relative isolate shrink-0">
+          {/* A soft light behind the tactician (atmosphere), on the page ground and fading out before the name. */}
+          <span aria-hidden="true" className="pointer-events-none absolute -inset-5 -z-10 rounded-full bg-radial from-glow-yellow to-transparent to-70%" />
+          <div className="relative flex size-16 items-center justify-center overflow-hidden rounded-card bg-sunken shadow-highlight ring-1 ring-line-strong">
+            {/* Decoration: the name is beside it. A picture that fails to load shows the tactician glyph. */}
+            <TacticianPicture src={card?.companion?.imageUrl ?? null} sizes="64px" />
+          </div>
         </div>
         <div className="min-w-0 flex-1">
           <p className="m-0 text-h3 break-words">

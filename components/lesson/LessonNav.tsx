@@ -22,14 +22,14 @@ export function LessonNav({ basePath, level, levelDot, lessons, currentIndex }: 
   const previous = lessons[currentIndex - 1];
   const next = lessons[currentIndex + 1];
   const stepLink =
-    "flex size-11 shrink-0 items-center justify-center rounded-control text-ink-muted no-underline transition-colors duration-150 hover:bg-surface hover:text-ink";
+    "flex size-11 shrink-0 items-center justify-center rounded-control text-ink-muted no-underline transition-colors duration-fast hover:bg-surface hover:text-ink";
 
   return (
     <nav aria-label="Lessons" className="flex items-center justify-between gap-3">
       <p className="m-0 flex min-w-0 items-center gap-x-2 text-small text-ink-muted">
         <Link
           href={basePath}
-          className="-ml-3 inline-flex min-h-11 shrink-0 items-center gap-2 rounded-control px-3 font-bold text-ink-muted no-underline transition-colors duration-150 hover:bg-surface hover:text-ink"
+          className="-ml-3 inline-flex min-h-11 shrink-0 items-center gap-2 rounded-control px-3 font-bold text-ink-muted no-underline transition-colors duration-fast hover:bg-surface hover:text-ink"
         >
           <ArrowLeftIcon size={18} />
           All lessons

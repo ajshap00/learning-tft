@@ -70,7 +70,7 @@ export function TermTip({ text, meaning }: { text: string; meaning: string }) {
         onBlur={(event) => {
           if (!wrapRef.current?.contains(event.relatedTarget as Node | null)) setOpen(false);
         }}
-        className={`relative cursor-pointer rounded-sm bg-transparent p-0 font-bold after:absolute after:-inset-x-1 after:-inset-y-2.5 after:content-[''] text-ink underline decoration-sky decoration-2 underline-offset-[0.22em] transition-colors duration-150 hover:bg-sky/15 ${
+        className={`relative cursor-pointer rounded-sm bg-transparent p-0 font-bold after:absolute after:-inset-x-1 after:-inset-y-2.5 after:content-[''] text-ink underline decoration-sky decoration-2 underline-offset-[0.22em] transition-colors duration-fast hover:bg-sky/15 ${
           open ? "bg-sky/15" : ""
         }`}
       >
@@ -114,7 +114,7 @@ export function NewWords({ terms, className = "" }: { terms: LessonTerm[]; class
       <summary className="-mx-3 inline-flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-control px-3 text-body font-bold text-sky hover:bg-surface [&::-webkit-details-marker]:hidden">
         <BookIcon size={18} />
         New words ({terms.length})
-        <span aria-hidden="true" className="inline-flex transition-[rotate] duration-150 group-open:rotate-90">
+        <span aria-hidden="true" className="inline-flex transition-[rotate] duration-fast group-open:rotate-90">
           <ArrowRightIcon size={14} />
         </span>
       </summary>

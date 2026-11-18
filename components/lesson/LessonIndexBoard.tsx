@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { LaneGround, LaneTitle, LevelMeter, NextPanel, ProgressBar } from "@/components/hub/Hub";
+import { LaneTitle, LevelGround, LevelMeter, NextPanel, ProgressBar } from "@/components/hub/Hub";
 import { lookOf, rowNumber, type LaneLook } from "@/components/hub/looks";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
@@ -62,7 +62,7 @@ export function LessonIndexBoard({ tracks, trackId, finalQuiz }: { tracks: Track
         <ContinuePanel tracks={tracks} hub={hub} ready={ready} />
       </div>
 
-      <div className="mt-8 grid gap-y-8 sm:mt-10 lg:grid-cols-3 lg:grid-rows-[auto_auto] lg:gap-x-8 lg:gap-y-0 xl:gap-x-10">
+      <div className="mt-8 grid gap-y-5 sm:mt-10 lg:grid-cols-3 lg:grid-rows-[auto_auto] lg:gap-x-5 lg:gap-y-0 xl:gap-x-6">
         {tracks.map((track, t) => {
           const open = opened[track.id] ?? t === hub.current;
           return (
@@ -70,7 +70,6 @@ export function LessonIndexBoard({ tracks, trackId, finalQuiz }: { tracks: Track
               key={track.id}
               track={track}
               t={t}
-              last={t === tracks.length - 1}
               current={t === hub.current && hub.next !== undefined}
               open={open}
               onToggle={() => setOpened((o) => ({ ...o, [track.id]: !open }))}
@@ -126,7 +125,7 @@ function ContinuePanel({ tracks, hub, ready }: { tracks: TrackBoard[]; hub: HubS
       {lesson && hub.done === 0 && next && next.track > 0 && tracks[0]?.lessons[0] && (
         <Link
           href={lessonHref(tracks[0].id, tracks[0].lessons[0].id)}
-          className="inline-flex min-h-11 items-center text-small font-bold text-ink-muted underline decoration-line-strong underline-offset-4 transition-colors duration-150 hover:text-ink hover:decoration-ink"
+          className="inline-flex min-h-11 items-center text-small font-bold text-ink-muted underline decoration-line-strong underline-offset-4 transition-colors duration-fast hover:text-ink hover:decoration-ink"
         >
           New to TFT? Start with {tracks[0].level}
         </Link>
@@ -160,7 +159,8 @@ function CourseCount({ tracks, hub, ready }: { tracks: TrackBoard[]; hub: HubSta
         </span>
         {course.state !== "untouched" && <span className="font-display text-xl leading-none text-ink tabular">{course.percent}%</span>}
       </p>
-      <ProgressBar share={hub.total > 0 ? hub.done / hub.total : 0} fill={course.state === "complete" ? "bg-correct" : "bg-ink"} ready={ready} className="mt-3 h-2" />
+      {/* In the colour of the level the next lesson is in; green once the course is done. */}
+      <ProgressBar share={hub.total > 0 ? hub.done / hub.total : 0} fill={course.state === "complete" ? "bg-correct" : lookOf(next?.track ?? 0).bg} ready={ready} className="mt-3 h-2" />
       <p className="m-0 mt-3 text-small font-bold text-ink-muted tabular">
         {track && next ? (
           <>
@@ -184,7 +184,6 @@ function CourseCount({ tracks, hub, ready }: { tracks: TrackBoard[]; hub: HubSta
 function TrackLane({
   track,
   t,
-  last,
   current,
   open,
   onToggle,
@@ -197,7 +196,6 @@ function TrackLane({
 }: {
   track: TrackBoard;
   t: number;
-  last: boolean;
   current: boolean;
   /** Narrow screens only: the lane's lessons are showing (wide screens always show them). */
   open: boolean;
@@ -216,17 +214,15 @@ function TrackLane({
   const [aboutOpen, setAboutOpen] = useState(false);
   const doneAt = (i: number) => ready && i >= 0 && i < total && isCompleted(progress, track.lessons[i].id);
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="relative isolate scroll-mt-6 lg:row-span-2 lg:grid lg:grid-rows-subgrid">
-      <LaneGround t={t} strong={current} className="-inset-x-3 top-0 -z-10 h-24 rounded-t-card" />
+    <section
+      id={id}
+      aria-labelledby={`${id}-title`}
+      className={`gloss scroll-mt-6 rounded-card border-t-3 bg-surface px-3 pt-4 pb-3 sm:px-4 lg:row-span-2 lg:grid lg:grid-rows-subgrid ${look.edge}`}
+    >
+      <LevelGround t={t} />
       <header className="relative flex items-start gap-3 pt-1 pb-3">
         <div className="min-w-0 flex-1">
-          <LaneTitle
-            id={`${id}-title`}
-            t={t}
-            level={track.level}
-            title={track.title}
-            last={last}
-          />
+          <LaneTitle id={`${id}-title`} t={t} level={track.level} title={track.title} />
           <LevelMeter t={t} progress={levelProgress({ done, total })} ready={ready} className="mt-3" />
           <p className="mt-1 flex flex-wrap items-center gap-x-3 text-small font-bold text-ink-muted">
             {/* Above the header's open-and-close hit area, so it takes its own presses; hidden while the lane is closed. */}
@@ -235,10 +231,10 @@ function TrackLane({
               aria-expanded={aboutOpen}
               aria-controls={`${id}-about`}
               onClick={() => setAboutOpen((o) => !o)}
-              className={`relative z-10 -mx-1 inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-control px-1 font-bold text-ink-muted transition-colors duration-150 hover:text-ink ${open ? "" : "max-lg:hidden"}`}
+              className={`relative z-10 -mx-1 inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-control px-1 font-bold text-ink-muted transition-colors duration-fast hover:text-ink ${open ? "" : "max-lg:hidden"}`}
             >
               About this level
-              <ChevronDownIcon size={16} className={`transition-transform duration-200 ease-snap ${aboutOpen ? "rotate-180" : ""}`} />
+              <ChevronDownIcon size={16} className={`transition-transform duration-base ease-snap ${aboutOpen ? "rotate-180" : ""}`} />
             </button>
           </p>
         </div>
@@ -249,9 +245,9 @@ function TrackLane({
           aria-controls={`${id}-lessons`}
           aria-labelledby={`${id}-title`}
           onClick={onToggle}
-          className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-control text-ink-muted transition-colors duration-150 after:absolute after:inset-0 after:rounded-card after:content-[''] hover:text-ink focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-focus focus-visible:after:outline-solid lg:hidden"
+          className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-control text-ink-muted transition-colors duration-fast after:absolute after:inset-0 after:rounded-card after:content-[''] hover:text-ink focus-visible:outline-none focus-visible:after:outline-3 focus-visible:after:outline-focus focus-visible:after:outline-solid lg:hidden"
         >
-          <ChevronDownIcon size={22} className={`transition-transform duration-200 ease-snap ${open ? "rotate-180" : ""}`} />
+          <ChevronDownIcon size={22} className={`transition-transform duration-base ease-snap ${open ? "rotate-180" : ""}`} />
         </button>
       </header>
       {/* Below lg the lane folds open and shut; from lg it is always open. */}
@@ -275,7 +271,7 @@ function TrackLane({
                   href={lessonHref(track.id, lesson.id)}
                   aria-current={lit ? "step" : undefined}
                   className={`group relative grid min-h-12 grid-cols-[1.75rem_minmax(0,1fr)] items-center gap-x-2.5 rounded-control px-1.5 text-ink no-underline transition-[background-color,translate] duration-fast ease-snap ${
-                    lit ? "bg-raised py-3 ring-2 ring-accent" : "py-2 hover:translate-x-0.5 hover:bg-surface active:translate-x-0"
+                    lit ? `bg-raised bg-linear-135 to-transparent to-80% py-3 ring-2 ring-accent ${look.washStrong}` : "py-2 hover:translate-x-0.5 hover:bg-raised active:translate-x-0"
                   }`}
                 >
                   <RowNode look={look} i={i} lit={lit} done={isDone} next={isNext && done > 0} />
@@ -292,7 +288,7 @@ function TrackLane({
                       <LessonIcon
                         name={lesson.icon}
                         size={18}
-                        className={`mt-1 shrink-0 transition-colors duration-150 ${lit ? "text-ink" : "text-ink-muted group-hover:text-ink"}`}
+                        className={`mt-1 shrink-0 transition-colors duration-fast ${lit ? "text-ink" : "text-ink-muted group-hover:text-ink"}`}
                       />
                       <span className="min-w-0 text-pretty">{lesson.title}</span>
                     </span>
@@ -317,7 +313,7 @@ function RailHalf({ look, at, joined, delay }: { look: LaneLook; at: "top" | "bo
       className={`pointer-events-none absolute left-5 z-10 w-0.5 -translate-x-1/2 bg-line ${at === "top" ? "top-0 bottom-1/2" : "top-1/2 bottom-0"}`}
     >
       <span
-        className={`block h-full rounded-full origin-top ${look.bg} transition-[scale] duration-300 ease-snap ${joined ? "scale-y-100" : "scale-y-0"}`}
+        className={`block h-full rounded-full origin-top ${look.bg} transition-[scale] duration-slow ease-snap ${joined ? "scale-y-100" : "scale-y-0"}`}
         style={{ transitionDelay: delay }}
       />
     </span>
@@ -328,7 +324,7 @@ function RailHalf({ look, at, joined, delay }: { look: LaneLook; at: "top" | "bo
 function RowNode({ look, i, lit, done, next }: { look: LaneLook; i: number; lit: boolean; done: boolean; next: boolean }) {
   return (
     <span
-      className={`relative z-20 inline-flex size-7 items-center justify-center rounded-full font-display text-small leading-none tabular transition-[background-color,color] duration-300 ${
+      className={`relative z-20 inline-flex size-7 items-center justify-center rounded-full font-display text-small leading-none tabular transition-[background-color,color] duration-slow ${
         lit
           ? `${look.bg} text-on-accent`
           : done

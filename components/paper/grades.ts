@@ -40,6 +40,19 @@ export const LETTER_TINT: Record<GradeLetter, string> = {
   D: "bg-grade-d-tint",
 };
 
+/**
+ * A soft ground in the letter's colour (atmosphere, 2026-11-18): the start colour of a radial wash behind a
+ * coaching grade letter (pair with `bg-radial` and `to-transparent`). Measured in tests/contrast.test.ts with
+ * the letter, ink and ink-muted; never a level colour.
+ */
+export const LETTER_WASH: Record<GradeLetter, string> = {
+  S: "from-wash-grade-s",
+  A: "from-wash-grade-a",
+  B: "from-wash-grade-b",
+  C: "from-wash-grade-c",
+  D: "from-wash-grade-d",
+};
+
 /** The S grade's star sticker, in the S colour. */
 export const S_STAR_INK = "text-grade-s";
 

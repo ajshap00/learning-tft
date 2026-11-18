@@ -25,6 +25,15 @@ import { letterFor } from "@/lib/rating/areas";
 
 const LABEL = "text-small font-bold tracking-wider text-ink-muted uppercase";
 
+/**
+ * Each step's picture as a glass card with its own accent wash from the top
+ * left (atmosphere only, docs/design-system.md "Two layers"): step 1 yellow,
+ * 3 green, 4 pink (step 2's game picture keeps its arena, with a sky wash
+ * laid over it). No pink text sits on these cards.
+ */
+const CARD = "rounded-card bg-surface gloss bg-linear-135 to-transparent to-70%";
+const WASH = { yellow: "from-wash-yellow", green: "from-wash-green", pink: "from-wash-pink" } as const;
+
 function Caption({ children }: { children: React.ReactNode }) {
   return <figcaption className="mt-3 text-small text-ink-muted">{children}</figcaption>;
 }
@@ -38,7 +47,7 @@ export function LessonPeek({ lesson }: { lesson: Lesson }) {
         {/* The cards still to read, stacked behind. */}
         <div className="absolute inset-x-6 -bottom-3 top-6 rotate-2 rounded-card bg-raised/60" />
         <div className="absolute inset-x-3 -bottom-1.5 top-3 -rotate-1 rounded-card bg-raised" />
-        <div className="relative rounded-card bg-surface p-3 shadow-lift sm:p-4">
+        <div className={`${CARD} ${WASH.yellow} p-3 sm:p-4`}>
           <p className="mb-3 flex items-center gap-3 px-1 text-small font-bold text-ink-muted">
             <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-control bg-accent-tint text-accent">
               <LessonIcon name={lesson.icon} size={20} />
@@ -86,7 +95,9 @@ export function LessonPeek({ lesson }: { lesson: Lesson }) {
 export function PracticePeek({ board, boardClassName = "max-w-md" }: { board: NonNullable<LandingPreview["board"]>; boardClassName?: string }) {
   return (
     <figure className="m-0">
-      <div className="arena relative rounded-card p-4 pt-14 shadow-lift sm:p-6 sm:pt-16">
+      <div className="arena gloss rounded-card p-4 pt-14 sm:p-6 sm:pt-16">
+        {/* Step 2's accent: a sky wash over the arena, under the board (gloss isolates, so -z-10 stays inside the card). */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit] bg-linear-135 from-wash-sky to-transparent to-70%" />
         <span className={`absolute top-4 left-4 sm:top-5 sm:left-5 ${badgeClass()}`}>
           Picture of the game
         </span>
@@ -167,7 +178,7 @@ export function CoachingPeek() {
 export function LookupPeek({ recipe, byCost }: Pick<LandingPreview, "recipe" | "byCost">) {
   return (
     <figure className="m-0">
-      <div className="rounded-card bg-surface p-5 shadow-lift sm:p-6">
+      <div className={`${CARD} ${WASH.pink} p-5 sm:p-6`}>
         {recipe && (
           <>
             <p className={LABEL}>Item recipes</p>
@@ -227,7 +238,7 @@ export function PlanPeek({ lesson }: { lesson: Lesson }) {
   const stages = lesson.sections.filter((s) => s.figure?.kind !== "checklist");
   return (
     <figure className="m-0">
-      <div className="rounded-card bg-surface p-4 shadow-lift sm:p-5">
+      <div className={`${CARD} ${WASH.green} p-4 sm:p-5`}>
         <p className="m-0 flex items-center gap-3 text-small font-bold text-ink-muted">
           <span aria-hidden="true" className="inline-flex size-9 shrink-0 items-center justify-center rounded-control bg-accent-tint text-accent">
             <LessonIcon name={lesson.icon} size={20} />

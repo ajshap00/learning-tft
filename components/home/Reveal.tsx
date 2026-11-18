@@ -8,8 +8,10 @@ import { useEffect, useRef, type ReactNode } from "react";
  * outlines) wait until then instead of playing unseen below the fold. The
  * hidden state applies only when scripts run and motion is welcome, so
  * without JavaScript or with reduced motion everything is simply there.
+ * It runs on the site's slow duration and one curve. `late` waits one fast
+ * beat first: a step's picture fades up just after its text.
  */
-export function Reveal({ children, className = "" }: { children: ReactNode; className?: string }) {
+export function Reveal({ children, className = "", late = false }: { children: ReactNode; className?: string; late?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -33,7 +35,7 @@ export function Reveal({ children, className = "" }: { children: ReactNode; clas
   return (
     <div
       ref={ref}
-      className={`transition-[opacity,translate] duration-700 ease-[var(--ease-snap)] [@media(scripting:enabled)]:motion-safe:not-data-shown:translate-y-8 [@media(scripting:enabled)]:motion-safe:not-data-shown:opacity-0 [@media(scripting:enabled)]:motion-safe:not-data-shown:**:[animation-play-state:paused] ${className}`}
+      className={`transition-[opacity,translate] duration-slow ease-[var(--ease)] ${late ? "delay-[var(--dur-fast)]" : ""} [@media(scripting:enabled)]:motion-safe:not-data-shown:translate-y-8 [@media(scripting:enabled)]:motion-safe:not-data-shown:opacity-0 [@media(scripting:enabled)]:motion-safe:not-data-shown:**:[animation-play-state:paused] ${className}`}
     >
       {children}
     </div>

@@ -12,6 +12,7 @@ import { SheetFigure } from "@/components/paper/SheetFigure";
 import { Squiggle } from "@/components/paper/Squiggle";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { Burst, CountUp, ScoreWash } from "@/components/ui/Celebrate";
 import { Card, Well } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { FINAL_QUIZ } from "@/config/quiz";
@@ -205,7 +206,7 @@ function Locked({ track, heading, remaining, passedBest }: { track: FinalTrack; 
       {n > 3 && (
         <details className="motion-details group">
           <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-2 text-body font-bold text-ink-muted hover:text-ink [&::-webkit-details-marker]:hidden">
-            <ArrowRightIcon size={16} className="shrink-0 transition-transform duration-150 ease-snap group-open:rotate-90 motion-reduce:transition-none" />
+            <ArrowRightIcon size={16} className="shrink-0 transition-transform duration-fast ease-snap group-open:rotate-90 motion-reduce:transition-none" />
             And {n - 3} more
           </summary>
           <LessonLinks lessons={remaining.slice(3)} />
@@ -228,7 +229,7 @@ function LessonLinks({ lessons }: { lessons: FinalLesson[] }) {
         <li key={l.id}>
           <Link
             href={l.href}
-            className="group flex min-h-12 items-center gap-3 rounded-control px-2 text-lg font-bold text-ink no-underline transition-colors duration-150 hover:bg-raised"
+            className="group flex min-h-12 items-center gap-3 rounded-control px-2 text-lg font-bold text-ink no-underline transition-colors duration-fast hover:bg-raised"
           >
             <span className="flex-1">{l.title}</span>
             <ArrowRightIcon size={18} className="shrink-0 text-ink-muted group-hover:text-ink" />
@@ -364,7 +365,7 @@ function Run({
           {attempt.questions.map((q, i) => (
             <span
               key={q.id}
-              className={`h-2 flex-1 rounded-full transition-colors duration-300 ${i < done ? lookOf(track.t).bg : i === attempt.index ? "bg-line-strong" : "bg-sunken"}`}
+              className={`h-2 flex-1 rounded-full transition-colors duration-slow ${i < done ? lookOf(track.t).bg : i === attempt.index ? "bg-line-strong" : "bg-sunken"}`}
             />
           ))}
         </div>
@@ -451,14 +452,23 @@ function Results({
           </div>
         </div>
 
-        <dl className="m-0 mt-6 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-5 sm:grid-cols-3">
-          <SheetFigure label="Correct" value={result.right} of={result.total} tone={passed ? "text-correct" : "text-accent"} />
+        <dl className="relative isolate m-0 mt-6 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-line pt-5 sm:grid-cols-3">
+          {/* The level's wash behind the figures only (atmosphere), clear of the marker squiggle above. */}
+          <ScoreWash wash={lookOf(track.t).washStrong} />
+          <SheetFigure
+            label="Correct"
+            value={<CountUp value={result.right} />}
+            of={result.total}
+            tone={passed ? "text-correct" : "text-accent"}
+            decoration={result.right === result.total ? <Burst tone={lookOf(track.t).bg} className="-inset-10" delay={result.right * 120} /> : undefined}
+          />
           <SheetFigure label="Pass mark" value={mark} of={result.total} note={`${Math.round(FINAL_QUIZ.passShare * 100)}% right`} />
           <div className="col-span-2 min-w-0 sm:col-span-1">
             <dt className={SHEET_LABEL}>Result</dt>
             <dd className="m-0 mt-1.5">
               {passed ? (
-                <span className="inline-flex items-center gap-2 text-2xl leading-none font-extrabold text-correct">
+                // Stamped on (animate-stamp-in, after the score counts), landing a little tilted; at rest under reduced motion.
+                <span className="inline-flex animate-stamp-in items-center gap-2 rounded-control px-2.5 py-1 text-2xl leading-none font-extrabold text-correct ring-2 ring-correct/60 [animation-delay:calc(var(--dur-slow)*2)]">
                   <StarIcon size={24} className="text-accent" />
                   Passed
                 </span>

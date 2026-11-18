@@ -121,7 +121,7 @@ export function AugmentChoice({ alt, view }: { alt: string; view: AugmentChoiceV
             return (
               <span
                 key={r}
-                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-bold tabular transition-colors duration-150 ${
+                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-bold tabular transition-colors duration-fast ${
                   on ? "bg-accent text-game-deep" : "bg-game-navy text-accent"
                 }`}
               >
@@ -150,7 +150,7 @@ export function AugmentChoice({ alt, view }: { alt: string; view: AugmentChoiceV
                   aria-pressed={on}
                   aria-label={`${card.name}${card.tier ? `, ${card.tier} augment` : ""}, ${kindWords(card).replace(" · ", ", ")}: ${card.short.replace(/\.$/, "")}${on ? ". Picked" : ". Pick"}`}
                   onClick={() => setPicked(slot)}
-                  className={`flex min-w-0 flex-1 animate-flip-in cursor-pointer items-center gap-3 rounded-control border game-panel px-3 py-2.5 text-left transition-transform duration-150 hover:-translate-y-0.5 motion-reduce:animate-none sm:w-full sm:flex-col sm:gap-2 sm:px-2 sm:py-3 sm:text-center ${
+                  className={`flex min-w-0 flex-1 animate-flip-in cursor-pointer items-center gap-3 rounded-control border game-panel px-3 py-2.5 text-left transition-transform duration-fast hover:-translate-y-0.5 motion-reduce:animate-none sm:w-full sm:flex-col sm:gap-2 sm:px-2 sm:py-3 sm:text-center ${
                     card.tier ? TIER_EDGE[card.tier] : "border-game-trim/40"
                   } ${on ? `-translate-y-1 ring-2 ${FIT_RING[card.fit]}` : ""}`}
                 >
@@ -175,7 +175,7 @@ export function AugmentChoice({ alt, view }: { alt: string; view: AugmentChoiceV
                     if (picked === slot) setPicked(null);
                   }}
                   aria-label={`Reroll ${card.name}`}
-                  className="flex size-12 shrink-0 cursor-pointer items-center justify-center self-center rounded-full bg-game-navy text-ink-muted ring-1 ring-game-trim/40 transition-colors duration-150 hover:text-ink"
+                  className="flex size-12 shrink-0 cursor-pointer items-center justify-center self-center rounded-full bg-game-navy text-ink-muted ring-1 ring-game-trim/40 transition-colors duration-fast hover:text-ink"
                 >
                   <RerollIcon size={18} />
                 </button>

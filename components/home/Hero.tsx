@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { RISE } from "@/components/home/motion";
 import { LESSON_HREF } from "@/components/home/Steps";
 import { HeroVisitorLine } from "@/components/home/VisitorLines";
 import { ArrowRightIcon } from "@/components/lesson/icons";
@@ -22,18 +23,23 @@ export function Hero({ firstLessonId, images, videoSrc, card }: { firstLessonId:
     <section aria-labelledby="hero-title" className="relative overflow-hidden">
       <HeroBackdrop images={images} videoSrc={videoSrc} />
       <Container className="relative grid items-center gap-10 pt-28 pb-16 sm:pt-32 lg:grid-cols-[minmax(0,1fr)_27rem] lg:gap-14 lg:pb-24">
-        <div className="text-center lg:text-left">
+        <div className="relative isolate text-center lg:text-left">
+          {/* A soft yellow light behind the headline, a pink one off to its side (atmosphere, CSS only, no motion). Text here is cream, muted and yellow only. */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-x-6 -inset-y-10 -z-10 bg-[radial-gradient(55%_45%_at_42%_28%,var(--color-glow-yellow),transparent_70%),radial-gradient(40%_40%_at_82%_62%,var(--color-wash-pink),transparent_70%)] lg:-inset-x-16"
+          />
           <h1
             id="hero-title"
-            className="animate-rise font-display text-display font-normal"
+            className={`${RISE} font-display text-display font-normal`}
           >
             Learn TFT.
             <span className="block text-accent">Play smarter.</span>
           </h1>
-          <p className="mx-auto mt-6 max-w-xl animate-rise text-body text-ink [animation-delay:120ms] lg:mx-0">
+          <p className={`mx-auto mt-6 max-w-xl ${RISE} text-body text-ink [animation-delay:var(--dur-fast)] lg:mx-0`}>
             New to Teamfight Tactics (TFT)? Short lessons take you from your first game to better decisions.
           </p>
-          <div className="mt-8 flex animate-rise flex-col items-stretch gap-3 [animation-delay:220ms] sm:flex-row sm:flex-wrap sm:items-center sm:justify-center lg:justify-start">
+          <div className={`mt-8 flex ${RISE} flex-col items-stretch gap-3 [animation-delay:var(--dur-base)] sm:flex-row sm:flex-wrap sm:items-center sm:justify-center lg:justify-start`}>
             <Button href={LESSON_HREF(firstLessonId)} size="lg" className="group">
               Start learning
               <ArrowRightIcon size={22} className="transition-transform group-hover:translate-x-1" />
@@ -44,7 +50,7 @@ export function Hero({ firstLessonId, images, videoSrc, card }: { firstLessonId:
           </div>
           <HeroVisitorLine />
         </div>
-        {card && <div className="mx-auto w-full max-w-md animate-rise [animation-delay:360ms] lg:max-w-none">{card}</div>}
+        {card && <div className={`mx-auto w-full max-w-md ${RISE} [animation-delay:var(--dur-slow)] lg:max-w-none`}>{card}</div>}
       </Container>
     </section>
   );

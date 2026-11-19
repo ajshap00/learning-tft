@@ -19,7 +19,7 @@ The live patch is a new set number (for example 19.1 while the site is on set 18
 1. `npm run fetch-set-data -- <set>`. When the game files lag the live patch, use the MetaTFT override (owner, 2026-11-19; see `CLAUDE.md` and `scripts/fetch-set-data.mjs`), and run the patch-notes checker against the new patch's notes: every unit, trait, item and augment change in Riot's notes must match `set-details.json`. Write the note facts in our own words.
 2. Set `current.json` `patch`; make sure `config/patches.ts` lists the patch with its real start date, and the next patch 2 weeks later if Riot has announced it.
 3. Update hand-made data the patch touches: `data/rules.json`, `data/levelling.json`, `data/sets/<set>/` hand-made files (item effects, number review, board notes, unit profiles, formation intents, augment examples, advanced quiz, set notes), `data/hero-rounds/<patch>.json` (see `lib/hero-rounds/load.ts`), `data/sets/art-focus.json`.
-4. `npm run fetch-meta-boards -- <set>`, following its own guards; `npm run audit-stage-boards`.
+4. `npm run fetch-meta-boards -- <set>`, following its own guards; `npm run audit-stage-boards`. The new stats also refresh the Boards page's Meta row (top 5 this patch, `config/boards.ts` `BOARD_META`); it hides until the saved patch matches `current.json`.
 5. `npm run review-content`; re-check flagged content against the new data. Update `verified` stamps only for what was checked. Blind-solve any strategic answer that could change (a fresh subagent that never sees the key; `docs/content-review.md`). Owner-fixed answers stay.
 6. `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`. A check that cannot run only for lack of a secret in the cloud (database, Riot key) is noted, not a conflict.
 

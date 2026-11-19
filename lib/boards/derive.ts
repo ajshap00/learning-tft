@@ -133,7 +133,7 @@ export type BoardView = {
   id: string;
   /** The name every page shows: the owner's nickname for the board when it has one, else `plainName`. */
   name: string;
-  /** The rule name, its top trait(s) and carry ("Adaptor Sivir"; `boardName`, unique among the boards): the panel shows it under a nickname, and search finds it. */
+  /** The rule name, its top trait(s) and carry ("Adaptor Sivir"; `boardName`, unique among the boards): search finds it, and a version without a nickname takes its tab label from it. */
   plainName: string;
   popularity: number;
   /** How the board is played, as the page groups boards (./styles): "Fast 8", "Level 7 reroll (3-cost carry)". */

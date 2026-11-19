@@ -33,15 +33,13 @@ describe("board nicknames", () => {
     expect(out.problems[0]).toMatch(/no saved board has this id/);
   });
 
-  it("shows the nickname as the board's name and keeps the rule name beside it", () => {
+  it("shows the nickname as the board's name and keeps the rule name for search", () => {
     for (const [id, nickname] of Object.entries(nicknames)) {
       const board = boards.find((b) => b.id === id);
       expect(board?.name).toBe(nickname);
       expect(board?.plainName).not.toBe(nickname);
-      expect(toBoardDetail(board!).plainName).toBe(board!.plainName);
+      expect(toBoardDetail(board!).name).toBe(nickname);
     }
-    const plain = boards.find((b) => !(b.id in nicknames));
-    if (plain) expect(toBoardDetail(plain).plainName).toBeNull();
   });
 
   it("keeps every shown name unique, and no nickname reads as another board's rule name", () => {

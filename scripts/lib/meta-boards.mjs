@@ -158,8 +158,9 @@ export const setOfLabel = (label) => {
 /**
  * Why a site's data cannot be used for the asked set, in plain words, or null when it is that
  * set. A set newer than the site's is a coming set (on the test server or not out yet): the
- * stats sites' public lookups this script reads carry only live games (checked 2026-11-18:
- * MetaTFT's patch answer has no test-server entry, its comps and unit items name TFTSet18),
+ * stats sites' public lookups this script reads carry only live games (checked 2026-11-18, PBE
+ * already on Set 19: MetaTFT's patch answer has no test-server entry, its comps and unit items
+ * name TFTSet18, TFT Academy's comps page lists only set-18 guides, tactics.tools only TFTSet18),
  * so it says there is no data for it on that site yet.
  * @param {string} site
  * @param {number} setNumber the asked set

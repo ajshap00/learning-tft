@@ -65,10 +65,6 @@
         ]
       }
     },
-    "da-18-morgana": {
-      "carrySpot": "held-back",
-      "reason": "Morgana's blast hits the enemies near her and leaves a damaging zone behind, and she heals from the damage she deals. Starting a row further back lets the enemy bunch up on the front line first, so her blast and zone catch more of them when she arrives."
-    },
     "da-18-morgana-2": {
       "carrySpot": "held-back",
       "reason": "Morgana's blast hits the enemies near her and leaves a damaging zone behind, and she heals from the damage she deals. Starting a row further back lets the enemy bunch up on Elise and the front line first, so her blast and zone catch more of them when she arrives."

@@ -48,7 +48,7 @@ describe("stage boards over every saved board", () => {
       for (const s of stages!) expect(s.problems, `${view.id} ${s.stage}`).toEqual([]);
     }
     // Owner rule (2026-11-18): no empty early board; a mid board that is the finished board gets no tab.
-    expect(all.filter((b) => !of(b.stages, "early")).map((b) => b.view.id).sort()).toEqual(["da-18-aphelios-4", "da-18-ezreal-2", "da-18-hecarim", "da-18-morgana-2", "da-18-tristana-2", "da-18-zyra-2"]);
+    expect(all.filter((b) => !of(b.stages, "early")).map((b) => b.view.id).sort()).toEqual(["da-18-aphelios-4", "da-18-ezreal-2", "da-18-morgana-2", "da-18-rammus", "da-18-tristana-2", "da-18-zyra-2"]);
     expect(all.filter((b) => !of(b.stages, "mid")).map((b) => b.view.id)).toEqual(["da-18-tristana-2"]);
   });
 

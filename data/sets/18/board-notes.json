@@ -1,14 +1,14 @@
 {
   "_verified": {
-    "patch": "18.6",
-    "checkedOn": "2026-11-12",
+    "patch": "18.7",
+    "checkedOn": "2026-11-19",
     "scope": "patch",
-    "notes": "Kept equal to the file's patch and checkedOn (tests/content-review.test.ts). The da-karma18 plan was rewritten 2026-11-16, and the da-18-ahri stage 4 roll changed 2026-11-16 (spending check 4): both still need an independent check."
+    "notes": "18.7 refresh: emblemRequired emptied (the 18.6 paste flag is not backed on 18.7); board notes keyed by id still describe the same boards (fetch-meta-boards keeps ids by units); tests pass."
   },
   "_note": "Hand-entered stage plans for the Recommended boards page, keyed by meta-boards.json board id, only where the plan built from the usual timings (lib/boards/tips derivedNotes) gets a board wrong. Plans are our own, built from docs/rules/spending.md and the units on the shown board; no guide's wording or step order (owner rule 2026-11-16). `timings` holds the usual level timings per pattern (data/levelling.json `normal` and `reroll` rows: fast 8/9 uses the mixed-results column's first round), used for levels a board's notes leave out and for boards with no notes (reroll-1 stops at level 5: a 1-cost board levels again once its 3-stars are done). npm run fetch-meta-boards and fetch-set-data never touch this file. Shape: lib/boards/notes.ts.",
   "source": "our own stage plans from docs/rules/spending.md; augment kinds in priority order from a hand-written tier list for patch 18.6, pasted by the owner 2026-11-12",
-  "patch": "18.6",
-  "checkedOn": "2026-11-12",
+  "patch": "18.7",
+  "checkedOn": "2026-11-19",
   "timings": {
     "fast-8-9": [
       {
@@ -96,13 +96,9 @@
     "'Play it when / Skip it when' (owner, 2026-11-13): the box is built for every board from its facts (lib/boards/when whenBox); no hand-entered lines."
   ],
   "_sources": {
-    "emblemRequired": "MetaTFT comps page '<Trait> Emblem required' (owner paste 2026-11-13, .cache/reference/sources/paste-extras-2026-11-13.txt), kept only where the Requires rule backs the flag (lib/boards/requirements.ts `requiredEmblems`: a stats site sees the emblem in at least config/boards.ts BOARD_REQUIRES.emblemShare of the comp's games; tests/boards-requirements.test.ts keeps this list equal to the rule): 'Elderwood Ezreal Aphelios ... Elderwood Emblem required' (da-18-aphelios, 82% of games). Removed 2026-11-14 (owner: 'stronger with', no skip line): 'Fae Tristana Sivir ... Fae Emblem required' (da-18-tristana, 58%) and 'Adaptor Master Yi ... Brawler Emblem required' (da-18-masteryi-ad, 50%, and the saved board shows no Brawler Emblem)."
+    "emblemRequired": "MetaTFT comps page '<Trait> Emblem required' (owner paste 2026-11-13, .cache/reference/sources/paste-extras-2026-11-13.txt), kept only where the Requires rule backs the flag (lib/boards/requirements.ts `requiredEmblems`: a stats site sees the emblem in at least config/boards.ts BOARD_REQUIRES.emblemShare of the comp's games; tests/boards-requirements.test.ts keeps this list equal to the rule): 'Elderwood Ezreal Aphelios ... Elderwood Emblem required' (da-18-aphelios, 82% of games on 18.6) was dropped on 18.7: the 'required' flag came from that 18.6 paste and no 18.7 source flags it, so the rule backs nothing (MetaTFT still sees the emblem in 76% of the comp's 18.7 games; a fresh owner paste would bring the flag back). Removed 2026-11-14 (owner: 'stronger with', no skip line): 'Fae Tristana Sivir ... Fae Emblem required' (da-18-tristana, 58%) and 'Adaptor Master Yi ... Brawler Emblem required' (da-18-masteryi-ad, 50%, and the saved board shows no Brawler Emblem)."
   },
-  "emblemRequired": {
-    "da-18-aphelios": [
-      "DA_18_EmblemElderwood"
-    ]
-  },
+  "emblemRequired": {},
   "boards": {
     "da-brambleback18": {
       "pattern": "fast-8-9",

@@ -1,6 +1,6 @@
 {
   "lessonId": "gold",
-  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "set", "notes": "Interest, income, streak gold, XP-to-level math, loss damage and spending lines checked against rules.json and spending.md." },
+  "verified": {"patch": "18.7", "checkedOn": "2026-11-19", "scope": "patch", "notes": "18.7: every situation's picture re-drawn from the 18.7 boards by its claim (lib/lessons/scene-claims), words and answers re-read against it; tests pass."},
   "track": "quick-start",
   "replays": [
     {

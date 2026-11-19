@@ -31,10 +31,10 @@ describe("hero rounds data", () => {
 describe("hero rounds validator and grading", () => {
   const lookup = getSetLookup(18)!;
   const facts = heroSetFacts(lookup);
-  const base = readHeroRounds("18.6")!;
+  const base = readHeroRounds("18.7")!;
   const clone = (): HeroRoundsFile => JSON.parse(JSON.stringify(base));
 
-  it("grades the 18.6 round as the owner asked", () => {
+  it("grades the 18.7 round as the owner asked", () => {
     const round = base.rounds[0];
     const grade = (aph: string, hec: string) => gradeBuild(round, { DA_18_Aphelios: aph, DA_18_Hecarim: hec })?.tier;
     expect(grade("DA_KrakensFury", "DA_SteadfastHeart")).toBe("great");

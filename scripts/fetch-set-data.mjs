@@ -14,7 +14,8 @@
  * from Data Dragon. Where the public game files lack a fact the game shows (a
  * unit's role, its ability numbers, its attack damage per star level), it is
  * taken from MetaTFT's public set lookup and marked with that source; a value
- * from the game files always wins. It also saves data/companions.json (each tactician's
+ * from the game files always wins, except on a patch named in data/sets/<set>/site-override.json
+ * (owner, 2026-11-19; scripts/lib/site-override.mjs), where the files lag the live game. It also saves data/companions.json (each tactician's
  * name and picture path) and small copies of the tactician pictures in public/companions/
  * so the games list and the game pictures can show them. It also saves each unit's Team Planner
  * code (`teamPlannerCode`) and the set's planner key (`teamPlannerSet`, "TFTSet18") into
@@ -68,6 +69,7 @@ import { unitStats } from "./lib/unit-stats.mjs";
 import { unitBuilds } from "./lib/unit-builds.mjs";
 import gameRules from "../data/rules.json" with { type: "json" };
 import { metaTftUnits, rawRoleFromSite, siteAbilityValues, siteStarAttackDamage } from "./lib/site-facts.mjs";
+import { applySiteOverride, overrideActive } from "./lib/site-override.mjs";
 
 const FILES = [
   "tft-champion.json",
@@ -216,7 +218,7 @@ async function robotsAllow(origin, pathname) {
  */
 async function siteFacts(setNumber, unitIds) {
   const url = FACT_SITE.data(setNumber);
-  const none = { units: new Map(), items: new Map(), augments: [], url };
+  const none = { units: new Map(), items: new Map(), augments: [], url, lookup: null };
   try {
     if (!(await robotsAllow(FACT_SITE.origin, "/")) || !(await robotsAllow(new URL(url).origin, new URL(url).pathname))) {
       console.log(`  ${FACT_SITE.name}: robots.txt disallows reading its data; nothing taken from it`);
@@ -226,7 +228,7 @@ async function siteFacts(setNumber, unitIds) {
     if (!text) throw new Error("no answer");
     const lookup = JSON.parse(text);
     const items = new Map((Array.isArray(lookup.items) ? lookup.items : []).filter((i) => typeof i?.apiName === "string").map((i) => [i.apiName, i]));
-    return { units: metaTftUnits(lookup, unitIds), items, augments: Array.isArray(lookup.augments) ? lookup.augments : [], url };
+    return { units: metaTftUnits(lookup, unitIds), items, augments: Array.isArray(lookup.augments) ? lookup.augments : [], url, lookup };
   } catch (error) {
     console.log(`  ${FACT_SITE.name}: could not be read (${error instanceof Error ? error.message : error}); only the game files are used`);
     return none;
@@ -729,6 +731,26 @@ async function main() {
   }
 
   const site = await siteFacts(setNumber, [...idsOf(saved["tft-champion.json"])]);
+  // A patch where the game files lag the live game: data/sets/<set>/site-override.json lets MetaTFT's
+  // numbers and trait lists replace the files' stale ones, for that patch only (scripts/lib/site-override.mjs).
+  let gameData = cdragon;
+  let siteOverride = null;
+  const overrideFile = path.join(root, "data", "sets", String(setNumber), "site-override.json");
+  if (!PBE && existsSync(overrideFile)) {
+    const override = JSON.parse(await readFile(overrideFile, "utf8"));
+    const { active, reason } = overrideActive(override, before, setNumber, site.lookup);
+    if (!active) console.log(`  site override (${path.relative(root, overrideFile)}): not applied, ${reason}; delete the file once its patch is over`);
+    else {
+      const result = applySiteOverride(cdragon, setNumber, site.lookup, idsOf(saved["tft-champion.json"]), override.scope);
+      gameData = result.cdragon;
+      siteOverride = { patch: override.patch, source: FACT_SITE.name, decidedBy: override.decidedBy, why: override.why, release: site.lookup._metadata?.release ?? null, changes: result.changes, outOfScope: result.outOfScope };
+      console.log(
+        result.changes.length === 0
+          ? `  site override: the game files already agree with ${FACT_SITE.name} for ${override.patch}; delete ${path.relative(root, overrideFile)}`
+          : `  site override for ${override.patch}: ${result.changes.length} values from ${FACT_SITE.name} replace stale game-file values (${[...new Set(result.changes.map((c) => c.kind))].join(", ")}); ${result.outOfScope.length} other differences left as the files have them (siteOverride.outOfScope)`,
+      );
+    }
+  }
   const strings = (await getJson(CDRAGON_STRINGS)).entries ?? {};
   // Hand-checked corrections to the automatic matching of item numbers (data/sets/<set>/item-number-review.json).
   let review = {};
@@ -737,8 +759,9 @@ async function main() {
   } catch {
     review = {};
   }
-  const details = buildSetDetails(cdragon, setNumber, saved, await fixtureItemIds(), site.units, site.items, strings, review);
+  const details = buildSetDetails(gameData, setNumber, saved, await fixtureItemIds(), site.units, site.items, strings, review);
   if (site.units.size > 0) details.factSite = { name: FACT_SITE.name, url: site.url };
+  if (siteOverride) details.siteOverride = siteOverride;
   try {
     addTeamPlannerCodes(details, await getJson(CDRAGON_TEAM_PLANNER), setNumber);
   } catch (error) {
@@ -747,7 +770,7 @@ async function main() {
     console.log(`  no Team Planner codes yet (${error instanceof Error ? error.message : error}); run --planner --pbe later`);
   }
   // Where the game files and the site both give a fact, they should agree; say so when they do not.
-  for (const unit of cdragon.sets[String(setNumber)].champions) {
+  for (const unit of gameData.sets[String(setNumber)].champions) {
     const fromSite = site.units.get(unit.apiName);
     if (!details.units[unit.apiName] || !fromSite) continue;
     const siteRole = rawRoleFromSite(fromSite.role);
@@ -786,7 +809,7 @@ async function main() {
     }`,
   );
   // Augments Data Dragon lists for the set, with name, icon, tier and text from CommunityDragon (scripts/lib/augments.mjs).
-  const { augments, missing } = buildAugments(cdragon.items, idsOf(saved["tft-augments.json"]));
+  const { augments, missing } = buildAugments(gameData.items, idsOf(saved["tft-augments.json"]));
   details.augments = augments;
   const tiered = Object.values(augments).filter((a) => a.tier).length;
   console.log(`  saved ${Object.keys(augments).length} augments (${tiered} with a tier); ${missing.length} Data Dragon augments not in CommunityDragon${missing.length ? `: ${missing.slice(0, 10).join(", ")}${missing.length > 10 ? ", ..." : ""}` : ""}`);

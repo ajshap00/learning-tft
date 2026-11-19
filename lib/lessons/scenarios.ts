@@ -73,6 +73,11 @@ export type SceneSpec = {
   highlight?: SceneHighlight;
   /** The board's trait list beside it. */
   traits?: true;
+  /**
+   * The situation's id, set by the loader (never written in the JSON): the board is the most popular one whose
+   * picture shows what the situation's words say (lib/lessons/scene-claims `SCENE_CLAIMS`).
+   */
+  claim?: string;
 };
 
 export type ScenarioState = {
@@ -358,7 +363,7 @@ export function validateScenario(
     title,
     setup,
     state,
-    scene,
+    scene: { ...scene, claim: id },
     question,
     options,
     bestOptionId,

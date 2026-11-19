@@ -18,23 +18,26 @@ describe("patch calendar", () => {
     expect(patchOfGame(18, at("2026-11-03T23:59:00-08:00"))).toEqual({ patch: "18.5", boundary: false });
   });
 
-  it("keeps the current patch until the calendar says otherwise (18.7 is not live)", () => {
-    expect(patchOfGame(18, at("2026-11-20T00:00:00Z"))?.patch).toBe("18.6");
+  it("moves to the next patch only on its listed start (18.7 went live 2026-11-17)", () => {
+    expect(patchOfGame(18, at("2026-11-16T20:00:00Z"))?.patch).toBe("18.6");
+    expect(patchOfGame(18, at("2026-11-20T00:00:00Z"))).toEqual({ patch: "18.7", boundary: false });
   });
 
   it("never gives a patch of another set", () => {
     expect(patchOfGame(17, at("2026-11-12T00:00:00Z"))).toBeNull();
-    expect(patchOfGame(18, at("2026-12-05T00:00:00Z"))?.patch).toBe("18.6");
+    expect(patchOfGame(18, at("2026-12-05T00:00:00Z"))?.patch).toBe("18.7");
     expect(patchOfGame(19, at("2026-12-05T00:00:00Z"))).toEqual({ patch: "19.1", boundary: false });
   });
 
   it("keeps raw copies for the current patch (current.json's, not the date's) and the one before it", () => {
     expect(rawKeepPatches("18.6")).toEqual(["18.5", "18.6"]);
-    expect(rawKeepPatches("19.1")).toEqual(["18.6", "19.1"]);
+    expect(rawKeepPatches("18.7")).toEqual(["18.6", "18.7"]);
+    expect(rawKeepPatches("19.1")).toEqual(["18.7", "19.1"]);
     expect(rawKeepPatches("18.1")).toEqual(["18.1"]);
     // A patch listed as started but not yet named current does not push the current one out.
-    const withNext = [...PATCH_CALENDAR, { set: 18, patch: "18.7", startsAt: "2026-11-11T00:00:00-08:00" }];
-    expect(rawKeepPatches("18.6", withNext)).toEqual(["18.5", "18.6"]);
+    expect(rawKeepPatches("18.6")).toEqual(["18.5", "18.6"]);
+    const withNext = [...PATCH_CALENDAR, { set: 18, patch: "18.8", startsAt: "2026-11-25T00:00:00-08:00" }];
+    expect(rawKeepPatches("18.7", withNext)).toEqual(["18.6", "18.7"]);
     expect(rawKeepPatches("18.9")).toEqual(["18.9"]);
   });
 });

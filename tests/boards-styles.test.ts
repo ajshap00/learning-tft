@@ -81,7 +81,8 @@ describe("variations", () => {
     // (The second Mama Beak board left the saved list on the 2026-11-13 refresh: only one site lists it now.)
     // Owner, 2026-11-15: heavily played comps fold into the board they share a carry and plan with (Blossom and
     // Brawler Ahri into Blossom Ahri, Elderwood Ezreal, Sprykin Veigar, Fae and Sprykin Tristana).
-    const groups = boards.filter((b) => b.variants.length > 0).map((b) => [b.id, ...b.variants]);
+    // Which board of a group leads it follows play numbers and can change each patch, so a group is compared as a set.
+    const groups = boards.filter((b) => b.variants.length > 0).map((b) => [b.id, ...b.variants].sort());
     expect(groups).toEqual(
       expect.arrayContaining([
         ["da-18-masteryi-ad", "da-18-masteryi-ad-2"],

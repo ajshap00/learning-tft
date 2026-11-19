@@ -1,6 +1,6 @@
 # New set runbook (Set 18 to Set 19)
 
-Plan for moving the site to a new set. Written for Set 19 ("Prismatic Tour": PBE 2026-11-17, live 2026-12-02); reuse it for later sets.
+Plan for moving the site to a new set. Written for Set 19 ("Prismatic Tour": PBE 2026-11-17, live 2026-12-01, owner); reuse it for later sets.
 
 ## Principles
 
@@ -60,10 +60,10 @@ Plan for moving the site to a new set. Written for Set 19 ("Prismatic Tour": PBE
 - Lessons and replays pick units at run time; re-read every lesson figure, replay and quiz with Set 19 units (blind solve, docs/content-review.md). Update `verified` stamps to 19.1.
 - Visual pass with `PREVIEW_SET=19` at 1440 and 390 px: home, lessons, boards, cheat sheet, quizzes.
 
-## Phase 5: launch day (2026-12-02)
+## Phase 5: launch day (2026-12-01)
 
-1. Confirm the patch start date in `config/patches.ts` (lists 19.1 on 2026-12-01; Riot's go-live is Wednesday 2026-12-02).
-2. `npm run fetch-set-data -- 19` from Data Dragon (live files replace PBE ones; check for changes from PBE).
+1. Confirm the patch start date in `config/patches.ts` (19.1 starts 2026-12-01, the owner's date; check the real go-live, as 18.7 came 6 days after its scheduled date).
+2. `npm run fetch-set-data -- 19` from Data Dragon (live files replace PBE ones; check for changes from PBE). On 18.7 CommunityDragon's set data lagged the live game by a patch (fixed with `data/sets/18/site-override.json`, owner 2026-11-19); check the new set's traits against the launch notes the same way (`data/sets/<set>/patch-notes-<patch>.json`, `tests/sets-patch-notes.test.ts`). Delete `data/sets/18/site-override.json` then: it applies only to 18.7.
 3. Point `data/sets/current.json` at `{ "setNumber": 19, "patch": "19.1" }`.
 4. Tests, typecheck, build, `npm run check-pages`; push.
 5. Check learningtft.com: home, boards, cheat sheet, a lesson, a quiz, an old match's grade (still Set 18).

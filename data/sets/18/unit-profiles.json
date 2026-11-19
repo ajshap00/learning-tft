@@ -1,9 +1,9 @@
 {
   "_verified": {
-    "patch": "18.6",
-    "checkedOn": "2026-11-16",
+    "patch": "18.7",
+    "checkedOn": "2026-11-19",
     "scope": "patch",
-    "notes": "Where each unit tends to stand when it is not the carry, generalised in zone words from many strong 18.6 boards (counts in evidence). Used only to flag placements for review; never moves a unit. Units seen on fewer than 5 boards as a non-carry have no entry."
+    "notes": "18.7: positioning profiles re-read for the units the patch changed (Kennen, Ivern, Krug, Scuttlecrab); their rows and reasons still fit the 18.7 abilities."
   },
   "patch": "18.6",
   "_note": "Per-unit placement profiles, in zone words only: rows (front, second, third, back), sides relative to the carry (carry, middle, far), edge (an edge column), farCorner (the back corner on the far side). preferred: where the unit stands on most of those boards (a placement outside is a soft flag); allowed: where it stands at all, each zone seen on more than 15% of its boards (outside is a strong flag); a part left out means any. byBuild: a preferred zone per build for a unit whose ability works differently by build. lib/boards/profiles.ts checks placements against these and only reports; docs/rules/positioning.md, \"Unit profiles\". No coordinate, row number or column is ever stored here.",

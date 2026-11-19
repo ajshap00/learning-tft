@@ -383,7 +383,7 @@ function figureTrait(t: TraitView): FigureTrait {
 function sceneTrait(ctx: Context, scene: FigureScene): { board: ExampleBoard; trait: TraitView; units: UnitView[]; count: number } | null {
   if (!scene.spec.traits) return null;
   const view = resolveScene(scene.spec, scene.state);
-  const b = sceneBoard(scene.spec);
+  const b = sceneBoard(scene.spec, scene.state);
   if (!view?.traitList || !b) return null;
   const kept = new Set(b.final.traits.map((t) => t.id));
   const best = view.traitList
@@ -463,7 +463,7 @@ export type FigureScene = { spec: SceneSpec; state: ScenarioState };
  */
 function sceneRecipe(ctx: Context, scene: FigureScene): FigureView | null {
   const view = resolveScene(scene.spec, scene.state);
-  const b = sceneBoard(scene.spec);
+  const b = sceneBoard(scene.spec, scene.state);
   if (!view || !b || view.parts.length < 2) return null;
   const byName = (name: string) => ctx.catalog.components.find((c) => c.name === name && c.imageUrl);
   const p0 = byName(view.parts[0].name);

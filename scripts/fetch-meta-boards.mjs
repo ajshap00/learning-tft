@@ -53,7 +53,7 @@ import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readdir } from "node:fs/promises";
-import { MAX_BOARDS, MIN_PER_STYLE, TO_SOURCE_READ, mergeBoards, savedPatch, setMismatch } from "./lib/meta-boards.mjs";
+import { MAX_BOARDS, MIN_PER_STYLE, TO_SOURCE_READ, dropSameUnitBoards, keepBoardIds, mergeBoards, savedPatch, setMismatch } from "./lib/meta-boards.mjs";
 import { familyOf as familyOfStyle } from "./lib/comp-match.mjs";
 import { buildCompsFile, liftsOf, playedComps, promotedGuides } from "./lib/meta-comps.mjs";
 import { BOARD_PROMOTE, BOARD_STRENGTH } from "../config/boards.ts";
@@ -433,6 +433,16 @@ async function main() {
   const linked = buildCompsFile({ results, catalog, boards: merge(promote).boards, patch: currentPatchLabel, checkedOn });
   const heavy = playedComps(linked, { minShare: BOARD_PROMOTE.minShare, minGames: BOARD_STRENGTH.minGames });
   const { boards, dropped, skipped, duplicates, filled, promoted, played, groups, seenOnEnough, droppedAugments } = merge([...promote, ...heavy]);
+  const twins = dropSameUnitBoards(boards);
+  for (const p of played) if (p.id && twins[p.id]) Object.assign(p, { id: null, reason: `the same units as the saved ${twins[p.id]} board` });
+  if (Object.keys(twins).length) console.log(`  dropped as repeats of another board's units: ${Object.entries(twins).map(([a, b]) => `${a} (same as ${b})`).join(", ")}`);
+  // Same board, same id as last run (hand-made files are keyed by board id): see keepBoardIds.
+  const previousFile = path.join(setDir, "meta-boards.json");
+  const previous = existsSync(previousFile) ? ((await readJson(previousFile)).boards ?? []) : [];
+  const renames = keepBoardIds(boards, previous);
+  for (const p of played) if (p.id && renames[p.id]) p.id = renames[p.id];
+  for (const p of played) if (p.variantOf && renames[p.variantOf]) p.variantOf = renames[p.variantOf];
+  if (Object.keys(renames).length) console.log(`  ids kept from the last run: ${Object.entries(renames).map(([a, b]) => `${a} -> ${b}`).join(", ")}`);
   console.log(
     `${groups} distinct boards across the sources; ${seenOnEnough} seen on 2 or more; ${duplicates} skipped as another take on a kept board; ${filled} added from one site to fill a play style to ${MIN_PER_STYLE}; ${promoted} added because the meta database shows wide agreement on them; ${played.filter((p) => p.id).length} of ${heavy.length} heavily played comps with no board added (play share ${BOARD_PROMOTE.minShare * 100}% or more); ${skipped.length} left out by meta-boards-skip.json; ${boards.length} saved (cap ${MAX_BOARDS}), ${boards.filter((b) => b.variantOf).length} of them variants.`,
   );

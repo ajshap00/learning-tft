@@ -456,7 +456,7 @@
       "quiz": {
         "offer": ["DA_ExplosiveGrowth", "DA_BigGrabBag", "DA_18_SprykinAugment"],
         "best": "DA_18_SprykinAugment",
-        "situation": "It's 3-2, and you've decided to commit to a Sprykin reroll board. Veigar and Rammus are part of your planned final board, and Teemo holds Kennen's spot until you find him.",
+        "situation": "It's 3-2, and you've decided to commit to a Sprykin reroll board. Veigar and Rammus are part of your planned final board, and Teemo can take Kennen's spot.",
         "question": "Which augment best supports your direction?",
         "objective": "trait",
         "notes": {

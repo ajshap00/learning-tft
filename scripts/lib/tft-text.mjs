@@ -35,7 +35,7 @@ function formatNumber(value) {
 export const GAP = "\u0000";
 
 /** Words that read naturally where a number is missing. */
-export const GAP_RULES = [
+const GAP_RULES = [
   // "@A@ + @B@ missing Health" is one amount; "damage + @B@ for each attack" adds more.
   [new RegExp(`${GAP}%?\\s*\\+\\s*${GAP}`, "g"), GAP],
   // "Gain +@X@ Attack Range" -> "Gain Attack Range"; "plus @X@ is dealt" -> "is dealt".
@@ -85,7 +85,7 @@ function capitalise(line) {
 }
 
 /** The game's stat icons, as the words its tooltips use. */
-export const STAT_ICON_WORDS = {
+const STAT_ICON_WORDS = {
   scaleAD: "Attack Damage",
   scaleAP: "Ability Power",
   scaleAS: "Attack Speed",

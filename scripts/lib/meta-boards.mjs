@@ -69,7 +69,7 @@ export const LEVEL_GUIDE_SOURCE = "data/levelling.json";
 /** Two boards are the same when this share of their units (by unit name) overlap (Jaccard). */
 export const SAME_BOARD_OVERLAP = 0.6;
 /** A board is kept when at least this many sources show it. */
-export const MIN_SOURCES = 2;
+const MIN_SOURCES = 2;
 /**
  * At most this many boards are saved: a safety cap above what the sites
  * usually agree on (about 25 boards a patch) plus the fill and the promotions
@@ -92,7 +92,7 @@ export const MIN_PER_STYLE = 5;
  */
 export const VARIANT_MIN_SHARED = 3;
 /** Example augments saved per board. */
-export const MAX_AUGMENTS = 5;
+const MAX_AUGMENTS = 5;
 
 
 const FLEX = /^TFT_Flex_Lv(\d+)$/;
@@ -150,7 +150,7 @@ export function savedPatch(raw, { setNumber, currentPatch, clientNow }) {
 }
 
 /** The set number in a site's set label ("TFTSet18", "18", "Set 18"), or null. */
-export const setOfLabel = (label) => {
+const setOfLabel = (label) => {
   const match = /(\d+)\s*$/.exec(String(label ?? ""));
   return match ? Number(match[1]) : null;
 };

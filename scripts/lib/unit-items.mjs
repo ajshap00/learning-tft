@@ -12,8 +12,8 @@
  * five. A radiant item with no holders of its own takes its base item's
  * (the same item upgraded), marked `fromBase`.
  */
-export const MAX_LIST = 5;
-export const ITEM_KINDS = new Set(["finished", "emblem", "tactician", "radiant", "artifact"]);
+const MAX_LIST = 5;
+const ITEM_KINDS = new Set(["finished", "emblem", "tactician", "radiant", "artifact"]);
 
 /**
  * @param {{ units?: Record<string, { items?: { itemName: string }[] }>, itemNames?: Record<string, { units?: { unit: string }[] }> }} raw

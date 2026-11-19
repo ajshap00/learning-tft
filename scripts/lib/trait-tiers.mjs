@@ -13,7 +13,7 @@
  * brightest style among the effects that start at a breakpoint wins, which
  * matches what Riot reports for those traits.
  */
-export const STYLE_TIER = { 1: "bronze", 3: "silver", 4: "unique", 5: "gold", 6: "prismatic" };
+const STYLE_TIER = { 1: "bronze", 3: "silver", 4: "unique", 5: "gold", 6: "prismatic" };
 
 /**
  * One tier per breakpoint (same order), or null when an effect at a

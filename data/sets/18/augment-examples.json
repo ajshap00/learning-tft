@@ -42,6 +42,7 @@
     "DA_18_BlossomTraitAugment": { "kind": "trait", "trait": "DA_18_Blossom", "gives": ["DA_18_Yunara", "DA_18_Yorick", "DA_Karma18"], "short": "Buying a Wisp gives a random Blossom unit. Gain a Yunara, Yorick and Karma." },
     "DA_ClockworkAccelerator": { "kind": "combat", "short": "Your team gains 12% attack speed every 3 seconds of a fight." },
     "DA_18_SprykinAugment": { "kind": "trait", "trait": "DA_18_Sprykin", "gives": ["DA_18_Teemo", "DA_18_Veigar", "DA_18_Kobuko"], "short": "With Sprykin on, gain a second BFF summon, 45% as strong. Gain a Teemo, Veigar and Kobuko." },
+    "DA_18_RiftbeastTraitAugment": { "kind": "trait", "trait": "DA_Riftbeast18", "gives": ["DA_Scuttlecrab18", "DA_Cinderling18", "DA_18_Sentry"], "short": "Choose a second Alpha Riftbeast. Gain a Scuttlecrab, Cinderling and Pebbles." },
     "DA_RollingForDays": { "kind": "economy", "pays": "rerolls", "short": "Gain 10 free shop rerolls." },
     "DA_CelestialBlessingI": { "kind": "combat", "short": "Your units heal for 12% of the damage they deal; extra healing becomes a shield." },
     "DA_BranchingOutPlus": { "kind": "direction", "short": "Gain a random emblem and a Reforger." },
@@ -455,7 +456,7 @@
       "quiz": {
         "offer": ["DA_ExplosiveGrowth", "DA_BigGrabBag", "DA_18_SprykinAugment"],
         "best": "DA_18_SprykinAugment",
-        "situation": "It's 3-2, and you've decided to commit to a Sprykin reroll board. Teemo, Veigar and Rammus are already part of your planned final board.",
+        "situation": "It's 3-2, and you've decided to commit to a Sprykin reroll board. Veigar and Rammus are part of your planned final board, and Teemo holds Kennen's spot until you find him.",
         "question": "Which augment best supports your direction?",
         "objective": "trait",
         "notes": {
@@ -703,21 +704,28 @@
       "gold": 30,
       "level": 6,
       "streak": 3,
-      "from": "da-18-morgana",
-      "trait": "DA_18_Sprykin",
-      "board": ["DA_18_Kobuko", "DA_18_Teemo", "DA_18_Rammus", "DA_18_Sentry", "DA_18_Hecarim", "DA_18_Diana"],
+      "from": "da-18-sivir",
+      "trait": "DA_Riftbeast18",
+      "board": [
+        "DA_Cinderling18",
+        "DA_Gromp18_AP",
+        "DA_Scuttlecrab18",
+        "DA_18_Yorick",
+        "DA_18_Rakan",
+        "DA_18_Shen"
+      ],
       "bench": [],
       "quizOnly": true,
       "quiz": {
-        "offer": ["DA_ExplosiveGrowth", "DA_BigGrabBag", "DA_18_SprykinAugment"],
+        "offer": ["DA_ExplosiveGrowth", "DA_BigGrabBag", "DA_18_RiftbeastTraitAugment"],
         "best": "DA_ExplosiveGrowth",
-        "situation": "It's 3-2, and your Sprykin units Teemo, Rammus and Kobuko are winning you fights. Your plan is to reach level 8 and move to a Morgana board that uses none of them.",
+        "situation": "It's 3-2, and your Riftbeast units Cinderling, Gromp and Scuttlecrab are winning you fights. Your plan is to reach level 8 and move to a Sivir board that uses none of them.",
         "question": "Which augment fits your plan best?",
         "objective": "economy",
         "notes": {
-          "DA_ExplosiveGrowth": "Your Sprykin board is how you win fights now, not your final board. 7 XP now and at the start of each of the next three rounds brings level 8, and your Morgana board, closer.",
-          "DA_BigGrabBag": "Components and a Reforger are a fair pick: they help now and move to your Morgana board later. But your board already wins its fights, so reaching level 8 sooner adds more.",
-          "DA_18_SprykinAugment": "A second BFF summon would make your board stronger today, so it's a fair pick. But you plan to replace these Sprykin units at level 8, and then the boost stops helping. It's the pick if you decide to stay Sprykin."
+          "DA_ExplosiveGrowth": "Your Riftbeast board is how you win fights now, not your final board. 7 XP now and at the start of each of the next three rounds brings level 8, and your Sivir board, closer.",
+          "DA_BigGrabBag": "Components and a Reforger are a fair pick: they help now and move to your Sivir board later. But your board already wins its fights, so reaching level 8 sooner adds more.",
+          "DA_18_RiftbeastTraitAugment": "A second Alpha Riftbeast would make your board stronger today, so it's a fair pick. But you plan to replace these Riftbeast units at level 8, and then the boost stops helping. It's the pick if you decide to stay Riftbeast."
         },
         "takeaway": "A trait that's on just for now? Take the card that helps your final board, not the units you plan to sell.",
         "difficulty": 3
@@ -728,12 +736,12 @@
           { "id": "DA_TradeSectorPlus", "why": "Gold now and a free reroll every round help you find upgrades on the way to level 8, so it suits a board that's only for now." }
         ],
         "fight": [
-          { "id": "DA_BigGrabBag", "why": "Components will move to your Morgana board, so it's a fair pick. Your board already wins, so the move matters more." },
+          { "id": "DA_BigGrabBag", "why": "Components will move to your Sivir board, so it's a fair pick. Your board already wins, so the move matters more." },
           { "id": "DA_CelestialBlessingII", "why": "Healing helps now, but your board is already winning." }
         ],
         "plan": [
-          { "id": "DA_18_SprykinAugment", "why": "It boosts Sprykin, but you plan to sell those units at level 8, so the boost ends there." },
-          { "id": "DA_18_FaeTraitAugment", "why": "None of your units are Fae, and you're heading for a Morgana board." }
+          { "id": "DA_18_RiftbeastTraitAugment", "why": "It boosts Riftbeast, but you plan to sell those units at level 8, so the boost ends there." },
+          { "id": "DA_18_SprykinAugment", "why": "None of your units are Sprykin, and you're heading for a Sivir board." }
         ]
       }
     },
@@ -747,20 +755,27 @@
       "gold": 22,
       "level": 6,
       "streak": -1,
-      "from": "da-18-morgana",
-      "trait": "DA_18_Sprykin",
-      "board": ["DA_18_Kobuko", "DA_18_Teemo", "DA_18_Rammus", "DA_18_Sentry", "DA_18_Hecarim", "DA_18_Diana"],
+      "from": "da-18-sivir",
+      "trait": "DA_Riftbeast18",
+      "board": [
+        "DA_Cinderling18",
+        "DA_Gromp18_AP",
+        "DA_Scuttlecrab18",
+        "DA_18_Yorick",
+        "DA_18_Rakan",
+        "DA_18_Shen"
+      ],
       "bench": [],
       "quizOnly": true,
       "quiz": {
-        "offer": ["DA_ExplosiveGrowth", "DA_BigGrabBag", "DA_18_SprykinAugment"],
+        "offer": ["DA_ExplosiveGrowth", "DA_BigGrabBag", "DA_18_RiftbeastTraitAugment"],
         "best": "DA_BigGrabBag",
-        "situation": "It's 3-2, Sprykin is on with Teemo, Rammus and Kobuko, and your fights are close. You haven't decided whether to keep Sprykin or move to a level 8 board.",
+        "situation": "It's 3-2, Riftbeast is on with Cinderling, Gromp and Scuttlecrab, and your fights are close. You haven't decided whether to keep Riftbeast or move to a level 8 board.",
         "objective": "team-direction",
         "notes": {
           "DA_BigGrabBag": "You haven't chosen your final board, and your fights are close. Three components make items for your units now and can move to whichever carry you end with, so this card helps both plans.",
           "DA_ExplosiveGrowth": "XP is the pick once you decide to move to level 8, because it gets you there sooner. Before you've decided, it points you one way, and it doesn't help your close fights now.",
-          "DA_18_SprykinAugment": "It makes your Sprykin board stronger now, so it's a fair pick. But if you move to a level 8 board, the boost stops helping. It's the pick once you decide to keep Sprykin."
+          "DA_18_RiftbeastTraitAugment": "It makes your Riftbeast board stronger now, so it's a fair pick. But if you move to a level 8 board, the boost stops helping. It's the pick once you decide to keep Riftbeast."
         },
         "takeaway": "Not sure yet which board you'll end with? Take a card that helps any board, like components.",
         "difficulty": 3
@@ -775,8 +790,82 @@
           { "id": "DA_CelestialBlessingII", "why": "Healing helps whichever board you play, starting with the next close fight." }
         ],
         "plan": [
-          { "id": "DA_18_SprykinAugment", "why": "It boosts Sprykin now, but it's the pick once you decide to keep Sprykin." },
-          { "id": "DA_18_FaeTraitAugment", "why": "None of your units are Fae, and it would point you at a third plan." }
+          { "id": "DA_18_RiftbeastTraitAugment", "why": "It boosts Riftbeast now, but it's the pick once you decide to keep Riftbeast." },
+          { "id": "DA_18_SprykinAugment", "why": "None of your units are Sprykin, and it would point you at a third plan." }
+        ]
+      }
+    },
+    {
+      "id": "trait-riftbeast",
+      "label": "Moment 18",
+      "rule": "trait",
+      "tier": "gold",
+      "round": "3-2",
+      "health": 70,
+      "gold": 24,
+      "level": 6,
+      "streak": 0,
+      "from": "da-crimsonraptor18",
+      "trait": "DA_Riftbeast18",
+      "committed": true,
+      "board": [
+        "DA_CrimsonRaptor18",
+        "DA_Krug18",
+        "DA_Sentinel18",
+        "DA_18_Ornn",
+        "DA_18_Xayah",
+        "DA_18_Shen"
+      ],
+      "bench": [],
+      "quizOnly": true,
+      "quiz": {
+        "offer": [
+          "DA_ExplosiveGrowth",
+          "DA_BigGrabBag",
+          "DA_18_RiftbeastTraitAugment"
+        ],
+        "best": "DA_18_RiftbeastTraitAugment",
+        "situation": "It's 3-2, and you've decided to commit to a Riftbeast reroll board. Mama Beak, Krug and Sentinel are already part of your planned final board.",
+        "question": "Which augment best supports your direction?",
+        "objective": "trait",
+        "notes": {
+          "DA_18_RiftbeastTraitAugment": "You've committed to Riftbeast, so this card boosts the board you're building, not just the one you have today. You pick a second Alpha Riftbeast, and the card adds a Scuttlecrab, a Cinderling and a Pebbles.",
+          "DA_ExplosiveGrowth": "XP is a good pick for a board that levels up for pricier units. Your reroll board reaches its rolling level on its usual timing anyway, so the trait card adds more now.",
+          "DA_BigGrabBag": "Three components and a Reforger help any board, so it's a fair pick, and it would be the pick if you hadn't decided yet. You have, and the trait card adds power to the board you're committed to."
+        },
+        "takeaway": "Committed to a trait's board, and its card shows up? It usually beats a general boost.",
+        "difficulty": 2
+      },
+      "offers": {
+        "economy": [
+          {
+            "id": "DA_ExplosiveGrowth",
+            "why": "XP pushes you up levels, but your reroll board reaches its level on time anyway. The trait card adds more now."
+          },
+          {
+            "id": "DA_TradeSectorPlus",
+            "why": "A free reroll each round helps a reroll board find copies. The trait card strengthens the trait your final board is built on, now."
+          }
+        ],
+        "fight": [
+          {
+            "id": "DA_BigGrabBag",
+            "why": "Components help any board. The trait card boosts the Riftbeasts your board is built on."
+          },
+          {
+            "id": "DA_CelestialBlessingII",
+            "why": "Healing helps any board. A boost to the trait your final board is built on fits it better."
+          }
+        ],
+        "plan": [
+          {
+            "id": "DA_18_RiftbeastTraitAugment",
+            "why": "A second Alpha Riftbeast for the trait your final board is built on."
+          },
+          {
+            "id": "DA_18_SprykinAugment",
+            "why": "None of your units are Sprykin, and you're committed to Riftbeast."
+          }
         ]
       }
     }

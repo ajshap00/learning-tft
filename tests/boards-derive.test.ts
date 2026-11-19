@@ -408,12 +408,14 @@ describe("the saved boards' cards stay short", () => {
     expect(alune.carouselPriority.map((c) => c.short)).toEqual(["Tear", "Rod", "Gloves"]);
   });
 
-  it("writes Elderwood Draven as a trait-path board: ideally Elderwood, not just any attack damage opener", () => {
+  it("writes Elderwood Draven as an item-path board once no cheap Elderwood unit leads into it", () => {
+    // Until 18.6 Alistar (a 2-cost Elderwood unit) stayed on the final board, so an Elderwood opener led into it.
+    // On 18.7 Hecarim took his place: every Elderwood unit left costs 3 or more, so any attack damage opener works.
     const draven = boards.find((x) => x.id === "da-draven18");
     expect(draven, "the Draven board is saved").toBeDefined();
     if (!draven) return;
-    expect(boardPath(whenContextOf(draven)!)).toMatchObject({ kind: "trait", trait: { name: "Elderwood" }, alternative: true });
-    expect(box(draven)).toContain("PLAY Ideal: an Elderwood opener; an attack damage opener with the right items can work.");
+    expect(boardPath(whenContextOf(draven)!)).toMatchObject({ kind: "item", damage: "attack" });
+    expect(box(draven)).toContain("PLAY Any strong attack damage opener works; Elderwood units aren't needed early.");
   });
 
   it("writes Sprykin Azir as a carry-path board: early Azir or a Blackthorn opener, not Executioner", () => {

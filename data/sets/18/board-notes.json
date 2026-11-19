@@ -96,13 +96,9 @@
     "'Play it when / Skip it when' (owner, 2026-11-13): the box is built for every board from its facts (lib/boards/when whenBox); no hand-entered lines."
   ],
   "_sources": {
-    "emblemRequired": "MetaTFT comps page '<Trait> Emblem required' (owner paste 2026-11-13, .cache/reference/sources/paste-extras-2026-11-13.txt), kept only where the Requires rule backs the flag (lib/boards/requirements.ts `requiredEmblems`: a stats site sees the emblem in at least config/boards.ts BOARD_REQUIRES.emblemShare of the comp's games; tests/boards-requirements.test.ts keeps this list equal to the rule): 'Elderwood Ezreal Aphelios ... Elderwood Emblem required' (da-18-aphelios, 82% of games). Removed 2026-11-14 (owner: 'stronger with', no skip line): 'Fae Tristana Sivir ... Fae Emblem required' (da-18-tristana, 58%) and 'Adaptor Master Yi ... Brawler Emblem required' (da-18-masteryi-ad, 50%, and the saved board shows no Brawler Emblem)."
+    "emblemRequired": "MetaTFT comps page '<Trait> Emblem required' (owner paste 2026-11-13, .cache/reference/sources/paste-extras-2026-11-13.txt), kept only where the Requires rule backs the flag (lib/boards/requirements.ts `requiredEmblems`: a stats site sees the emblem in at least config/boards.ts BOARD_REQUIRES.emblemShare of the comp's games; tests/boards-requirements.test.ts keeps this list equal to the rule): 'Elderwood Ezreal Aphelios ... Elderwood Emblem required' (da-18-aphelios, 82% of games on 18.6) was removed on 18.7: Ivern joined Elderwood, and the stats sites no longer see the emblem in enough of the comp's games for the rule to back it. Removed 2026-11-14 (owner: 'stronger with', no skip line): 'Fae Tristana Sivir ... Fae Emblem required' (da-18-tristana, 58%) and 'Adaptor Master Yi ... Brawler Emblem required' (da-18-masteryi-ad, 50%, and the saved board shows no Brawler Emblem)."
   },
-  "emblemRequired": {
-    "da-18-aphelios": [
-      "DA_18_EmblemElderwood"
-    ]
-  },
+  "emblemRequired": {},
   "boards": {
     "da-brambleback18": {
       "pattern": "fast-8-9",

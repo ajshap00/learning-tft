@@ -8,6 +8,8 @@ const art = (n: number, focused: number[] = []): HeroArt[] =>
 describe("home hero mural", () => {
   it("picks a layout per screen size at the site's breakpoints", () => {
     expect(layoutFor(390)).toBe("phone");
+    expect(layoutFor(479)).toBe("phone");
+    expect(layoutFor(480)).toBe("tablet");
     expect(layoutFor(820)).toBe("tablet");
     expect(layoutFor(1024)).toBe("wide");
     expect(layoutFor(1440)).toBe("wide");
@@ -46,6 +48,14 @@ describe("home hero mural", () => {
         expect(r.y).toBeLessThan(h);
       }
     }
+  });
+
+  it("keeps bands short on very wide screens: heights follow 1.5 times the canvas height there", () => {
+    const slot = { x: 0, y: 0, w: 0.3, h: 0.2, depth: "near" as const, from: "bottom" as const };
+    expect(slotRect(slot, 1440, 962).h).toBeCloseTo(288);
+    expect(slotRect(slot, 1920, 962).h).toBeCloseTo(0.2 * 962 * 1.5);
+    expect(slotRect(slot, 1920, 962).w).toBeCloseTo(576);
+    expect(slotRect(slot, 479, 1400, 400).h).toBeCloseTo(80);
   });
 
   it("crops around the focus, inside the picture", () => {

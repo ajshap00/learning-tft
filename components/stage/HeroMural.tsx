@@ -2,7 +2,7 @@
 
 import { getImageProps } from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { DEPTH_ALPHA, type Depth, type HeroArt, LAYOUTS, cropRect, fetchWidth, layoutFor, place, slotRect } from "./mural";
+import { DEPTH_ALPHA, LAYOUT_ALPHA, type Depth, type HeroArt, LAYOUTS, UNIT_CAP, cropRect, fetchWidth, layoutFor, place, slotRect } from "./mural";
 
 /**
  * The home hero's champion mural (2026-11-19): many official champion
@@ -58,8 +58,9 @@ export function HeroMural({ art }: { art: HeroArt[] }) {
       const key = `${width}x${height}`;
       if (!width || !height || key === drawn) return;
       drawn = key;
-      const placed = place(LAYOUTS[layoutFor(width)], art).map(({ slot, art: a }) => {
-        const box = slotRect(slot, width, height);
+      const layout = layoutFor(width);
+      const placed = place(LAYOUTS[layout], art).map(({ slot, art: a }) => {
+        const box = slotRect(slot, width, height, UNIT_CAP[layout]);
         return { slot, art: a, box, picture: load(a.src, fetchWidth(box.w, box.w / box.h, a.focus, slot.depth)) };
       });
       const pictureOf = await Promise.all(placed.map((p) => p.picture));
@@ -77,7 +78,7 @@ export function HeroMural({ art }: { art: HeroArt[] }) {
       for (const { el, depth, scale } of layers) {
         const ctx = el.getContext("2d");
         if (!ctx) continue;
-        ctx.globalAlpha = DEPTH_ALPHA[depth];
+        ctx.globalAlpha = Math.min(1, DEPTH_ALPHA[depth] * LAYOUT_ALPHA[layout]);
         for (const [i, { slot, art: a, box }] of placed.entries()) {
           const img = pictureOf[i];
           if (slot.depth !== depth || !img) continue;

@@ -27,12 +27,12 @@ export function Hero({ firstLessonId, art, videoSrc, card }: { firstLessonId: st
   return (
     <section aria-labelledby="hero-title" className="relative overflow-hidden">
       <HeroBackdrop art={art} videoSrc={videoSrc} />
-      <Container className="relative grid items-center gap-10 pt-32 pb-16 lg:grid-cols-[minmax(0,1fr)_27rem] lg:gap-14 lg:pb-24">
+      <Container className="relative grid items-center gap-10 pt-40 pb-16 sm:pt-32 lg:grid-cols-[minmax(0,1fr)_27rem] lg:gap-14 lg:pb-24">
         <div className="relative isolate text-center lg:text-left">
-          {/* The text's dark pool over the mural: near-solid behind the words, fading out well past them. */}
+          {/* The text's dark pool over the mural: a soft-edged dark panel, solid behind every line (corners too), fading out past them. */}
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -inset-y-10 left-1/2 -z-10 w-[min(42rem,100%+2rem)] -translate-x-1/2 bg-[radial-gradient(closest-side,rgb(18_17_19/0.94)_45%,rgb(18_17_19/0.6)_75%,transparent)] sm:-inset-y-16 sm:bg-[radial-gradient(closest-side,rgb(18_17_19/0.94)_55%,rgb(18_17_19/0.65)_80%,transparent)] lg:-inset-y-20 lg:left-[-7rem] lg:w-[calc(100%+14rem)] lg:translate-x-0"
+            className="pointer-events-none absolute -inset-x-12 -inset-y-12 -z-10 bg-paper/90 [--fade:3rem] [mask-composite:intersect] [mask-image:linear-gradient(to_right,transparent,black_var(--fade),black_calc(100%-var(--fade)),transparent),linear-gradient(to_bottom,transparent,black_var(--fade),black_calc(100%-var(--fade)),transparent)] sm:-inset-x-16 lg:-inset-x-32 lg:-inset-y-28 lg:[--fade:7rem]"
           />
           {/* A soft yellow light behind the headline, a pink one off to its side (atmosphere, CSS only, no motion). Text here is cream, muted and yellow only. */}
           <div

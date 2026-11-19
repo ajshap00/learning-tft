@@ -14,8 +14,9 @@
  * network, unit-items.json left alone): for changing the keep rules without
  * fetching again.
  *
- * Run by hand when a patch lands; never on a schedule, at build time or
- * while the app runs. It reads three public sites (TFT Academy, MetaTFT,
+ * Run by hand when a patch lands, or by the weekly patch-update routine
+ * with --refresh (owner, 2026-11-19; docs/patch-update-routine.md); never on
+ * any other schedule, at build time or while the app runs. It reads three public sites (TFT Academy, MetaTFT,
  * tactics.tools), using the data each page itself loads, and keeps only
  * facts: which units, which items on which unit, patch (no board
  * positions: where units stand is worked out by our own rules,

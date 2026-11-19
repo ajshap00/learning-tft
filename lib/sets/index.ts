@@ -67,6 +67,10 @@ export function currentPatch(): CurrentPatch {
 export type SetManifest = {
   setNumber: number;
   dataDragonVersion: string;
+  /** "communitydragon-pbe" for files built by `fetch-set-data --pbe` before the set is live; absent for Data Dragon files. */
+  source?: string;
+  /** The CommunityDragon PBE build (pbe/content-metadata.json) a --pbe run read. */
+  communityDragonVersion?: string;
   fetchedAt: string;
   files: string[];
 };

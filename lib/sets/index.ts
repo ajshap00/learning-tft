@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { PATCH_CALENDAR } from "@/config/patches";
 import { EXTRA_STANDARD_QUEUE_IDS, STANDARD_QUEUE_NAMES } from "@/config/riot";
+import { previewSet } from "./preview";
 import { createSetLookup, type DataDragonFile, type SetDetails, type SetLookup, type UnitItemsFile, type ItemEffectsFile } from "./lookup";
 import { queueLabel, resolveStandardQueueIds, type QueuesFile } from "./queues";
 
@@ -33,9 +34,20 @@ function readJson<T>(...parts: string[]): T {
  */
 type CurrentFile = { setNumber: number; patch: string };
 
-/** The live set, as chosen when set data was last downloaded. */
+/**
+ * current.json, or the PREVIEW_SET set and its first patch when that override
+ * applies (lib/sets/preview.ts: local dev and Vercel previews only, and only
+ * for a set with downloaded files). Server only, like the rest of this file.
+ */
+function currentFile(): CurrentFile {
+  const live = readJson<CurrentFile>("current.json");
+  const preview = previewSet({ value: process.env.PREVIEW_SET, vercelEnv: process.env.VERCEL_ENV, hasData: hasSetData, calendar: PATCH_CALENDAR });
+  return preview && preview.setNumber !== live.setNumber ? preview : live;
+}
+
+/** The live set, as chosen when set data was last downloaded (or the PREVIEW_SET set). */
 export function currentSetNumber(): number {
-  return readJson<CurrentFile>("current.json").setNumber;
+  return currentFile().setNumber;
 }
 
 export type CurrentPatch = {
@@ -46,9 +58,9 @@ export type CurrentPatch = {
   startsAt: string | null;
 };
 
-/** The current set and patch (data/sets/current.json) with the patch's start date from the patch calendar. */
+/** The current set and patch (data/sets/current.json, or the PREVIEW_SET set) with the patch's start date from the patch calendar. */
 export function currentPatch(): CurrentPatch {
-  const { setNumber, patch } = readJson<CurrentFile>("current.json");
+  const { setNumber, patch } = currentFile();
   return { setNumber, patch, startsAt: PATCH_CALENDAR.find((p) => p.set === setNumber && p.patch === patch)?.startsAt ?? null };
 }
 
@@ -67,8 +79,11 @@ export function loadSetFile<T>(fileName: string, setNumber = currentSetNumber())
   return readJson<T>(String(setNumber), fileName);
 }
 
+/** Data Dragon's queue list for the current set; an empty list when that set's folder has none (labels read "Other mode"). */
 export function getQueues(): QueuesFile {
-  return loadSetFile<QueuesFile>("tft-queues.json");
+  const setNumber = currentSetNumber();
+  if (!existsSync(path.join(SETS_DIR, String(setNumber), "tft-queues.json"))) return { type: "tft-queue-types", version: "", data: {} };
+  return loadSetFile<QueuesFile>("tft-queues.json", setNumber);
 }
 
 /** Queue IDs shown in the match list (normal and ranked, plus hand-listed extras). */

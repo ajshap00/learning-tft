@@ -8,6 +8,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { reviewStatus, verifiedProblems } from "../../lib/sets/verified.ts";
+import { previewSet } from "../../lib/sets/preview.ts";
+import { PATCH_CALENDAR } from "../../config/patches.ts";
 
 /** Report groups, in the order they print. */
 export const GROUPS = ["Lessons", "Replays", "Quiz banks", "Cheat sheet and game data", "Boards"];
@@ -36,10 +38,16 @@ const DATA_FILES = {
 const readJson = (file) => JSON.parse(readFileSync(file, "utf8"));
 const jsonIn = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".json")).sort() : []);
 
-/** The current set and patch from data/sets/current.json. */
+/** The current set and patch from data/sets/current.json, or the PREVIEW_SET set as lib/sets reads it (lib/sets/preview.ts). */
 export function currentOf(root) {
   const { setNumber, patch } = readJson(path.join(root, "data", "sets", "current.json"));
-  return { setNumber, patch };
+  const preview = previewSet({
+    value: process.env.PREVIEW_SET,
+    vercelEnv: process.env.VERCEL_ENV,
+    hasData: (n) => existsSync(path.join(root, "data", "sets", String(n), "manifest.json")),
+    calendar: PATCH_CALENDAR,
+  });
+  return preview && preview.setNumber !== setNumber ? preview : { setNumber, patch };
 }
 
 /**

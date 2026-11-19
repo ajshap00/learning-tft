@@ -89,12 +89,12 @@ export default function BoardsPage() {
                 .filter((board) => !board.variantOf)
                 .map((board) => {
                   // Each shown version with its label (its own name less the carry, so the tab matches the name the
-                  // panel shows: "Blossom"), and its own tier when that differs from the main board's (owner,
+                  // panel shows: "Blossom"; rule names, so a main board's nickname never changes its tabs), and its own tier when that differs from the main board's (owner,
                   // 2026-11-19: a weaker version says so on its tab; its panel shows its own chip).
                   const versions = board.variants.flatMap((id): BrowserTab[] => {
                     const version = byId.get(id);
                     if (!version) return [];
-                    const label = versionLabel(board.name, version.name, version.variation ?? "");
+                    const label = versionLabel(board.plainName, version.plainName, version.variation ?? "");
                     return [isRated(version) && version.strength !== board.strength ? { id, label, tier: version.strength } : { id, label }];
                   });
                   const tabs: BrowserTab[] = [{ id: board.id, label: "Main" }, ...versions];

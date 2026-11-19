@@ -55,10 +55,11 @@ export function activeTraits(unitIds: string[], lookup: SetLookup): string[] {
     .map((t) => t.name);
 }
 
-/** Unique names: a comp's card name when it has one, else its leading trait and carry, then two traits, then the play style, then a number. */
-function nameComps(drafts: { id: string; fixed: string | null; traits: string[]; carryName: string; styleLabel: string }[]): Map<string, string> {
+/** Unique names: a comp's card name (an owner nickname or the card's rule name) when it has one, else its leading trait and carry, then two traits, then the play style, then a number. */
+function nameComps(drafts: { id: string; fixed: string | null; plain: string | null; traits: string[]; carryName: string; styleLabel: string }[]): Map<string, string> {
   const names = new Map<string, string>();
-  const taken = new Set(drafts.flatMap((d) => (d.fixed ? [d.fixed] : [])));
+  // A card's rule name stays taken under its nickname, so no comp without a card reads as the nicknamed board's traits and carry.
+  const taken = new Set(drafts.flatMap((d) => [d.fixed, d.plain].filter((n): n is string => n !== null)));
   for (const d of drafts) if (d.fixed) names.set(d.id, d.fixed);
   for (const d of drafts.filter((x) => !x.fixed)) {
     const options = [boardName(d.traits, d.carryName), boardName(d.traits, d.carryName, true), `${boardName(d.traits, d.carryName, true)} (${d.styleLabel})`];
@@ -111,7 +112,7 @@ export function toMasterRecords(file: MetaCompsFile, lookup: SetLookup, boards: 
       );
     return { c, comp, view, carry, traits, style };
   });
-  const names = nameComps(drafts.map((d) => ({ id: d.c.id, fixed: d.view?.name ?? null, traits: d.traits, carryName: d.carry.name, styleLabel: d.style.label })));
+  const names = nameComps(drafts.map((d) => ({ id: d.c.id, fixed: d.view?.name ?? null, plain: d.view?.plainName ?? null, traits: d.traits, carryName: d.carry.name, styleLabel: d.style.label })));
 
   return drafts.map(({ c, comp, view, carry, traits, style }): MasterRecord => {
     const faces = idByName(comp);
@@ -150,7 +151,8 @@ export function toMasterRecords(file: MetaCompsFile, lookup: SetLookup, boards: 
       numbers: c.numbers,
       traits,
       assessment: assessmentOf({ ...c, emblem }, emblemNames),
-      search: [name, carry.name, ...core.map((u) => u.name), ...flex.map((u) => u.name), ...traits, style.label].join(" ").toLowerCase(),
+      // A nicknamed board is found by its rule name's words too ("Adaptor Sivir" under "Primal Duo").
+      search: [name, view && view.plainName !== name ? view.plainName : "", carry.name, ...core.map((u) => u.name), ...flex.map((u) => u.name), ...traits, style.label].join(" ").toLowerCase(),
     };
   });
 }

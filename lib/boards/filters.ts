@@ -23,7 +23,7 @@ export type BoardTile = {
   id: string;
   /** Its strength tier this patch (./strength): the name only. */
   tier: RatedStrength;
-  /** Our name: its leading trait and its carry ("Elderwood Draven"), never a site's name. */
+  /** Our name: the owner's nickname for its board ("Bounty Draven"), else its leading trait and its carry ("Fae Xayah"), never a site's name. */
   name: string;
   /** The saved board with a full card (meta-boards.json id; a variation opens on its main board). */
   cardId: string | null;

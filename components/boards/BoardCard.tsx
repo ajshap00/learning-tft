@@ -165,9 +165,13 @@ export function BoardCard({ board }: { board: BoardDetail }) {
     >
       <header className="flex items-start gap-3">
         <div className="flex min-w-0 flex-row flex-wrap items-center gap-x-3 gap-y-2">
-          <h2 id={headingId} className="min-w-0 text-h2">
-            {board.name}
-          </h2>
+          <div className="min-w-0">
+            <h2 id={headingId} className="text-h2">
+              {board.name}
+            </h2>
+            {/* A nicknamed board keeps its traits and carry in view, quietly. */}
+            {board.plainName && <p className="m-0 text-small text-ink-muted">{board.plainName}</p>}
+          </div>
           <p className="m-0 flex flex-wrap gap-2">
             <StrengthChip strength={board.tier} />
             {board.difficulty && <DifficultyChip difficulty={board.difficulty} />}

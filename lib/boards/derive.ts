@@ -131,7 +131,10 @@ export type HeldItems = { unit: UnitView; items: ItemView[] };
 
 export type BoardView = {
   id: string;
+  /** The name every page shows: the owner's nickname for the board when it has one, else `plainName`. */
   name: string;
+  /** The rule name, its top trait(s) and carry ("Adaptor Sivir"; `boardName`, unique among the boards): the panel shows it under a nickname, and search finds it. */
+  plainName: string;
   popularity: number;
   /** How the board is played, as the page groups boards (./styles): "Fast 8", "Level 7 reroll (3-cost carry)". */
   style: StyleGroup;
@@ -311,6 +314,7 @@ const SHOP_WORDS = /\bshops?\b/i;
  * The page's view of every saved board whose units all resolve in the
  * catalogue. `notes`: the hand-entered stage plans (already validated), or
  * null. `intents`: the boards' formation intents (lib/boards/intents, already validated), or null.
+ * `nicknames`: the owner's board names by board id (lib/boards/index `loadNicknames`), shown in place of the rule name.
  */
 export function toBoardViews(
   file: MetaBoardsFile,
@@ -321,6 +325,7 @@ export function toBoardViews(
   levelGuide: LevelGuideRows | undefined = undefined,
   rerollGuide: { cost?: number; stayAt: number; rollAt?: string }[] = [],
   intents: FormationIntentsFile | null = null,
+  nicknames: Readonly<Record<string, string>> = {},
 ): BoardView[] {
   const guideRounds = levelGuideRounds(levelGuide);
   const planner = lookup.teamPlanner();
@@ -620,7 +625,10 @@ export function toBoardViews(
     const view: BoardView = {
       ...rest,
       when: whenBox(whenContext),
-      name: names[i],
+      // The owner's nickname (data/sets/<set>/meta-boards-owner.json `name`) replaces the shown name only: the rule
+      // names above stay unique on their own, and versions keep their labels (variationLabel reads units and traits).
+      name: nicknames[d.board.id] ?? names[i],
+      plainName: names[i],
       variantOf: main ? main.board.id : null,
       variation: main ? (labels.get(d.board.id) ?? null) : null,
       variants: drafts.filter((x) => mainOf(x) === d).map((x) => x.board.id),

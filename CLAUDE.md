@@ -10,9 +10,6 @@ Web app that teaches Teamfight Tactics from day 1: quick tutorial, practice game
 - docs/rating-spec.md — grading formulas and test cases.
 - docs/lesson-content.md — lesson and tip text.
 
-## Stack
-Next.js App Router, TypeScript, Prisma + PostgreSQL, Auth.js, Tailwind, Recharts, Vitest, Playwright.
-
 ## Hard rules
 - Riot API key is server-only. Never import it into client code or log it.
 - All Riot calls go through lib/riot with the shared rate limiter. Cache matches in the database.
@@ -30,6 +27,7 @@ Next.js App Router, TypeScript, Prisma + PostgreSQL, Auth.js, Tailwind, Recharts
 - Ask before adding a dependency, service, or cost that is not in the spec.
 - This codebase is ours and we keep building on it. When a change touches code that repeats or has gone stale, tidy it as part of the work (share the common part, delete what is unused) instead of piling new code on top, and report problems you notice anywhere, not only next to your change.
 - Leave nothing running. Run checks in the foreground with a timeout; no wait loops or background commands left behind. Before reporting work as done, stop every process you started (test browsers, scripts) and confirm none remain. A task is not complete while any part is unverified or still running (owner, 2026-11-13).
+- Plan review (owner, 2026-11-19): every website task that is not a direct answer to a question or a short change gets its plan reviewed through the claudex-loop skill (Codex reviews, Claude revises) before building, and its finished change cross-inspected the same way before it is pushed. Skip it for questions, lookups and small edits.
 - Finish what was asked. Work through ordinary errors, timeouts and flaky tools yourself (diagnose, wait and retry, try another way) and stop only for a real blocker or a decision that is the owner's.
 
 ## Design
@@ -47,7 +45,7 @@ Next.js App Router, TypeScript, Prisma + PostgreSQL, Auth.js, Tailwind, Recharts
 - npm run dev — start locally
 - npm test — unit tests
 - npm run typecheck
-- npm run fetch-set-data -- <set> — download set data from Data Dragon into data/sets/<set>, plus set-details.json (unit traits, 1-star stats, roles, abilities with per-star numbers where the files have them, trait breakpoints, item recipes, trait text, item kinds, stats and text) from CommunityDragon, game facts the files lack (roles, ability numbers, attack damage per star, item numbers and kinds) from MetaTFT's public set lookup (facts only, cached in .cache/set-data), and square unit portraits into public/sets/<set>/units. It also borrows standard item text for same-name, same-recipe set items, saves the set's shop odds per level, and writes data/companions.json (tactician names and pictures) and saves 144px copies of every tactician picture into public/companions (`--companions` fetches only those). It also saves each unit's Team Planner code and the set's planner key into set-details.json from CommunityDragon, for the Boards page's "Copy team code" (`--planner` fetches only those). `--no-current` leaves data/sets/current.json alone; `--pbe` reads CommunityDragon's PBE copy and builds the Data Dragon files from it for a set not live yet (implies `--no-current`; `--out <dir>` writes to a scratch folder; docs/new-set-runbook.md)
+- npm run fetch-set-data -- <set> — download a set's game data, details, portraits, companions and Team Planner codes into data/sets/<set> (flags --portraits, --companions, --planner, --no-current, --pbe, --out: see the header of scripts/fetch-set-data.mjs; docs/new-set-runbook.md)
 - npm run review-content — after a patch (once data/sets/current.json names it): lists lessons, replays, quiz banks, cheat-sheet and board data last checked on an older patch or never (metadata in lib/sets/verified.ts)
 - npm run collect-sample -- [--target=200] [--minutes=20] — by hand: sample Emerald+ NA ranked games into the Sample* tables (milestone 4b; `--clean-old-raw [--confirm]` trims raw copies older than the previous patch)
 - npx prisma migrate dev --name <change> — change the database schema (uses DATABASE_URL_UNPOOLED)

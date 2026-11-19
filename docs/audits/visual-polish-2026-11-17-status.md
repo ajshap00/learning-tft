@@ -99,7 +99,7 @@ Per-run figures: `after/summary.json` (fields `failures`, `onImage`, `washFailur
 
 | # | Item | Status |
 |---|---|---|
-| 6.1 | Home and Boards keep their mobile Lighthouse score; CLS 0; LCP no worse | **Pending**: see "Lighthouse after (live)". The baseline is in `reports/visual-polish-2026-11-17/lighthouse-before.json` (live, mobile, median of 3): home 95, LCP 2875ms, CLS 0; Lessons 100, LCP 1065ms; Boards 96, LCP 2721ms, CLS 0. |
+| 6.1 | Home and Boards keep their mobile Lighthouse score; CLS 0; LCP no worse | **Partly met** (see "Lighthouse after (live)"): home 95 to 95, CLS 0 everywhere, LCP level within noise; **Boards 96 to 93, not met** (blocking time 86 to 176ms). The baseline is in `reports/visual-polish-2026-11-17/lighthouse-before.json` (live, mobile, median of 3): home 95, LCP 2875ms, CLS 0; Lessons 100, LCP 1065ms; Boards 96, LCP 2721ms, CLS 0. |
 | 6.2 | INP under 200ms on the item builder, quiz options and board panel | **Item builder and quiz options: met.** **Board panel: budget not met, unchanged from before** (200–410ms in phase 6, the same as the baseline). The first open loads the panel's code and data. Making it faster is separate work, not polish. |
 | 6.3 | CSS gradients and inline SVG only; no new raster images; no animation library | **Done**. |
 | 6.4 | `will-change` only during an animation | **Done** (`progress-fill[data-sheen]`). |
@@ -116,14 +116,16 @@ Per-run figures: `after/summary.json` (fields `failures`, `onImage`, `washFailur
 
 ## Lighthouse after (live)
 
-TODO (lead): push `main`, wait for the Vercel deploy, then run `npx lighthouse` (mobile, median of 3) on home, Lessons, Boards and the cheat sheet. Use the same method as `lighthouse-before.json`, and record the scores here against the Part 6 budgets.
+Run on 18 November 2026 against the live site after the deploy of `main` 9c20a1e. Same method as `lighthouse-before.json`: `npx lighthouse`, default mobile preset with simulated throttling, Playwright's Chromium, median of 3 runs per page. Results are in `reports/visual-polish-2026-11-17/lighthouse-after.json`.
 
-| Page | Before (score / LCP / CLS) | After |
-|---|---|---|
-| Home | 95 / 2875ms / 0 | TODO |
-| Lessons | 100 / 1065ms / 0 | TODO |
-| Boards | 96 / 2721ms / 0 | TODO |
-| Cheat sheet | 83 / 4366ms / 0 | TODO |
+| Page | Before (score / LCP / CLS / TBT) | After (score / LCP / CLS / TBT) | Budget |
+|---|---|---|---|
+| Home | 95 / 2875ms / 0 / 0ms | 95 / 2929ms / 0 / 34ms | Score met (same). CLS met. LCP +54ms: within run-to-run spread (after runs 2928 to 3048ms), so roughly level, not better |
+| Lessons | 100 / 1065ms / 0 / 30ms | 100 / 1108ms / 0 / 51ms | No score budget; CLS 0; LCP +43ms, within spread |
+| Boards | 96 / 2721ms / 0 / 86ms | 93 / 2734ms / 0 / 176ms | **Score not met** (96 to 93; all three after runs 93 to 94). CLS met. LCP level (+13ms). The drop comes from Total Blocking Time doubling (86 to 176ms): more main-thread work on load |
+| Cheat sheet | 83 / 4366ms / 0 / 88ms | 86 / 3780ms / 0 / 160ms | No score budget; better score and LCP; CLS 0; TBT up |
+
+Summary: CLS stays 0 everywhere. Home keeps its score. Boards misses its score budget by 3 points because blocking time went up; LCP did not get worse beyond noise on any page. TBT rose on every page (most on Boards and the cheat sheet), which points at the new client-side work on load (reveals, progress bars, tile effects) and is the place to look if Boards' score has to come back.
 
 ## Problems that were already there (found during this pass, not fixed)
 

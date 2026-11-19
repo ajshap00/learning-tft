@@ -87,7 +87,7 @@ Per-run figures: `after/summary.json` (fields `failures`, `onImage`, `washFailur
 | Quizzes and lessons | Lesson complete: burst, count-up, bar filling, next-lesson card | **Done** (c666eb6): `lesson/LessonDone`. |
 | Boards | Tiles: gloss, lift, art zoom 1.03, glow by damage type | **Done** (74b9125, 3ed0535). |
 | Boards | Panel: darkened splash band behind the header; slides in at the slow duration | **Done** (74b9125, 3ed0535; band contrast checked). |
-| Cheat sheet | Duotone icons per quick-jump section | **Done** (74b9125): `guide/SectionIcons`. |
+| Cheat sheet | Duotone icons per quick-jump section | **Removed** (owner 2026-11-18: no icons in the cheat-sheet nav). |
 | Cheat sheet | Recipes: picked component glows, finished items light up, result animates | **Done** (74b9125): `guide/RecipePicker`. |
 | Cheat sheet | Unit cards: thin border in the cost colour | **Done** (74b9125). |
 | Cheat sheet | The screen: selected part gets a soft glow outline | **Done** (74b9125). |

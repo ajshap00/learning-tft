@@ -523,6 +523,14 @@ describe("owner rulings", () => {
     expect(out).toEqual({ applied: ["m is a version of a", "m difficulty EASY"], refused: [], stale: ["gone"] });
   });
 
+  it("leaves a nickname out of the boards (read at load time), lists one for a lost id as stale and refuses a blank one", () => {
+    const boards = [saved("a", "A"), saved("b", "B")];
+    const before = structuredClone(boards);
+    const out = applyOwnerRulings(boards, { a: { name: "Nick" }, b: { name: " " }, gone: { name: "Lost" } });
+    expect(boards).toEqual(before);
+    expect(out).toEqual({ applied: [], refused: [{ id: "b", reason: "name: the nickname is blank" }], stale: ["gone"] });
+  });
+
   it("never overrides a source's difficulty and refuses chains", () => {
     const boards = [saved("a", "A", { variantOf: "b" }), saved("b", "B"), saved("m", "M", { guide: { difficulty: "MEDIUM" } })];
     const out = applyOwnerRulings(boards, { m: { variantOf: "a", difficulty: "EASY" }, b: { variantOf: "m" } });

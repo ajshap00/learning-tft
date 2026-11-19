@@ -55,6 +55,29 @@ export function loadFormationIntents(setNumber: number, boards: MetaBoardsFile):
 }
 
 /**
+ * The owner's board nicknames (data/sets/<set>/meta-boards-owner.json, `boards[id].name`), by board id, for
+ * the saved boards only. An id no saved board has, or a name that is blank or already another board's, is left
+ * out and listed in `problems` (logged by the page; the tests fail on them). Empty when there is no file.
+ */
+export function loadNicknames(setNumber: number, boards: MetaBoardsFile): { nicknames: Record<string, string>; problems: string[] } {
+  const file = setFile(setNumber, "meta-boards-owner.json");
+  if (!existsSync(file)) return { nicknames: {}, problems: [] };
+  const rulings = (JSON.parse(readFileSync(file, "utf8")) as { boards?: Record<string, { name?: unknown }> }).boards ?? {};
+  const ids = new Set(boards.boards.map((b) => b.id));
+  const nicknames: Record<string, string> = {};
+  const problems: string[] = [];
+  for (const [id, rule] of Object.entries(rulings)) {
+    if (rule.name === undefined) continue;
+    const name = typeof rule.name === "string" ? rule.name.trim() : "";
+    if (!ids.has(id)) problems.push(`${id}: no saved board has this id (nickname "${String(rule.name)}")`);
+    else if (!name) problems.push(`${id}: the nickname is blank`);
+    else if (Object.values(nicknames).includes(name)) problems.push(`${id}: the nickname "${name}" is already another board's`);
+    else nicknames[id] = name;
+  }
+  return { nicknames, problems };
+}
+
+/**
  * The Recommended boards page's data: data/sets/<set>/meta-boards.json
  * (saved by hand with `npm run fetch-meta-boards`) and board-notes.json
  * (entered by hand) turned into views from the set catalogue. Read on the
@@ -69,7 +92,9 @@ export function getRecommendedBoards(setNumber = currentSetNumber()): Recommende
   if (problems.length > 0) console.error(`board-notes.json for set ${setNumber} has problems and is not used:\n${problems.join("\n")}`);
   const formation = loadFormationIntents(setNumber, data);
   if (formation.problems.length > 0) console.error(`formation-intents.json for set ${setNumber} has problems and is not used:\n${formation.problems.join("\n")}`);
-  const boards = toBoardViews(data, lookup, getCatalog(lookup), rules, notes, levelling.normal, levelling.reroll, formation.intents);
+  const owner = loadNicknames(setNumber, data);
+  if (owner.problems.length > 0) console.error(`meta-boards-owner.json for set ${setNumber} has nicknames that are not used:\n${owner.problems.join("\n")}`);
+  const boards = toBoardViews(data, lookup, getCatalog(lookup), rules, notes, levelling.normal, levelling.reroll, formation.intents, owner.nicknames);
   // A board without a team code shows no "Copy team code" button: say which, so the planner codes get fetched (npm run fetch-set-data -- <set> --planner).
   const noCode = boards.filter((b) => b.teamCode === null).map((b) => b.id);
   if (noCode.length > 0) console.error(`Boards for set ${setNumber} with no team code (a unit has no Team Planner code, or over 10 units): ${noCode.join(", ")}`);

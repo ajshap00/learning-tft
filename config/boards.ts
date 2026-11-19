@@ -51,9 +51,9 @@ export const BOARD_STRENGTH = {
  * order is shown, never the numbers. Saved numbers from another patch than
  * the current one show no Meta row at all.
  *
- * Patch 18.7 on 2026-11-19: Summoner Mama Beak (4.12), Invoker Teemo
- * (4.13), Vanguard Alune and Adaptor Master Yi (both 4.16, by id), then
- * Executioner Azir, 5th by id over Riftbeast Brambleback (both 4.26).
+ * Patch 18.7 on 2026-11-19: Summoner Mama Beak (4.12), Captain Teemo
+ * (4.13), Moonfall Alune and Double Strike Yi (both 4.16, by id), then
+ * Commander Azir, 5th by id over Riftbeast Brambleback (both 4.26).
  */
 export const BOARD_META = {
   size: 5,

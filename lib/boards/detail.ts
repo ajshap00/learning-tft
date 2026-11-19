@@ -60,6 +60,8 @@ type WhenLine = { text: string; lead: TextPart[]; rest: TextPart[] };
 export type BoardDetail = {
   id: string;
   name: string;
+  /** The rule name (top traits and carry) when an owner nickname is the shown `name`, for a quiet line under the title; else null. */
+  plainName: string | null;
   /** Its strength tier name (Strong, Playable, Niche): never the numbers behind it. */
   tier: BoardView["strength"];
   difficulty: BoardView["difficulty"];
@@ -168,6 +170,7 @@ export function toBoardDetail(board: BoardView, example?: ExampleBoard, catalog?
   return {
     id: board.id,
     name: board.name,
+    plainName: board.plainName !== board.name ? board.plainName : null,
     tier: board.strength,
     difficulty: board.difficulty,
     pieces: board.pieces,

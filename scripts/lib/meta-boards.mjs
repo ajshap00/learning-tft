@@ -563,10 +563,12 @@ export function dropSameUnitBoards(boards) {
  * are settled (after keepBoardIds): `variantOf` makes a board a version of that main board even with another
  * carry, when the target is a saved board that is not itself a version and the board has no versions of its own;
  * `difficulty` fills a board's guide difficulty only while no source gives one, naming "owner" in
- * `difficultyFrom`. `emblemRequired` is read by scripts/lib/meta-comps.mjs `ownerEmblemFlags`. Returns what
- * was applied, what was refused (with why) and the ruled ids no saved board has (`stale`).
+ * `difficultyFrom`. `emblemRequired` is read by scripts/lib/meta-comps.mjs `ownerEmblemFlags`. `name` (the
+ * owner's nickname) is not written into the boards: lib/boards/index.ts `loadNicknames` reads it at load time,
+ * so here it is only checked (a blank one is refused). Returns what was applied, what was refused (with why)
+ * and the ruled ids no saved board has (`stale`, nicknamed ones included).
  * @param {MergedBoard[]} boards changed in place
- * @param {Record<string, { variantOf?: string, difficulty?: "EASY" | "MEDIUM" | "HARD", emblemRequired?: string[] }>} rulings
+ * @param {Record<string, { variantOf?: string, difficulty?: "EASY" | "MEDIUM" | "HARD", emblemRequired?: string[], name?: string }>} rulings
  */
 export function applyOwnerRulings(boards, rulings = {}) {
   const byId = new Map(boards.map((b) => [b.id, b]));
@@ -597,6 +599,7 @@ export function applyOwnerRulings(boards, rulings = {}) {
         applied.push(`${id} difficulty ${rule.difficulty}`);
       }
     }
+    if (rule.name !== undefined && (typeof rule.name !== "string" || !rule.name.trim())) refused.push({ id, reason: "name: the nickname is blank" });
   }
   return { applied, refused, stale };
 }

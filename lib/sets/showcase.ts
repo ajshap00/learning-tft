@@ -1,6 +1,8 @@
 import "server-only";
 
+import type { HeroArt } from "@/components/stage/mural";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
+import { artFocus } from "@/lib/sets/art-focus";
 import { baseName, getCatalog, type UnitView } from "@/lib/sets/catalog";
 
 /** The picture's file name, so two units drawn with the same art count as one. */
@@ -46,11 +48,12 @@ export function pickShowcase(units: readonly UnitView[], count: number, marker: 
 
 /**
  * Official unit pictures from the current set's Data Dragon files, for the
- * landing page backdrop: distinct champions, a spread of costs and traits.
+ * landing page mural: distinct champions, a spread of costs and traits,
+ * each with its saved focus (where the face is) when it has one.
  */
-export function getShowcaseArt(count = 8): string[] {
+export function getShowcaseArt(count = 8): HeroArt[] {
   const setNumber = currentSetNumber();
   const lookup = getSetLookup(setNumber);
   if (!lookup) return [];
-  return pickShowcase(getCatalog(lookup).units, count, `Set${setNumber}`).map((u) => u.splashUrl as string);
+  return pickShowcase(getCatalog(lookup).units, count, `Set${setNumber}`).map((u) => ({ src: u.splashUrl as string, focus: artFocus(u.id, "splash") }));
 }

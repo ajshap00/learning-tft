@@ -11,6 +11,7 @@ import { boardName, type BoardView } from "./derive";
 import type { BoardTile, MasterRecord, UnitFace } from "./filters";
 import { getRecommendedBoards } from "./index";
 import { requirementsOf, shownEmblemNeed } from "./requirements";
+import { metaBoards } from "./meta";
 import { isRated, ratedBoards, type RatedStrength } from "./strength";
 import { STRENGTH_ORDER } from "./tiers";
 import levelling from "@/data/levelling.json";
@@ -193,8 +194,12 @@ export function toTile(r: MasterRecord & { strength: RatedStrength }): BoardTile
   };
 }
 
-/** The Boards page's data: the saved boards it shows (for their server-drawn cards) and the browser's tiles, both in page order. */
-export type BoardsPage = { boards: BoardView[]; tiles: BoardTile[]; mains: string[] };
+/**
+ * The Boards page's data: the saved boards it shows (for their server-drawn cards) and the browser's tiles, both in
+ * page order, the main boards' ids, and the Meta row: up to five main boards' ids, best first (./meta.ts; the order
+ * only, no score).
+ */
+export type BoardsPage = { boards: BoardView[]; tiles: BoardTile[]; mains: string[]; meta: string[] };
 
 /**
  * Which boards the Boards page shows, and their tiles. Internal use of the
@@ -203,7 +208,9 @@ export type BoardsPage = { boards: BoardView[]; tiles: BoardTile[]; mains: strin
  * card shows only when its board and its comp are both rated, and the lists
  * come in tier order (Strong, Playable, Niche), then consensus order within a
  * tier, as the page draws them. The tiles carry the tier name and no
- * number. Pure apart from its inputs.
+ * number. The Meta row ranks the main boards' records (the ones their tiles
+ * come from) by ./meta.ts and sends only the ordered ids. Pure apart from
+ * its inputs.
  */
 export function boardsPage(boards: readonly BoardView[], records: readonly MasterRecord[]): BoardsPage {
   const ratedCards = new Set(records.filter(isRated).flatMap((r) => (r.cardId ? [r.cardId] : [])));
@@ -211,8 +218,9 @@ export function boardsPage(boards: readonly BoardView[], records: readonly Maste
   const ids = new Set(shownBoards.map((b) => b.id));
   // One tile per shown card (the comp first in consensus order), then tiers in page order, consensus order within each.
   const rated = records.filter(isRated).filter((r) => r.cardId !== null && ids.has(r.cardId));
-  const tiles = rated
-    .filter((r, i, all) => all.findIndex((x) => x.cardId === r.cardId) === i)
+  const firsts = rated.filter((r, i, all) => all.findIndex((x) => x.cardId === r.cardId) === i);
+  const tiles = firsts
+    .slice()
     .sort((a, b) => STRENGTH_ORDER.indexOf(a.strength) - STRENGTH_ORDER.indexOf(b.strength) || a.rank - b.rank)
     .map(toTile);
   const at = new Map(tiles.map((t, i) => [t.cardId, i]));
@@ -224,5 +232,10 @@ export function boardsPage(boards: readonly BoardView[], records: readonly Maste
     const versions = (shown.find((b) => b.id === t.cardId)?.variants ?? []).map((id) => versionWords.get(id) ?? "").filter(Boolean);
     return versions.length ? { ...t, search: [t.search, ...versions].join(" ") } : t;
   });
-  return { boards: shown, tiles: searchable, mains: shown.filter((b) => !b.variantOf).map((b) => b.id) };
+  const mains = shown.filter((b) => !b.variantOf).map((b) => b.id);
+  const mainIds = new Set(mains);
+  const meta = metaBoards(
+    firsts.filter((r) => mainIds.has(r.cardId!)).map((r) => ({ id: r.cardId!, strength: r.strength, avgPlace: r.numbers.avgPlace, winRate: r.numbers.winRate })),
+  );
+  return { boards: shown, tiles: searchable, mains, meta };
 }

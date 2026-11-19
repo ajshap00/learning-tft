@@ -13,7 +13,7 @@
           "job": "tank",
           "holds": [{ "item": "DA_Evenshroud", "clue": "Evenshroud · lowers enemy armor" }, { "item": "DA_WarmogsArmor" }]
         },
-        { "unit": "DA_18_Aphelios", "job": "carry", "holds": [{ "item": "DA_GuinsoosRageblade" }] }
+        { "unit": "DA_18_Aphelios", "job": "carry", "holds": [{ "item": "DA_GuinsoosRageblade" }, { "item": "DA_InfinityEdge" }] }
       ],
       "components": ["DA_Component_NegatronCloak", "DA_Component_ChainVest", "DA_Component_SparringGloves", "DA_Component_RecurveBow"],
       "itemLines": {

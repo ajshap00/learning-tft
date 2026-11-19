@@ -58,6 +58,10 @@ const BODY: [string, string][] = [
   ["marker", "surface"],
   ["marker", "sunken"],
   ["marker", "raised"],
+  // The board panel's "Skip it when" heading and its mark (owner 2026-11-18): the game's red on the box (surface on phones, sunken from sm) and the mark's raised circle.
+  ["game-lost", "surface"],
+  ["game-lost", "sunken"],
+  ["game-lost", "raised"],
   // Grade marks are coloured by letter and sit on the dark report-card surfaces.
   ["accent", "surface"],
   ["accent", "sunken"],

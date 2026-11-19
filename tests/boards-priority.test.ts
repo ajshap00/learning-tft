@@ -119,11 +119,14 @@ describe("positioning parts the owner removed (2026-11-16)", () => {
   it("renders no visible row list, no single-unit reason box and no jumper toggle", () => {
     expect(source).not.toMatch(/jumpers go for|setDivers|guide\.divers|diversLine/);
     expect(source).not.toMatch(/Tap a unit|setSelected|aria-describedby|onFocus|ReasonLine/);
-    // The only row-by-row list is the screen-reader one.
+    // The only row-by-row list is the screen-reader one (the other list is the stage's trait chips).
     expect(source).toMatch(/<figcaption className="sr-only">/);
-    expect(source.match(/<ul/g)?.length).toBe(1);
-    // What stays: the 3-step build, Show all, the edges and the starting-position line.
-    for (const text of ["Build it in 3 steps", "Show all", "Front (enemy side)", "Back", "This is a starting position. Watch which unit gets hit first, then adjust.", "Positioning lesson"]) expect(source).toContain(text);
+    expect(source.match(/<ul/g)?.length).toBe(2);
+    expect(source).toMatch(/<ul aria-label="Traits switched on"/);
+    // The 3-step build gave way to the Early / Mid / Late boards (owner, 2026-11-18).
+    expect(source).not.toMatch(/Build it in 3 steps|Show all|guide\.steps|BUILD_STEPS/);
+    // What stays: the edges and the starting-position line.
+    for (const text of ["Early game", "Mid game", "Late game", "Front (enemy side)", "Back", "This is a starting position. Watch which unit gets hit first, then adjust.", "Positioning lesson"]) expect(source).toContain(text);
   });
 
   it("sends no reason lines or alternate layout to any board's panel", () => {

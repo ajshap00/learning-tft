@@ -1,4 +1,5 @@
 import { finishedLevel, levelAtEndOf, type ExampleBoard, type ExamplePiece } from "@/lib/boards/example-steps";
+import { stageChanges } from "@/lib/boards/stage-boards";
 import type { ItemView, UnitView } from "@/lib/sets/catalog";
 import { traitChips } from "./example-boards";
 import type { StarterTrait } from "./starter-boards";
@@ -57,7 +58,7 @@ export function boardStagesFrom(board: ExampleBoard): BoardStages {
     board: { id: board.id, name: board.name, madeUp: board.madeUp },
     stages: steps.map((step, i) => {
       const before = i > 0 ? steps[i - 1].pieces : [];
-      const ids = new Set(step.pieces.map((p) => p.unit.id));
+      const { added, removed } = stageChanges(before, step.pieces);
       return {
         id: step.id,
         stage: step.stage,
@@ -68,9 +69,9 @@ export function boardStagesFrom(board: ExampleBoard): BoardStages {
           col,
           stars,
           items,
-          added: i > 0 && !before.some((b) => b.unit.id === unit.id),
+          added: i > 0 && added.includes(unit.id),
         })),
-        removed: before.filter((b) => !ids.has(b.unit.id)).map((b) => b.unit),
+        removed: before.filter((b) => removed.includes(b.unit.id)).map((b) => b.unit),
         active: traitChips(step.traits),
         carryId: holds(step.pieces, board.carryId) ?? holds(step.pieces, board.holderId),
       };

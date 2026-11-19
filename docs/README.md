@@ -35,7 +35,7 @@ One line per doc: what it is and when to read it. Project rules live in `CLAUDE.
 
 ## Audits
 
-- [audits/](audits/): audit reports and their status files. `provenance.md` lists what came from other sites and is cited by `CLAUDE.md`; `positioning-review.md` and `board-tips.md` are generated reviews of the current boards; the status files track where each audit item stands (`visual-polish-2026-11-17-status.md` for the 2026-11-17 polish pass). The visual audit report itself (`visual-2026-11-16.md`) is a local, untracked file.
+- [audits/](audits/): audit reports and their status files. `provenance.md` lists what came from other sites and is cited by `CLAUDE.md`; `positioning-review.md`, `board-tips.md` and `stage-boards.md` (the Boards panel's Early / Mid / Late boards, `npm run audit-stage-boards`) are generated reviews of the current boards; the status files track where each audit item stands (`visual-polish-2026-11-17-status.md` for the 2026-11-17 polish pass). The visual audit report itself (`visual-2026-11-16.md`) is a local, untracked file.
 
 ## Archive
 

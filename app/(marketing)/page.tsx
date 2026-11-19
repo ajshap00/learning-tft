@@ -22,6 +22,7 @@ import { getLandingPreview, type LandingPreview } from "@/lib/landing";
 import { PRACTICE } from "@/content/lessons/practice";
 import { TRACK_IDS, getLesson, getLessons, getTrack } from "@/lib/lessons";
 import { getShowcaseArt } from "@/lib/sets/showcase";
+import { MURAL_SIZE } from "@/components/stage/mural";
 
 /** The Fundamentals lesson with the stage-by-stage plan for a first game and the after-game checklist. */
 const PLAN_LESSON_ID = "first-game-plan";
@@ -335,7 +336,7 @@ export default function HomePage() {
     <>
       <Hero
         firstLessonId={preview.firstLesson.id}
-        images={getShowcaseArt(3)}
+        art={getShowcaseArt(MURAL_SIZE)}
         videoSrc={existsSync(VIDEO_FILE) ? "/hero/gameplay.mp4" : undefined}
         card={round && <HeroItems view={round} />}
       />

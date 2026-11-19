@@ -19,7 +19,7 @@
  */
 
 /** A name compared ignoring letter case, apostrophes and spaces around it. */
-const plainName = (name) => String(name ?? "").trim().toLowerCase().replace(/['’]/g, "");
+export const plainName = (name) => String(name ?? "").trim().toLowerCase().replace(/['’]/g, "");
 
 function sameParts(a, b) {
   if (!a || !b || a.length !== 2 || b.length !== 2) return false;

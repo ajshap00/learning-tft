@@ -14,7 +14,7 @@
 import { itemText } from "./tft-text.mjs";
 
 /** Tier tag hashes: 1 = silver, 2 = gold, 3 = prismatic. */
-export const AUGMENT_TIER_TAGS = { "{d11fd6d5}": 1, "{ce1fd21c}": 2, "{cf1fd3af}": 3 };
+const AUGMENT_TIER_TAGS = { "{d11fd6d5}": 1, "{ce1fd21c}": 2, "{cf1fd3af}": 3 };
 
 /**
  * @param {{ apiName?: string, name?: string, desc?: string, effects?: object, icon?: string, isAugment?: boolean, tags?: string[] }[]} items

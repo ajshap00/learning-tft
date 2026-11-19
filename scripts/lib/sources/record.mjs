@@ -61,7 +61,7 @@
 
 export const DIFFICULTIES = ["EASY", "MEDIUM", "HARD"];
 /** Most items a unit holds. */
-export const MAX_ITEMS = 3;
+const MAX_ITEMS = 3;
 
 export const unique = (list) => [...new Set(list)];
 export const itemsOf = (list) => (Array.isArray(list) ? list.filter((id) => typeof id === "string").slice(0, MAX_ITEMS) : []);

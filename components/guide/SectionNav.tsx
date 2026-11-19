@@ -114,7 +114,7 @@ export function SectionNav({
       {search && <SectionBarSearch.Provider value={{ searching, setSearching }}>{search}</SectionBarSearch.Provider>}
       <nav aria-label={label} className={`flex min-w-0 flex-1 items-stretch ${aside}`}>
         <div ref={strip} className={`min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${fade}`}>
-          <ul className="m-0 flex h-full w-max list-none items-stretch p-0">
+          <ul className="m-0 flex h-full w-max min-w-full list-none items-stretch justify-between p-0">
             {sections.map((s) => {
               const on = s.id === current;
               return (

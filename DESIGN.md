@@ -300,7 +300,7 @@ Confirmed visual rejections: anything that makes the site's own screens resemble
 **Key Characteristics:**
 - Near-black graph-paper ground (44px cream hairlines), film grain, a faint light from above, a four-accent stripe along the top.
 - Flat dark tiles with a cream hairline ring and a soft drop. No borders on resting tiles.
-- One role per colour (pink action, yellow highlight, green success, orange try again, sky info). Every coloured signal also has a word, letter or icon.
+- One role per colour (pink action, yellow highlight, green success, orange try again, sky info). Every coloured signal also has a word, letter or icon. One exception, board strength tiers only (owner 2026-11-18: board tiers green/yellow/orange; orange here is a tier colour, not "try again"): Strong green, Playable yellow, Niche orange, on the tier badge and the section heading's meter, always beside the word.
 - Bungee only for the wordmark, the hero headline, big numbers, grade letters and celebration moments (a results score counting up, the lessons-done count). Bricolage Grotesque for everything else, on a seven-step scale.
 - Two layers (2026-11-18): the semantic layer (text, buttons, links, feedback, badges) keeps one role per colour; the atmosphere layer (washes, glows, edges, progress fills, art, icons, motion) brings the accents and level colours back behind the content.
 - Glossy tiles: a cream top highlight, a hairline edge lighter at the top, and soft wide elevations; hover lifts a tile one level.

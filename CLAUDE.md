@@ -47,6 +47,7 @@ Web app that teaches Teamfight Tactics from day 1: quick tutorial, practice game
 - npm test — unit tests
 - npm run typecheck
 - npm run fetch-set-data -- <set> — download a set's game data, details, portraits, companions and Team Planner codes into data/sets/<set> (flags --portraits, --companions, --planner, --no-current, --pbe, --out: see the header of scripts/fetch-set-data.mjs; docs/new-set-runbook.md)
+- npm run build-hero-atlas -- <set> — after fetch-set-data for a new set or patch: builds the home hero mural's atlas (one small WebP of champion splash art plus its tile list) in public/hero/<set>
 - npm run review-content — after a patch (once data/sets/current.json names it): lists lessons, replays, quiz banks, cheat-sheet and board data last checked on an older patch or never (metadata in lib/sets/verified.ts)
 - npm run collect-sample -- [--target=200] [--minutes=20] — by hand: sample Emerald+ NA ranked games into the Sample* tables (milestone 4b; `--clean-old-raw [--confirm]` trims raw copies older than the previous patch)
 - npx prisma migrate dev --name <change> — change the database schema (uses DATABASE_URL_UNPOOLED)

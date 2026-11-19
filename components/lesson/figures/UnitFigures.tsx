@@ -11,7 +11,7 @@ import { Arrow, FaceTile, FigureFrame, Tag } from "./parts";
 type View<K extends FigureView["kind"]> = Extract<FigureView, { kind: K }>;
 
 /** Units in a row (or a few captioned rows side by side): faces in cost frames with a note under each. */
-export function UnitsFigure({ view }: { view: View<"units"> }) {
+function UnitsFigure({ view }: { view: View<"units"> }) {
   const captioned = view.rows.some((r) => r.caption);
   const rows = (
     <div className={`flex flex-wrap items-start justify-center ${captioned ? "gap-x-6 gap-y-3" : ""}`}>
@@ -37,7 +37,7 @@ export function UnitsFigure({ view }: { view: View<"units"> }) {
 }
 
 /** Three copies, then the upgraded unit. */
-export function StarupFigure({ view }: { view: View<"starup"> }) {
+function StarupFigure({ view }: { view: View<"starup"> }) {
   return (
     <div className="flex items-center justify-center gap-2 sm:gap-3">
       <div className="flex flex-col items-center gap-1.5">
@@ -57,7 +57,7 @@ export function StarupFigure({ view }: { view: View<"starup"> }) {
 }
 
 /** The bench: nine slots, pairs bracketed; or one unit at each star level with what it sells for. */
-export function BenchFigure({ view }: { view: View<"bench"> }) {
+function BenchFigure({ view }: { view: View<"bench"> }) {
   if (view.show === "sell") {
     return (
       <div className="flex justify-center gap-4">
@@ -96,7 +96,7 @@ function cardUnit(u: FigureShopUnit): UnitView {
 }
 
 /** The shop: five cards (one glowing when it completes a star-up), or the level box with its two buttons. */
-export function ShopFigure({ view }: { view: View<"shop"> }) {
+function ShopFigure({ view }: { view: View<"shop"> }) {
   if (view.show === "buttons") {
     return (
       <div className="mx-auto flex max-w-[16rem] flex-col items-center gap-2">

@@ -16,17 +16,17 @@ import type { Layout } from "./positioning";
  * question for a person, not an error (docs/rules/positioning.md, "Unit profiles").
  */
 
-export const PROFILE_ROWS = ["front", "second", "third", "back"] as const;
-export const PROFILE_SIDES = ["carry", "middle", "far"] as const;
-export const PROFILE_CONFIDENCE = ["high", "medium", "low"] as const;
-export type ProfileRow = (typeof PROFILE_ROWS)[number];
-export type ProfileSide = (typeof PROFILE_SIDES)[number];
-export type ProfileConfidence = (typeof PROFILE_CONFIDENCE)[number];
+const PROFILE_ROWS = ["front", "second", "third", "back"] as const;
+const PROFILE_SIDES = ["carry", "middle", "far"] as const;
+const PROFILE_CONFIDENCE = ["high", "medium", "low"] as const;
+type ProfileRow = (typeof PROFILE_ROWS)[number];
+type ProfileSide = (typeof PROFILE_SIDES)[number];
+type ProfileConfidence = (typeof PROFILE_CONFIDENCE)[number];
 
 /** A zone: rows and sides the unit stands in (either left out: any), whether it stands on an edge column, whether it takes the far back corner. */
-export type Zone = { rows?: ProfileRow[]; sides?: ProfileSide[]; edge?: boolean; farCorner?: boolean };
+type Zone = { rows?: ProfileRow[]; sides?: ProfileSide[]; edge?: boolean; farCorner?: boolean };
 
-export type UnitProfile = {
+type UnitProfile = {
   /** Where it stands on most strong boards. A placement outside it is a soft flag. */
   preferred: Zone;
   /** Where it stands at all on those boards. A placement outside it is a strong flag. */

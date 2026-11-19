@@ -5,12 +5,12 @@ import { StepHex, TraitBadge } from "@/components/game/TraitBadge";
 import { CheckIcon } from "@/components/lesson/icons";
 import { unitCount } from "@/lib/format";
 import type { FigureView } from "@/lib/lessons/figure-resolve";
-import { Arrow, FaceTile, FigureFrame, ItemPic, Mark, Tag } from "./parts";
+import { Arrow, FaceTile, FigureFrame, ItemPic, Mark, Tag, TraitPillList } from "./parts";
 
 type View<K extends FigureView["kind"]> = Extract<FigureView, { kind: K }>;
 
 /** A trait: the units that share it with its badge, a unit on the bench that does not count, or its ladder of steps. */
-export function TraitFigure({ view }: { view: View<"trait"> }) {
+function TraitFigure({ view }: { view: View<"trait"> }) {
   const { trait } = view;
   const badge = (
     <TraitBadge
@@ -82,7 +82,7 @@ export function TraitFigure({ view }: { view: View<"trait"> }) {
 }
 
 /** Part + part = item, with the unit it is built for under it. */
-export function RecipeFigure({ view }: { view: View<"recipe"> }) {
+function RecipeFigure({ view }: { view: View<"recipe"> }) {
   return (
     <div className="flex flex-col items-center gap-3">
       <div className="flex items-center gap-1.5">
@@ -107,7 +107,7 @@ export function RecipeFigure({ view }: { view: View<"recipe"> }) {
 }
 
 /** Items on units: one unit holding its full build (with the stats they cover), the same items spread out, or a holder passing them on. */
-export function ItemsFigure({ view }: { view: View<"items"> }) {
+function ItemsFigure({ view }: { view: View<"items"> }) {
   if (view.show === "components") {
     return (
       <ul className="m-0 grid list-none grid-cols-1 gap-x-4 gap-y-1.5 p-0 min-[22rem]:grid-cols-2">
@@ -167,7 +167,7 @@ export function ItemsFigure({ view }: { view: View<"items"> }) {
  * game lists them down the left of the screen (switched-on first, the count
  * on each badge); under the board where the picture is narrow.
  */
-export function BoardFigure({ view }: { view: View<"board"> }) {
+function BoardFigure({ view }: { view: View<"board"> }) {
   const board = (
     <div className="mx-auto w-full max-w-[22rem] min-w-0">
       <Tag className="block text-center">Front · nearest the enemy</Tag>
@@ -185,26 +185,7 @@ export function BoardFigure({ view }: { view: View<"board"> }) {
     <div className="@container">
       <div className="flex flex-col gap-2.5 @[30rem]:flex-row-reverse @[30rem]:items-center @[30rem]:gap-4">
         {board}
-        <ul className="m-0 flex list-none flex-wrap justify-center gap-1.5 p-0 @[30rem]:w-40 @[30rem]:shrink-0 @[30rem]:flex-col @[30rem]:flex-nowrap">
-          {view.traitList.map(({ trait, count, tier }) => (
-            <li
-              key={trait.name}
-              className={`rounded-l-game rounded-r-full py-0.5 pr-2 pl-0.5 ${tier === "inactive" ? "bg-game-navy/50 opacity-70" : "bg-gradient-to-r from-game-navy-hi to-game-navy/70 shadow-game-panel"}`}
-            >
-              <TraitBadge
-                name={trait.name}
-                iconUrl={trait.iconUrl}
-                tier={tier}
-                count={count}
-                breakpoints={trait.breakpoints}
-                tiers={trait.tiers}
-                nextAt={tier === "inactive" ? (trait.breakpoints.find((n) => n > count) ?? null) : null}
-                size={22}
-                className="text-xs"
-              />
-            </li>
-          ))}
-        </ul>
+        <TraitPillList traits={view.traitList} className="@[30rem]:w-40 @[30rem]:shrink-0 @[30rem]:flex-col @[30rem]:flex-nowrap" />
       </div>
     </div>
   );

@@ -52,7 +52,7 @@ export function seededOrder(entries: RiotLadderEntryDto[], seed: string): RiotLa
     .map(({ entry }) => entry);
 }
 
-export type PickedPlayer = { tier: SampleTierName; entry: RiotLadderEntryDto };
+type PickedPlayer = { tier: SampleTierName; entry: RiotLadderEntryDto };
 
 /**
  * Players to ask, tiers taking turns by weight (a weight of 2 gets two turns

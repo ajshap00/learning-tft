@@ -36,13 +36,13 @@ export function lossRiseStage(): number {
 }
 
 /** The stage from which a single loss knocks out a player at full health. */
-export function knockoutStage(): number {
+function knockoutStage(): number {
   const i = rules.playerDamageBaseByStage.findIndex((base) => base >= rules.startingHealth);
   return i < 0 ? rules.playerDamageBaseByStage.length : i + 1;
 }
 
 /** The lesson's worked examples: [stage, enemy units left], named `lossStage<S>With<N>Units`. */
-export const LOSS_EXAMPLES: readonly [number, number][] = [
+const LOSS_EXAMPLES: readonly [number, number][] = [
   [2, 2],
   [3, 4],
   [4, 3],
@@ -72,7 +72,7 @@ export type HealthReachRules = Pick<
 >;
 
 /** A player fight: its stage and its round in that stage. */
-export type FightRound = { stage: number; round: number };
+type FightRound = { stage: number; round: number };
 
 /**
  * The player fights before a round, oldest first: stage 1 has none (the

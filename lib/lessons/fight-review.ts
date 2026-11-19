@@ -12,9 +12,9 @@ import type { ItemView, UnitView } from "@/lib/sets/catalog";
 
 export type ReviewCase = "front-fell" | "back-fell";
 
-export type ReviewPiece = { unit: UnitView; row: number; col: number; stars: number; items: ItemView[]; role: "tank" | "carry" | "front" | "back" };
+type ReviewPiece = { unit: UnitView; row: number; col: number; stars: number; items: ItemView[]; role: "tank" | "carry" | "front" | "back" };
 
-export type ReviewBoard = {
+type ReviewBoard = {
   pieces: ReviewPiece[];
   /** The enemy unit that reached your carry (shown in the back-line case). */
   enemy: { unit: UnitView; row: number; col: number } | null;
@@ -54,7 +54,7 @@ export function fallenIn(which: ReviewCase, board: ReviewBoard): Set<string> {
   return new Set(board.pieces.filter((p) => (which === "front-fell" ? front(p) : p.role === "carry")).map((p) => p.unit.id));
 }
 
-export type Fix = { id: string; text: string; correct: boolean; why: string };
+type Fix = { id: string; text: string; correct: boolean; why: string };
 
 export const FIXES: Record<ReviewCase, Fix[]> = {
   "front-fell": [

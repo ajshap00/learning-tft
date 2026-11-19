@@ -17,7 +17,7 @@ export type PlayerProfile = {
 };
 
 /** One game for the profile. Pass games newest first: the trend compares recent games with earlier ones. */
-export type ProfileGame = { placement: number; areas: AreaResult[] | null };
+type ProfileGame = { placement: number; areas: AreaResult[] | null };
 
 /** The profile needs at least this many graded games to mean anything. */
 export const PROFILE_MIN_GAMES = 3;

@@ -10,9 +10,7 @@
  * (normalising, ranking, labels) are worked out from this file by the rules
  * in config/boards.ts. Pure.
  */
-import { compIds, familyOf, linkBoards, matchComps } from "./comp-match.mjs";
-
-const round = (n, places) => Math.round(n * 10 ** places) / 10 ** places;
+import { compIds, familyOf, linkBoards, matchComps, round } from "./comp-match.mjs";
 
 /**
  * @param {{
@@ -151,7 +149,7 @@ export function listedOn(records, readers) {
 }
 
 /** Sites listing a comp from which its guide gets a full card (config/boards.ts BOARD_CONSENSUS.wideSites: "wide" agreement). */
-export const PROMOTE_SITES = 3;
+const PROMOTE_SITES = 3;
 
 /**
  * The guides (TFT Academy guide ids) to save as boards because the meta database shows wide agreement on
@@ -222,7 +220,7 @@ export function playedComps(file, { minShare, minGames }) {
  * first, then the carry's build, then items, each by lift; at most LIFT.max. Items are counted in copies (a
  * board holding two counts twice), which is why an item seen on most boards (over maxShare) is left out.
  */
-export const LIFT = { minCount: 1000, minLift: 0.3, minShare: 0.05, maxShare: 0.7, max: 3 };
+const LIFT = { minCount: 1000, minLift: 0.3, minShare: 0.05, maxShare: 0.7, max: 3 };
 
 /**
  * @param {{ games: number, avgPlace: number, from?: string, to?: string, items: { item: string, count: number, avgPlace: number, share?: number }[], builds: { unit: string, items: string[], games: number, avgPlace: number }[] }} conditional

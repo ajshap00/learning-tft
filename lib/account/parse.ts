@@ -15,7 +15,7 @@ import { isRecord } from "@/lib/util/is-record";
  */
 
 /** Earliest time accepted (times were first recorded in November 2026; a little slack before). */
-export const EARLIEST_TIME = Date.UTC(2026, 0, 1);
+const EARLIEST_TIME = Date.UTC(2026, 0, 1);
 /** How far ahead of the server's clock a browser's clock may run. */
 export const CLOCK_SLACK_MS = 24 * 60 * 60 * 1000;
 /** More lessons than the course has is never a real upload. */

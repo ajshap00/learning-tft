@@ -1,7 +1,6 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import type { StorageLike } from "@/lib/lessons/progress";
 
 /**
  * One string kept in this browser's localStorage under `key`, for the quiz
@@ -11,7 +10,7 @@ import type { StorageLike } from "@/lib/lessons/progress";
  * and the first client render see null, so no hydration mismatch) and change
  * it only from event handlers with `write`.
  */
-export type DeviceStore = {
+type DeviceStore = {
   read: () => string | null;
   /** Save (null removes it); false when only memory holds it. */
   write: (raw: string | null) => boolean;
@@ -20,7 +19,8 @@ export type DeviceStore = {
   subscribe: (onChange: () => void) => () => void;
 };
 
-function getStorage(): StorageLike | null {
+/** This browser's localStorage, or null where touching it throws (blocked site data). */
+export function safeLocalStorage(): Storage | null {
   try {
     return window.localStorage;
   } catch {
@@ -37,7 +37,7 @@ export function deviceStore(key: string): DeviceStore {
 
   function read(): string | null {
     if (useMemory) return memoryRaw;
-    const storage = getStorage();
+    const storage = safeLocalStorage();
     if (!storage) return memoryRaw;
     try {
       return storage.getItem(key);
@@ -49,7 +49,7 @@ export function deviceStore(key: string): DeviceStore {
   function write(raw: string | null): boolean {
     memoryRaw = raw;
     let saved = false;
-    const storage = getStorage();
+    const storage = safeLocalStorage();
     if (storage) {
       try {
         if (raw === null) storage.removeItem(key);
@@ -68,7 +68,7 @@ export function deviceStore(key: string): DeviceStore {
     memoryRaw = null;
     useMemory = false;
     try {
-      getStorage()?.removeItem(key);
+      safeLocalStorage()?.removeItem(key);
     } catch {
       // Blocked storage holds nothing to clear.
     }

@@ -78,7 +78,6 @@ export function FightReview({ alt, example, spare }: { alt: string; example: Exa
       <div {...focusRegion("fights")} className="rounded-control">
         <Choice
           label="Which lost fight"
-          showLabel={false}
           stack
           value={which}
           options={CASES.map((c) => ({ id: c.id, text: c.label }))}

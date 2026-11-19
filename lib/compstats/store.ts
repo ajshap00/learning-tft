@@ -1,4 +1,4 @@
-import type { Prisma, PrismaClient } from "@/lib/generated/prisma/client";
+import type { PrismaClient } from "@/lib/generated/prisma/client";
 import type { RiotMatchDto } from "@/lib/riot/types";
 import type { SampleStore } from "./collect";
 import { decodeRaw, normaliseMatch, type CompactMatch, type NameKey } from "./normalise";
@@ -182,7 +182,7 @@ export function createPrismaSampleStore(prisma: PrismaClient): SampleStore {
           requests: totals.requests,
           newMatches: totals.newMatches,
           duplicates: totals.duplicates,
-          summary: summary as unknown as Prisma.InputJsonValue,
+          summary,
           message: message?.slice(0, 500) ?? null,
         },
       });
@@ -190,7 +190,7 @@ export function createPrismaSampleStore(prisma: PrismaClient): SampleStore {
   };
 }
 
-export type RawCleanupReport = {
+type RawCleanupReport = {
   keep: string[];
   /** Raw copies older than the kept patches, by patch. */
   candidates: Record<string, number>;

@@ -17,8 +17,7 @@
 // and "lost three in a row" style results. Health worked out at runtime from
 // the rules needs no check. The advanced quiz and augment examples are also
 // checked by their own validators; level-or-roll.json by lib/quizzes/kit.
-import { readdirSync, readFileSync } from "node:fs";
-import path from "node:path";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import rules from "@/data/rules.json";
 import { HEALTH_BANDS } from "@/config/quiz";
@@ -29,6 +28,7 @@ import { getLessonArt } from "@/lib/lessons/art";
 import { TRACK_IDS, getLessons } from "@/lib/lessons";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { toDemoScreen, toSandboxKit } from "@/lib/sets/demo-screen";
+import { jsonFiles } from "./helpers/common";
 
 /**
  * Known impossible health in files this check does not own (lessons, replays,
@@ -45,10 +45,6 @@ const BAND_RANGE = { high: [HEALTH_BANDS.high, rules.startingHealth], medium: [H
 type Band = keyof typeof BAND_RANGE;
 
 /** Every JSON file under a folder. */
-function jsonFiles(dir: string): string[] {
-  return (readdirSync(dir, { recursive: true }) as string[]).filter((f) => f.endsWith(".json")).map((f) => path.join(dir, f));
-}
-
 /** Every string and object in a JSON value, with its path. */
 function* walk(value: unknown, at = ""): Generator<{ at: string; value: unknown }> {
   yield { at, value };

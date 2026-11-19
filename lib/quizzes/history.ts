@@ -7,6 +7,7 @@ import { QUIZ_SELECTION } from "@/config/quiz";
 import type { RunChoice } from "./bank";
 import { MIX_CHOICES, QUIZ_SUBJECTS, type QuizSubject } from "./types";
 import { isRecord } from "@/lib/util/is-record";
+import { parseJson } from "@/lib/util/parse-json";
 
 export const HISTORY_KEY = "learning-tft:quiz-history:v1";
 
@@ -30,7 +31,7 @@ export function emptyHistory(): QuizHistory {
 
 const whole = (n: unknown): n is number => typeof n === "number" && Number.isInteger(n) && n >= 0;
 
-function isResult(value: unknown): value is AttemptResult {
+export function isResult(value: unknown): value is AttemptResult {
   return isRecord(value) && whole(value.right) && whole(value.total) && value.total > 0 && value.right <= value.total && typeof value.at === "number" && Number.isFinite(value.at);
 }
 
@@ -38,12 +39,7 @@ function isResult(value: unknown): value is AttemptResult {
 export function parseHistory(raw: string | null | undefined): QuizHistory {
   const out = emptyHistory();
   if (!raw) return out;
-  let data: unknown;
-  try {
-    data = JSON.parse(raw);
-  } catch {
-    return out;
-  }
+  const data = parseJson(raw);
   if (!isRecord(data) || data.version !== 1) return out;
   if (isRecord(data.seen)) {
     for (const [id, list] of Object.entries(data.seen)) {

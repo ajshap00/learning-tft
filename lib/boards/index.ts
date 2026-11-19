@@ -15,7 +15,7 @@ import { validateBoardNotes, type BoardNotesFile } from "./notes";
 export type { BoardView, MetaBoardsFile } from "./derive";
 export type { ExampleBoard } from "./examples";
 
-export type RecommendedBoards = {
+type RecommendedBoards = {
   setNumber: number;
   checkedOn: string;
   /** The patch the saved numbers are from (set-style, "18.6"); the page compares it with the current patch (lib/sets currentPatch). */

@@ -8,7 +8,7 @@
 
 const VERSION = "02";
 /** Team Planner slots in one code. */
-export const TEAM_CODE_SLOTS = 10;
+const TEAM_CODE_SLOTS = 10;
 const MAX_UNIT_CODE = 0xfff;
 
 /**

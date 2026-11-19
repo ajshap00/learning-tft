@@ -78,7 +78,7 @@ export function TraitTracker({ alt, board }: { alt: string; board: ExampleBoard 
       <div className="@container">
       <Scene className="grid gap-4 @lg:grid-cols-[13rem_minmax(0,1fr)]">
         <div className="min-h-24">
-          <TraitList traits={traits} spoken emptyText="No units on the board yet." />
+          <TraitList traits={traits} spoken />
         </div>
         <div ref={unitsRef} className="min-w-0">
           {/* The board's spaces, then the bench: a tapped unit slides from one row to the other. */}

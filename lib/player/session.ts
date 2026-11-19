@@ -39,7 +39,7 @@ async function loadPlayerRow(userId: string): Promise<PlayerRow<RiotAccount> | n
   return user ? { id: user.id, riotAccount: user.riotAccount, accounts: user._count.accounts } : null;
 }
 
-export type CurrentPlayer = { userId: string; riotAccount: RiotAccount | null; signedIn: boolean };
+type CurrentPlayer = { userId: string; riotAccount: RiotAccount | null; signedIn: boolean };
 
 /** The current player and their linked Riot account, or null. Safe to call from pages; read once per request. */
 export const getCurrentPlayer = cache(async (): Promise<CurrentPlayer | null> => {

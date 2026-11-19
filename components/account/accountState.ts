@@ -6,7 +6,7 @@
 // player never sees them flash.
 import { useSyncExternalStore } from "react";
 
-export type AccountState = { status: "unknown" } | { status: "guest" } | { status: "signed-in"; userId: string };
+type AccountState = { status: "unknown" } | { status: "guest" } | { status: "signed-in"; userId: string };
 
 const UNKNOWN: AccountState = { status: "unknown" };
 let state: AccountState = UNKNOWN;

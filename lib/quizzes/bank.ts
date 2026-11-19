@@ -39,7 +39,7 @@ import {
  * A new kind: add it to MAKERS (generated) or AUTHORED below, to KIND_SUBJECT,
  * and to `QUIZ_SELECTION.kindDifficulty` when it is generated.
  */
-export type QuestionBank =
+type QuestionBank =
   | { kind: QuizKind; source: "authored"; all: (kit: QuizKit, rng: Rng) => QuizQuestion[] }
   | { kind: QuizKind; source: "generated"; make: Maker };
 

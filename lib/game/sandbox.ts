@@ -19,7 +19,7 @@ export const BOARD_ROWS = 4;
 export const BOARD_COLS = 7;
 export const BENCH_SLOTS = 9;
 /** The highest star level a unit reaches. */
-export const MAX_STARS = 3;
+const MAX_STARS = 3;
 
 export type Rng = () => number;
 
@@ -33,16 +33,6 @@ export function seededRng(seed: number): Rng {
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-}
-
-/** A shuffled copy of the list (Fisher-Yates), driven by a seeded source so it repeats. */
-export function shuffle<T>(rng: Rng, list: readonly T[]): T[] {
-  const out = [...list];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
 }
 
 export type SandboxRules = {
@@ -66,12 +56,12 @@ export type SandboxKit = {
 };
 
 export type Piece = { uid: number; unit: UnitView; stars: number; items: ItemView[] };
-export type BoardPiece = Piece & { row: number; col: number };
+type BoardPiece = Piece & { row: number; col: number };
 export type Place = { at: "bench"; slot: number } | { at: "board"; row: number; col: number };
 
-export type SandboxEvent = { ok: boolean; text: string };
+type SandboxEvent = { ok: boolean; text: string };
 
-export type SandboxCounts = {
+type SandboxCounts = {
   bought: number;
   sold: number;
   rerolls: number;

@@ -10,7 +10,7 @@ import { isRecord } from "@/lib/util/is-record";
  * its end (never the unconfirmed ones); a set without the file shows an empty
  * state instead.
  */
-export type SetNotes = {
+type SetNotes = {
   title: string;
   paragraphs: string[];
   /** Where the facts came from. */
@@ -28,7 +28,7 @@ export type SetNotes = {
   examples: { name: string; imageUrl: string; text: string }[];
 };
 
-export const SET_NOTES_LIMITS = { paragraphs: { min: 1, max: 6 }, examples: 6, sentenceWords: 30, titleChars: 60 } as const;
+const SET_NOTES_LIMITS = { paragraphs: { min: 1, max: 6 }, examples: 6, sentenceWords: 30, titleChars: 60 } as const;
 
 /** Rank words never appear on the site. */
 const RANK_WORDS = /\b(rank|ranked|mmr|elo|ladder|lp)\b/i;

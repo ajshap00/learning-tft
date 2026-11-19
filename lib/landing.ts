@@ -14,8 +14,8 @@ import { getCatalog, type ItemView, type UnitView } from "@/lib/sets/catalog";
  * so the page's server payload stays small.
  */
 
-export type PreviewTrack = { id: TrackId; level: string; levelLine: string; count: number };
-export type BoardPicture = { row: number; col: number; marked?: boolean; unit: UnitView & { stars?: number; items?: ItemView[] } }[];
+type PreviewTrack = { id: TrackId; level: string; levelLine: string; count: number };
+type BoardPicture = { row: number; col: number; marked?: boolean; unit: UnitView & { stars?: number; items?: ItemView[] } }[];
 
 export type LandingPreview = {
   firstLesson: Lesson;

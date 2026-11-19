@@ -27,7 +27,7 @@
 import { GAP, finishText, stripMarkup, variableValue } from "./tft-text.mjs";
 
 /** The game's scaling icons and the short tag shown for each. Others are dropped. */
-export const SCALE_TAGS = {
+const SCALE_TAGS = {
   scaleAP: "AP",
   scaleAD: "AD",
   scaleHealth: "Health",
@@ -77,7 +77,7 @@ function variableMap(list) {
 }
 
 /** The 1, 2 and 3 star numbers as shown: rounded, one value when all equal. */
-export function shownValues(values) {
+function shownValues(values) {
   const rounded = values.map(roundValue);
   return rounded.every((v) => v === rounded[0]) ? [rounded[0]] : rounded;
 }

@@ -9,7 +9,7 @@ export type ActiveTier = "bronze" | "silver" | "gold" | "prismatic" | "unique";
 export type TraitTier = "inactive" | ActiveTier;
 
 /** What `tierAt` needs: the breakpoints and, when downloaded, one tier per breakpoint. */
-export type TieredTrait = { breakpoints: number[]; tiers?: ActiveTier[] };
+type TieredTrait = { breakpoints: number[]; tiers?: ActiveTier[] };
 
 /**
  * How the game ranks tiers when it orders a trait list (brightest first). It

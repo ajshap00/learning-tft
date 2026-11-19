@@ -5,6 +5,7 @@ import { AREA_KEYS, type AreaKey, type GradeLetter } from "@/lib/rating/types";
 import { lastRoundToStage } from "@/lib/riot/stage";
 import type { UnitView } from "@/lib/sets/catalog";
 import type { SyncResult } from "./sync";
+import { plural } from "@/lib/format";
 
 /** The short form of a coaching grade, as the list shows it. */
 export type GradeBrief = { letter: GradeLetter; overall: number };
@@ -28,7 +29,7 @@ export type GameRow = {
 };
 
 /** A unit as the set's catalogue shows it, or undefined when its set data is missing. */
-export type UnitInfoFor = (setNumber: number, characterId: string) => UnitView | undefined;
+type UnitInfoFor = (setNumber: number, characterId: string) => UnitView | undefined;
 
 export type PlayerGames = {
   games: GameRow[];
@@ -55,7 +56,7 @@ export function toGradeBrief(grade: { letter: string; overall: number } | null |
 }
 
 /** The final team's most valuable unit (cost times star weight), as the grade's Contested units subject counts it. */
-export function mainUnitOf(units: unknown, setNumber: number | undefined, unitInfo: UnitInfoFor | undefined): UnitView | null {
+function mainUnitOf(units: unknown, setNumber: number | undefined, unitInfo: UnitInfoFor | undefined): UnitView | null {
   if (!Array.isArray(units) || setNumber === undefined || !unitInfo) return null;
   let best: { value: number; unit: UnitView } | null = null;
   for (const raw of units) {
@@ -71,7 +72,7 @@ export function mainUnitOf(units: unknown, setNumber: number | undefined, unitIn
 }
 
 /** The subject a stored grade summary says to try next, by name. */
-export function tryNextOf(summary: unknown): string | null {
+function tryNextOf(summary: unknown): string | null {
   if (typeof summary !== "object" || summary === null) return null;
   const nextTime = (summary as { nextTime?: unknown }).nextTime;
   if (typeof nextTime !== "object" || nextTime === null) return null;
@@ -107,11 +108,7 @@ export function toPlayerGames(
   };
 }
 
-function plural(count: number, one: string, many: string): string {
-  return `${count} ${count === 1 ? one : many}`;
-}
-
-export type SyncMessage = { tone: "success" | "info"; message: string };
+type SyncMessage = { tone: "success" | "info"; message: string };
 
 /** Plain-language summary of a sync for the player. */
 export function describeSyncResult(result: SyncResult): SyncMessage {

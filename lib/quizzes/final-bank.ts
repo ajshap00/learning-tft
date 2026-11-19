@@ -5,14 +5,13 @@
 // questions (lib/quizzes/final-load.ts).
 import { FINAL_QUIZ } from "@/config/quiz";
 import { seededRng } from "@/lib/game/sandbox";
-import { resolvePlaceholders, wordCount } from "@/lib/lessons";
+import { resolvePlaceholders } from "@/lib/lessons";
+import { wordCount } from "@/lib/format";
 import { LESSON_LIMITS } from "@/lib/lessons/types";
 import type { TrackId } from "@/lib/lessons/types";
 import { verifiedProblems } from "@/lib/sets/verified";
-import { FINAL_KINDS, selectFinalQuestions, type FinalKind, type FinalQuestion } from "./final";
+import { FINAL_KINDS, selectFinalQuestions, text, type FinalKind, type FinalQuestion } from "./final";
 import { isRecord } from "@/lib/util/is-record";
-
-const text = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
 
 const QUESTION_KEYS = new Set(["id", "lessons", "kind", "group", "question", "options", "correctOptionId", "explanation", "optionNotes"]);
 const BANK_KEYS = new Set(["_verified", "track", "questions"]);
@@ -35,7 +34,7 @@ const BANNED: { pattern: RegExp; why: string }[] = [
   { pattern: /\b(?:above|below) (?:options?|answers?|choices?)\b/i, why: "an option's position (options are shuffled)" },
 ];
 
-export type FinalBankCheck = {
+type FinalBankCheck = {
   /** The track's lesson ids in course order. */
   lessonIds: readonly string[];
   /** What a placeholder may name (lessonValues() in lib/lessons). */

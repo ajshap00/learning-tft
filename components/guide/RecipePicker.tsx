@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/Badge";
 import type { ItemView } from "@/lib/sets/catalog";
 import { itemAnchor, normalize, prepare, scoreEntry } from "@/lib/search/match";
 import { bringIntoView, openEntry, useOpenEntry } from "./open-entry";
+import { SearchGlyph } from "@/components/ui/SearchGlyph";
 
 /**
  * Item recipes, a tool panel: one row of the set's components (three across on
@@ -279,10 +280,7 @@ function FinishedItemFinder({ items, shorthand, className = "" }: { items: ItemV
     <div ref={box} className={`relative ${className}`}>
       <label className="relative flex items-center">
         <span className="sr-only">Find a finished item to see its recipe</span>
-        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="pointer-events-none absolute left-3 text-ink-muted">
-          <circle cx="8" cy="8" r="5.5" />
-          <path d="m12.5 12.5 3.5 3.5" />
-        </svg>
+        <SearchGlyph className="pointer-events-none absolute left-3 text-ink-muted" />
         <input
           type="search"
           role="combobox"
@@ -301,7 +299,7 @@ function FinishedItemFinder({ items, shorthand, className = "" }: { items: ItemV
           onClick={() => setOpen(true)}
           onKeyDown={onKey}
           onBlur={(e) => {
-            if (!box.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
+            if (!box.current?.contains(e.relatedTarget)) setOpen(false);
           }}
           placeholder="Find a finished item…"
           className="block h-11 w-full rounded-control border-2 border-line-strong bg-sunken pr-3 pl-9 text-base text-ink placeholder:text-ink-muted hover:border-ink-muted [&::-webkit-search-cancel-button]:appearance-none"

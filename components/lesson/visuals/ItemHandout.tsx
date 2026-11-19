@@ -188,7 +188,7 @@ export function ItemHandout({ alt, board }: { alt: string; board: ExampleBoard |
                 <span aria-hidden="true" className="flex shrink-0 gap-0.5">
                   {Array.from({ length: cap }, (_, i) =>
                     held[i]?.imageUrl ? (
-                      <Image key={i} data-held={`${m.unit.id}-${i}`} src={held[i].imageUrl!} alt="" width={18} height={18} className="relative rounded-[3px] ring-1 ring-paper" />
+                      <Image key={i} data-held={`${m.unit.id}-${i}`} src={held[i].imageUrl} alt="" width={18} height={18} className="relative rounded-[3px] ring-1 ring-paper" />
                     ) : (
                       <span key={i} className="size-[18px] rounded-[3px] bg-game-deep ring-1 ring-game-slate" />
                     ),

@@ -26,7 +26,7 @@ import {
 const setFile = (setNumber: number, name: string) => path.join(process.cwd(), "data", "sets", String(setNumber), name);
 
 /** What the checks need from the set data and the saved boards. */
-export function examplesCatalogue(lookup: SetLookup, details: SetDetails | null, boards: MetaBoardsFile | null): ExamplesCatalogue {
+function examplesCatalogue(lookup: SetLookup, details: SetDetails | null, boards: MetaBoardsFile | null): ExamplesCatalogue {
   const catalog = getCatalog(lookup);
   const items = [...catalog.components, ...catalog.recipes, ...catalog.radiants, ...catalog.artifacts];
   return {

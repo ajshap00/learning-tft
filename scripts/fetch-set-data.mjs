@@ -48,7 +48,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { abilityText, traitText } from "./lib/tft-text.mjs";
 import { augmentPool, buildAugments } from "./lib/augments.mjs";
-import { borrowItemText, standardSpelling } from "./lib/borrow-item-text.mjs";
+import { borrowItemText, plainName, standardSpelling } from "./lib/borrow-item-text.mjs";
 import {
   itemCategory,
   itemEffectText,
@@ -107,8 +107,6 @@ const COMPANION_PICTURE_SIZE = 144;
 const STANDARD_ITEM_ID = /^TFT\d*_Item_/;
 /** The two standard special parts (shared by every set), by the job they do in item lists. */
 const STANDARD_SPECIAL_PARTS = { TFT_Item_FryingPan: "pan", TFT_Item_Spatula: "spatula" };
-/** A name compared ignoring letter case and apostrophes. */
-const plainName = (name) => String(name ?? "").trim().toLowerCase().replace(/['’]/g, "");
 const DETAILS_FILE = "set-details.json";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 /**
@@ -176,12 +174,8 @@ function idsOf(file) {
 
 /** Item IDs in the sample match the tests use, so their text is saved too. */
 async function fixtureItemIds() {
-  try {
-    const match = JSON.parse(await readFile(path.join(root, "tests", "fixtures", "match.json"), "utf8"));
-    return (match?.info?.participants ?? []).flatMap((p) => (p.units ?? []).flatMap((u) => u.itemNames ?? []));
-  } catch {
-    return [];
-  }
+  const match = JSON.parse(await readFile(path.join(root, "tests", "fixtures", "match.json"), "utf8"));
+  return match.info.participants.flatMap((p) => p.units.flatMap((u) => u.itemNames ?? []));
 }
 
 /** Today's cached copy of a site URL, or a fresh fetch saved to the cache. Null when it fails. */

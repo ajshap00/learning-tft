@@ -3,8 +3,9 @@ import { TEAM_NOTES } from "@/config/rating";
 import { FIND_TWO_STAR_FROM_COST, getLevelling } from "@/lib/levelling";
 import { boardValue, isSparseBoard, median, topBoards } from "./areas";
 import { findCarry, named } from "./board";
-import { listText, strengthComparison, unitKind } from "./describe";
+import { strengthComparison, unitKind } from "./describe";
 import type { GradeInput, GradeTrait, GradeUnit } from "./types";
+import { listWords } from "@/lib/format";
 
 /**
  * Display-only notes for the test results (docs/rating-spec.md, "Test
@@ -52,7 +53,7 @@ export function teamNotes(input: GradeInput): string[] {
 
   const idle = idleUnits(input);
   if (idle.length > 0) {
-    const who = listText(idle.map((u) => `${u.name ?? u.characterId} (${unitKind(named(u))})`));
+    const who = listWords(idle.map((u) => `${u.name ?? u.characterId} (${unitKind(named(u))})`));
     const short = oneShortTrait(input.player.traits);
     const verb = idle.length === 1 ? "added" : "each added";
     const slot = idle.length === 1 ? "there" : "in one of those slots";

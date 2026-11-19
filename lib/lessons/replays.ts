@@ -20,12 +20,12 @@ import {
   sentenceChecker,
   textReader,
   validateCheck,
-  wordCount,
   type Fail,
   type Lesson,
   type LessonCheck,
 } from "./index";
 import { isRecord } from "@/lib/util/is-record";
+import { wordCount } from "@/lib/format";
 
 /** How many replays a lesson carries, how many situations each, and how short its label is. */
 export const REPLAY_LIMITS = {
@@ -126,7 +126,7 @@ export function validateReplayFile(raw: unknown, lessons: readonly Lesson[], rul
     if (entry.figures !== undefined) {
       if (!isRecord(entry.figures) || Object.keys(entry.figures).length === 0) fail(`"figures" must be an object of card pictures when present`);
       figures = {};
-      for (const [heading, spec] of Object.entries(entry.figures as Record<string, unknown>)) {
+      for (const [heading, spec] of Object.entries(entry.figures)) {
         const section = headings.get(heading);
         if (!section) fail(`"figures" names "${heading}", which is not a card heading of the lesson`);
         const figure = validateFigure(spec, `figures["${heading}"]`, fail, text);
@@ -143,7 +143,7 @@ export function validateReplayFile(raw: unknown, lessons: readonly Lesson[], rul
 }
 
 /** Validate every replay file; one file per lesson at most. Returns the replays by lesson id. */
-export function validateReplayFiles(raws: readonly unknown[], lessons: readonly Lesson[], rulesData: Rules = lessonValues()): Record<string, LessonReplay[]> {
+function validateReplayFiles(raws: readonly unknown[], lessons: readonly Lesson[], rulesData: Rules = lessonValues()): Record<string, LessonReplay[]> {
   const byLesson: Record<string, LessonReplay[]> = {};
   for (const raw of raws) {
     const { lessonId, replays } = validateReplayFile(raw, lessons, rulesData);

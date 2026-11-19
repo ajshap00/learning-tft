@@ -16,11 +16,8 @@ const BODY =
  */
 export function RiotPrivateTestNotice({
   className = "mt-8",
-  actions = true,
   note = false,
 }: {
-  /** The three buttons; off where the page already offers the lessons and quizzes. */
-  actions?: boolean;
   /** One small line with a "For invited testers" badge instead of the card (My progress). */
   note?: boolean;
   /** Placement classes (default: 32px down). */
@@ -40,19 +37,17 @@ export function RiotPrivateTestNotice({
         {BODY} Everything else is open to everyone: the lessons, the quizzes, the cheat sheet with its practice round
         and the recommended boards.
       </p>
-      {actions && (
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <Button href={LESSONS_HREF} size="lg" fullWidth className="sm:w-auto">
-            Go to the lessons
-          </Button>
-          <Button href="/quizzes" variant="secondary" size="lg" fullWidth className="sm:w-auto">
-            Take a quiz
-          </Button>
-          <Button href="/boards" variant="quiet" size="lg" fullWidth className="sm:w-auto">
-            See the boards
-          </Button>
-        </div>
-      )}
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <Button href={LESSONS_HREF} size="lg" fullWidth className="sm:w-auto">
+          Go to the lessons
+        </Button>
+        <Button href="/quizzes" variant="secondary" size="lg" fullWidth className="sm:w-auto">
+          Take a quiz
+        </Button>
+        <Button href="/boards" variant="quiet" size="lg" fullWidth className="sm:w-auto">
+          See the boards
+        </Button>
+      </div>
     </Card>
   );
 }

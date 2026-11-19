@@ -453,7 +453,7 @@ function recipeView(label: string, made: ItemView, parts: [ItemView, ItemView], 
 }
 
 /** A worked situation's own moment, so its walkthrough figure can draw what that moment's picture shows. */
-export type FigureScene = { spec: SceneSpec; state: ScenarioState };
+type FigureScene = { spec: SceneSpec; state: ScenarioState };
 
 /**
  * A situation's recipe figure when its picture has components waiting: the
@@ -729,7 +729,7 @@ const ROUND_WORDS: Record<RoundKind, string> = {
 };
 
 /** Each round kind as a phrase for alt text, with its article ("an augment round", "a round against monsters"). */
-export const ROUND_SPOKEN: Record<RoundKind, string> = {
+const ROUND_SPOKEN: Record<RoundKind, string> = {
   fight: "a fight against a player",
   augment: "an augment round",
   carousel: "a carousel round",
@@ -915,7 +915,7 @@ function resolveHealth(ctx: Context, spec: Extract<FigureSpec, { kind: "health" 
 }
 
 /** A health bar measured against the starting health: what is left and the chunk one loss takes, each as a share (0 to 1) of the full bar. */
-export type HealthBar = { max: number; after: number; kept: number; lost: number };
+type HealthBar = { max: number; after: number; kept: number; lost: number };
 
 /** The loss picture's bar: full is the starting health, so 20 health reads as a short bar however much of it the fight takes. */
 export function healthBar(before: number, damage: number, max: number = rules.startingHealth): HealthBar {

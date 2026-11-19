@@ -10,7 +10,7 @@ import { Collapse } from "@/components/ui/Collapse";
 import { countWord } from "@/lib/format";
 import { hubState, levelProgress, type HubState } from "@/lib/lessons/hub";
 import { isCompleted, type Progress } from "@/lib/lessons/progress";
-import type { LessonIconName, TrackId } from "@/lib/lessons/types";
+import { lessonHref, type LessonIconName, type TrackId } from "@/lib/lessons/types";
 import { ArrowRightIcon, CheckIcon, ChevronDownIcon } from "./icons";
 import { LessonIcon } from "./LessonIcon";
 import { useProgress } from "./useProgress";
@@ -29,8 +29,6 @@ export type TrackBoard = {
 
 /** Something to show at the end of a track's lane, after its last lesson (a track's final quiz tile), by track. */
 export type TrackSlots = Partial<Record<TrackId, ReactNode>>;
-
-const lessonHref = (trackId: string, lessonId: string) => `/lessons/${trackId}/${lessonId}`;
 
 /**
  * The lessons hub: where you are and what's next, then the whole course as
@@ -104,7 +102,7 @@ function ContinuePanel({ tracks, hub, ready }: { tracks: TrackBoard[]; hub: HubS
       iconClass={lesson ? "bg-surface text-ink" : "bg-correct-tint text-correct"}
       icon={lesson ? <LessonIcon name={lesson.icon} size={40} className="sm:size-14" /> : <CheckIcon size={40} />}
       label={
-        levelStart && track ? (
+        levelStart ? (
           <>
             First lesson in <span className={look.text}>{track.level}</span>
           </>

@@ -228,7 +228,7 @@ export type QuizUnit = Pick<UnitView, "id" | "name" | "cost" | "portraitUrl" | "
 };
 
 /** A trait as the quizzes need it. */
-export type QuizTrait = { id: string; name: string; iconUrl: string | null; breakpoints: number[] };
+type QuizTrait = { id: string; name: string; iconUrl: string | null; breakpoints: number[] };
 
 /** An augment card as an answer: the augment-choice lesson's card without the long game text. */
 export type QuizAugment = {

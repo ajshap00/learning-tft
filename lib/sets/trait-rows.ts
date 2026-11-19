@@ -8,7 +8,7 @@ import { byTier, tierAt, type TraitTier } from "./tiers";
  */
 
 /** A unit in a trait's member list (the same fields as the trait card's). */
-export type TraitMember = Pick<UnitView, "id" | "name" | "cost" | "portraitUrl" | "splashUrl">;
+type TraitMember = Pick<UnitView, "id" | "name" | "cost" | "portraitUrl" | "splashUrl">;
 
 export type DemoTrait = TraitView & {
   count: number;

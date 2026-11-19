@@ -18,7 +18,7 @@ export type RiotAccountNameDto = {
   tagLine: string | null;
 };
 
-export type RiotUnitDto = {
+type RiotUnitDto = {
   character_id: string;
   /** Star level, 1 to 3. */
   tier: number;
@@ -29,7 +29,7 @@ export type RiotUnitDto = {
   name?: string;
 };
 
-export type RiotTraitDto = {
+type RiotTraitDto = {
   name: string;
   num_units: number;
   /** 0 none, 1 bronze, 2 silver, 3 gold, 4 chromatic. Other values (6 seen) also occur. */

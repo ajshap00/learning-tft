@@ -6,6 +6,7 @@ import { FinalQuiz, type FinalTrack } from "@/components/quiz/final/FinalQuiz";
 import { Container } from "@/components/ui/Container";
 import { TRACK_IDS, getLessons, getTrack, isTrackId, type TrackId } from "@/lib/lessons";
 import { loadFinalBank } from "@/lib/quizzes/final-load";
+import { lessonHref } from "@/lib/lessons/types";
 
 type FinalPageProps = { params: Promise<{ trackId: string }> };
 
@@ -43,7 +44,7 @@ export default function FinalQuizPage({ params }: FinalPageProps) {
 async function FinalContent({ params }: FinalPageProps) {
   const { trackId } = await params;
   if (!isTrackId(trackId)) notFound();
-  const lessons = getLessons(trackId).map((l) => ({ id: l.id, title: l.title, href: `/lessons/${trackId}/${l.id}` }));
+  const lessons = getLessons(trackId).map((l) => ({ id: l.id, title: l.title, href: lessonHref(trackId, l.id) }));
   const nextId = TRACK_IDS[TRACK_IDS.indexOf(trackId) + 1];
   return (
     <Container width="narrow" className="pt-6 pb-14 sm:pt-10 sm:pb-20">

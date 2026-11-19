@@ -44,7 +44,7 @@ export { boardValue, unitValue };
  * Pure functions: every number comes from config/rating.ts.
  */
 
-export function clamp(value: number, min = 0, max = 100): number {
+function clamp(value: number, min = 0, max = 100): number {
   return Math.min(max, Math.max(min, value));
 }
 
@@ -111,7 +111,7 @@ export function expectedLevel(stage: number, style: BoardStyle = STANDARD_STYLE)
 }
 
 /** The final board's style; a sparse board is read as standard (it is not a real final board). */
-export function playerStyle(input: GradeInput): BoardStyle {
+function playerStyle(input: GradeInput): BoardStyle {
   return isSparseBoard(input.player) ? STANDARD_STYLE : boardStyle(input.player.units);
 }
 

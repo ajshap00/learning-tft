@@ -94,7 +94,7 @@ export type ExampleBoard = {
 };
 
 /** Highest star level shown before the final board for a unit the walk sets no star goal for. */
-export const MID_MAX_STARS = 2;
+const MID_MAX_STARS = 2;
 
 /** Whether the shop can offer a unit of this cost at this level (any cost without saved odds). */
 export function offeredAt(odds: number[][] | null, level: number, cost: number): boolean {

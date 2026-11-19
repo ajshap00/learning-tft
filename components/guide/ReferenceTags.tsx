@@ -15,10 +15,10 @@ export function ScopeTag({ set, note }: { set: number; /** The small print: "pat
 }
 
 /** "Learn it: <lesson>" under a section's intro, where a lesson teaches the section's topic. */
-export function LearnLink({ lesson, className = "mt-1" }: { lesson: { title: string; href: string } | null; className?: string }) {
+export function LearnLink({ lesson }: { lesson: { title: string; href: string } | null }) {
   if (!lesson) return null;
   return (
-    <p className={`text-sm ${className}`}>
+    <p className="mt-1 text-sm">
       <Link href={lesson.href} className="inline-flex min-h-12 items-center font-bold text-primary underline underline-offset-2 hover:text-ink">
         Learn it: {lesson.title}
       </Link>

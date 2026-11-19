@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { hubState } from "@/lib/lessons/hub";
 import { emptyProgress, type Progress } from "@/lib/lessons/progress";
 import { emptyFinalDevice, finalStatus, type FinalResults } from "@/lib/quizzes/final";
-import { emptyGradebook, practiseNext, recordAnswer, subjectGrade, type Gradebook } from "@/lib/quizzes/gradebook";
-import type { QuizSubject } from "@/lib/quizzes/types";
+import { emptyGradebook, practiseNext, subjectGrade } from "@/lib/quizzes/gradebook";
 import { TRACK_IDS, getLessons, getTrack } from "@/lib/lessons";
 import { learningReport, type ReportTrack } from "@/lib/player/learning-report";
+import { gradebookOf as book } from "./helpers/common";
 
 /** The real course, as the Profile page passes it. */
 const TRACKS: ReportTrack[] = TRACK_IDS.map((id) => ({
@@ -16,16 +16,6 @@ const TRACKS: ReportTrack[] = TRACK_IDS.map((id) => ({
 }));
 const ids = (t: number) => TRACKS[t].lessons.map((l) => l.id);
 const hubInput = TRACKS.map((t) => ({ id: t.id, lessonIds: t.lessons.map((l) => l.id) }));
-
-function book(answers: Partial<Record<QuizSubject, string>>): Gradebook {
-  let b = emptyGradebook();
-  for (const [subject, pattern] of Object.entries(answers) as [QuizSubject, string][]) {
-    [...pattern].forEach((c, i) => {
-      b = recordAnswer(b, subject, c === "1", undefined, 1_000_000 + i * 1000);
-    });
-  }
-  return b;
-}
 
 /** Progress with these lessons finished in this order, one millisecond apart. */
 function finish(lessonIds: string[]): Progress {

@@ -42,7 +42,17 @@ const COUNT_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seve
 /** 3 → "three", 3 with capital → "Three"; above ten the digits ("12"). For counts read from data, never typed by hand. */
 export function countWord(n: number, capital = false): string {
   const word = COUNT_WORDS[n] ?? String(n);
-  return capital ? word.charAt(0).toUpperCase() + word.slice(1) : word;
+  return capital ? capitalize(word) : word;
+}
+
+/** "gold" → "Gold". */
+export function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/** plural(1, "game", "games") → "1 game", plural(3, …) → "3 games". */
+export function plural(count: number, one: string, many: string): string {
+  return `${count} ${count === 1 ? one : many}`;
 }
 
 /** 1 → "1 unit", 3 → "3 units". */
@@ -53,4 +63,14 @@ export function unitCount(n: number): string {
 /** ["A", "B", "C"] → "A, B and C" (no Oxford comma); `joiner` "or" gives "A, B or C". */
 export function listWords(items: readonly string[], joiner: "and" | "or" = "and"): string {
   return items.length <= 1 ? (items[0] ?? "") : `${items.slice(0, -1).join(", ")} ${joiner} ${items[items.length - 1]}`;
+}
+
+/** Words in a line as the content limits count them: split on runs of spaces after trimming. */
+export function wordCount(text: string): number {
+  return text.trim().split(/\s+/).length;
+}
+
+/** Text with every regular-expression special character escaped, for use inside a RegExp. */
+export function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }

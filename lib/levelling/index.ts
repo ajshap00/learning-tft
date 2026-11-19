@@ -6,7 +6,7 @@ import { isRecord } from "@/lib/util/is-record";
 
 export type LevelRow = { level: number; winning: string; mixed: string; losing: string };
 /** `rollAt`: the round the row's own line says to roll at ("around 3-1"), when given. */
-export type RerollRow = { cost: number; stayAt: number; when: string; rollAt?: string };
+type RerollRow = { cost: number; stayAt: number; when: string; rollAt?: string };
 export type Levelling = { source: string; pageNote: string; normal: LevelRow[]; reroll: RerollRow[] };
 
 /** A reroll carry from this cost is found at 2 stars before the slow roll; a cheaper one is slow rolled from the start (data/levelling.json `reroll` rows; docs/rules/spending.md rule 3). */

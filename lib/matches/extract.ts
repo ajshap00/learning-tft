@@ -1,7 +1,7 @@
 import type { RiotMatchDto, RiotParticipantDto } from "@/lib/riot/types";
 
 /** Fields of the Match table, read from one raw Riot match. */
-export type MatchRecord = {
+type MatchRecord = {
   id: string;
   region: string;
   setNumber: number;
@@ -12,7 +12,7 @@ export type MatchRecord = {
   raw: RiotMatchDto;
 };
 
-export type StoredUnit = {
+type StoredUnit = {
   characterId: string;
   stars: number;
   /** Riot's rarity number. Not the cost; read cost from set data. */
@@ -20,7 +20,7 @@ export type StoredUnit = {
   items: string[];
 };
 
-export type StoredTrait = {
+type StoredTrait = {
   name: string;
   numUnits: number;
   style: number;
@@ -150,7 +150,7 @@ function removeNames(raw: RiotMatchDto, shouldRemove: (puuid: string) => boolean
     if (!shouldRemove(participant?.puuid)) return participant;
     // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { riotIdGameName, riotIdTagline, ...rest } = participant;
-    return rest as RiotParticipantDto;
+    return rest;
   });
   return copy;
 }

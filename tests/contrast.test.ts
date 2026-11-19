@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { contrastRatio } from "./helpers/common";
 
 // Reads the colour tokens from app/globals.css and checks the text/background
 // pairs the screens use against WCAG AA (4.5:1 body text, 3:1 large text).
@@ -10,15 +11,8 @@ const tokens = Object.fromEntries(
   [...css.matchAll(/--color-([a-z0-9-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1], m[2]]),
 );
 
-function luminance(hex: string): number {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-  const lin = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
-}
-
 function ratio(fg: string, bg: string): number {
-  const [a, b] = [luminance(tokens[fg]), luminance(tokens[bg])].sort((x, y) => y - x);
-  return (a + 0.05) / (b + 0.05);
+  return contrastRatio(tokens[fg], tokens[bg]);
 }
 
 const BODY: [string, string][] = [
@@ -209,10 +203,6 @@ describe("atmosphere washes and glows keep text at AA", () => {
     const [f, g] = [rgb(tokens[base]), rgb(tokens[ground])];
     return toHex(f.map((v, i) => v * alpha + g[i] * (1 - alpha)));
   };
-  const ratioHex = (a: string, b: string) => {
-    const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
-    return (x + 0.05) / (y + 0.05);
-  };
 
   const TEXT = ["ink", "ink-muted", "accent", "correct", "retry", "sky", "level-1", "level-2", "level-3"];
   // Which grounds each family may sit on (glows stay off raised: a hovered or lit tile).
@@ -245,7 +235,7 @@ describe("atmosphere washes and glows keep text at AA", () => {
   });
   it.each(CASES)("%s over %s keeps %s at 4.5:1", (token, ground, fg) => {
     expect(tokens[fg], fg).toMatch(/^#/);
-    expect(ratioHex(tokens[fg], over(token, ground))).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(tokens[fg], over(token, ground))).toBeGreaterThanOrEqual(4.5);
   });
 
   // A grade letter (a large mark: 48px and up) may sit on a wash or strong wash, such as a quiz's results
@@ -258,6 +248,6 @@ describe("atmosphere washes and glows keep text at AA", () => {
       ),
     );
   it.each(GRADE_CASES)("%s over %s keeps the large %s mark at 3:1", (token, ground, fg) => {
-    expect(ratioHex(tokens[fg], over(token, ground))).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(tokens[fg], over(token, ground))).toBeGreaterThanOrEqual(3);
   });
 });

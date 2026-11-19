@@ -7,7 +7,7 @@ import type { StorageLike } from "@/lib/lessons/progress";
  * sign out, when a page sees no session, and when a change fails to reach the
  * server (so the next page load uploads again and carries the missed change).
  */
-export const ACCOUNT_MARKER_KEY = "learning-tft:account:v1";
+const ACCOUNT_MARKER_KEY = "learning-tft:account:v1";
 
 export function readMarker(storage: StorageLike | null | undefined): string | null {
   try {

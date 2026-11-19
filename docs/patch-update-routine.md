@@ -8,7 +8,7 @@ Read first and follow: `CLAUDE.md`, `docs/code-map.md`, `docs/new-set-runbook.md
 
 - Read `data/sets/current.json` and `config/patches.ts`.
 - Find the live patch from Riot's official TFT patch notes (teamfighttactics.leagueoflegends.com) and MetaTFT's public set lookup (URL in `scripts/fetch-set-data.mjs`).
-- The site already has the live patch: change nothing. End with "No new patch (site on X)".
+- The site already has the live patch: skip to step 5 (board refresh) only. Change nothing else.
 
 ## 2. New set
 
@@ -35,5 +35,13 @@ A conflict is any of:
 
 - **No conflict:** merge to `main`, `git push origin main` (this releases the site). Commit messages are clear and end with `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 - **Conflict:** push the branch, open a pull request titled "Patch X update: needs review" listing each conflict in plain words, and do not touch `main`.
+
+## 5. Weekly board refresh (no new patch)
+
+Owner rule (2026-11-19): board stats refresh every week, also mid-patch, so hotfixes and meta shifts reach the Boards page.
+
+1. On a branch: `npm run fetch-meta-boards -- <set> --refresh` (`--refresh` fetches again even though this patch's copies are saved), following its own guards; `npm run audit-stage-boards`.
+2. Nothing in `data/sets/<set>/meta-boards.json` or `unit-items.json` changed: delete the branch. End with "No new patch (site on X); board stats unchanged".
+3. Otherwise: run the checks in step 3.6 and decide as in step 4 (the pull request title is "Board refresh X: needs review"). A board that is new in the data and has no entry in `meta-boards-owner.json` (no nickname, difficulty or emblem ruling) is not a conflict: list it in the report so the owner can add one.
 
 End with a short plain report: patch, what changed, what was pushed or why a PR was opened.

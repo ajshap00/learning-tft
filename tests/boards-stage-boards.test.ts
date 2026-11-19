@@ -7,7 +7,7 @@ import { isReroll, MID_LEVEL, SENTENCE_WORDS, stageBoards, stageSentence, type S
 import { clauseFacts } from "@/lib/boards/tips";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
-import { STAGE_OF_LABEL, walkOf } from "./helpers/walk-check";
+import { levelHeldIn, STAGE_OF_LABEL, walkOf } from "./helpers/walk-check";
 
 /*
  * The Boards panel's Early / Mid / Late boards (lib/boards/stage-boards), over
@@ -89,22 +89,28 @@ describe("stage boards over every saved board", () => {
     }
   });
 
-  it("items always have a home: the early holder until the carry arrives, then the carry", () => {
+  it("the mid board stands at a level the card holds in that stage", () => {
+    for (const { view, stages } of all) {
+      const mid = stages![1];
+      expect(levelHeldIn(walkOf(view)!, mid.level, mid.walkStage), `${view.id}: level ${mid.level} in walk stage ${mid.walkStage}`).toBe(true);
+    }
+  });
+
+  it("the carry holds items once on the mid board; before that the card's early holder keeps them", () => {
     for (const { view, example, stages } of all) {
       const { holder } = cardOpening(view);
       const mid = stages![1];
       const carry = mid.units.find((u) => u.unit.id === example.carryId);
-      if (carry) continue;
-      if (holder) expect(mid.units.find((u) => u.unit.id === holder)?.items.length ?? 0, `${view.id}: ${holder} keeps the items on the mid board`).toBeGreaterThan(0);
+      if (carry) expect(carry.items.length, `${view.id}: the carry holds items on the mid board`).toBeGreaterThan(0);
+      else if (holder) expect(mid.units.find((u) => u.unit.id === holder)?.items.length ?? 0, `${view.id}: ${holder} keeps the items on the mid board`).toBeGreaterThan(0);
     }
   });
 
-  it("a reroll board's mid board has its carry at 2 stars or rolling for it", () => {
+  it("a reroll board's mid board has its carry 2-star (or as saved, when saved lower), going for 3", () => {
     for (const { view, example, stages } of all.filter((b) => isReroll(b.view))) {
-      const mid = stages![1];
-      const carry = mid.units.find((u) => u.unit.id === example.carryId);
+      const carry = stages![1].units.find((u) => u.unit.id === example.carryId);
       expect(carry, `${view.id}: the carry is on the mid board`).toBeTruthy();
-      expect(carry!.stars, view.id).toBeLessThanOrEqual(view.pieces.find((p) => p.unit.id === example.carryId)?.stars ?? 3);
+      expect(carry!.stars, view.id).toBe(Math.min(2, view.pieces.find((p) => p.unit.id === example.carryId)?.stars ?? 1));
     }
   });
 

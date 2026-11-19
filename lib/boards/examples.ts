@@ -69,7 +69,7 @@ export function levelRound(level: number, notes: Record<StageKey, NoteStep[]> | 
 type Counted = UnitView & { traits: UnitView["traits"] };
 
 /** Units with the traits they really count for: emblem traits and a unit's own trait bonus (as lib/boards/derive counts them). */
-function counted(pieces: ExamplePiece[], catalog: Catalog, withEmblems = true): Counted[] {
+function counted(pieces: readonly Pick<ExamplePiece, "unit" | "items">[], catalog: Catalog, withEmblems = true): Counted[] {
   return pieces.map(({ unit, items }) => {
     const effects = unitEffects(unit, catalog.traits);
     const gained = withEmblems ? emblemTraits(unit, items, catalog.traits).gained : [];
@@ -84,9 +84,14 @@ function counted(pieces: ExamplePiece[], catalog: Catalog, withEmblems = true): 
 /** Every trait a step's units carry (pictures cut the list to what they show). */
 const ALL_TRAITS = 99;
 
+/** The whole trait list for these units, counting emblems they hold, in the board's trait order (lib/sets/trait-rows). */
+export function exampleTraits(pieces: readonly Pick<ExamplePiece, "unit" | "items">[], catalog: Catalog): ExampleStep["traits"] {
+  return traitRows(counted(pieces, catalog), catalog.traits, catalog.units, ALL_TRAITS);
+}
+
 /** A step with its whole trait list, in the board's trait order (lib/sets/trait-rows). */
 function stepOf(id: ExampleStepId, pieces: ExamplePiece[], catalog: Catalog): ExampleStep {
-  return { id, level: pieces.length, pieces, traits: traitRows(counted(pieces, catalog), catalog.traits, catalog.units, ALL_TRAITS) };
+  return { id, level: pieces.length, pieces, traits: exampleTraits(pieces, catalog) };
 }
 
 /** The nearest free space to `want` in its row, then in the rows beside it. */

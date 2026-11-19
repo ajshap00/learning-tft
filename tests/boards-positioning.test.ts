@@ -8,7 +8,6 @@ import { unitEffects } from "@/lib/boards/derive";
 import type { ExamplePiece } from "@/lib/boards/example-steps";
 import {
   applyOwnerMoves,
-  BUILD_STEPS,
   checkLayout,
   diveOf,
   generateLayout,
@@ -114,7 +113,7 @@ describe("the generator's rules (made-up boards)", () => {
     expect(at(layout, "tank2")).toMatchObject({ row: 0, reason: "FRONT_TANK" });
     expect(at(layout, "fighter")).toMatchObject({ row: 1, reason: "SECOND_FIGHTER" });
     expect(at(layout, "archer")).toMatchObject({ row: 3, col: 0, reason: "CARRY_BACK_SIDE" });
-    expect(at(layout, "gunner")).toMatchObject({ reason: "SECOND_CARRY", neighbor: "archer", step: "carry" });
+    expect(at(layout, "gunner")).toMatchObject({ reason: "SECOND_CARRY", neighbor: "archer" });
     expect(hexesTouch(at(layout, "gunner"), at(layout, "archer"))).toBe(true);
     expect(at(layout, "mage").row).toBe(3);
   });
@@ -188,7 +187,7 @@ describe("the generator's rules (made-up boards)", () => {
 
   it("makes one layout only: no alternate layout for jumpers", () => {
     const layout = generateLayout([archer, sturdy, tank]);
-    expect(Object.keys(layout).sort()).toEqual(["carryId", "formation", "placements", "side", "steps", "tankId"]);
+    expect(Object.keys(layout).sort()).toEqual(["carryId", "formation", "placements", "side", "tankId"]);
   });
 
   it("places an assassin carry by its ability, in the second rows on the carry side", () => {
@@ -198,7 +197,7 @@ describe("the generator's rules (made-up boards)", () => {
       const units = [carry, tank, tank2, mage];
       const layout = generateLayout(units);
       expect(checkLayout(units, layout), carry.unitId).toEqual([]);
-      expect(at(layout, carry.unitId)).toMatchObject({ reason: "ASSASSIN_BY_ABILITY", step: "carry", dive: carry === leaper ? "leap" : "rush" });
+      expect(at(layout, carry.unitId)).toMatchObject({ reason: "ASSASSIN_BY_ABILITY", dive: carry === leaper ? "leap" : "rush" });
       expect([1, 2]).toContain(at(layout, carry.unitId).row);
       expect(sideOf(at(layout, carry.unitId).col), carry.unitId).not.toBe("right");
     }
@@ -308,16 +307,6 @@ describe("the generator's rules (made-up boards)", () => {
     expect(layout.placements.filter((p) => p !== lonerAt && hexesTouch(p, lonerAt))).toEqual([]);
   });
 
-  it("lists the build in three steps: front line, the carries and their cover, the rest", () => {
-    const units = [mage, fighter, archer, tank2, gunner, tank, tank3];
-    const layout = generateLayout(units);
-    expect(layout.steps.map((s) => s.id)).toEqual([...BUILD_STEPS]);
-    expect(layout.steps[0].unitIds).toEqual(["tank", "tank2", "tank3"]);
-    expect(layout.steps[1].unitIds).toEqual(["archer", "gunner"]);
-    expect(layout.steps[2].unitIds.sort()).toEqual(["fighter", "mage"]);
-    expect(layout.steps.flatMap((s) => s.unitIds).sort()).toEqual(units.map((u) => u.unitId).sort());
-  });
-
   it("measures hexes on the board's grid: touching spaces are 1 apart", () => {
     expect(hexDistance({ row: 0, col: 0 }, { row: 3, col: 0 })).toBe(3);
     expect(hexDistance({ row: 3, col: 0 }, { row: 3, col: 6 })).toBe(6);
@@ -382,11 +371,10 @@ describe("strategic review flags (they question a layout, never reject it)", () 
     tank: [0, 2], tank2: [3, 1], tank3: [1, 3], fighter: [2, 6], archer: [3, 0], shorty: [3, 2], mage: [3, 3], mage2: [2, 3], mage3: [2, 4], healer: [3, 4], moon: [0, 6], leaper: [1, 4],
   };
   const layout: Layout = {
-    placements: units.map((u, index) => ({ index, unitId: u.unitId, row: spots[u.unitId][0], col: spots[u.unitId][1], hexes: [{ row: spots[u.unitId][0], col: spots[u.unitId][1] }], reason: "FILL", neighbor: null, step: "rest" })),
+    placements: units.map((u, index) => ({ index, unitId: u.unitId, row: spots[u.unitId][0], col: spots[u.unitId][1], hexes: [{ row: spots[u.unitId][0], col: spots[u.unitId][1] }], reason: "FILL", neighbor: null })),
     carryId: "archer",
     tankId: "tank",
     side: "left",
-    steps: [],
     formation: { front: "wall", carrySpot: "corner", backline: null, why: "default", anchorId: null },
   };
 
@@ -546,7 +534,7 @@ describe("formation intents", () => {
     const layout = generateLayout(units);
     expect(layout.formation).toMatchObject({ front: "lone", why: "rewards-hits", anchorId: "taunter" });
     expectShape(units, layout, "taunter");
-    for (const id of ["tank2", "tank3"]) expect(at(layout, id), id).toMatchObject({ row: 2, reason: "SECOND_LINE", step: "front" });
+    for (const id of ["tank2", "tank3"]) expect(at(layout, id), id).toMatchObject({ row: 2, reason: "SECOND_LINE" });
     // Behind the anchor: in the middle three columns, so the anchor stays the nearest target for the enemy.
     for (const id of ["tank2", "tank3"]) expect(Math.abs(at(layout, id).col - middle), id).toBeLessThanOrEqual(1);
     expect(reviewLayout(units, layout).map((f) => f.code)).not.toContain("LINE_IN_BACK");
@@ -673,7 +661,7 @@ describe("formation intents", () => {
     expect(owned({ reason: "from a guide", moves: [{ unit: "U", to: "down" }] })).toEqual([`${views[0].id}.ownerMoves: the reason must say "owner, <date>"`, `${views[0].id}.ownerMoves[0]: "to" is not one of left, right, up-left, up-right, down-left, down-right`]);
   });
 
-  it("applies the owner's hand placements after the engine, keeping every hard rule, reason and build step", () => {
+  it("applies the owner's hand placements after the engine, keeping every hard rule and reason", () => {
     const owned = Object.entries(intents.intents!.intents).filter(([, e]) => e.ownerMoves);
     expect(owned.length).toBeGreaterThan(0);
     for (const [id, entry] of owned) {
@@ -683,8 +671,7 @@ describe("formation intents", () => {
       const moved = applyOwnerMoves(units, engine, entry.ownerMoves!.moves);
       expect(moved.problems, id).toEqual([]);
       expect(v.layout, `${id} shows the owner's placement`).toEqual(moved.layout);
-      expect(v.layout.steps, `${id} keeps its build steps`).toEqual(engine.steps);
-      expect(v.layout.placements.map((p) => [p.reason, p.step]), id).toEqual(engine.placements.map((p) => [p.reason, p.step]));
+      expect(v.layout.placements.map((p) => p.reason), id).toEqual(engine.placements.map((p) => p.reason));
     }
   });
 

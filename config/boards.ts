@@ -49,6 +49,36 @@ export const BOARD_STRENGTH = {
 } as const;
 
 /**
+ * The Boards page's Meta row (lib/boards/meta.ts; owner, 2026-11-19: "the
+ * top 1-5 comps of the patch"): up to `size` Strong boards in order, 1 first,
+ * shown above the tiers as a shortcut (they stay in their tier too). Our own
+ * order from the same saved whole-patch facts the tiers use (average place
+ * and 1st-place rate, games-weighted over the sites with at least
+ * `BOARD_STRENGTH.minGames` games); never a site's tier list or order. Only
+ * the order is shown, never the numbers or the score.
+ *
+ * Score = (4.5 - average place) + `winWeight` x (1st-place rate - 0.125):
+ * places better than the 4.5 every game averages, plus 1st places above the
+ * one-in-eight average. `winWeight` is the Strong rule's own exchange rate,
+ * (4.5 - strongAvgPlace) / (strongWinRate - 0.125) = 0.15 / 0.035, about
+ * 4.3, so a board right on the average-place line and one right on the
+ * 1st-place-rate line score the same: no new judgment call. A missing
+ * 1st-place rate counts as the 0.125 average (its term is 0). Ties: the
+ * better average place, then the board id (games never decide: popularity is
+ * not strength). Boards with no counted numbers, or not Strong, never
+ * qualify; saved numbers from another patch than the current one show no
+ * Meta row at all.
+ *
+ * Patch 18.7 on 2026-11-19: Vanguard Alune, Vanguard Morgana, Elderwood
+ * Draven, Summoner Mama Beak, Elderwood Aphelios (scores 0.69, 0.65, 0.45,
+ * 0.29, 0.28; next Adaptor Master Yi at 0.27, so places 4 to 6 are close).
+ */
+export const BOARD_META = {
+  size: 5,
+  winWeight: (4.5 - BOARD_STRENGTH.strongAvgPlace) / (BOARD_STRENGTH.strongWinRate - 0.125),
+} as const;
+
+/**
  * Which comps `npm run fetch-meta-boards` saves a board for although fewer
  * than two fetched sites list it (scripts/lib/meta-comps.mjs `playedComps`,
  * owner, 2026-11-15: "include a lot of the comps", folded into variants of

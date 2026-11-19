@@ -14,6 +14,14 @@ export const STRENGTH_ORDER: readonly RatedStrength[] = ["strong", "playable", "
 export const STRENGTH_WORDS: Record<RatedStrength, string> = { strong: "Strong", playable: "Playable", niche: "Niche" };
 
 /**
+ * The Meta row above the tiers (owner, 2026-11-19): the patch's top boards
+ * in order, up to five, by lib/boards/meta.ts (the order is shown, never
+ * the numbers). The boards stay in their tier too.
+ */
+export const META_WORD = "Meta";
+export const META_MEANING = "The boards doing best this patch. Great to copy once you know the basics.";
+
+/**
  * What each tier means, in one plain line with no figures: learning groupings,
  * not a public ranking (owner, 2026-11-18, replacing "Doing well this patch."
  * and "Doing about average this patch.").

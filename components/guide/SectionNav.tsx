@@ -3,8 +3,8 @@
 import { createContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useScrollFade } from "@/components/ui/useScrollFade";
 
-/** A section of the page: its id, its link's words and, optionally, a small decorative icon before them. */
-export type Section = { id: string; label: string; icon?: ReactNode };
+/** A section of the page: its id and its link's words. */
+export type Section = { id: string; label: string };
 
 /**
  * What the bar tells the search in its start slot: on phones the search is an icon until pressed, then its
@@ -123,14 +123,10 @@ export function SectionNav({
                     href={`#${s.id}`}
                     data-section={s.id}
                     aria-current={on ? "location" : undefined}
-                    className={`group/jump relative inline-flex min-h-11 items-center gap-1.5 rounded-control px-2 text-sm font-bold whitespace-nowrap no-underline transition-colors duration-fast focus-visible:-outline-offset-3 ${
+                    className={`relative inline-flex min-h-11 items-center rounded-control px-2 text-sm font-bold whitespace-nowrap no-underline transition-colors duration-fast focus-visible:-outline-offset-3 ${
                       on ? "text-ink" : "text-ink-muted hover:text-ink"
                     }`}
                   >
-                    {/* The section's own icon (./SectionIcons) nudges up a little on hover (instant under reduced motion). */}
-                    {s.icon && (
-                      <span className="inline-flex transition-transform duration-fast ease-snap group-hover/jump:-translate-y-px">{s.icon}</span>
-                    )}
                     {s.label}
                     {/* The section in view: a short yellow bar resting on the hairline, like the main nav's mark. */}
                     <span

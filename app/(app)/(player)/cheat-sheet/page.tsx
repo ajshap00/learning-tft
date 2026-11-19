@@ -7,7 +7,6 @@ import { TraitsAndUnits } from "@/components/guide/TraitsAndUnits";
 import { GlossaryList } from "@/components/guide/GlossaryList";
 import { LevelGuide } from "@/components/guide/LevelGuide";
 import { ScreenPractice } from "@/components/guide/ScreenPractice";
-import { SECTION_ICONS } from "@/components/guide/SectionIcons";
 import { SectionNav } from "@/components/guide/SectionNav";
 import { SpecialItems } from "@/components/guide/SpecialItems";
 import { Button } from "@/components/ui/Button";
@@ -98,7 +97,7 @@ export default function CheatSheetPage() {
       />
 
       <SectionNav
-        sections={SECTIONS.filter((s) => shown(s.id)).map((s) => ({ ...s, icon: SECTION_ICONS[s.id] }))}
+        sections={SECTIONS.filter((s) => shown(s.id))}
         search={<CheatSheetSearch payload={reference.search} setLabel={`set ${setNumber}, patch ${patch}`} augmentsLesson={topics.augments} />}
       />
 

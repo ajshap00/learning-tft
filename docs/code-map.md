@@ -104,7 +104,7 @@ Where things live, so you can open the right file first. One line per folder: wh
 - Cheat sheet: `app/(app)/(player)/cheat-sheet/page.tsx`, `components/guide/`, `lib/sets/cheat-sheet.ts`.
 - Home page: `app/(marketing)/page.tsx`, `components/home/`, `lib/landing.ts`.
 - Nav and header: `components/site/sections.ts`, `components/site/AppHeader.tsx`, `components/site/MainNav.tsx`.
-- Set data after a patch: `data/sets/current.json`, then `npm run fetch-set-data`, `npm run fetch-meta-boards`, `npm run review-content`.
+- Set data after a patch: `data/sets/current.json`, then `npm run fetch-set-data`, `npm run fetch-meta-boards`, `npm run review-content`. A new set is built beside the live one (`fetch-set-data -- <n> --pbe`, then `PREVIEW_SET=<n>` in dev or a Vercel preview; `lib/sets/preview.ts`): docs/new-set-runbook.md.
 - Content verified stamps: `_verified` blocks in data files, `verified` in lessons; read by `lib/sets/verified.ts`.
 - Auth and sign-in: `lib/auth/index.ts`, `lib/auth/sign-in.ts`, `config/auth.ts`, `app/(auth)/sign-in/page.tsx`.
 - Tester access (Riot features): `RIOT_TESTERS` env, `lib/access/riot-testers.ts`, `lib/access/riot-gate.ts`.

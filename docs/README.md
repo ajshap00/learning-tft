@@ -16,6 +16,7 @@ One line per doc: what it is and when to read it. Project rules live in `CLAUDE.
 - [rules/positioning.md](rules/positioning.md): the rules `lib/boards/positioning.ts` follows for every board picture. Read before changing positions.
 - [editorial-style-guide.md](editorial-style-guide.md): voice and wording for every word on the site. Read before editing site text.
 - [content-review.md](content-review.md): how lesson, replay and quiz content is checked and what still needs a person. Read after a patch or a content change.
+- [new-set-runbook.md](new-set-runbook.md): moving the site to a new set (build it beside the live one with `PREVIEW_SET`, `fetch-set-data --pbe`, launch day). Read before starting a new set.
 
 ## Design
 

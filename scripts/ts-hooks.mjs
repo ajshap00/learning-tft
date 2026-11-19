@@ -4,11 +4,12 @@
  *   node --experimental-transform-types --import ./scripts/ts-hooks.mjs <file.ts>
  *
  * Node already understands TypeScript syntax with that flag. What it lacks is
- * the app's import style, so this hook adds three things:
+ * the app's import style, so this hook adds four things:
  * - "@/x" resolves from the repository root (tsconfig "paths");
  * - imports without a file ending try .ts, .tsx and /index.ts (bundler style);
  * - "server-only" resolves to the empty stub the tests use, because a script
- *   is server code already.
+ *   is server code already;
+ * - JSON files load without an import attribute (bundler style).
  */
 import { existsSync, statSync } from "node:fs";
 import { registerHooks } from "node:module";
@@ -44,5 +45,12 @@ registerHooks({
     }
     if (target) return { url: pathToFileURL(fileURLToPath(target)).href, shortCircuit: true };
     return nextResolve(specifier, context);
+  },
+  // JSON imported the bundler way (no `with { type: "json" }`), as the app's data files are.
+  load(url, context, nextLoad) {
+    if (url.startsWith("file:") && url.endsWith(".json") && !context.importAttributes?.type) {
+      return nextLoad(url, { ...context, importAttributes: { ...context.importAttributes, type: "json" } });
+    }
+    return nextLoad(url, context);
   },
 });

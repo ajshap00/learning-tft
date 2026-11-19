@@ -96,6 +96,7 @@ Where things live, so you can open the right file first. One line per folder: wh
 - Board pictures: `components/game/HexBoard.tsx`, `components/boards/BoardCard.tsx`.
 - Board tips: `lib/boards/tips.ts`, `data/sets/18/board-notes.json`.
 - Board strength labels: `config/boards.ts`, `lib/boards/strength.ts`.
+- Boards page Meta row (top 5 Strong boards this patch, numbered): rule `config/boards.ts` `BOARD_META`, ranking `lib/boards/meta.ts` (tests `tests/boards-meta.test.ts`), ids from `boardsPage` in `lib/boards/database.ts`, row in `components/boards/BoardsBrowser.tsx` (place badge in `CompCard.tsx`), heading words in `lib/boards/tiers.ts`, same-patch gate in `app/(app)/(player)/boards/page.tsx` and `loading.tsx`.
 - Team codes ("Copy team code" on a board): built by `lib/boards/team-code.ts` in `lib/boards/derive.ts` (`teamCode`) from each unit's `teamPlannerCode` and the set's `teamPlannerSet` in `data/sets/<set>/set-details.json` (`npm run fetch-set-data -- <set> --planner`); button in `components/boards/CopyTeamCode.tsx`.
 - Coaching grade weights and thresholds: `config/rating.ts`; formulas in `lib/rating/areas.ts`; grade words in `content/grading/index.ts`.
 - Riot calls and limits: `lib/riot/client.ts`, `lib/riot/rateLimiter.ts`, `config/riot.ts`.

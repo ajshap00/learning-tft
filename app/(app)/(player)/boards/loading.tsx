@@ -2,13 +2,16 @@ import { Container } from "@/components/ui/Container";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Bone, Skeleton } from "@/components/ui/Skeleton";
 import { getRecommendedBoards } from "@/lib/boards";
+import { boardsPage, getMetaDatabase } from "@/lib/boards/database";
 import { tierSections } from "@/lib/boards/filters";
 import { ratedBoards } from "@/lib/boards/strength";
+import { currentPatch } from "@/lib/sets";
 
 /**
  * The Boards page while it loads: its real title, then placeholders shaped
  * like the page: the intro, the patch line, the labels disclosure, the
- * control bar and count, then the Strong, Playable and Niche sections (the
+ * control bar and count, then the Meta row (as many tiles as the page's,
+ * none when it shows none) and the Strong, Playable and Niche sections (the
  * tier word and its line, then square tiles like ./CompCard: the art in its
  * frame, the name, play style, difficulty and the row of unit faces), with
  * about as many tiles as each holds (the saved rated main boards,
@@ -18,6 +21,10 @@ import { ratedBoards } from "@/lib/boards/strength";
 export default function BoardsLoading() {
   const data = getRecommendedBoards();
   const sections = tierSections(ratedBoards(data?.boards ?? []).flatMap((b) => (!b.variantOf && b.strength !== "unrated" ? [{ tier: b.strength }] : []))).map((s) => s.boards.length);
+  // The Meta row as the page shows it: this patch's numbers only (./page.tsx).
+  const db = getMetaDatabase();
+  const now = currentPatch();
+  const meta = data && db && data.patch === now.patch && db.patch === now.patch ? boardsPage(data.boards, db.records).meta.length : 0;
 
   return (
     <Container className="min-h-dvh pt-8 pb-14 sm:pt-12 sm:pb-20">
@@ -28,7 +35,7 @@ export default function BoardsLoading() {
         <Bone className="mt-2 h-7 w-56" />
         <Bone className="mt-8 h-15 rounded-card" />
         <Bone className="mt-3 h-5 w-24" />
-        {(sections.length > 0 ? sections : [6, 6, 6]).map((n, si) => (
+        {[...(meta > 0 ? [meta] : []), ...(sections.length > 0 ? sections : [6, 6, 6])].map((n, si) => (
           <div key={si} className={si === 0 ? "mt-7 sm:mt-8" : "mt-10 sm:mt-12"}>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <Bone className="h-7 w-28" />

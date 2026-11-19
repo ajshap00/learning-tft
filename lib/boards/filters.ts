@@ -11,7 +11,8 @@ import type { StyleGroup } from "./styles";
  *
  * Board statistics are internal only (owner, 2026-11-15): a tile carries its
  * tier name (Strong, Playable, Niche) and nothing behind it: no placement,
- * rate, games count or rank. The full record with those numbers
+ * rate, games count or rank. (The Meta row's order comes as a separate list
+ * of ids, lib/boards/meta.ts; never on a tile.) The full record with those numbers
  * (`MasterRecord`) stays on the server.
  */
 

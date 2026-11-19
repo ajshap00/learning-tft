@@ -53,9 +53,9 @@ import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readdir } from "node:fs/promises";
-import { MAX_BOARDS, MIN_PER_STYLE, TO_SOURCE_READ, dropSameUnitBoards, keepBoardIds, mergeBoards, savedPatch, setMismatch } from "./lib/meta-boards.mjs";
+import { MAX_BOARDS, MIN_PER_STYLE, TO_SOURCE_READ, applyOwnerRulings, dropSameUnitBoards, keepBoardIds, mergeBoards, savedPatch, setMismatch } from "./lib/meta-boards.mjs";
 import { familyOf as familyOfStyle } from "./lib/comp-match.mjs";
-import { buildCompsFile, liftsOf, playedComps, promotedGuides } from "./lib/meta-comps.mjs";
+import { buildCompsFile, liftsOf, ownerEmblemFlags, playedComps, promotedGuides } from "./lib/meta-comps.mjs";
 import { BOARD_PROMOTE, BOARD_STRENGTH } from "../config/boards.ts";
 import { SOURCE_READERS, makeResolver, readerById } from "./lib/sources/index.mjs";
 import { buildUnitItems } from "./lib/unit-items.mjs";
@@ -443,6 +443,13 @@ async function main() {
   for (const p of played) if (p.id && renames[p.id]) p.id = renames[p.id];
   for (const p of played) if (p.variantOf && renames[p.variantOf]) p.variantOf = renames[p.variantOf];
   if (Object.keys(renames).length) console.log(`  ids kept from the last run: ${Object.entries(renames).map(([a, b]) => `${a} -> ${b}`).join(", ")}`);
+  // The owner's rulings by board id (versions across carries, a difficulty no source gives, a required emblem), once ids are settled.
+  const ownerFile = path.join(setDir, "meta-boards-owner.json");
+  const rulings = existsSync(ownerFile) ? ((await readJson(ownerFile)).boards ?? {}) : {};
+  const owner = applyOwnerRulings(boards, rulings);
+  for (const a of owner.applied) console.log(`  owner ruling: ${a}`);
+  for (const r of owner.refused) console.log(`  owner ruling for ${r.id} not applied: ${r.reason}`);
+  if (owner.stale.length) console.log(`  meta-boards-owner.json names boards no longer found (remove them): ${owner.stale.join(", ")}`);
   console.log(
     `${groups} distinct boards across the sources; ${seenOnEnough} seen on 2 or more; ${duplicates} skipped as another take on a kept board; ${filled} added from one site to fill a play style to ${MIN_PER_STYLE}; ${promoted} added because the meta database shows wide agreement on them; ${played.filter((p) => p.id).length} of ${heavy.length} heavily played comps with no board added (play share ${BOARD_PROMOTE.minShare * 100}% or more); ${skipped.length} left out by meta-boards-skip.json; ${boards.length} saved (cap ${MAX_BOARDS}), ${boards.filter((b) => b.variantOf).length} of them variants.`,
   );
@@ -453,7 +460,7 @@ async function main() {
   if (stale.length) console.log(`  meta-boards-skip.json names boards no longer found (remove them): ${stale.join(", ")}`);
   console.log(`  example augments: ${boards.filter((b) => b.guide?.augments?.length).length} of ${boards.length} boards have some; ${droppedAugments.length} augment ids not in the set data dropped${droppedAugments.length ? ` (${[...new Set(droppedAugments)].join(", ")})` : ""}`);
   // The meta database first: each saved board's numbers come from the comp it links to, so both files agree.
-  const comps = await saveComps({ setDir, results, catalog, boards, patch: currentPatchLabel, checkedOn });
+  const comps = await saveComps({ setDir, results, catalog, boards, patch: currentPatchLabel, checkedOn, rulings });
   for (const board of boards) {
     const comp = comps.comps.find((c) => c.boardId === board.id || c.alsoBoards?.includes(board.id));
     const stats = comp?.numbers ?? [];
@@ -548,8 +555,9 @@ async function gatherResults({ setDir, read, catalog, patch }) {
 }
 
 /** Saves data/sets/{set}/meta-comps.json, the meta database (scripts/lib/meta-comps.mjs), linked to the saved boards. */
-async function saveComps({ setDir, results, catalog, boards, patch, checkedOn }) {
+async function saveComps({ setDir, results, catalog, boards, patch, checkedOn, rulings }) {
   const comps = { _verified: fetchedVerified(patch, checkedOn), ...buildCompsFile({ results, catalog, boards, patch, checkedOn }) };
+  for (const f of ownerEmblemFlags(comps, rulings)) console.log(`  owner ruling: ${f}`);
   const file = path.join(setDir, "meta-comps.json");
   await writeFile(file, `${JSON.stringify(comps, null, 1)}\n`);
   const linked = comps.comps.filter((c) => c.boardId).length;

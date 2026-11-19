@@ -5,11 +5,12 @@ import type { HTMLAttributes, ReactNode } from "react";
  * everywhere. Two kinds only: `neutral` (warm grey on the raised tile) for facts such as "Locked",
  * "Lowest grade" or a rank, and a status tone on its tint from the colour roles: `correct`
  * (done, "Top 4", "Answer"), `retry` (try again, "Your pick"), `accent` (the one highlight, such
- * as "Up next" or "You") and `sky` (info). Never colour alone: the label always says it.
+ * as "Up next" or "You"), `sky` (info) and `meta` (the Boards page's Meta row places). Never colour
+ * alone: the label always says it.
  * `dot` puts a small coloured dot before the label (a `bg-…` class), the way a lesson level shows
  * its colour (`bg-level-2`) on a neutral badge.
  */
-export type BadgeTone = "neutral" | "correct" | "retry" | "accent" | "sky";
+export type BadgeTone = "neutral" | "correct" | "retry" | "accent" | "sky" | "meta";
 
 const tones: Record<BadgeTone, { text: string; ground: string }> = {
   neutral: { text: "text-ink-muted", ground: "bg-raised" },
@@ -17,6 +18,7 @@ const tones: Record<BadgeTone, { text: string; ground: string }> = {
   retry: { text: "text-retry", ground: "bg-retry-tint" },
   accent: { text: "text-accent", ground: "bg-accent-tint" },
   sky: { text: "text-sky", ground: "bg-sky-tint" },
+  meta: { text: "text-meta", ground: "bg-meta-tint" },
 };
 
 type BadgeProps = HTMLAttributes<HTMLSpanElement> & {

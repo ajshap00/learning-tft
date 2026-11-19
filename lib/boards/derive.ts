@@ -193,9 +193,15 @@ export function boardName(traitNames: string[], carryName: string, useTwo: boole
  * What a variation changes from its main board, in a few words, from the
  * units by name: one or two swaps ("Rengar for Kog'Maw", "adds Lux",
  * "without Lux"); with more changes, the variation's leading trait that the
- * main board does not lead with ("Bastion team").
+ * main board does not lead with ("Bastion team"). A version the owner put under a main board with another
+ * carry (data/sets/<set>/meta-boards-owner.json) is named by its carry ("Morgana carry").
  */
-export function variationLabel(main: { units: string[]; traits: string[] }, variant: { units: string[]; traits: string[] }, takenTraits: readonly string[] = []): string {
+export function variationLabel(
+  main: { units: string[]; traits: string[]; carry?: string },
+  variant: { units: string[]; traits: string[]; carry?: string },
+  takenTraits: readonly string[] = [],
+): string {
+  if (main.carry && variant.carry && main.carry !== variant.carry) return `${variant.carry} carry`;
   const added = [...new Set(variant.units.filter((u) => !main.units.includes(u)))];
   const removed = [...new Set(main.units.filter((u) => !variant.units.includes(u)))];
   const list = (names: string[]) => names.join(" and ");
@@ -603,7 +609,7 @@ export function toBoardViews(
     const main = mainOf(d);
     if (!main) continue;
     const taken = takenFor.get(main.board.id) ?? [];
-    labels.set(d.board.id, variationLabel({ units: main.unitNames, traits: main.traitNames }, { units: d.unitNames, traits: d.traitNames }, taken));
+    labels.set(d.board.id, variationLabel({ units: main.unitNames, traits: main.traitNames, carry: main.carryName }, { units: d.unitNames, traits: d.traitNames, carry: d.carryName }, taken));
     takenFor.set(main.board.id, [...taken, ...d.traitNames.slice(0, 2)]);
   }
   return drafts.map((d, i) => {

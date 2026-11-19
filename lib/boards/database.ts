@@ -195,6 +195,16 @@ export function toTile(r: MasterRecord & { strength: RatedStrength }): BoardTile
 }
 
 /**
+ * The page order of records (owner, 2026-11-19: sort board strength by average place): tiers in page order, then
+ * the games-weighted average place (./strength `playNumbers`, through the consensus), best (lowest) first, records
+ * with none last, then consensus rank. Internal: only the order reaches the page, never the numbers.
+ */
+export function pageOrder(a: Pick<MasterRecord, "strength" | "rank" | "numbers">, b: Pick<MasterRecord, "strength" | "rank" | "numbers">): number {
+  const place = (r: typeof a) => r.numbers.avgPlace ?? Infinity;
+  return STRENGTH_ORDER.indexOf(a.strength as RatedStrength) - STRENGTH_ORDER.indexOf(b.strength as RatedStrength) || place(a) - place(b) || a.rank - b.rank;
+}
+
+/**
  * The Boards page's data: the saved boards it shows (for their server-drawn cards) and the browser's tiles, both in
  * page order, the main boards' ids, and the Meta row: up to five main boards' ids, best first (./meta.ts; the order
  * only, no score).
@@ -206,8 +216,8 @@ export type BoardsPage = { boards: BoardView[]; tiles: BoardTile[]; mains: strin
  * board statistics (owner, 2026-11-15: tier names are shown, the numbers are
  * internal only): only rated boards and comps show (owner, 2026-11-14), a
  * card shows only when its board and its comp are both rated, and the lists
- * come in tier order (Strong, Playable, Niche), then consensus order within a
- * tier, as the page draws them. The tiles carry the tier name and no
+ * come in tier order (Strong, Playable, Niche), then best average place first
+ * within a tier (`pageOrder`), as the page draws them. The tiles carry the tier name and no
  * number. The Meta row ranks the main boards' records (the ones their tiles
  * come from) by ./meta.ts and sends only the ordered ids. Pure apart from
  * its inputs.
@@ -216,13 +226,10 @@ export function boardsPage(boards: readonly BoardView[], records: readonly Maste
   const ratedCards = new Set(records.filter(isRated).flatMap((r) => (r.cardId ? [r.cardId] : [])));
   const shownBoards = ratedBoards(boards.filter((b) => ratedCards.has(b.id)));
   const ids = new Set(shownBoards.map((b) => b.id));
-  // One tile per shown card (the comp first in consensus order), then tiers in page order, consensus order within each.
+  // One tile per shown card (the comp first in consensus order), then tiers in page order, best average place first within each.
   const rated = records.filter(isRated).filter((r) => r.cardId !== null && ids.has(r.cardId));
   const firsts = rated.filter((r, i, all) => all.findIndex((x) => x.cardId === r.cardId) === i);
-  const tiles = firsts
-    .slice()
-    .sort((a, b) => STRENGTH_ORDER.indexOf(a.strength) - STRENGTH_ORDER.indexOf(b.strength) || a.rank - b.rank)
-    .map(toTile);
+  const tiles = firsts.slice().sort(pageOrder).map(toTile);
   const at = new Map(tiles.map((t, i) => [t.cardId, i]));
   const shown = shownBoards.slice().sort((a, b) => (at.get(a.id) ?? Infinity) - (at.get(b.id) ?? Infinity));
   // A main board's tile is found by its versions' words too (a version's name, units and traits): the grid shows

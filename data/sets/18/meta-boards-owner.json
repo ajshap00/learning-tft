@@ -1,0 +1,16 @@
+{
+  "_verified": {"patch": "18.7", "checkedOn": "2026-11-19", "scope": "patch", "notes": "Owner rulings of 2026-11-19 on the 18.7 boards."},
+  "_note": "The owner's rulings on saved boards that npm run fetch-meta-boards applies on every refresh, after board ids are settled (scripts/lib/meta-boards.mjs applyOwnerRulings; scripts/lib/meta-comps.mjs ownerEmblemFlags). Kept by hand, keyed by meta-boards.json id. Per board, any of: variantOf (show it as a version of that main board, even with another carry), difficulty (EASY, MEDIUM or HARD, used only while no source gives one), emblemRequired (emblem ids the owner flags as required; the Requires rule in lib/boards/requirements.ts still needs a stats site to see the emblem in BOARD_REQUIRES.emblemShare of the comp's games, so the badge goes away by itself when that share drops), and why (a note, never shown). The script lists ids here it no longer finds, so they can be removed.",
+  "checkedOn": "2026-11-19",
+  "boards": {
+    "da-18-morgana-2": {
+      "variantOf": "da-18-alune",
+      "difficulty": "EASY",
+      "why": "Owner 2026-11-19: Vanguard Morgana is a version of the Alune board (same Fast 9 plan and front line), so it shows under Alune. It has no guide; the difficulty is MetaTFT's word for this comp on its comps page ('Vanguard Morgana | Fast 9 | Easy', owner paste of 2026-11-13, .cache/reference/sources/paste-extras-2026-11-13.txt), which only a local run can read."
+    },
+    "da-18-aphelios": {
+      "emblemRequired": ["DA_18_EmblemElderwood"],
+      "why": "Owner 2026-11-19: Elderwood Aphelios needs the Elderwood Emblem (asked for the badge on the Boards page). The 18.6 paste's flag no longer reached the 18.7 refresh; MetaTFT sees the emblem in 76% of the comp's 18.7 games."
+    }
+  }
+}

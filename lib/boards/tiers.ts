@@ -16,7 +16,8 @@ export const STRENGTH_WORDS: Record<RatedStrength, string> = { strong: "Strong",
 /**
  * The Meta row above the tiers (owner, 2026-11-19): the patch's top boards
  * in order, up to five, by lib/boards/meta.ts (the order is shown, never
- * the numbers). The boards stay in their tier too.
+ * the numbers). While the row shows, its boards are left out of their
+ * tier; while a search or filter hides it, they are back in their tier.
  */
 export const META_WORD = "Meta";
 export const META_MEANING = "The boards doing best this patch. Great to copy once you know the basics.";

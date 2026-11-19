@@ -558,6 +558,49 @@ export function dropSameUnitBoards(boards) {
   return dropped;
 }
 
+/**
+ * Applies the owner's rulings (data/sets/<set>/meta-boards-owner.json `boards`, keyed by saved board id) once ids
+ * are settled (after keepBoardIds): `variantOf` makes a board a version of that main board even with another
+ * carry, when the target is a saved board that is not itself a version and the board has no versions of its own;
+ * `difficulty` fills a board's guide difficulty only while no source gives one, naming "owner" in
+ * `difficultyFrom`. `emblemRequired` is read by scripts/lib/meta-comps.mjs `ownerEmblemFlags`. Returns what
+ * was applied, what was refused (with why) and the ruled ids no saved board has (`stale`).
+ * @param {MergedBoard[]} boards changed in place
+ * @param {Record<string, { variantOf?: string, difficulty?: "EASY" | "MEDIUM" | "HARD", emblemRequired?: string[] }>} rulings
+ */
+export function applyOwnerRulings(boards, rulings = {}) {
+  const byId = new Map(boards.map((b) => [b.id, b]));
+  const applied = [];
+  const refused = [];
+  const stale = [];
+  for (const [id, rule] of Object.entries(rulings)) {
+    const board = byId.get(id);
+    if (!board) {
+      stale.push(id);
+      continue;
+    }
+    if (rule.variantOf && board.variantOf !== rule.variantOf) {
+      const main = byId.get(rule.variantOf);
+      if (!main) refused.push({ id, reason: `variantOf ${rule.variantOf} is not a saved board` });
+      else if (main.variantOf || main.id === id) refused.push({ id, reason: `variantOf ${rule.variantOf} is itself a version` });
+      else if (boards.some((b) => b.variantOf === id)) refused.push({ id, reason: "it has versions of its own" });
+      else {
+        board.variantOf = main.id;
+        applied.push(`${id} is a version of ${main.id}`);
+      }
+    }
+    if (rule.difficulty && DIFFICULTIES.includes(rule.difficulty)) {
+      if (!board.guide) refused.push({ id, reason: "difficulty: the board has no guide facts" });
+      else if (!board.guide.difficulty) {
+        board.guide.difficulty = rule.difficulty;
+        board.guide.difficultyFrom = ["owner"];
+        applied.push(`${id} difficulty ${rule.difficulty}`);
+      }
+    }
+  }
+  return { applied, refused, stale };
+}
+
 /** A source board's own id: a TFT Academy guide's `sourceId`, a MetaTFT cluster's or tactics.tools group's `comp`. */
 const refOf = (board) => board.sourceId ?? board.comp;
 

@@ -56,9 +56,25 @@ describe("style groups", () => {
   });
 });
 
+/** The set's owner rulings file, or null when it has none. */
+function ownerRulings() {
+  try {
+    return loadSetFile<{ boards: Record<string, { variantOf?: string }> }>("meta-boards-owner.json");
+  } catch {
+    return null;
+  }
+}
+
 describe("variations", () => {
   const boards = getRecommendedBoards()?.boards ?? [];
   const byId = new Map(boards.map((b) => [b.id, b]));
+
+  // Owner rulings (data/sets/<set>/meta-boards-owner.json): a version the owner put under a main board may have another carry.
+  const ruled = new Set(
+    Object.entries(ownerRulings()?.boards ?? {})
+      .filter(([, r]) => r.variantOf)
+      .map(([id]) => id),
+  );
 
   it("links a variation only to a main board with the same carry and style and several shared units", () => {
     const linked = boards.filter((b) => b.variantOf);
@@ -67,6 +83,11 @@ describe("variations", () => {
       const main = byId.get(v.variantOf!)!;
       expect(main.variantOf, v.id).toBeNull();
       expect(main.variants, v.id).toContain(v.id);
+      if (ruled.has(v.id)) {
+        // Named by its own carry when the owner put it under another carry's board.
+        if (baseName(v.carry.unit.name) !== baseName(main.carry.unit.name)) expect(v.variation, v.id).toBe(`${baseName(v.carry.unit.name)} carry`);
+        continue;
+      }
       expect(baseName(v.carry.unit.name), v.id).toBe(baseName(main.carry.unit.name));
       expect(v.style.id, v.id).toBe(main.style.id);
       const names = (b: typeof v) => new Set(b.pieces.map((p) => baseName(p.unit.name)));
@@ -90,6 +111,8 @@ describe("variations", () => {
         ["da-18-ezreal", "da-18-ezreal-2"],
         ["da-18-veigar", "da-18-veigar-2"],
         ["da-18-tristana", "da-18-tristana-2"],
+        // Owner, 2026-11-19: Vanguard Morgana is a version of the Alune board (meta-boards-owner.json).
+        ["da-18-alune", "da-18-morgana-2"],
       ]),
     );
     expect(byId.get("da-18-masteryi-ad-2")?.variation).toBe("Rengar for Kog'Maw");
@@ -105,5 +128,7 @@ describe("variationLabel", () => {
     // A trait another version of the board leads with moves this one on to its next trait.
     expect(variationLabel({ units: ["A", "B", "C", "D"], traits: ["T1"] }, { units: ["A", "E", "F", "G"], traits: ["T3", "T4", "T5"] }, ["T3", "T4"])).toBe("T5 team");
     expect(variationLabel({ units: ["A", "B", "C", "D"], traits: ["T1"] }, { units: ["A", "E", "F", "G"], traits: ["T3"] }, ["T3"])).toBe("3 units swapped");
+    // A version with another carry (an owner ruling) is named by its carry.
+    expect(variationLabel({ units: ["A", "B", "C"], traits: ["T1"], carry: "A" }, { units: ["B", "C", "D"], traits: ["T1"], carry: "D" })).toBe("D carry");
   });
 });

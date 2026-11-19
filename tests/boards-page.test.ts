@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getRecommendedBoards } from "@/lib/boards";
-import { boardsPage, getMetaDatabase, toTile } from "@/lib/boards/database";
+import { boardsPage, getMetaDatabase, pageOrder, toTile } from "@/lib/boards/database";
 import { pictureBoard } from "@/lib/boards/derive";
 import { tierSections, type MasterRecord } from "@/lib/boards/filters";
 import { STRENGTH_MEANING, STRENGTH_ORDER } from "@/lib/boards/tiers";
@@ -66,23 +66,29 @@ describe("what the browser gets", () => {
     expect(Object.keys(toTile({ ...record, requires: [] }))).not.toContain("requires");
   });
 
+  it("orders a tier by average place, best first, boards with no numbers last, then by rank", () => {
+    const r = (id: string, strength: "strong" | "playable", avgPlace: number | null, rank: number) => ({ id, strength, rank, numbers: { games: 1, share: null, avgPlace, top4Rate: null, winRate: null } });
+    const list = [r("p", "playable", 3.9, 1), r("none", "strong", null, 2), r("b", "strong", 4.2, 3), r("a", "strong", 4.1, 9), r("tie", "strong", 4.1, 4)];
+    expect(list.sort(pageOrder).map((x) => x.id)).toEqual(["tie", "a", "b", "none", "p"]);
+  });
+
   const data = getRecommendedBoards();
   const db = getMetaDatabase();
 
-  it("the saved set's page: rated boards only, one tile each, tiers in order, consensus order within a tier, no statistic", () => {
+  it("the saved set's page: rated boards only, one tile each, tiers in order, best average place first within a tier, no statistic", () => {
     const records = db?.records ?? [];
     const page = boardsPage(data?.boards ?? [], records);
     expect(page.mains.length).toBeGreaterThan(0);
     for (const tile of page.tiles) expect(TILE_KEYS).toEqual(expect.arrayContaining(Object.keys(tile)));
     expect(JSON.stringify(page.tiles)).not.toMatch(STAT);
     expect(page.tiles.map((t) => t.cardId).sort()).toEqual(page.boards.map((x) => x.id).sort());
-    // Tiers in page order, and within one the internal consensus rank (read here, never sent).
-    const rank = new Map(records.map((r) => [r.id, r.rank]));
-    const key = (t: (typeof page.tiles)[number]) => [STRENGTH_ORDER.indexOf(t.tier), rank.get(t.id) ?? 0];
+    // Tiers in page order, and within one the internal average place, best first, then rank (read here, never sent).
+    const byId = new Map(records.map((r) => [r.id, r]));
+    const key = (t: (typeof page.tiles)[number]) => [STRENGTH_ORDER.indexOf(t.tier), byId.get(t.id)?.numbers.avgPlace ?? Infinity, byId.get(t.id)?.rank ?? 0];
     for (let i = 1; i < page.tiles.length; i++) {
-      const [ta, ra] = key(page.tiles[i - 1]);
-      const [tb, rb] = key(page.tiles[i]);
-      expect(ta < tb || (ta === tb && ra < rb), `${page.tiles[i - 1].id} before ${page.tiles[i].id}`).toBe(true);
+      const [ta, pa, ra] = key(page.tiles[i - 1]);
+      const [tb, pb, rb] = key(page.tiles[i]);
+      expect(ta < tb || (ta === tb && (pa < pb || (pa === pb && ra < rb))), `${page.tiles[i - 1].id} before ${page.tiles[i].id}`).toBe(true);
     }
     // The same page whatever order the boards and comps come in.
     const again = boardsPage((data?.boards ?? []).slice().reverse(), records.slice().reverse());

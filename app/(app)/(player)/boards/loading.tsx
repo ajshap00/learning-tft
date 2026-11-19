@@ -11,7 +11,8 @@ import { currentPatch } from "@/lib/sets";
  * The Boards page while it loads: its real title, then placeholders shaped
  * like the page: the intro, the patch line, the labels disclosure, the
  * control bar and count, then the Meta row (as many tiles as the page's,
- * none when it shows none) and the Strong, Playable and Niche sections (the
+ * none when it shows none) and the Strong, Playable and Niche sections less
+ * the Meta row's boards (the
  * tier word and its line, then square tiles like ./CompCard: the art in its
  * frame, the name, play style, difficulty and the row of unit faces), with
  * about as many tiles as each holds (the saved rated main boards,
@@ -20,11 +21,12 @@ import { currentPatch } from "@/lib/sets";
  */
 export default function BoardsLoading() {
   const data = getRecommendedBoards();
-  const sections = tierSections(ratedBoards(data?.boards ?? []).flatMap((b) => (!b.variantOf && b.strength !== "unrated" ? [{ tier: b.strength }] : []))).map((s) => s.boards.length);
-  // The Meta row as the page shows it: this patch's numbers only (./page.tsx).
+  // The Meta row as the page shows it: this patch's numbers only (./page.tsx). Its boards are left out of their tiers.
   const db = getMetaDatabase();
   const now = currentPatch();
-  const meta = data && db && data.patch === now.patch && db.patch === now.patch ? boardsPage(data.boards, db.records).meta.length : 0;
+  const metaIds = new Set(data && db && data.patch === now.patch && db.patch === now.patch ? boardsPage(data.boards, db.records).meta : []);
+  const meta = metaIds.size;
+  const sections = tierSections(ratedBoards(data?.boards ?? []).flatMap((b) => (!b.variantOf && !metaIds.has(b.id) && b.strength !== "unrated" ? [{ tier: b.strength }] : []))).map((s) => s.boards.length);
 
   return (
     <Container className="min-h-dvh pt-8 pb-14 sm:pt-12 sm:pb-20">

@@ -4461,7 +4461,9 @@
      "emblems": [
       {
        "item": "DA_18_EmblemElderwood",
-       "share": 0.76
+       "share": 0.76,
+       "required": true,
+       "requiredBy": "owner"
       }
      ],
      "stats": {

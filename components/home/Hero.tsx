@@ -1,5 +1,5 @@
-import Image from "next/image";
 import type { ReactNode } from "react";
+import { HeadlineArt } from "@/components/home/HeadlineArt";
 import { RISE } from "@/components/home/motion";
 import { LESSON_HREF } from "@/components/home/Steps";
 import { HeroVisitorLine } from "@/components/home/VisitorLines";
@@ -8,26 +8,6 @@ import { HeroBackdrop } from "@/components/stage/HeroBackdrop";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { LESSONS_HREF } from "@/lib/lessons/types";
-
-/**
- * A champion's official picture behind the headline (2026-11-18): large, dark
- * (50% and dimmed) and faded out at every edge, under the yellow and pink
- * lights, so the cream and yellow headline stays crisp. Wide screens only:
- * on phones, where the headline is small, any picture this size becomes the
- * page's largest paint and costs mobile Lighthouse about 9 points (measured
- * 2026-11-18), so phones never fetch it (hidden, lazy) and keep the lights.
- * Fades in once (slow); under reduced motion it is simply there. Decoration.
- */
-function HeadlineArt({ src }: { src: string }) {
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute top-[-6rem] left-[-6rem] -z-10 hidden aspect-[2/1] w-[calc(100%+10rem)] max-w-[44rem] opacity-50 brightness-[0.65] saturate-[0.85] transition-opacity duration-slow ease-snap [mask-image:radial-gradient(closest-side,black_45%,transparent)] starting:opacity-0 motion-reduce:transition-none lg:block"
-    >
-      <Image src={src} alt="" fill sizes="44rem" className="object-cover" />
-    </div>
-  );
-}
 
 /**
  * The hero: what the site is in two lines, one big action and one quiet one,

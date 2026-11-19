@@ -30,9 +30,22 @@ import { TRAIT_TERM_PREFIX } from "./when";
 type Line = { text: string; parts?: TextPart[] };
 
 /** A unit on a stage board: `ref` is its index in the board's `pieces` units, then in `stageUnits`. */
-export type StageDetailUnit = { ref: number; stars: number; /** Item ids: the item views are the pieces' items, then `stageItems`. */ items: string[]; hex: Hex; isNew: boolean; role: "carry" | "tank" | null };
-/** A switched-on trait on a stage board, as its chip draws it. */
-export type StageTrait = Pick<DemoTrait, "id" | "name" | "iconUrl" | "tier" | "count" | "breakpoints" | "tiers" | "onBoard">;
+export type StageDetailUnit = {
+  ref: number;
+  stars: number;
+  /** Item ids (left out when none): the item views are the pieces' items, then `stageItems`. */
+  items?: string[];
+  hex: Hex;
+  /** On the board here and not in the stage before (left out otherwise). */
+  isNew?: true;
+  role?: "carry" | "tank";
+};
+/** A switched-on trait on a stage board: its id and count; name, picture and steps come from the board's `traits`, then `stageTraits`. */
+export type StageTrait = Pick<DemoTrait, "id" | "tier" | "count">;
+/** A trait an opener switches on that the finished board does not carry: what its chip needs. */
+export type StageTraitView = Pick<DemoTrait, "id" | "name" | "iconUrl" | "breakpoints" | "tiers">;
+/** An opener unit the final board does not keep: only what its picture needs (its traits are counted on the server, in `traitsOn`). */
+export type StageUnitFace = Pick<UnitView, "id" | "name" | "cost" | "portraitUrl" | "splashUrl">;
 /** One stage board (lib/boards/stage-boards) as the panel draws it. */
 export type StageDetail = {
   stage: StageId;
@@ -56,9 +69,11 @@ export type BoardDetail = {
   /** Early, Mid and Late example boards (./stage-boards), or null when the board has no stage walk to follow. */
   stages: StageDetail[] | null;
   /** Units the stage boards use that the final board does not (opener units sold later). */
-  stageUnits: UnitView[];
+  stageUnits: StageUnitFace[];
   /** Items the stage boards hand out that no unit of the final board holds. */
   stageItems: ItemView[];
+  /** Traits the stage boards switch on that the finished board's `traits` list does not have. */
+  stageTraits: StageTraitView[];
   carry: BoardView["carry"];
   traits: BoardView["traits"];
   steps: { label: BoardView["steps"][number]["label"]; text: string; sentences: Line[] }[];
@@ -94,10 +109,11 @@ function anchorFor(term: string): string | null {
 const line = (l: Line): Line => (l.parts ? { text: l.text, parts: l.parts } : { text: l.text });
 
 /** A board's stage boards, compact: units by reference to the board's pieces (and the extra opener units), so no unit is sent twice. */
-function stageDetails(board: BoardView, example: ExampleBoard | undefined, catalog: Catalog | undefined): Pick<BoardDetail, "stages" | "stageUnits" | "stageItems"> {
+function stageDetails(board: BoardView, example: ExampleBoard | undefined, catalog: Catalog | undefined): Pick<BoardDetail, "stages" | "stageUnits" | "stageItems" | "stageTraits"> {
   const stages = example && catalog ? stageBoards({ view: board, example, catalog }) : null;
-  if (!stages) return { stages: null, stageUnits: [], stageItems: [] };
-  const stageUnits: UnitView[] = [];
+  if (!stages) return { stages: null, stageUnits: [], stageItems: [], stageTraits: [] };
+  const stageTraits: StageTraitView[] = [];
+  const stageUnits: StageUnitFace[] = [];
   const stageItems: ItemView[] = [];
   const itemRef = (item: ItemView) => {
     if (!board.pieces.some((p) => p.items.some((i) => i.id === item.id)) && !stageItems.some((i) => i.id === item.id)) stageItems.push(item);
@@ -107,21 +123,32 @@ function stageDetails(board: BoardView, example: ExampleBoard | undefined, catal
     const piece = board.pieces.findIndex((p) => p.unit.id === unit.id);
     if (piece >= 0) return piece;
     let extra = stageUnits.findIndex((u) => u.id === unit.id);
-    if (extra < 0) extra = stageUnits.push(unit) - 1;
+    if (extra < 0) extra = stageUnits.push({ id: unit.id, name: unit.name, cost: unit.cost, portraitUrl: unit.portraitUrl, splashUrl: unit.splashUrl }) - 1;
     return board.pieces.length + extra;
   };
-  const trait = ({ id, name, iconUrl, tier, count, breakpoints, tiers, onBoard }: DemoTrait): StageTrait => ({ id, name, iconUrl, tier, count, breakpoints, onBoard, ...(tiers ? { tiers } : {}) });
+  const trait = ({ id, name, iconUrl, tier, count, breakpoints, tiers }: DemoTrait): StageTrait => {
+    if (!board.traits.some((t) => t.id === id) && !stageTraits.some((t) => t.id === id)) stageTraits.push({ id, name, iconUrl, breakpoints, ...(tiers ? { tiers } : {}) });
+    return { id, tier, count };
+  };
   return {
     stages: stages.map((s) => ({
       stage: s.stage,
       level: s.level,
       roundLabel: s.roundLabel,
       sentence: s.sentence,
-      units: s.units.map((u) => ({ ref: refOf(u.unit), stars: u.stars, items: u.items.map(itemRef), hex: u.hex, isNew: u.isNew, role: u.role })),
+      units: s.units.map((u) => ({
+        ref: refOf(u.unit),
+        stars: u.stars,
+        hex: u.hex,
+        ...(u.items.length > 0 ? { items: u.items.map(itemRef) } : {}),
+        ...(u.isNew ? { isNew: true as const } : {}),
+        ...(u.role ? { role: u.role } : {}),
+      })),
       traitsOn: s.traitsOn.map(trait),
     })),
     stageUnits,
     stageItems,
+    stageTraits,
   };
 }
 

@@ -3,7 +3,7 @@ import { baseName } from "@/lib/sets/catalog";
 import { listWords } from "@/lib/format";
 import type { DemoTrait } from "@/lib/sets/trait-rows";
 import { unitEffects, type BoardView } from "./derive";
-import { boardAt, levelStages, type ExampleBoard, type ExamplePiece } from "./example-steps";
+import { boardAt, levelAtEndOf, levelStages, type ExampleBoard, type ExamplePiece } from "./example-steps";
 import { exampleTraits } from "./examples";
 import { checkLayout, generateLayout, layoutUnit, LAYOUT_ROWS, type Hex, type Layout, type LayoutUnit } from "./positioning";
 
@@ -13,13 +13,16 @@ import { checkLayout, generateLayout, layoutUnit, LAYOUT_ROWS, type Hex, type La
  * example boards (./examples, ./example-steps), which already follow each
  * board's own stage walk, the one its "How to play it" stage cards print:
  * - Early: the guide's early board (`ExampleBoard.early`): the opener, the
- *   unit holding the carry's early items holding them. Around stage 2.
+ *   unit holding the carry's early items holding them (at most
+ *   `EARLY_FINISHED_MAX` finished items each), at the level the card reaches
+ *   by the end of stage 2. No tab when the plan names no opener.
  * - Mid: the walk read at level 7 (`MID_LEVEL`) at the stage it holds that
  *   level with the most units (as `stepAt` reads it), so the first core units
  *   of the final board have joined the opener units that stay; a reroll board
  *   instead at its roll level in the stage it rolls, its units with a 3-star
  *   goal there shown 2-star (going for 3). The early item holder stays while
- *   the carry has not arrived, so the items always have a home.
+ *   the carry has not arrived. A fast board's mid that the walk cannot fill
+ *   shows the level its units fill; no tab when it is the finished board.
  * - Late: the finished board as the panel draws it (the board's own layout).
  * Units, stars and items never leave the saved board and its guide's early
  * board. Every board is placed by our own engine (./positioning
@@ -35,6 +38,8 @@ export type StageId = "early" | "mid" | "late";
 export const MID_LEVEL = 7;
 /** The level the early board shows at least (the usual level from early stage 2, data/levelling.json). */
 export const EARLY_LEVEL = 4;
+/** Most finished items a unit holds on the early board: a third finished item at stage 2 is ahead of any real game. */
+export const EARLY_FINISHED_MAX = 2;
 /** About how many words a stage sentence may take. */
 export const SENTENCE_WORDS = 20;
 /** Most new units a sentence names; with more it counts them (the board marks them "New"). */
@@ -68,6 +73,8 @@ export type StageBoard = {
   roundLabel: string;
   /** The stage of the board's stage walk it stands in (index: 0 "Stages 1-2", 1 "Stage 3", 2 "Stage 4", 3 "Stage 5 and later"). */
   walkStage: number;
+  /** The level the walk was read at (the shown `level` is lower when a mid board has fewer units than that). */
+  walkLevel: number;
   units: StageUnit[];
   /** Switched-on traits, in the game's order. */
   traitsOn: DemoTrait[];
@@ -139,6 +146,12 @@ function keepHolder(pieces: ExamplePiece[], board: ExampleBoard, level: number, 
   }
   return [...out, holder];
 }
+
+/** A unit's items with at most `EARLY_FINISHED_MAX` finished ones (the first, as saved); components stay. */
+const capFinished = (items: ItemView[]) => {
+  let finished = 0;
+  return items.filter((i) => i.isComponent || ++finished <= EARLY_FINISHED_MAX);
+};
 
 /** The unit holding the carry's items: the carry once on the board, else the early holder when it is. */
 const itemHolder = (pieces: readonly { unit: { id: string } }[], board: Pick<ExampleBoard, "carryId" | "holderId">) =>
@@ -230,9 +243,13 @@ export function stageBoards({ view, example, catalog }: StageInputs): StageBoard
   const reroll = isReroll(view);
   const carryUnit = example.final.pieces.find((p) => p.unit.id === example.carryId)!.unit;
 
-  const early: Picked = { pieces: example.early.pieces, level: Math.max(EARLY_LEVEL, spaces(example.early.pieces)), stage: 0, label: "around stage 2" };
+  // Early: the opener at the level the card reaches by the end of stage 2, each unit holding at most its first finished items.
+  const earlyPieces = example.early.pieces.map((p) => ({ ...p, items: capFinished(p.items) }));
+  const early: Picked = { pieces: earlyPieces, level: Math.max(EARLY_LEVEL, spaces(earlyPieces), levelAtEndOf(example.walk, 0)), stage: 0, label: "around stage 2" };
   const midRaw = midPick(view, example, lateLevel);
   const mid: Picked = { ...midRaw, pieces: keepHolder(midRaw.pieces, example, midRaw.level, slotsOf) };
+  // A mid board the walk cannot fill shows the level its units fill (a reroll board keeps its roll level: the plan rolls there).
+  const midLevel = reroll ? mid.level : Math.min(mid.level, Math.max(EARLY_LEVEL, spaces(mid.pieces)));
   const lastArrival = Math.max(0, ...example.walk.arrivals.filter((a) => view.pieces.some((p) => p.unit.id === a.id)).map((a) => a.stage));
   const rolling = reroll ? example.walk.targets.filter((t) => t.stage === mid.stage && t.stars >= 3).map((t) => t.id) : [];
 
@@ -260,11 +277,15 @@ export function stageBoards({ view, example, catalog }: StageInputs): StageBoard
     }),
   };
 
+  const look = (units: { unit: { id: string }; stars: number; items: { id: string }[] }[]) => JSON.stringify(units.map((u) => [u.unit.id, u.stars, u.items.map((i) => i.id)]).sort());
   const steps = [
-    { id: "early" as const, picked: early, ...earlyPlaced },
-    { id: "mid" as const, picked: mid, ...midPlaced },
-    { id: "late" as const, picked: { pieces: example.final.pieces, level: lateLevel, stage: lastArrival, label: `around stage ${Math.min(5, gameStage(lastArrival))}` }, ...latePlaced },
-  ];
+    { id: "early" as const, picked: early, shownLevel: early.level, ...earlyPlaced },
+    { id: "mid" as const, picked: mid, shownLevel: midLevel, ...midPlaced },
+    { id: "late" as const, picked: { pieces: example.final.pieces, level: lateLevel, stage: lastArrival, label: `around stage ${Math.min(5, gameStage(lastArrival))}` }, shownLevel: lateLevel, ...latePlaced },
+  ].filter((step) =>
+    // No tab for a stage with nothing to show: a plan that names no opener, or a mid board that is the finished board.
+    step.id === "early" ? step.units.length > 0 : step.id === "mid" ? look(step.units) !== look(latePlaced.units) : true,
+  );
   const out: StageBoard[] = [];
   steps.forEach((step, i) => {
     const before = i > 0 ? steps[i - 1].units : [];
@@ -275,15 +296,18 @@ export function stageBoards({ view, example, catalog }: StageInputs): StageBoard
     const units = step.units.map((u) => ({ ...u, isNew: i > 0 && added.includes(u.unit.id) }));
     const problems: string[] = [];
     const used = spaces(units);
-    if (used > step.picked.level) problems.push(`${used} team spaces at level ${step.picked.level}`);
-    problems.push(...checkLayout(step.layoutUnits, step.layout, step.picked.level));
-    const sentence = stageSentence({ stage: step.id, units, changes, holderId: example.holderId, carryId: example.carryId, level: step.picked.level, reroll, rolling, layout: step.layout, carryName: baseName(carryUnit.name) });
+    if (used > step.shownLevel) problems.push(`${used} team spaces at level ${step.shownLevel}`);
+    problems.push(...checkLayout(step.layoutUnits, step.layout, step.shownLevel));
+    // A mid board shown first (the plan names no opener) still says which units the plan adds.
+    const told = i === 0 && step.id === "mid" ? { ...changes, added: units.map((u) => u.unit.id) } : changes;
+    const sentence = stageSentence({ stage: step.id, units, changes: told, holderId: example.holderId, carryId: example.carryId, level: step.shownLevel, reroll, rolling, layout: step.layout, carryName: baseName(carryUnit.name) });
     if (words(sentence) > SENTENCE_WORDS + 2) problems.push(`the sentence takes ${words(sentence)} words`);
     out.push({
       stage: step.id,
-      level: step.picked.level,
+      level: step.shownLevel,
       roundLabel: step.picked.label,
       walkStage: step.picked.stage,
+      walkLevel: step.picked.level,
       units,
       traitsOn: exampleTraits(step.units, catalog).filter((t) => t.active),
       changesFromPrevious: changes,

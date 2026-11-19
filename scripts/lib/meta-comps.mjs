@@ -80,6 +80,27 @@ export function buildCompsFile({ results, catalog, boards, patch, checkedOn }) {
 }
 
 /**
+ * The owner's required-emblem flags (data/sets/<set>/meta-boards-owner.json `boards[id].emblemRequired`): on the
+ * comp linked to that board, each stats record that sees the emblem gets `required: true` with
+ * `requiredBy: "owner"`. The Requires rule (lib/boards/requirements.ts) still needs that record's share, so a
+ * flag on an emblem the stats no longer show labels nothing. Returns a line per flag set. Changes `file` in place.
+ * @param {{ comps: { boardId: string | null, alsoBoards?: string[], records: { stats?: object, emblems: { item: string, share?: number, required?: true, requiredBy?: string }[] }[] }[] }} file
+ * @param {Record<string, { emblemRequired?: string[] }>} [rulings]
+ */
+export function ownerEmblemFlags(file, rulings = {}) {
+  const out = [];
+  for (const [boardId, rule] of Object.entries(rulings)) {
+    for (const item of rule.emblemRequired ?? []) {
+      const comp = file.comps.find((c) => c.boardId === boardId || c.alsoBoards?.includes(boardId));
+      const seen = (comp?.records ?? []).filter((r) => r.stats).flatMap((r) => r.emblems.filter((e) => e.item === item));
+      for (const e of seen) Object.assign(e, { required: true, requiredBy: "owner" });
+      out.push(seen.length ? `${boardId} requires ${item} (flagged on ${seen.length} stats record${seen.length > 1 ? "s" : ""})` : `${boardId}: no stats record of its comp sees ${item}, so it is not flagged`);
+    }
+  }
+  return out;
+}
+
+/**
  * A saved board's play numbers (meta-boards.json `stats`, the shape lib/boards/strength.ts reads), from the
  * meta database comp it links to (`boardId`), one entry per stats site in `sites` order: that site's records
  * of the comp joined (games summed, average place and rates weighted by games), so both files tell the same

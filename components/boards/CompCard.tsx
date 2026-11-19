@@ -29,7 +29,7 @@ const MAX_FACES = 5;
  * the tile link's description instead ("With Taric, Lillia, …"), so the faces
  * are no extra tab stops (audit B-13). No numbers (owner, 2026-11-15:
  * board statistics are internal only); the tier shows as the section the
- * tile sits in. In the Meta row (`place`) a neutral badge in the art's top
+ * tile sits in. In the Meta row (`place`) a Meta violet badge in the art's top
  * corner shows the tile's place, 1 first: the order only, never a number
  * behind it (the list is an `<ol>`, so screen readers hear the place).
  *
@@ -113,9 +113,9 @@ export function CompCard({
           <span aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-surface from-25% via-surface/85 via-45% to-transparent to-68% transition-colors duration-fast group-hover/tile:from-raised group-hover/tile:via-raised/85 sm:from-30% sm:via-50% sm:to-78%" />
         </span>
 
-        {/* Its place in the Meta row: the neutral badge on the picture's dark backing (the list is numbered for screen readers). */}
+        {/* Its place in the Meta row: the Meta violet badge on the picture's dark backing (the list is numbered for screen readers). */}
         {place !== undefined && (
-          <span aria-hidden="true" className={`${badgeClass("neutral", true)} tabular pointer-events-none absolute top-2.5 left-2.5 z-[2] sm:top-3 sm:left-3`}>
+          <span aria-hidden="true" className={`${badgeClass("meta", true)} tabular pointer-events-none absolute top-2.5 left-2.5 z-[2] sm:top-3 sm:left-3`}>
             #{place}
           </span>
         )}

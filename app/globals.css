@@ -103,6 +103,7 @@
  *   correct (green)   success: right answers, done, ticks
  *   retry (orange)    try again: wrong answers, common mistakes (never "Hard" or "Advanced")
  *   sky               info: glossary words and "in a real game" notes only
+ *   meta (violet)     the Boards page's Meta row only: its heading meter and place badges
  *   marker            the teacher: notes and grades on the school sheets
  *   level-1..3        a lesson level's own colour: in the semantic layer only a small dot or chip plus
  *                     the level name at body or small size, never a big heading, a fill or a button
@@ -205,6 +206,11 @@
   /* "In a real game" notes and step markers */
   --color-sky: #37b6e6;
   --color-sky-tint: #0d2a38;
+
+  /* The Boards page's Meta row (owner 2026-11-19: purple, apart from the green/yellow/orange tiers): its
+     heading meter and its place badges only. A violet kept apart from magic (bluer) and cost-4 (pinker). */
+  --color-meta: #b98cff;
+  --color-meta-tint: #261b3b;
 
   /* Lesson levels (Fundamentals, Intermediate, Advanced; components/hub/looks.ts): the same hues as
      accent, sky and retry, named for their own role so a level never borrows the highlight, info or

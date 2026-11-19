@@ -101,11 +101,13 @@ function useInView<T extends HTMLElement>() {
 
 /**
  * The Boards page's browser. One calm view: the Meta row first (owner,
- * 2026-11-19: the patch's top boards, up to five, numbered 1 first; hidden
- * while a search or filter is on), then the boards with a full plan in
- * Strong, Playable and Niche sections (lib/boards/filters `tierSections`;
- * owner, 2026-11-15: tier names shown, the numbers behind them internal
- * only), in the order the server sends (consensus order within a tier),
+ * 2026-11-19: the patch's top boards, up to five, numbered 1 first, in the
+ * Meta violet; hidden while a search or filter is on), then the other boards
+ * with a full plan in Strong, Playable and Niche sections (lib/boards/filters
+ * `tierSections`; owner, 2026-11-15: tier names shown, the numbers behind
+ * them internal only). A Meta board shows in the Meta row only; while the row
+ * is hidden it is back in its tier. Boards come in the order the server sends
+ * (best average place first within a tier),
  * each a grid of square tiles (./CompCard). One tidy control bar, sticky at the top: a search box
  * that also suggests the boards' units and traits to pick as chips
  * (./BoardSearch) and a single Filters button (play style, difficulty,
@@ -131,7 +133,7 @@ export function BoardsBrowser({
   mains: string[];
   /**
    * The Meta row: up to five main boards' ids, best first (lib/boards/meta, worked out on the server; the order only,
-   * no score). Shown above the tiers while no search or filter is on; empty: no row. The boards stay in their tiers.
+   * no score). Shown above the tiers while no search or filter is on, and then left out of their tiers; empty: no row.
    */
   meta?: string[];
   /** Versions of each main board that has variations, by main board id. */
@@ -179,12 +181,16 @@ export function BoardsBrowser({
   // The main boards with a full plan, through the search and filters, in their tiers.
   const universe = mains.flatMap((id) => tiles.filter((r) => r.cardId === id).slice(0, 1));
   const shownCards = universe.filter((r) => matches(r, filters));
-  const sections = tierSections(shownCards);
   const options = facetOptions(universe);
   const pool = suggestionPool(universe);
   const picked = activeCount(filters);
   const picks = PICK_KEYS.reduce((n, key) => n + filters[key].length, 0);
   const typed = filters.q.trim() !== "";
+  const anyPicked = picked + picks > 0;
+  // The Meta row (hidden while a search or filter is on): its boards show there only, not again in their tier.
+  const metaCards = typed || anyPicked ? [] : meta.flatMap((id) => universe.filter((r) => r.cardId === id));
+  const inMeta = new Set(metaCards.map((r) => r.cardId));
+  const sections = tierSections(shownCards.filter((r) => !inMeta.has(r.cardId)));
   const total = universe.length;
   const count = shownCards.length;
 
@@ -215,7 +221,7 @@ export function BoardsBrowser({
   const panel = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const last = useRef<string | null>(null);
-  // The tile a board was opened from (focused when the panel opens): a Meta board has two tiles (the Meta row's and its tier's), so focus goes back to the one used.
+  // The tile a board was opened from (focused when the panel opens), so focus goes back to it on close.
   const opener = useRef<HTMLElement | null>(null);
   useLayoutEffect(() => {
     const before = last.current;
@@ -272,8 +278,6 @@ export function BoardsBrowser({
 
   // The picked-filter chips fold open and shut (ui/Collapse). While the row folds away after "Clear all" or
   // the last chip, it keeps showing the chips it had, so it shrinks instead of emptying at once.
-  const anyPicked = picked + picks > 0;
-  const metaCards = typed || anyPicked ? [] : meta.flatMap((id) => universe.filter((r) => r.cardId === id));
   const [lastPicked, setLastPicked] = useState<Filters | null>(anyPicked ? filters : null);
   if (anyPicked && JSON.stringify(lastPicked) !== JSON.stringify(filters)) setLastPicked(filters);
   const chips = anyPicked ? filters : lastPicked;
@@ -369,7 +373,17 @@ export function BoardsBrowser({
 
         {/* The Meta row: a shortcut to the patch's top boards, in order; hidden while a search or filter is on (the tiers show the results). */}
         {metaCards.length > 0 && (
-          <Section id="meta" ordered first heading={META_WORD} meaning={META_MEANING} records={metaCards} tabs={tabs} hrefFor={(id) => `${listHref()}#${id}`} onOpen={openBoard} onIntent={(id) => void prefetchBoard(id, dataVersion).catch(() => {})} />
+          <Section
+            id="meta"
+            ordered
+            first
+            heading={
+              <>
+                <StrengthMeter strength="strong" className="h-3.5 text-meta [&>span]:w-1" />
+                {META_WORD}
+              </>
+            }
+            meaning={META_MEANING} records={metaCards} tabs={tabs} hrefFor={(id) => `${listHref()}#${id}`} onOpen={openBoard} onIntent={(id) => void prefetchBoard(id, dataVersion).catch(() => {})} />
         )}
         {sections.map((section, n) => (
           <Section
@@ -543,8 +557,8 @@ export function BoardsBrowser({
 }
 
 /**
- * Puts focus back on a closed board's tile: the one it was opened from when that is still on the page (a Meta board
- * has two tiles, the Meta row's and its tier's), else its first tile or row.
+ * Puts focus back on a closed board's tile: the one it was opened from when that is still on the page, else its
+ * tile or row.
  */
 function focusTile(id: string, opener: { current: HTMLElement | null }) {
   const from = opener.current?.isConnected && opener.current.dataset.tile === id ? opener.current : null;
@@ -583,7 +597,7 @@ function Section({
   const ref = useInView<HTMLElement>();
   const List = ordered ? "ol" : "ul";
   return (
-    // The same plain heading for every section (a tier's meter in its colour and its word, or "Meta"), a quiet line beside it. The tiers are groupings; only the Meta row is in order.
+    // The same plain heading for every section (a meter in the tier's colour, or the Meta violet, and its word), a quiet line beside it. Only the Meta row is numbered.
     <section ref={ref} aria-labelledby={`section-${id}`} className="group/reveal mt-10 first-of-type:mt-7 sm:mt-12 sm:first-of-type:mt-8">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h2 id={`section-${id}`} className="m-0 flex items-center gap-2 text-h3">

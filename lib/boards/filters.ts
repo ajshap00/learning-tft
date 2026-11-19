@@ -139,7 +139,7 @@ export function matches(r: BoardFacts, f: Filters): boolean {
 /**
  * Boards in strength-tier sections (owner, 2026-11-15): Strong, Playable,
  * Niche, each keeping the order it is given (the server sends tiles in
- * consensus order within each tier, lib/boards/database `boardsPage`).
+ * best average place first within each tier, lib/boards/database `boardsPage`).
  * Empty tiers are left out.
  */
 export function tierSections<T extends { tier: RatedStrength }>(boards: readonly T[]): { tier: RatedStrength; boards: T[] }[] {

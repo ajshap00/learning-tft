@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { ownerEmblemFlags } from "../scripts/lib/meta-comps.mjs";
 import {
+  applyOwnerRulings,
   fromMetaTft,
   fromTacticsTools,
   fromTftAcademy,
@@ -508,5 +510,37 @@ describe("setMismatch", () => {
   it("stops on an older set or an unknown one", () => {
     expect(setMismatch("Site", 17, "TFTSet18")).toBe("Site is on Set 18, not Set 17. Nothing saved.");
     expect(setMismatch("Site", 18, null)).toMatch(/does not say which set/);
+  });
+});
+
+describe("owner rulings", () => {
+  const saved = (id: string, carry: string, extra: Record<string, unknown> = {}) => ({ id, carry, units: [{ unit: carry, items: [] }], seenOn: ["X"], popularity: 1, ...extra });
+
+  it("makes a board a version of another carry's main board and fills a difficulty no source gives", () => {
+    const boards = [saved("a", "A", { guide: { difficulty: "HARD" } }), saved("m", "M", { guide: { difficulty: null } })];
+    const out = applyOwnerRulings(boards, { m: { variantOf: "a", difficulty: "EASY" }, gone: { difficulty: "EASY" } });
+    expect(boards[1]).toMatchObject({ variantOf: "a", guide: { difficulty: "EASY", difficultyFrom: ["owner"] } });
+    expect(out).toEqual({ applied: ["m is a version of a", "m difficulty EASY"], refused: [], stale: ["gone"] });
+  });
+
+  it("never overrides a source's difficulty and refuses chains", () => {
+    const boards = [saved("a", "A", { variantOf: "b" }), saved("b", "B"), saved("m", "M", { guide: { difficulty: "MEDIUM" } })];
+    const out = applyOwnerRulings(boards, { m: { variantOf: "a", difficulty: "EASY" }, b: { variantOf: "m" } });
+    expect(boards[2]).toMatchObject({ guide: { difficulty: "MEDIUM" } });
+    expect((boards[2] as { variantOf?: string }).variantOf).toBeUndefined();
+    expect((boards[1] as { variantOf?: string }).variantOf).toBeUndefined();
+    expect(out.refused.map((r) => r.id)).toEqual(["m", "b"]);
+  });
+
+  it("flags an owner's required emblem only on stats records that see it", () => {
+    const file = {
+      comps: [
+        { boardId: "a", records: [{ emblems: [] }, { stats: { games: 9 }, emblems: [{ item: "E", share: 0.76 }] }] },
+        { boardId: "b", records: [{ stats: { games: 9 }, emblems: [] }] },
+      ],
+    };
+    const lines = ownerEmblemFlags(file, { a: { emblemRequired: ["E"] }, b: { emblemRequired: ["E"] } });
+    expect(file.comps[0].records[1].emblems[0]).toEqual({ item: "E", share: 0.76, required: true, requiredBy: "owner" });
+    expect(lines[1]).toMatch(/not flagged/);
   });
 });

@@ -39,12 +39,15 @@ const MAX_FACES = 5;
 export function CompCard({
   record,
   versions = 0,
+  eager = false,
   href,
   onOpen,
   onIntent,
 }: {
   record: BoardTile;
   versions?: number;
+  /** On the first screen (the page's first tiles): the art loads at once, at high priority, as the page's largest picture. */
+  eager?: boolean;
   href: string;
   onOpen: (e: MouseEvent<HTMLAnchorElement>) => void;
   onIntent?: () => void;
@@ -89,6 +92,8 @@ export function CompCard({
                 alt=""
                 fill
                 quality={90}
+                loading={eager ? "eager" : undefined}
+                fetchPriority={eager ? "high" : undefined}
                 sizes="(min-width: 1280px) 400px, (min-width: 1024px) 480px, (min-width: 640px) 62vw, (min-width: 340px) 90vw, 180vw"
                 style={{ objectPosition: crop.objectPosition }}
                 className="object-cover transition-transform duration-slow ease-glide group-hover/tile:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover/tile:scale-100"

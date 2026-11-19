@@ -355,8 +355,8 @@ export function BoardsBrowser({
           {count === total ? `${total} boards` : `${count} of ${total} boards`}
         </p>
 
-        {sections.map((section) => (
-          <Section key={section.tier} tier={section.tier} meaning={meanings[section.tier]} records={section.boards} tabs={tabs} hrefFor={(id) => `${listHref()}#${id}`} onOpen={openBoard} onIntent={(id) => void prefetchBoard(id, dataVersion).catch(() => {})} />
+        {sections.map((section, n) => (
+          <Section key={section.tier} first={n === 0} tier={section.tier} meaning={meanings[section.tier]} records={section.boards} tabs={tabs} hrefFor={(id) => `${listHref()}#${id}`} onOpen={openBoard} onIntent={(id) => void prefetchBoard(id, dataVersion).catch(() => {})} />
         ))}
         {shownCards.length === 0 && (
           // A real empty state, with the way out as buttons (audit B-12).
@@ -425,7 +425,7 @@ export function BoardsBrowser({
                   src={bandArt}
                   alt=""
                   fill
-                  quality={60}
+                  quality={75}
                   sizes="(min-width: 1024px) min(72rem, calc(100vw - 4rem)), 100vw"
                   className="object-cover object-[50%_20%] opacity-40 transition-opacity duration-slow ease-snap starting:opacity-0"
                 />
@@ -512,6 +512,7 @@ export function BoardsBrowser({
 
 /** One tier section: its chip and meaning, then its cards, rising in once as the section scrolls into view. */
 function Section({
+  first,
   tier,
   meaning,
   records,
@@ -520,6 +521,8 @@ function Section({
   onOpen,
   onIntent,
 }: {
+  /** The page's first section: its first tiles are on the first screen, so their art loads at once. */
+  first: boolean;
   tier: RatedStrength;
   meaning: string;
   records: BoardTile[];
@@ -550,7 +553,7 @@ function Section({
               className="flex min-w-0 group-data-[reveal=waiting]/reveal:opacity-0 motion-safe:group-data-[reveal=shown]/reveal:animate-rise"
               style={{ animationDelay: `${Math.min(i, 8) * 45}ms` }}
             >
-              <CompCard record={r} versions={tabs[id]?.length ?? 0} href={hrefFor(id)} onOpen={onOpen(id)} onIntent={() => onIntent(id)} />
+              <CompCard record={r} eager={first && i < 2} versions={tabs[id]?.length ?? 0} href={hrefFor(id)} onOpen={onOpen(id)} onIntent={() => onIntent(id)} />
             </li>
           );
         })}

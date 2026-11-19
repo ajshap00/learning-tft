@@ -11,10 +11,10 @@ import { boardStrength, playNumbers, type BoardStats, type Strength } from "./st
  */
 
 export type Difficulty = "EASY" | "MEDIUM" | "HARD";
-export type StyleFamily = "fast" | "reroll";
+type StyleFamily = "fast" | "reroll";
 
 /** One source of the database (meta-comps.json `sources`). */
-export type CompSource = {
+type CompSource = {
   id: string;
   site: string;
   kind: "stats" | "guide" | "annotation";
@@ -55,7 +55,7 @@ export type CompRecord = {
 };
 
 /** A comp's numbers on one stats site, its records there joined (meta-comps.json `comps[].numbers`, the shape of meta-boards.json `stats`). */
-export type SiteNumbers = BoardStats & { from: string; comp: string; overlap: number; top4Rate?: number };
+type SiteNumbers = BoardStats & { from: string; comp: string; overlap: number; top4Rate?: number };
 
 export type MetaComp = {
   id: string;
@@ -75,13 +75,13 @@ export type MetaComp = {
 
 export type MetaCompsFile = { checkedOn: string; patch: string; sources: CompSource[]; comps: MetaComp[]; unresolved: string[] };
 
-export type Agreement = "wide" | "partial" | "limited" | "differ";
+type Agreement = "wide" | "partial" | "limited" | "differ";
 export type EmblemNeed = "required" | "optional" | "none";
 
 /** z-scores against the site's own comps (better is positive), before the reliability shrink. */
-export type SiteZ = { avgPlace: number; top4Rate: number | null; winRate: number | null };
+type SiteZ = { avgPlace: number; top4Rate: number | null; winRate: number | null };
 
-export type SiteRow = {
+type SiteRow = {
   site: string;
   games: number;
   share: number;
@@ -136,7 +136,7 @@ export function weightedSpread(rows: { games: number; value: number }[]): { mean
 }
 
 /** Each complete-list stats site's population: its comps with enough games, per field. */
-export function populations(file: MetaCompsFile, minGames: number = BOARD_STRENGTH.minGames): Map<string, Population> {
+function populations(file: MetaCompsFile, minGames: number = BOARD_STRENGTH.minGames): Map<string, Population> {
   const out = new Map<string, Population>();
   for (const source of file.sources.filter((s) => s.kind === "stats" && s.completeList)) {
     const rows = file.comps.flatMap((c) => (c.numbers ?? []).filter((n) => n.from === source.site && n.games >= minGames));
@@ -277,14 +277,14 @@ export function consensus(file: MetaCompsFile, { isEmblem = (id: string) => /Emb
 }
 
 /** A games count in short words: 940, 32k, 1.2M. */
-export function shortGames(n: number): string {
+function shortGames(n: number): string {
   if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(n >= 10_000_000 ? 0 : 1).replace(/\.0$/, "")}M`;
   if (n >= 1000) return `${Math.round(n / 1000)}k`;
   return String(n);
 }
 const pct = (x: number) => `${(x * 100).toFixed(x < 0.1 ? 1 : 0)}%`;
 /** Under this many games a comp's numbers can still swing: the internal assessment says so (board statistics are internal only, owner 2026-11-15). */
-export const FEW_GAMES = 20_000;
+const FEW_GAMES = 20_000;
 
 /**
  * One or two sentences on a comp in our own words, built only from its consensus facts: how it does

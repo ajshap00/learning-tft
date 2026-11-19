@@ -54,7 +54,7 @@ export type UnitView = {
 };
 
 /** One build of a unit, as its card shows it. */
-export type UnitBuildView = { text: string; ranged: boolean; range: number | null; role?: UnitRole; recommendedItems?: ItemView[] };
+type UnitBuildView = { text: string; ranged: boolean; range: number | null; role?: UnitRole; recommendedItems?: ItemView[] };
 
 const buildViews = new WeakMap<UnitView, Map<BuildKind, UnitView>>();
 
@@ -106,7 +106,7 @@ export function memberName(unit: Pick<UnitView, "name" | "traits" | "forms">, tr
 }
 
 /** Enough of a unit to picture and name it (an item's best holders). */
-export type UnitRef = Pick<UnitView, "id" | "name" | "cost" | "portraitUrl" | "splashUrl"> & {
+type UnitRef = Pick<UnitView, "id" | "name" | "cost" | "portraitUrl" | "splashUrl"> & {
   /** For an item's holder with build profiles: the one build the item belongs to (lib/sets/builds). */
   build?: BuildKind;
 };
@@ -199,7 +199,7 @@ export function statText(stat: ItemStat): string | null {
 }
 
 /** Each kind's label on a card. */
-export const CATEGORY_LABEL: Record<ItemCategory, string> = {
+const CATEGORY_LABEL: Record<ItemCategory, string> = {
   part: "Component",
   "special-part": "Special component",
   finished: "Finished item",
@@ -222,7 +222,7 @@ const MAKES_WORD: Partial<Record<ItemCategory, string>> = {
  * All defensive or all offensive stats: that kind. Mana is neither and does
  * not count. Mixed, unknown or none (mana alone included): undefined.
  */
-export function itemStatKind(stats: readonly string[]): ItemStatKind | undefined {
+function itemStatKind(stats: readonly string[]): ItemStatKind | undefined {
   if (stats.length === 0 || stats.some((key) => !STAT_WORDS[key])) return undefined;
   const kinds = new Set(stats.map((key) => STAT_WORDS[key].kind).filter((kind) => kind !== null));
   return kinds.size === 1 ? [...kinds][0] : undefined;
@@ -312,7 +312,7 @@ function traitRefs(ids: string[], lookup: SetLookup): TraitRef[] {
 const usualRanges = new WeakMap<SetLookup, number | null>();
 
 /** The range most of the set's ranged units share (the most common value), or null without ranged units. */
-export function usualRangedRange(lookup: SetLookup): number | null {
+function usualRangedRange(lookup: SetLookup): number | null {
   if (usualRanges.has(lookup)) return usualRanges.get(lookup) ?? null;
   const counts = new Map<number, number>();
   for (const u of lookup.setUnits()) {

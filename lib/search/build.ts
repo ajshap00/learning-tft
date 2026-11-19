@@ -33,7 +33,7 @@ function itemEntry(item: ItemView, meta: string, text: string | undefined, tags:
 /** Shorthand players type for items, by item id (data/sets/<set>/search-aliases.json). */
 export type ItemShorthand = Record<string, string[]>;
 
-export type SearchSources = {
+type SearchSources = {
   sheet: Pick<CheatSheet, "units" | "traits" | "components" | "recipes" | "radiants" | "artifacts"> | null;
   augments: SetAugment[];
   glossary: Glossary;

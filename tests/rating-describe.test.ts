@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { AREA_INFO, LETTER_LABELS } from "@/content/grading";
-import { areaFactLine, listText, notEnoughDataLine, placeText, selfChecks, strengthComparison } from "@/lib/rating/describe";
+import { areaFactLine, notEnoughDataLine, placeText, selfChecks, strengthComparison } from "@/lib/rating/describe";
 import { gradeGame } from "@/lib/rating/grade";
 import type { AreaFacts, GradedArea } from "@/lib/rating/types";
 import { components, defensive, finished, input, itemFacts, offensive, player, roundOfStage, unit, units } from "./helpers/ratingFakes";
+import { listWords } from "@/lib/format";
 
 function area<K extends GradedArea["area"]>(name: K, facts: AreaFacts[K]): GradedArea {
   return { area: name, status: "graded", score: 50, letter: "C", facts } as GradedArea;
@@ -98,9 +99,9 @@ describe("detail screen wording", () => {
   });
 
   it("joins names in plain English", () => {
-    expect(listText(["A"])).toBe("A");
-    expect(listText(["A", "B"])).toBe("A and B");
-    expect(listText(["A", "B", "C"])).toBe("A, B and C");
+    expect(listWords(["A"])).toBe("A");
+    expect(listWords(["A", "B"])).toBe("A and B");
+    expect(listWords(["A", "B", "C"])).toBe("A, B and C");
   });
 
   it("writes self-checks that name the carry and the gold held", () => {

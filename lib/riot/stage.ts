@@ -1,4 +1,4 @@
-export type StageRound = { stage: number; round: number; label: string };
+type StageRound = { stage: number; round: number; label: string };
 
 /**
  * Converts Riot's last_round (rounds counted from the start of the game) into

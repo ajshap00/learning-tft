@@ -5,7 +5,7 @@ import type { Glossary, GlossaryEntry } from "@/lib/glossary";
 import { normalize } from "./match";
 
 export type LessonLinkTarget = { title: string; href: string };
-export type LessonWithTerms = LessonLinkTarget & { terms?: { term: string }[] };
+type LessonWithTerms = LessonLinkTarget & { terms?: { term: string }[] };
 
 /** A comparable key for a taught word: normalized, each word without a plural "s" ("item parts" = "item part"). */
 export function termKey(term: string): string {

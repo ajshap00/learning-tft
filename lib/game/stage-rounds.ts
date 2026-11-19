@@ -21,7 +21,7 @@ export type StageRound = {
   result?: RoundResult;
 };
 
-export type RoundResult = "won" | "lost";
+type RoundResult = "won" | "lost";
 
 export type RoundRules = { carouselRound: number; monsterRound: number; augmentRounds: string; stageOneRounds?: number };
 

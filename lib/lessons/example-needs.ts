@@ -66,7 +66,7 @@ export function exampleNeeds(components: readonly ItemView[]): Record<ExampleUse
 }
 
 /** The board-stages picture's need: a board whose plan visibly transitions (see its `says`). */
-export function boardStagesNeed(b: ExampleBoard): boolean {
+function boardStagesNeed(b: ExampleBoard): boolean {
   if (!b.walk || !b.holderId || b.holderId === b.carryId) return false;
   const earlyIds = new Set(b.early.pieces.map((p) => p.unit.id));
   const swappedOut = new Set(b.walk.leaves.filter((l) => earlyIds.has(l.id)).map((l) => l.id));
@@ -95,7 +95,7 @@ export function pickExamples(boards: readonly ExampleBoard[], components: readon
  * tests/example-boards.test.ts checks every use has a good end and every
  * other state says what it is.
  */
-export type ExampleState = { state: string; kind: "saved" | "subset" | "mistake" | "before"; shownAs?: string };
+type ExampleState = { state: string; kind: "saved" | "subset" | "mistake" | "before"; shownAs?: string };
 
 export const EXAMPLE_STATES: Record<ExampleUse, ExampleState[]> = {
   "game-screen": [{ state: "the board at its mid step, as its stage walk has it at that round, with bench, items and shop that agree with it", kind: "subset" }],

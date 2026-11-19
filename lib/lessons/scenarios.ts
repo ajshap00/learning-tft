@@ -18,6 +18,7 @@ import { lossDamage, stageBaseDamage } from "@/lib/game/player-damage";
 import { streakGold, streakOf, type FightResult } from "./streaks";
 import type { FigureSpec } from "./figures";
 import { isRecord } from "@/lib/util/is-record";
+import { wordCount } from "@/lib/format";
 
 /** The lesson `visual` that draws a lesson's situations instead of a picture of its own. */
 export const SITUATIONS_VISUAL = "situations";
@@ -26,7 +27,7 @@ export const SITUATIONS_VISUAL = "situations";
 export const SCENARIO_COUNT = { min: 2, max: 3 } as const;
 
 /** Word and line limits for a situation's own text (same voice rules as lesson lines). */
-export const SCENARIO_LIMITS = {
+const SCENARIO_LIMITS = {
   titleWords: 8,
   setupLines: { min: 2, max: 4 },
   options: { min: 3, max: 3 },
@@ -38,15 +39,15 @@ export const SCENARIO_LIMITS = {
 } as const;
 
 /** Most gold a situation may hold (the game has no cap; this keeps moments believable). */
-export const MAX_SCENARIO_GOLD = 90;
+const MAX_SCENARIO_GOLD = 90;
 /** A situation's health sits at least this far from a band's edge, so "high", "medium" or "low" is never in doubt. */
 export const BAND_MARGIN = 5;
 
 /** Which kind of recommended board the picture uses: one that stays at a level and rolls, or one that levels first. */
-export const SCENE_PLANS = ["reroll", "fast-level"] as const;
-export type ScenePlan = (typeof SCENE_PLANS)[number];
-export const SCENE_HIGHLIGHTS = ["carry", "tank", "carry-and-tank"] as const;
-export type SceneHighlight = (typeof SCENE_HIGHLIGHTS)[number];
+const SCENE_PLANS = ["reroll", "fast-level"] as const;
+type ScenePlan = (typeof SCENE_PLANS)[number];
+const SCENE_HIGHLIGHTS = ["carry", "tank", "carry-and-tank"] as const;
+type SceneHighlight = (typeof SCENE_HIGHLIGHTS)[number];
 
 /**
  * The situation's picture, by rule (./scenario-scene): the first general
@@ -94,7 +95,7 @@ export type ScenarioState = {
   copies?: { mine: number; seen: number };
 };
 
-export type ScenarioOption = {
+type ScenarioOption = {
   id: string;
   /** The move, short: "Level to 8, then roll". */
   text: string;
@@ -102,7 +103,7 @@ export type ScenarioOption = {
   risk: string;
 };
 
-export type ScenarioChange = {
+type ScenarioChange = {
   /** The changed moment, short: "With 80 health". */
   if: string;
   /** What you would do then, and why. */
@@ -132,7 +133,7 @@ export interface LessonScenario {
   figure?: FigureSpec;
 }
 
-export type HealthBandWord = "high" | "medium" | "low";
+type HealthBandWord = "high" | "medium" | "low";
 
 /** The teaching health band (config/quiz.ts, a simplification) a health sits in. */
 export function bandOf(health: number): HealthBandWord {
@@ -202,7 +203,6 @@ type Text = (value: unknown, field: string, extra?: Record<string, number>) => s
 
 const isWhole = (value: unknown, min: number, max: number): value is number =>
   typeof value === "number" && Number.isInteger(value) && value >= min && value <= max;
-const words = (value: string) => value.trim().split(/\s+/).length;
 
 /**
  * Check one raw situation and return it with placeholders resolved. `text`
@@ -234,21 +234,21 @@ export function validateScenario(
     fail(`"${at}.state.stage" must be a round you fight a player in, not a carousel or monster round`);
   }
   if (!isWhole(rawState.health, 1, rules.startingHealth)) fail(`"${at}.state.health" must be a whole number from 1 to ${rules.startingHealth}`);
-  const health = rawState.health as number;
+  const health = rawState.health;
   for (const edge of [HEALTH_BANDS.high, HEALTH_BANDS.low]) {
     if (Math.abs(health - edge) < BAND_MARGIN) fail(`"${at}.state.health" must sit at least ${BAND_MARGIN} from a health band's edge, so its band is clear`);
   }
   if (!isWhole(rawState.gold, 0, MAX_SCENARIO_GOLD)) fail(`"${at}.state.gold" must be a whole number from 0 to ${MAX_SCENARIO_GOLD}`);
   if (!isWhole(rawState.level, 3, rules.maxLevel)) fail(`"${at}.state.level" must be a whole number from 3 to ${rules.maxLevel}`);
-  const state: ScenarioState = { stage: rawState.stage as string, health, gold: rawState.gold as number, level: rawState.level as number };
+  const state: ScenarioState = { stage: rawState.stage as string, health, gold: rawState.gold, level: rawState.level };
   if (rawState.xp !== undefined) {
     const need = (rules as Record<string, unknown>)[`xpToLevel${state.level + 1}`] as number | undefined;
     if (need === undefined || !isWhole(rawState.xp, 0, need - 1)) fail(`"${at}.state.xp" must be a whole number below the experience the next level takes`);
-    state.xp = rawState.xp as number;
+    state.xp = rawState.xp;
   }
   if (rawState.results !== undefined) {
     if (typeof rawState.results !== "string" || !/^[WL]{1,10}$/.test(rawState.results)) fail(`"${at}.state.results" must be 1 to 10 fights written as W and L`);
-    state.results = rawState.results as string;
+    state.results = rawState.results;
   }
   if (rawState.copies !== undefined) {
     const c = rawState.copies;
@@ -263,7 +263,7 @@ export function validateScenario(
   const scene: SceneSpec = { plan: rawScene.plan as ScenePlan };
   if (rawScene.carryCost !== undefined) {
     if (!isWhole(rawScene.carryCost, rules.minUnitCost, rules.maxUnitCost)) fail(`"${at}.scene.carryCost" must be a cost from ${rules.minUnitCost} to ${rules.maxUnitCost}`);
-    scene.carryCost = rawScene.carryCost as number;
+    scene.carryCost = rawScene.carryCost;
   }
   if (rawScene.upgraded !== undefined) {
     if (rawScene.upgraded !== true) fail(`"${at}.scene.upgraded" must be true (or left out)`);
@@ -275,7 +275,7 @@ export function validateScenario(
   }
   if (rawScene.pairs !== undefined) {
     if (!isWhole(rawScene.pairs, 0, 3)) fail(`"${at}.scene.pairs" must be 0 to 3`);
-    scene.pairs = rawScene.pairs as number;
+    scene.pairs = rawScene.pairs;
   }
   if (rawScene.waiting !== undefined) {
     if (rawScene.waiting !== true) fail(`"${at}.scene.waiting" must be true (or left out)`);
@@ -283,7 +283,7 @@ export function validateScenario(
   }
   if (rawScene.parts !== undefined) {
     if (!isWhole(rawScene.parts, 0, 4)) fail(`"${at}.scene.parts" must be 0 to 4`);
-    scene.parts = rawScene.parts as number;
+    scene.parts = rawScene.parts;
   }
   if (rawScene.noItems !== undefined) {
     if (rawScene.noItems !== true) fail(`"${at}.scene.noItems" must be true (or left out)`);
@@ -318,7 +318,7 @@ export function validateScenario(
   const id = text(raw.id, `${at}.id`);
   if (!/^[a-z0-9-]+$/.test(id)) fail(`"${at}.id" must be lower-case words joined by "-"`);
   const title = line(raw.title, `${at}.title`);
-  if (words(title) > L.titleWords) fail(`"${at}.title" must be at most ${L.titleWords} words`);
+  if (wordCount(title) > L.titleWords) fail(`"${at}.title" must be at most ${L.titleWords} words`);
   const setup = lines(raw.setup, `${at}.setup`, L.setupLines);
   const question = line(raw.question, `${at}.question`);
 
@@ -333,7 +333,7 @@ export function validateScenario(
     if (seen.has(optionId)) fail(`duplicate option id "${optionId}" in ${at}`);
     seen.add(optionId);
     const optionText = line(o.text, `${of}.text`);
-    if (words(optionText) > L.optionWords) fail(`"${of}.text" must be at most ${L.optionWords} words`);
+    if (wordCount(optionText) > L.optionWords) fail(`"${of}.text" must be at most ${L.optionWords} words`);
     return { id: optionId, text: optionText, risk: line(o.risk, `${of}.risk`) };
   });
   const bestOptionId = text(raw.bestOptionId, `${at}.bestOptionId`);
@@ -348,7 +348,7 @@ export function validateScenario(
     const of = `${at}.changes[${i}]`;
     if (!isRecord(c)) return fail(`"${of}" must be an object`);
     const when = line(c.if, `${of}.if`);
-    if (words(when) > L.changeIfWords) fail(`"${of}.if" must be at most ${L.changeIfWords} words`);
+    if (wordCount(when) > L.changeIfWords) fail(`"${of}.if" must be at most ${L.changeIfWords} words`);
     return { if: when, then: line(c.then, `${of}.then`) };
   });
   const exception = raw.exception === undefined ? undefined : line(raw.exception, `${at}.exception`);

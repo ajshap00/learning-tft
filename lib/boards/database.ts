@@ -28,7 +28,7 @@ import { bigRollLevel } from "./tips";
  * page gets `BoardTile`s (`toTile`) with the tier name, never the numbers. Null when the file or
  * the set's files are missing.
  */
-export type MetaDatabase = {
+type MetaDatabase = {
   checkedOn: string;
   patch: string;
   records: MasterRecord[];
@@ -37,7 +37,7 @@ export type MetaDatabase = {
 const EMBLEM = /^(.+) Emblem$/;
 
 /** Switched-on traits of a board, the way boards are named (lib/boards/derive.ts): traits several units share first, then by count. */
-export function activeTraits(unitIds: string[], lookup: SetLookup): string[] {
+function activeTraits(unitIds: string[], lookup: SetLookup): string[] {
   const counts = new Map<string, number>();
   const seen = new Set<string>();
   for (const id of unitIds) {
@@ -77,7 +77,7 @@ const faceOf = (id: string, lookup: SetLookup): UnitFace | null => {
 };
 
 /** Builds the page's records from the file, the set lookup and the saved boards' views (pure apart from its inputs). */
-export function toMasterRecords(file: MetaCompsFile, lookup: SetLookup, boards: BoardView[]): MasterRecord[] {
+function toMasterRecords(file: MetaCompsFile, lookup: SetLookup, boards: BoardView[]): MasterRecord[] {
   const ranked = consensus(file, { isEmblem: (id) => EMBLEM.test(lookup.item(id)?.name ?? "") });
   const byId = new Map(file.comps.map((c) => [c.id, c]));
   const views = new Map(boards.map((b) => [b.id, b]));
@@ -211,7 +211,7 @@ export function pageOrder(a: Pick<MasterRecord, "strength" | "rank" | "numbers">
  * page order, the main boards' ids, and the Meta row: up to five main boards' ids, best first (./meta.ts; the order
  * only, no numbers).
  */
-export type BoardsPage = { boards: BoardView[]; tiles: BoardTile[]; mains: string[]; meta: string[] };
+type BoardsPage = { boards: BoardView[]; tiles: BoardTile[]; mains: string[]; meta: string[] };
 
 /**
  * Which boards the Boards page shows, and their tiles. Internal use of the

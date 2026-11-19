@@ -60,8 +60,8 @@ export type MetaBoardsFile = {
   }[];
 };
 
-export type Difficulty = "EASY" | "MEDIUM" | "HARD";
-export type GuideFacts = {
+type Difficulty = "EASY" | "MEDIUM" | "HARD";
+type GuideFacts = {
   from: string;
   style: StyleFacts | null;
   difficulty: Difficulty | null;
@@ -101,7 +101,7 @@ export function checkAugments(augments: { id: string }[], resolve: (id: string) 
 }
 
 /** The rules the tips use (data/rules.json). */
-export type TipRules = {
+type TipRules = {
   copiesForThreeStar?: number;
   copiesToUpgrade?: number;
   maxInterestGold?: number;
@@ -116,7 +116,7 @@ export type TipRules = {
 export type LevelGuideRows = { level: number; winning: string; mixed: string; losing: string }[];
 
 /** Level guide rows as the rounds each level may be reached at. */
-export function levelGuideRounds(rows: LevelGuideRows | undefined): Record<number, string[]> | undefined {
+function levelGuideRounds(rows: LevelGuideRows | undefined): Record<number, string[]> | undefined {
   if (!rows) return undefined;
   return Object.fromEntries(
     rows.map((r) => [r.level, [...new Set([r.winning, r.mixed, r.losing].flatMap((cell) => cell.split(/\s+or\s+/).map((x) => x.trim())))]]),
@@ -127,7 +127,7 @@ export function levelGuideRounds(rows: LevelGuideRows | undefined): Record<numbe
 const TRAIT_LIMIT = 8;
 
 export type BoardPiece = { row: number; col: number; unit: UnitView; stars?: number; items: ItemView[] };
-export type HeldItems = { unit: UnitView; items: ItemView[] };
+type HeldItems = { unit: UnitView; items: ItemView[] };
 
 export type BoardView = {
   id: string;

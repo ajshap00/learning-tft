@@ -1,7 +1,7 @@
 import rules from "@/data/rules.json";
 
 /** The rules.json values these placeholders are worked out from. */
-export type RuleExampleInput = Pick<
+type RuleExampleInput = Pick<
   typeof rules,
   | "healthStarMultipliers"
   | "attackDamageStarMultipliers"
@@ -20,7 +20,7 @@ export type RuleExampleInput = Pick<
 >;
 
 /** Worked pool examples in lesson and quiz text: [unit cost, copies already taken], named `poolLeftCost<C>With<N>Taken`. */
-export const POOL_EXAMPLES: readonly [number, number][] = [
+const POOL_EXAMPLES: readonly [number, number][] = [
   [3, 10],
   [3, 16],
   [4, 5],
@@ -29,13 +29,13 @@ export const POOL_EXAMPLES: readonly [number, number][] = [
 ];
 
 /** Copies already held in worked examples, named `toTwoStarWith<N>Held` (below a 2-star only) and `toThreeStarWith<N>Held`. */
-export const HELD_EXAMPLES: readonly number[] = [1, 2, 4];
+const HELD_EXAMPLES: readonly number[] = [1, 2, 4];
 
 /** Interest steps in worked examples, named `interestStep<N>Gold` (the gold that reaches step N) and `goldBelowInterestStep<N>` (1 gold short of it). */
-export const INTEREST_STEP_EXAMPLES: readonly number[] = [2, 3];
+const INTEREST_STEP_EXAMPLES: readonly number[] = [2, 3];
 
 /** Unit costs in worked sell examples, named `twoStarCost<C>Gold` (what its copies cost) and `twoStarCost<C>Sell` (what the 2-star sells for). */
-export const SELL_EXAMPLES: readonly number[] = [3];
+const SELL_EXAMPLES: readonly number[] = [3];
 
 /** A star multiplier as lesson text shows it: one decimal at most ("1.8", "1.5", "2"). */
 const oneDecimal = (value: number) => Math.round(value * 10) / 10;

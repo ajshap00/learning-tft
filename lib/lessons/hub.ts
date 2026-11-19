@@ -5,13 +5,13 @@
 // lessons are never counted.
 import { firstUncompletedLessonId, summarize, type Progress } from "./progress";
 
-export interface HubTrackInput {
+interface HubTrackInput {
   id: string;
   /** The track's lesson ids in course order. */
   lessonIds: readonly string[];
 }
 
-export interface HubTrackState {
+interface HubTrackState {
   done: number;
   total: number;
   /** The track's first unfinished lesson, or undefined when the track is done. */

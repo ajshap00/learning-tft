@@ -3,7 +3,6 @@ import {
   BUDGET,
   checkTips,
   droppedSteps,
-  namedTraits,
   playSteps,
   splitTerms,
   term,
@@ -118,7 +117,6 @@ describe("Early, Middle and Late", () => {
 
   it("starts with the early units and the item holder, with no trait recap", () => {
     expect(textOf(steps, "Early")).toBe("Play Unit A, Unit B and Unit X early. Unit A holds items until you find Unit E.");
-    expect(namedTraits([A], traits)).toEqual([]);
   });
 
   it("rolls, keeps buying the 3-star unit and adds the rest in cost order with the early units that leave", () => {

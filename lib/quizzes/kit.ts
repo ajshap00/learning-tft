@@ -92,7 +92,7 @@ function usualOf(unit: UnitView): Pick<QuizUnit, "usualItems"> {
 }
 
 /** A unit cut down to what the quizzes picture and test (no ability text or stats; its usual items as ids only). */
-export function quizUnit(unit: UnitView): QuizUnit {
+function quizUnit(unit: UnitView): QuizUnit {
   return {
     id: unit.id,
     name: unit.name,
@@ -123,7 +123,7 @@ export function quizUnit(unit: UnitView): QuizUnit {
 }
 
 /** An item cut down to its picture, recipe and stats (no game text); the stat values judge who uses it (lib/game/item-fit). */
-export function quizItem(item: ItemView): ItemView {
+function quizItem(item: ItemView): ItemView {
   return {
     id: item.id,
     name: item.name,
@@ -148,7 +148,7 @@ export function quizItem(item: ItemView): ItemView {
  * values (units by id, and the units of any board a block pictures); none
  * for the generic picture.
  */
-export function toAugmentMoments(view: AugmentChoiceView | null): { moments: QuizAugmentMoment[]; units: UnitView[] } {
+function toAugmentMoments(view: AugmentChoiceView | null): { moments: QuizAugmentMoment[]; units: UnitView[] } {
   if (!view || !view.real) return { moments: [], units: [] };
   const units: UnitView[] = [];
   const card = (c: AugmentCardView): QuizAugment => ({ id: c.id, name: c.name, short: c.short, tier: c.tier, imageUrl: c.imageUrl, kind: c.kind, fit: c.fit, why: c.why });
@@ -213,7 +213,7 @@ function extra<T extends { id: string }>(list: readonly T[], have: ReadonlySet<s
 }
 
 /** The numbers the makers read from data/rules.json. */
-export function quizRules(rules: typeof rulesFile): QuizRules {
+function quizRules(rules: typeof rulesFile): QuizRules {
   return {
     interestPerGold: rules.interestPerGold,
     interestPerStep: rules.interestPerStep,

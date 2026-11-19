@@ -24,7 +24,7 @@ export interface HubLane {
   total: number;
 }
 
-export interface QuizHubState {
+interface QuizHubState {
   lanes: HubLane[];
   graded: number;
   total: number;
@@ -76,7 +76,7 @@ export function quizHubState(subjects: readonly QuizSubject[], book: Gradebook):
 }
 
 /** The gradebook's folded line: share of recent answers right and subjects graded, from the hub's own counts. */
-export interface GradebookSummary {
+interface GradebookSummary {
   /** Whole percent of recent answers right, or null before any answer (never a made-up 0%). */
   accuracy: number | null;
   graded: number;

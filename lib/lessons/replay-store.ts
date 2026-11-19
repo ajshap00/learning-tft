@@ -9,10 +9,11 @@
 // when each replay was last picked, and how many replays were finished.
 import type { StorageLike as FullStorageLike } from "./progress";
 import { isRecord } from "@/lib/util/is-record";
+import { parseJson } from "@/lib/util/parse-json";
 
 export const REPLAY_KEY = "learning-tft:replays:v1";
 
-export interface ReplayEntry {
+interface ReplayEntry {
   /** The replay open right now, by id. */
   current?: string;
   /** When each replay was last picked (ms since 1970), by id. */
@@ -35,12 +36,7 @@ const isTime = (value: unknown): value is number => typeof value === "number" &&
 /** Read a stored string. Anything missing or malformed becomes an empty store; bad entries and fields are dropped. */
 export function parseReplayStore(raw: string | null | undefined): ReplayStore {
   if (!raw) return {};
-  let data: unknown;
-  try {
-    data = JSON.parse(raw);
-  } catch {
-    return {};
-  }
+  const data = parseJson(raw);
   if (!isRecord(data)) return {};
   const store: ReplayStore = {};
   for (const [lessonId, value] of Object.entries(data)) {

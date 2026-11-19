@@ -9,6 +9,9 @@ export const TRACK_IDS: readonly TrackId[] = ["quick-start", "next-steps", "deci
 /** The lessons page: every level and its lessons. Every "all lessons" link points here (light enough for client components). */
 export const LESSONS_HREF = "/lessons";
 
+/** One lesson's page: /lessons/<track>/<lesson>. */
+export const lessonHref = (track: string, lessonId: string) => `${LESSONS_HREF}/${track}/${lessonId}`;
+
 /** How many check questions a lesson may have. */
 export const MIN_CHECKS = 1;
 export const MAX_CHECKS = 4;

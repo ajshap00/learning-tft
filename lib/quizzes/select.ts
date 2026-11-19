@@ -1,5 +1,6 @@
 import { QUIZ, QUIZ_SELECTION } from "@/config/quiz";
-import { seededRng, shuffle, type Rng } from "@/lib/game/sandbox";
+import { seededRng, type Rng } from "@/lib/game/sandbox";
+import { shuffle } from "@/lib/util/rng";
 import { availableKinds, choiceSection, drawCandidates, kindInChoice, type Candidate, type RunChoice, type SeenKeys } from "./bank";
 import { type Difficulty, type GeneratedKind, type QuizKind, type QuizKit, type QuizQuestion } from "./types";
 
@@ -144,5 +145,5 @@ export function seenWith(seen: SeenKeys, questions: readonly QuizQuestion[]): Se
   for (const q of questions) {
     out[q.subject] = [q.key, ...(out[q.subject] ?? []).filter((k) => k !== q.key)];
   }
-  return out as SeenKeys;
+  return out;
 }

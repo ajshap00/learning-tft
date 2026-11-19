@@ -8,7 +8,7 @@ export interface MatchCache {
   put(match: RiotMatchDto): Promise<void>;
 }
 
-export type CachedMatchesResult = {
+type CachedMatchesResult = {
   matches: Map<string, RiotMatchDto>;
   fromCache: string[];
   fetched: string[];

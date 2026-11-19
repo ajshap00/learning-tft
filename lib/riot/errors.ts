@@ -3,7 +3,7 @@
  * the API key. Player-facing text comes from publicRiotError().
  */
 
-export type RiotErrorCode = "not-found" | "key" | "rate-limited" | "unavailable" | "response";
+type RiotErrorCode = "not-found" | "key" | "rate-limited" | "unavailable" | "response";
 
 export abstract class RiotError extends Error {
   abstract readonly code: RiotErrorCode;

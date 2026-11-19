@@ -4,6 +4,7 @@
 import raw from "@/content/glossary.json";
 import rules from "@/data/rules.json";
 import { TRACK_IDS, getLessons, resolvePlaceholders } from "@/lib/lessons";
+import { lessonHref } from "@/lib/lessons/types";
 import { isRecord } from "@/lib/util/is-record";
 
 export type GlossaryEntry = {
@@ -27,10 +28,10 @@ export type Glossary = {
 export type LessonRef = { id: string; track: string; title: string };
 
 /** Words that must never appear in a definition (no rank talk, see CLAUDE.md). */
-export const BANNED_WORDS = /\b(rank|ranked|ranking|mmr|elo|lp|ladder|climb|climbing|matchmaking)\b/i;
+const BANNED_WORDS = /\b(rank|ranked|ranking|mmr|elo|lp|ladder|climb|climbing|matchmaking)\b/i;
 
 /** A definition is one or two short sentences. */
-export const MAX_MEANING_WORDS = 40;
+const MAX_MEANING_WORDS = 40;
 
 export function glossaryAnchor(term: string): string {
   const slug = term
@@ -115,7 +116,7 @@ export function validateGlossary(
     if (entry.lessonId !== undefined) {
       const found = typeof entry.lessonId === "string" ? lessonById.get(entry.lessonId) : undefined;
       if (!found) fail(`no lesson "${String(entry.lessonId)}"`);
-      else lesson = { title: found.title, href: `/lessons/${found.track}/${found.id}` };
+      else lesson = { title: found.title, href: lessonHref(found.track, found.id) };
     }
 
     return {

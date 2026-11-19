@@ -1,4 +1,5 @@
-import { seededRng, shuffle } from "@/lib/game/sandbox";
+import { seededRng } from "@/lib/game/sandbox";
+import { shuffle } from "@/lib/util/rng";
 import type { CheckOption, LessonCheck } from "./types";
 
 /** A 32-bit FNV-1a hash of the text, used as a seed. */

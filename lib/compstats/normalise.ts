@@ -20,16 +20,16 @@ import type { RiotMatchDto, RiotParticipantDto } from "@/lib/riot/types";
 
 export const UNIT_STRIDE = 6;
 export const TRAIT_STRIDE = 5;
-export const ITEM_SLOTS = 3;
+const ITEM_SLOTS = 3;
 /** Ids live in smallint columns. */
-export const MAX_NAME_ID = 32_767;
+const MAX_NAME_ID = 32_767;
 
 export type NameKind = "unit" | "item" | "trait";
 export type NameKey = { kind: NameKind; apiName: string };
-export type IdOf = (kind: NameKind, apiName: string) => number;
-export type NameOf = (id: number) => NameKey | undefined;
+type IdOf = (kind: NameKind, apiName: string) => number;
+type NameOf = (id: number) => NameKey | undefined;
 
-export type CompactBoard = {
+type CompactBoard = {
   seat: number;
   placement: number;
   level: number;
@@ -186,10 +186,10 @@ export function decodeRaw(bytes: Uint8Array): unknown {
  * round-trip test proves rebuildKept(normaliseMatch(m)) equals keptFields(m),
  * so the compact rows plus the dictionary lose nothing they claim to keep.
  */
-export type KeptUnit = { characterId: string; stars: number; rarity: number; items: string[] };
-export type KeptTrait = { name: string; numUnits: number; style: number; tierCurrent: number; tierTotal: number };
-export type KeptBoard = Omit<CompactBoard, "units" | "traits"> & { units: KeptUnit[]; traits: KeptTrait[] };
-export type KeptMatch = Omit<CompactMatch, "boards"> & { boards: KeptBoard[] };
+type KeptUnit = { characterId: string; stars: number; rarity: number; items: string[] };
+type KeptTrait = { name: string; numUnits: number; style: number; tierCurrent: number; tierTotal: number };
+type KeptBoard = Omit<CompactBoard, "units" | "traits"> & { units: KeptUnit[]; traits: KeptTrait[] };
+type KeptMatch = Omit<CompactMatch, "boards"> & { boards: KeptBoard[] };
 
 export function keptFields(match: RiotMatchDto): KeptMatch {
   const { info, metadata } = match;

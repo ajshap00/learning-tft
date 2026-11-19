@@ -1,23 +1,13 @@
 import { ITEMS } from "@/config/rating";
 import { AREA_INFO } from "@/content/grading";
 import gameRules from "@/data/rules.json";
-import { ordinal } from "@/lib/format";
+import { listWords, ordinal, plural } from "@/lib/format";
 import type { BoardStyle, GradedArea, ItemPenalties, NamedUnit, NotEnoughDataReason } from "./types";
 
 /**
  * Short plain-language lines for the match detail screen: one line per
  * subject from this game's numbers, and why a subject had not enough data.
  */
-
-function plural(count: number, one: string, many: string): string {
-  return `${count} ${count === 1 ? one : many}`;
-}
-
-/** "A", "A and B", "A, B and C". */
-export function listText(names: string[]): string {
-  if (names.length <= 1) return names[0] ?? "";
-  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-}
 
 /** "a 2-star 4-cost unit" (the owner's convention: units are named by cost). */
 export function unitKind(unit: Pick<NamedUnit, "cost" | "stars">): string {
@@ -75,15 +65,15 @@ function itemsLine(f: Extract<GradedArea, { area: "items" }>["facts"]): string {
     case "wrongRole": {
       const first = f.wrongRole[0];
       const to = f.tank ? `your front line, like ${f.tank.name}` : "a tank in your front line";
-      return `Defensive items on ${first.unit} (${listText(first.items)}), a back-line damage dealer: give them to ${to}.`;
+      return `Defensive items on ${first.unit} (${listWords(first.items)}), a back-line damage dealer: give them to ${to}.`;
     }
     case "wrongDamage": {
       const w = f.wrongDamage!;
       const other = w.damage === "attack" ? "magic" : "attack";
-      return `${w.unit} deals ${w.damage} damage but held ${other} items (${listText(w.items)}): give it ${DAMAGE_WORDS[w.damage]} items instead.`;
+      return `${w.unit} deals ${w.damage} damage but held ${other} items (${listWords(w.items)}): give it ${DAMAGE_WORDS[w.damage]} items instead.`;
     }
     case "looseComponents":
-      return `${plural(f.looseComponents, "component", "components")} left unbuilt on ${listText(f.looseOn)}: combine them into finished items before your last fights.`;
+      return `${plural(f.looseComponents, "component", "components")} left unbuilt on ${listWords(f.looseOn)}: combine them into finished items before your last fights.`;
     case "noFullCarry":
       return f.carry
         ? `Your main carry ${f.carry.name} held ${plural(f.carryItems, "finished item", "finished items")}: stack ${ITEMS.fullCarryItems} on it so it can win fights.`
@@ -94,7 +84,7 @@ function itemsLine(f: Extract<GradedArea, { area: "items" }>["facts"]): string {
       return `Your front line held ${plural(f.frontLineDefensive, "defensive item", "defensive items")}: give your tanks ${ITEMS.frontLineItems} or more armor, magic resist or health items so your back line has time to fight.`;
     case "lowValue": {
       const first = f.lowValue[0];
-      return `Items on ${first.unit}, a 1-star unit (${listText(first.items)}): put them on units that stay on your final team.`;
+      return `Items on ${first.unit}, a 1-star unit (${listWords(first.items)}): put them on units that stay on your final team.`;
     }
     default:
       if (f.carry && f.tank) return `Your carry ${f.carry.name} held ${f.carryItems} items and your tank ${f.tank.name} defensive ones.${stray}`;
@@ -137,7 +127,7 @@ export function areaFactLine(area: GradedArea): string {
     }
     case "scouting": {
       const f = area.facts;
-      const names = listText(f.coreNames ?? f.coreUnitIds);
+      const names = listWords(f.coreNames ?? f.coreUnitIds);
       return f.contesters === 0
         ? `No other final team held 2 or more of ${names}.`
         : `${plural(f.contesters, "other final team", "other final teams")} also held 2 or more of ${names}. Units in more than one team share the same copies.`;

@@ -8,7 +8,7 @@ export type PlayerRow<R> = {
   riotAccount: R | null;
 };
 
-export type ResolvedPlayer<R> = {
+type ResolvedPlayer<R> = {
   userId: string;
   riotAccount: R | null;
   /** True when this player came from a sign-in session, false for a guest cookie. */

@@ -1,6 +1,6 @@
 import { PATCH_BOUNDARY_BUFFER_MS, PATCH_CALENDAR, type PatchStart } from "@/config/patches";
 
-export type PatchOfGame = { patch: string; boundary: boolean };
+type PatchOfGame = { patch: string; boundary: boolean };
 
 function startMs(entry: PatchStart): number {
   return Date.parse(entry.startsAt);

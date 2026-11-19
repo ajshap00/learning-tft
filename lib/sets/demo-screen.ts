@@ -31,7 +31,7 @@ export { traitRows, type DemoTrait };
  * made-up board picked by cost, range and shared traits, labelled "Example
  * board" wherever it shows. It is an illustration: it never comes from a live game.
  */
-export type DemoBoardUnit = { unit: UnitView; row: number; col: number; stars: number; items: ItemView[] };
+type DemoBoardUnit = { unit: UnitView; row: number; col: number; stars: number; items: ItemView[] };
 
 export type DemoPlayer = {
   name: string;

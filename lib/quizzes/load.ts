@@ -8,7 +8,7 @@ import { getRecommendedBoards } from "@/lib/boards";
 import { unitEffects } from "@/lib/boards/derive";
 import { generateLayout, layoutUnit, type Layout, type LayoutUnit } from "@/lib/boards/positioning";
 import { getLesson, lessonValues } from "@/lib/lessons";
-import type { TrackId } from "@/lib/lessons/types";
+import { lessonHref, type TrackId } from "@/lib/lessons/types";
 import { augmentChoiceView } from "@/lib/lessons/augment-examples";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog, toUnitView, type Catalog, type ItemView, type UnitView } from "@/lib/sets/catalog";
@@ -23,11 +23,11 @@ import { KIND_LESSON, type GeneratedKind, type QuizKit, type QuizScenarioData, t
 const textValues = () => ({ ...lessonValues(), ...rules });
 
 /** Each kind's lesson title and link, for those whose lesson exists. */
-export function quizLessons(): QuizKit["lessons"] {
+function quizLessons(): QuizKit["lessons"] {
   const out: QuizKit["lessons"] = {};
   for (const [kind, { track, id }] of Object.entries(KIND_LESSON) as [GeneratedKind, (typeof KIND_LESSON)[GeneratedKind]][]) {
     const lesson = getLesson(track, id);
-    if (lesson) out[kind] = { title: lesson.title, href: `/lessons/${track}/${id}` };
+    if (lesson) out[kind] = { title: lesson.title, href: lessonHref(track, id) };
   }
   return out;
 }
@@ -43,7 +43,7 @@ function setViews(lookup: SetLookup, catalog: Catalog) {
 }
 
 /** What the advanced scenario checks need: the current set's pictured units and items, and the lessons. */
-export function advancedCatalogue(lookup: SetLookup, catalog: Catalog = getCatalog(lookup)): AdvancedCatalogue {
+function advancedCatalogue(lookup: SetLookup, catalog: Catalog = getCatalog(lookup)): AdvancedCatalogue {
   const { units, items } = setViews(lookup, catalog);
   return {
     unit: (id) => {
@@ -123,7 +123,7 @@ export function scenarioLayout(s: Pick<AdvancedScenario, "board" | "carrySide" |
 }
 
 /** The advanced scenarios as kit values, with the units and items they picture. */
-export function advancedExtras(setNumber: number, lookup: SetLookup): NonNullable<KitExtras["advanced"]> {
+function advancedExtras(setNumber: number, lookup: SetLookup): NonNullable<KitExtras["advanced"]> {
   const { file, problems, cat } = loadAdvancedQuiz(setNumber, lookup);
   if (problems.length > 0) console.error(`advanced-quiz.json for set ${setNumber} has problems and is not used:\n${problems.join("\n")}`);
   if (!file) return { scenarios: [], units: [], items: [] };
@@ -175,7 +175,7 @@ export function advancedExtras(setNumber: number, lookup: SetLookup): NonNullabl
       answer: s.answer,
       explanation: text(s.explanation),
       takeaway: text(s.takeaway),
-      lesson: { title: lesson.title, href: `/lessons/${s.lesson.track}/${s.lesson.id}` },
+      lesson: { title: lesson.title, href: lessonHref(s.lesson.track, s.lesson.id) },
     };
   });
   return {

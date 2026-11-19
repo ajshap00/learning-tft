@@ -1,9 +1,9 @@
 import { AREA_WEIGHTS, ITEMS, LOBBY_SIZE, SUMMARY } from "@/config/rating";
 import { AREA_INFO, LEVEL_ADVICE, SPARSE_BOARD_LESSON_ID } from "@/content/grading";
 import { getLevelling } from "@/lib/levelling";
-import { ordinal } from "@/lib/format";
+import { listWords, ordinal, plural } from "@/lib/format";
 import { round1 } from "./areas";
-import { biggestItemProblem, listText, placeText, styleText } from "./describe";
+import { biggestItemProblem, placeText, styleText } from "./describe";
 import {
   AREA_KEYS,
   type AreaKey,
@@ -22,10 +22,6 @@ import {
  */
 
 type Facts<K extends AreaKey> = Extract<GradedArea, { area: K }>["facts"];
-
-function plural(count: number, one: string, many: string): string {
-  return `${count} ${count === 1 ? one : many}`;
-}
 
 /** Whole numbers stay whole; anything else gets one decimal. */
 function num(value: number): string {
@@ -96,9 +92,9 @@ const NEXT_TIME: { [K in AreaKey]: (facts: Facts<K>) => string } = {
   items: (f) => {
     switch (biggestItemProblem(f.penalties)) {
       case "wrongRole":
-        return `Next time, try giving defensive items to your front line. ${listText(f.wrongRole.map((w) => w.unit))} held defensive items and nothing for damage.`;
+        return `Next time, try giving defensive items to your front line. ${listWords(f.wrongRole.map((w) => w.unit))} held defensive items and nothing for damage.`;
       case "wrongDamage":
-        return `Next time, try giving your main carry items for its damage type. ${f.wrongDamage!.unit} deals ${f.wrongDamage!.damage} damage and held ${listText(f.wrongDamage!.items)}.`;
+        return `Next time, try giving your main carry items for its damage type. ${f.wrongDamage!.unit} deals ${f.wrongDamage!.damage} damage and held ${listWords(f.wrongDamage!.items)}.`;
       case "looseComponents":
         return `Next time, try combining components into finished items. ${plural(f.looseComponents, "component was", "components were")} still unbuilt when your game ended.`;
       case "noFullCarry":
@@ -106,7 +102,7 @@ const NEXT_TIME: { [K in AreaKey]: (facts: Facts<K>) => string } = {
       case "fewItems":
         return `Next time, try combining components as soon as they make an item your team can use. Your team held ${f.finishedItems} finished items; the top-4 teams held about ${num(f.top4MedianFinishedItems)}.`;
       case "lowValue":
-        return `Next time, try keeping finished items on units that stay on your final team. ${listText(f.lowValue.map((w) => w.unit))} held items as 1-star units.`;
+        return `Next time, try keeping finished items on units that stay on your final team. ${listWords(f.lowValue.map((w) => w.unit))} held items as 1-star units.`;
       default:
         return `Next time, try giving your tanks ${ITEMS.frontLineItems} or more defensive items. Your front line held ${f.frontLineDefensive} when your game ended.`;
     }
@@ -126,7 +122,7 @@ const NEXT_TIME: { [K in AreaKey]: (facts: Facts<K>) => string } = {
  * an item rule that fired, a finish below the team's strength, or other final
  * boards sharing the core.
  */
-export function hasShortfall(area: GradedArea): boolean {
+function hasShortfall(area: GradedArea): boolean {
   switch (area.area) {
     case "gold":
       return area.score < 100;
@@ -162,7 +158,7 @@ function nextTimeLine(area: GradedArea): SummaryLine {
 }
 
 /** What the summary needs to know beyond the subjects. */
-export type GameContext = { level: number; unitCount: number; placement: number };
+type GameContext = { level: number; unitCount: number; placement: number };
 
 /**
  * A final board with far fewer units than the level allows is the most

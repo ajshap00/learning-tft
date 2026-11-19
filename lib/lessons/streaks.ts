@@ -10,10 +10,10 @@ import rules from "@/data/rules.json";
 
 export type FightResult = "win" | "loss";
 
-export type Streak = { kind: FightResult | null; length: number };
+type Streak = { kind: FightResult | null; length: number };
 
 /** A streak length where the bonus grows, and the gold it pays from there on. */
-export type StreakStep = { from: number; gold: number };
+type StreakStep = { from: number; gold: number };
 
 /** The real steps, from data/rules.json; the last pays `maxStreakGold`. */
 export const STREAK_STEPS: StreakStep[] = [

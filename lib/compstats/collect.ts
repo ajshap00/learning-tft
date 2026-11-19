@@ -27,7 +27,7 @@ import {
 export type QueuedMatch = { id: number; matchId: string; seedTier: SampleTierName; attempts: number };
 export type BoardTier = { tier: SampleTierName; division: number | null } | null;
 
-export type RunTotals = { requests: number; newMatches: number; duplicates: number };
+type RunTotals = { requests: number; newMatches: number; duplicates: number };
 
 export interface SampleStore {
   /** Takes the one-run-at-a-time lock; false when another run holds it. */
@@ -121,7 +121,7 @@ const APEX: ApexTier[] = ["CHALLENGER", "GRANDMASTER", "MASTER"];
 const PAGED: LadderTier[] = ["DIAMOND", "EMERALD"];
 const DIVISIONS: LadderDivision[] = ["I", "II", "III", "IV"];
 /** Entries per full page, seen live 2026-11-13; a shorter page is the last. */
-export const FULL_LADDER_PAGE = 205;
+const FULL_LADDER_PAGE = 205;
 const DIVISION_NUMBER: Record<string, number> = { IV: 1, III: 2, II: 3, I: 4 };
 
 const key = (kind: string, apiName: string) => `${kind}\u0000${apiName}`;

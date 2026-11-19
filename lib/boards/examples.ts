@@ -120,7 +120,7 @@ const HINTS = new Set<TipFact["kind"]>(["holds", "swap", "backup", "fallback"]);
  * swaps out, the star goals it rolls or buys for, and the levels it reaches.
  * Null when the card has no stage plan (Plan, Early, Middle, Late).
  */
-export function walkPlan(view: Pick<BoardView, "steps">): WalkPlan | null {
+function walkPlan(view: Pick<BoardView, "steps">): WalkPlan | null {
   const walk: WalkPlan = { arrivals: [], leaves: [], targets: [], levels: [] };
   let staged = false;
   const present = new Set<string>();
@@ -151,7 +151,7 @@ export function walkPlan(view: Pick<BoardView, "steps">): WalkPlan | null {
   return staged ? walk : null;
 }
 
-export type ExampleInputs = {
+type ExampleInputs = {
   file: MetaBoardsFile;
   /** The page's views of the same boards (lib/boards/derive `toBoardViews`): names and stage plans. */
   views: BoardView[];

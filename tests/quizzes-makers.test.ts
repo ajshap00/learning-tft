@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { QUIZ } from "@/config/quiz";
+import { listWords } from "@/lib/format";
 import { damageFit, holderFit, statFit } from "@/lib/game/item-fit";
 import { seededRng } from "@/lib/game/sandbox";
 import {
   holdableItems,
   interestFor,
-  listWords,
   makeCompletesTrait,
   makeCarryItem,
   makeKeepInterest,

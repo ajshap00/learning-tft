@@ -2,9 +2,9 @@ import type { ClaimTx } from "./claim";
 import { forgetPlayerData, type ForgetStore } from "./forget";
 
 /** Storage deleting a player needs, inside one transaction (the claim store's database version fits). */
-export type DeleteTx = ForgetStore & Pick<ClaimTx, "getRiotAccount" | "listMatchIds" | "deleteUser">;
+type DeleteTx = ForgetStore & Pick<ClaimTx, "getRiotAccount" | "listMatchIds" | "deleteUser">;
 
-export interface DeleteStore {
+interface DeleteStore {
   transaction<T>(work: (tx: DeleteTx) => Promise<T>): Promise<T>;
 }
 

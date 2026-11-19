@@ -18,6 +18,7 @@ import {
   MIN_CHECKS,
   TRACK_IDS,
   TRACK_SHAPE,
+  lessonHref,
   type CheckOption,
   type Lesson,
   type LessonCheck,
@@ -29,6 +30,7 @@ import {
   type TrackId,
 } from "./types";
 import { isRecord } from "@/lib/util/is-record";
+import { wordCount } from "@/lib/format";
 
 export type { LessonScenario } from "./scenarios";
 export type { CheckOption, Lesson, LessonCheck, LessonIconName, LessonLink, LessonSection, LessonTerm, Track, TrackId };
@@ -59,10 +61,8 @@ export function resolvePlaceholders(text: string, rules: Rules): string {
 /** Fails with a message about the content being checked. */
 export type Fail = (problem: string) => never;
 /** Reads a required text field and fills its {{placeholders}} (plus any extra values, such as a situation's own). */
-export type TextReader = (value: unknown, field: string, extra?: Rules) => string;
+type TextReader = (value: unknown, field: string, extra?: Rules) => string;
 
-/** Word count as the limits count it. */
-export const wordCount = (value: string) => value.trim().split(/\s+/).length;
 
 /** The text reader every lesson part uses: a non-empty string with its placeholders filled from rulesData. */
 export function textReader(rulesData: Rules, fail: Fail): TextReader {
@@ -431,7 +431,7 @@ export function getLesson(track: TrackId, lessonId: string): Lesson | undefined 
  */
 export function lessonLink(lessonId: string): { href: string; title: string } | undefined {
   const lesson = load().lessons.find((l) => l.id === lessonId);
-  return lesson ? { href: `/lessons/${lesson.track}/${lesson.id}`, title: lesson.title } : undefined;
+  return lesson ? { href: lessonHref(lesson.track, lesson.id), title: lesson.title } : undefined;
 }
 
 /** The lesson after lessonId in the same track, or undefined after the last. */
@@ -439,11 +439,6 @@ export function getNextLesson(track: TrackId, lessonId: string): Lesson | undefi
   const lessons = getLessons(track);
   const index = lessons.findIndex((l) => l.id === lessonId);
   return index === -1 ? undefined : lessons[index + 1];
-}
-
-/** Whether optionId answers the lesson's question at `questionIndex` (the first by default). */
-export function isCorrect(lesson: Lesson, optionId: string, questionIndex = 0): boolean {
-  return lesson.checks[questionIndex]?.correctOptionId === optionId;
 }
 
 /** Whether a track id is known (for route params). */

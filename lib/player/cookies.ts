@@ -12,9 +12,9 @@ import { guestUserId } from "./resolve";
  */
 
 /** Holds the guest's user ID (a User row with no sign-in methods). Not signed. */
-export const GUEST_COOKIE = "ltft_guest";
+const GUEST_COOKIE = "ltft_guest";
 /** The one-time note about guest data moved into the account (see claim-note.ts). */
-export const CLAIM_COOKIE = "ltft_claim";
+const CLAIM_COOKIE = "ltft_claim";
 
 function options(maxAge: number) {
   return { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge } as const;

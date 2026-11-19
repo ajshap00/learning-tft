@@ -44,7 +44,7 @@ export type Side = "left" | "right";
 export type Hex = { row: number; col: number };
 
 /** Why a unit stands where it does (the validator reads the carry's and the scorer reads the front's). */
-export type ReasonCode =
+type ReasonCode =
   | "FRONT_TANK"
   | "FRONT_SOAK"
   | "FRONT_FIGHTER"
@@ -64,13 +64,13 @@ export type ReasonCode =
   | "FILL";
 
 /** How an ability moves its unit: a leap onto a far or weak target, or a rush into a nearby group. */
-export type Dive = "leap" | "rush";
+type Dive = "leap" | "rush";
 
 /** Row numbers by name: row 0 is the front (nearest the enemy), row 3 the back. */
 export const LAYOUT_ROWS = { front: 0, second: 1, third: 2, back: 3 } as const;
 
 /** An item as the generator reads it: what its stats are for (both kinds: "mixed"), and its text for position words. */
-export type LayoutItem = { kind: "offensive" | "defensive" | "mixed" | null; text: string | null };
+type LayoutItem = { kind: "offensive" | "defensive" | "mixed" | null; text: string | null };
 
 /** What the generator reads about one unit on the board. */
 export type LayoutUnit = {
@@ -144,7 +144,7 @@ export type CarrySpot = "corner" | "inner" | "held-back" | "back-corner";
 /** The carry spots that hold a melee carry back from the second row (a board's intent only). */
 const MELEE_HELD_ROW: Partial<Record<CarrySpot, number>> = { "held-back": LAYOUT_ROWS.third, "back-corner": LAYOUT_ROWS.back };
 /** The row a melee carry starts in: the board's intent when it holds the carry back, the third row behind a lone front, else the second row. */
-export function meleeCarryRow(formation: Pick<Formation, "front" | "carrySpot"> | undefined): number {
+function meleeCarryRow(formation: Pick<Formation, "front" | "carrySpot"> | undefined): number {
   return (formation && MELEE_HELD_ROW[formation.carrySpot]) ?? (formation?.front === "lone" ? LAYOUT_ROWS.third : LAYOUT_ROWS.second);
 }
 /** How the back line is shared out: the carry with a partner beside it, or everyone spread with gaps. Null: the score decides. */
@@ -156,10 +156,10 @@ export type BacklineShape = "corner-pair" | "spread";
  * "board" (the board's own formation intent, data/sets/<set>/formation-intents.json), "melee-flank" (a range-1
  * carry works one flank), "default" (a wall).
  */
-export type FormationWhy = "tank-carry" | "rewards-hits" | "board" | "melee-flank" | "default";
+type FormationWhy = "tank-carry" | "rewards-hits" | "board" | "melee-flank" | "default";
 /** A board's formation intent: words, never hexes. The engine turns it into hexes by its own rules. */
 export type FormationIntent = { front: FrontShape; carrySpot: CarrySpot; backline: BacklineShape | null };
-export type Formation = FormationIntent & { why: FormationWhy; anchorId: string | null };
+type Formation = FormationIntent & { why: FormationWhy; anchorId: string | null };
 
 export type LayoutOptions = {
   /** The carry side; left by default. A lesson or quiz that needs the other side asks for it. */
@@ -173,7 +173,7 @@ export type LayoutOptions = {
 };
 
 /** A direction on the board picture as drawn (row 0, the front, at the top; odd rows half a hex to the right). */
-export type ScreenDirection = "left" | "right" | "up-left" | "up-right" | "down-left" | "down-right";
+type ScreenDirection = "left" | "right" | "up-left" | "up-right" | "down-left" | "down-right";
 export const SCREEN_DIRECTIONS: readonly ScreenDirection[] = ["left", "right", "up-left", "up-right", "down-left", "down-right"];
 /**
  * A unit the owner placed by hand (owner, 2026-11-16: the owner is the authority on how a board looks): it moves
@@ -221,7 +221,7 @@ export function neighborsOf(h: Hex): Hex[] {
 }
 
 /** The hex one step from `h` in a direction on the picture (it may be off the board). */
-export function stepOnScreen(h: Hex, to: ScreenDirection): Hex {
+function stepOnScreen(h: Hex, to: ScreenDirection): Hex {
   if (to === "left" || to === "right") return { row: h.row, col: h.col + (to === "left" ? -1 : 1) };
   const row = h.row + (to.startsWith("down") ? 1 : -1);
   // An odd row sits half a hex to the right: its right-hand neighbors above and below share the next column, an even row's left-hand ones the column before.
@@ -246,7 +246,7 @@ export function sideOf(col: number): Side | null {
  * board meet in front of row 0, so the nearest enemy front-line hex is one
  * step ahead of row 0.
  */
-export const toEnemyFront = (h: Hex) => h.row + 1;
+const toEnemyFront = (h: Hex) => h.row + 1;
 
 // ---------------------------------------------------------------------------
 // Reading units
@@ -319,7 +319,7 @@ const NEAR_ENEMY = /\b(enemies within \d+ hex(es)?|adjacent enemies|enemy within
  */
 const REWARDS_HITS = /\btaunts?\b|\bstores? damage blocked\b|\bwhen the shield breaks\b|\bupon falling below\b[^.]*\bgain\b[^.]*\bmana\b/i;
 /** The ability pays off when the unit is hit (`REWARDS_HITS`). */
-export const rewardsHits = (ability: string | null) => Boolean(ability && REWARDS_HITS.test(ability));
+const rewardsHits = (ability: string | null) => Boolean(ability && REWARDS_HITS.test(ability));
 /** A spell aimed at the spot where the most enemies stand: its caster starts a step in from the corner, with more of the board in reach. */
 const AIMS_AT_CROWD = /\b(location|spot|area)\b[^.]*\bmost\b[^.]*\benemies\b/i;
 
@@ -331,14 +331,14 @@ const defensiveItems = (u: LayoutUnit) => u.items.reduce((n, i) => n + (i.kind =
 const dealsDamage = (u: LayoutUnit) => damageItems(u) >= 1 && damageItems(u) >= defensiveItems(u);
 
 /** Attack range in hexes (1 for melee and 4 for ranged when the data has none). */
-export const rangeOf = (u: Pick<LayoutUnit, "range" | "ranged">) => u.range ?? (u.ranged ? 4 : 1);
+const rangeOf = (u: Pick<LayoutUnit, "range" | "ranged">) => u.range ?? (u.ranged ? 4 : 1);
 
 /**
  * How much punishment a unit can take, for comparing units: health (grown by
  * star level), raised by its armor and magic resist, plus its defensive items.
  * A rough measure on purpose; it only orders units.
  */
-export function sturdiness(u: LayoutUnit): number {
+function sturdiness(u: LayoutUnit): number {
   const health = (u.health ?? 600) * 1.8 ** Math.max(0, u.stars - 1);
   const resist = ((u.armor ?? 40) + (u.magicResist ?? 40)) / 2;
   return Math.round(health * (1 + resist / 100) + defensiveItems(u) * 600);
@@ -350,7 +350,7 @@ export function sturdiness(u: LayoutUnit): number {
  * star level, then cost, then input order. Null when no unit is a damage
  * dealer by its items (a board with no carry).
  */
-export function carryIndex(units: readonly LayoutUnit[], named: string | null = null): number | null {
+function carryIndex(units: readonly LayoutUnit[], named: string | null = null): number | null {
   const own = named === null ? -1 : units.findIndex((u) => u.unitId === named);
   if (own >= 0 && dealsDamage(units[own])) return own;
   const rank = (u: LayoutUnit) => [damageItems(u), u.stars, u.cost];
@@ -369,7 +369,7 @@ export function carryIndex(units: readonly LayoutUnit[], named: string | null = 
  * - "leap" / "rush": a diver by its ability text;
  * - "back": a ranged unit that works from the back rows.
  */
-export type Part = "line" | "fighter" | "leap" | "rush" | "back";
+type Part = "line" | "fighter" | "leap" | "rush" | "back";
 
 export function partOf(u: LayoutUnit): Part {
   if (u.job === "tank") return "line";
@@ -394,7 +394,7 @@ const isSecondary = (u: LayoutUnit) => dealsDamage(u) && (damageItems(u) >= 2 ||
 // ---------------------------------------------------------------------------
 // Scoring weights (docs/rules/positioning.md, "How a formation is scored", says why each is set where it is)
 
-export const WEIGHTS = {
+const WEIGHTS = {
   /** Per front-row unit, up to FRONT_ENOUGH of them: the first hits land on them. */
   frontUnit: 10,
   /** The share of the team's front-line sturdiness standing in the front row, times this. */
@@ -434,7 +434,7 @@ export const WEIGHTS = {
   nearEnemyItem: 1,
 } as const;
 /** Front-row units beyond this many add nothing more to the score: three bodies already cover the carry side and the middle. */
-export const FRONT_ENOUGH = 3;
+const FRONT_ENOUGH = 3;
 
 // ---------------------------------------------------------------------------
 // The generator
@@ -541,7 +541,7 @@ function read(units: readonly LayoutUnit[], options: LayoutOptions): Reading {
  * - back line: left to the score.
  * A shape the board cannot form (a lone front with no front-line unit, a split with fewer than three) falls back to a wall.
  */
-export function formationOf(
+function formationOf(
   units: readonly LayoutUnit[],
   r: Pick<Reading, "carry" | "carryKind" | "parts" | "line" | "secondary">,
   intent: Partial<FormationIntent> | null,
@@ -554,7 +554,7 @@ export function formationOf(
   let why: FormationWhy;
   if (intent?.front) [front, why] = [intent.front, "board"];
   else if (carryKind === "tank") [front, why] = ["lone", "tank-carry"];
-  else if (soleItemTank && rewardsHits(units[main!].ability)) [front, why] = ["lone", "rewards-hits"];
+  else if (soleItemTank && rewardsHits(units[main].ability)) [front, why] = ["lone", "rewards-hits"];
   else if (carryKind === "melee" && carry !== null && rangeOf(units[carry]) <= 1) [front, why] = ["split", "melee-flank"];
   else [front, why] = ["wall", "default"];
   let anchor: number | null = null;
@@ -606,7 +606,7 @@ function build(r: Reading, c: Choice): Built | null {
   const { units, side, carry } = r;
   const taken = new Map<string, number>();
   const out: (Placement | null)[] = units.map(() => null);
-  const at = (i: number | null): Hex | null => (i === null || !out[i] ? null : { row: out[i]!.row, col: out[i]!.col });
+  const at = (i: number | null): Hex | null => (i === null || !out[i] ? null : { row: out[i].row, col: out[i].col });
   const lone = r.formation.front === "lone" && r.anchor !== null;
   const anchorHex: Hex | null = lone ? { row: LAYOUT_ROWS.front, col: colFrom(LONE_SPOT, side) } : null;
   // A lone front: nobody else stands in the front row or on a hex touching the anchor (that is what standing alone means).
@@ -809,7 +809,7 @@ const backLineNeighbors = (units: readonly LayoutUnit[], h: Hex, taken: Map<stri
 const farRow = (layout: { formation?: Formation }) => (layout.formation?.front === "lone" ? LAYOUT_ROWS.back : LAYOUT_ROWS.third);
 
 /** A layout's score, factor by factor (higher is better). Each factor and its weight is explained in docs/rules/positioning.md. */
-export type ScoreParts = Record<keyof typeof WEIGHTS | "total", number>;
+type ScoreParts = Record<keyof typeof WEIGHTS | "total", number>;
 
 export function scoreLayout(units: readonly LayoutUnit[], layout: Pick<Layout, "placements" | "carryId" | "tankId" | "side"> & { formation?: Formation }): ScoreParts {
   const parts = Object.fromEntries([...Object.keys(WEIGHTS), "total"].map((k) => [k, 0])) as ScoreParts;
@@ -1041,7 +1041,7 @@ export function checkLayout(units: readonly LayoutUnit[], layout: Layout, level?
 }
 
 /** A strategic question about a layout a strong player might raise. Flags never reject a layout: some are right for a board, and the review says why. */
-export type ReviewFlag = { code: "THIN_FRONT" | "TANK_BY_CARRY" | "MELEE_FAR" | "BACK_CLUMP" | "LINE_IN_BACK" | "OUT_OF_RANGE" | "ADJACENCY_UNUSED" | "SUPPORT_OUT_OF_REACH" | "LEAPER_INSIDE"; unitId: string | null; note: string };
+type ReviewFlag = { code: "THIN_FRONT" | "TANK_BY_CARRY" | "MELEE_FAR" | "BACK_CLUMP" | "LINE_IN_BACK" | "OUT_OF_RANGE" | "ADJACENCY_UNUSED" | "SUPPORT_OUT_OF_REACH" | "LEAPER_INSIDE"; unitId: string | null; note: string };
 
 /**
  * Review flags for a layout (docs/rules/positioning.md, "Review flags"):
@@ -1080,7 +1080,7 @@ export function reviewLayout(units: readonly LayoutUnit[], layout: Layout): Revi
 // From catalogue views
 
 /** What `layoutUnit` reads from a catalogue unit view. */
-export type LayoutSource = {
+type LayoutSource = {
   id: string;
   cost: number;
   ranged: boolean;
@@ -1097,7 +1097,7 @@ export type LayoutSource = {
 const KIND_OF_WORD = new Map(Object.values(STAT_WORDS).map((s) => [s.word, s.kind]));
 
 /** What an item's stats are for, from its stat words: damage, defense, both ("mixed"), or neither (null). */
-export function itemKind(statWords: readonly string[] | undefined): LayoutItem["kind"] {
+function itemKind(statWords: readonly string[] | undefined): LayoutItem["kind"] {
   const kinds = new Set((statWords ?? []).map((w) => KIND_OF_WORD.get(w)).filter((k) => k));
   if (kinds.size === 2) return "mixed";
   return kinds.has("offensive") ? "offensive" : kinds.has("defensive") ? "defensive" : null;

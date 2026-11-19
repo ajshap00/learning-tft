@@ -2,7 +2,7 @@
 // type-only imports, so the browser bundle gets this file and nothing else from
 // the server side. The entries are built on the server (lib/search/build.ts).
 
-export type SearchCategory = "unit" | "item" | "trait" | "augment" | "term";
+type SearchCategory = "unit" | "item" | "trait" | "augment" | "term";
 
 /** The filter chips, in order, with their labels. "all" shows every category. */
 export const SEARCH_FILTERS = [
@@ -17,7 +17,7 @@ export const SEARCH_FILTERS = [
 export type SearchFilter = (typeof SEARCH_FILTERS)[number]["id"];
 
 /** The picture shown beside a result, as the page's own game-picture components take it. */
-export type SearchIcon =
+type SearchIcon =
   | { kind: "unit"; url: string | null; cost: number }
   | { kind: "item"; url: string | null; category?: string; unframed?: boolean }
   | { kind: "trait"; url: string | null }
@@ -82,7 +82,7 @@ export function shortLine(text: string | null | undefined, max = 140): string | 
 }
 
 /** One entry's text, normalized once (see `prepare`). */
-export type PreparedEntry = {
+type PreparedEntry = {
   entry: SearchEntry;
   name: string;
   nameWords: string[];
@@ -178,7 +178,7 @@ export function scoreEntry(p: PreparedEntry, q: string): number {
  * or more letters one edit away from a word of the name (or from the start of
  * a longer word, so "longblad" still finds "longblade").
  */
-export function fuzzyScore(p: PreparedEntry, q: string): number {
+function fuzzyScore(p: PreparedEntry, q: string): number {
   if (q.length < 4 || q.includes(" ")) return 0;
   const words = [...p.nameWords, ...p.also.flatMap((a) => a.split(" "))];
   for (const word of words) {
@@ -190,7 +190,7 @@ export function fuzzyScore(p: PreparedEntry, q: string): number {
 
 const CATEGORY_ORDER: Record<SearchCategory, number> = { unit: 0, item: 1, trait: 2, augment: 3, term: 4 };
 
-export type SearchResult = {
+type SearchResult = {
   /** Matching entries, best first. With an empty query and a category, every entry of that category in index order. */
   hits: SearchEntry[];
   /** Matches per category for the query, ignoring the filter (for the chips). */

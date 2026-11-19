@@ -24,12 +24,12 @@
  * which unit (the picture shows that). Pure: no files, no names in code.
  */
 
-import { listWords } from "@/lib/format";
+import { capitalize, listWords } from "@/lib/format";
 import { BOARD_WHEN } from "@/config/boards";
 import { FIND_TWO_STAR_FROM_COST } from "@/lib/levelling";
 import { PATTERNS, STAGE_KEYS, parseRound, roundInStage, roundOrder, type NoteStep, type Pattern, type StageKey, type Timing } from "./notes";
 
-export type StyleKind = "fast-level" | "reroll" | "slow-roll" | "other";
+type StyleKind = "fast-level" | "reroll" | "slow-roll" | "other";
 /** A play style in plain form (scripts/lib/meta-boards.mjs `parseStyle`): the parsed facts only, never the source's words. */
 export type StyleFacts = { kind: StyleKind; level?: number; carryCost?: number };
 
@@ -59,7 +59,7 @@ export type TipTrait = {
   /** Breakpoints whose game text is about the shop (so "shops offer more" is true there). */
   shopSteps?: number[];
 };
-export type TipUpgrade = { unit: TipUnit; replaces: TipUnit } | { unit: TipUnit; atLevel: number };
+type TipUpgrade = { unit: TipUnit; replaces: TipUnit } | { unit: TipUnit; atLevel: number };
 
 export type TipInput = {
   /** The shown board. */
@@ -160,7 +160,7 @@ export type TipFact =
  */
 export type TextPart = string | { term: string; text: string };
 /** `text`: the plain sentence (what the checks read); `parts`: the same words with glossary terms marked, when it has any. */
-export type TipSentence = {
+type TipSentence = {
   text: string;
   facts: TipFact[];
   parts?: TextPart[];
@@ -169,8 +169,8 @@ export type TipSentence = {
 };
 /** A bullet's facts part by part: one part unless it was joined from several. */
 export const clauseFacts = (s: Pick<TipSentence, "facts" | "clauses">): TipFact[][] => s.clauses ?? [s.facts];
-export type StageLabel = "Stages 1-2" | "Stage 3" | "Stage 4" | "Stage 5 and later";
-export type StepLabel = "Plan" | "Early" | "Middle" | "Late" | StageLabel;
+type StageLabel = "Stages 1-2" | "Stage 3" | "Stage 4" | "Stage 5 and later";
+type StepLabel = "Plan" | "Early" | "Middle" | "Late" | StageLabel;
 export const STAGE_LABELS: Record<StageKey, StageLabel> = { "1-2": "Stages 1-2", "3": "Stage 3", "4": "Stage 4", "5+": "Stage 5 and later" };
 const STAGE_OF_LABEL = new Map<string, StageKey>(STAGE_KEYS.map((k) => [STAGE_LABELS[k], k]));
 export type PlayStep = { label: StepLabel; text: string; sentences: TipSentence[] };
@@ -211,7 +211,6 @@ const unitFacts = (units: TipUnit[]): TipFact[] => units.map((u) => ({ kind: "un
 const byCost = (a: TipUnit, b: TipUnit) => a.cost - b.cost || a.name.localeCompare(b.name);
 const uniqueUnits = <T extends { id: string }>(units: T[]) => [...new Map(units.map((u) => [u.id, u])).values()];
 const them = (units: unknown[]) => (units.length > 1 ? "them" : "one");
-const cap = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /** Marks glossary words inside a sentence being built; `finish` turns the marks into `parts`. */
 const TERM_START = "\u0001";
@@ -261,22 +260,7 @@ export function traitCounts(units: { id: string; traitIds: string[]; bonus?: Rec
 export const spacesOf = (units: { id: string; slots?: number }[]) => uniqueUnits(units).reduce((sum, u) => sum + (u.slots ?? 1), 0);
 
 /** Highest breakpoint a count reaches, or 0. */
-export const reachedAt = (breakpoints: number[], count: number) => breakpoints.filter((n) => n <= count).pop() ?? 0;
-
-/**
- * Traits worth naming for a group of units: switched on (first breakpoint
- * reached), a first breakpoint of 2 or more and more than one unit in the
- * set (a one-unit trait is on by itself and says nothing). Highest reached
- * breakpoint first.
- */
-export function namedTraits(units: TipUnit[], traits: TipTrait[]): { trait: TipTrait; reaches: number }[] {
-  const counts = traitCounts(units);
-  return traits
-    .filter((t) => t.members > 1 && (t.breakpoints[0] ?? 0) >= 2)
-    .map((trait) => ({ trait, reaches: reachedAt(trait.breakpoints, counts.get(trait.id) ?? 0) }))
-    .filter((t) => t.reaches > 0)
-    .sort((a, b) => b.reaches - a.reaches || a.trait.name.localeCompare(b.trait.name));
-}
+const reachedAt = (breakpoints: number[], count: number) => breakpoints.filter((n) => n <= count).pop() ?? 0;
 
 /** Shop chance of a cost at a level, per 100 slots, or null. */
 function per100(odds: number[][] | null, level: number, cost: number): number | null {
@@ -303,7 +287,7 @@ function bestLevelFor(odds: number[][] | null, cost: number): number | null {
  * only its 4-costs; a plain "Fast 8" board with a 4-cost carry and two
  * 5-costs rolls for the carry and the 5-costs).
  */
-export function rollTargets(input: TipInput, carry: TipUnit): TipUnit[] {
+function rollTargets(input: TipInput, carry: TipUnit): TipUnit[] {
   const style = input.style;
   if (style?.kind !== "fast-level") return [];
   if (style.carryCost && carry.cost === style.carryCost) return [carry];
@@ -399,11 +383,11 @@ function fillLines(fill: TipUnit[], leaving: TipUnit[]): Draft[] {
     if (wordCount(one) <= BUDGET.bulletWords) return [{ text: one, facts: [...addFacts, ...outFacts], rank: RANK.core }];
     return [
       { text: `${add}.`, facts: addFacts, rank: RANK.core },
-      { text: `${cap(out)}.`, facts: outFacts, rank: RANK.core },
+      { text: `${capitalize(out)}.`, facts: outFacts, rank: RANK.core },
     ];
   }
   const asFound = `${add} as you find ${them(fill)}.`;
-  const text = add ? (wordCount(asFound) <= BUDGET.bulletWords ? asFound : `${add}.`) : `${cap(out)}.`;
+  const text = add ? (wordCount(asFound) <= BUDGET.bulletWords ? asFound : `${add}.`) : `${capitalize(out)}.`;
   return [{ text, facts: [...addFacts, ...outFacts], rank: RANK.core }];
 }
 
@@ -511,7 +495,7 @@ function stageFiveLine(input: TipInput, board: TipUnit[], carry: TipUnit, spaces
   const levelPart = level && level > (left ?? spaces) ? `level toward ${level}` : null;
   const line = (list: TipUnit[]) => {
     const upPart = list.length > 0 ? `2-star ${names(list)}` : "roll for upgrades";
-    const text = levelPart ? `${cap(levelPart)} or ${upPart}, whichever makes the board stronger now.` : `Spend your gold: ${upPart} to make the board stronger now.`;
+    const text = levelPart ? `${capitalize(levelPart)} or ${upPart}, whichever makes the board stronger now.` : `Spend your gold: ${upPart} to make the board stronger now.`;
     return left ? `Then ${text[0].toLowerCase()}${text.slice(1)}` : text;
   };
   // As many targets as keep the bullet within the budget.
@@ -529,7 +513,7 @@ function extraLines(input: TipInput, spaces: number): Draft[] {
       const units = extras.filter((e) => e.atLevel === level).map((e) => e.unit);
       return {
         text: units.length > 1 ? `At level ${level} there's room for one more: ${names(units, "or")}.` : `At level ${level} there's room for ${units[0].name} too.`,
-        facts: [{ kind: "level", level, is: "extra" } as TipFact, ...unitFacts(units)],
+        facts: [{ kind: "level", level, is: "extra" }, ...unitFacts(units)],
         rank: RANK.extra,
       };
     });
@@ -550,14 +534,14 @@ export function itemHolders(input: TipInput): TipUnit[] {
 }
 
 /** The stage block a round falls in. */
-export function stageOfRound(round: string): StageKey {
+function stageOfRound(round: string): StageKey {
   const r = parseRound(round);
   const stage = r ? r[0] : 5;
   return stage <= 2 ? "1-2" : stage === 3 ? "3" : stage === 4 ? "4" : "5+";
 }
 
 /** The levelling pattern a source style stands for, or null (a style with no pattern, like slow-roll or other). */
-export function patternOf(style: StyleFacts | null): Pattern | null {
+function patternOf(style: StyleFacts | null): Pattern | null {
   if (style?.kind === "fast-level" && style.level) return "fast-8-9";
   if (style?.kind === "reroll" && style.carryCost) {
     const p = `reroll-${style.carryCost}` as Pattern;
@@ -590,7 +574,7 @@ export function fillTimings(stages: Record<StageKey, NoteStep[]>, timings: Timin
 const WINDOW_CARRY_COST = 2;
 
 /** The lowest level a fast board does its big roll at (docs/rules/spending.md rule 2; `checkTips` holds every fast roll to it). */
-export const BIG_ROLL_FROM = 8;
+const BIG_ROLL_FROM = 8;
 
 /**
  * The level a fast board's big roll for a unit of this cost belongs at: the
@@ -786,7 +770,7 @@ function trim(blocks: Draft[][], board: TipUnit[], index: number | null, max: nu
  * to add it; nor is the unit a holder waits for ("Karma holds items until
  * you find Zyra" adds Karma, not Zyra).
  */
-export function namedUnits(sentences: TipSentence[]): Set<string> {
+function namedUnits(sentences: TipSentence[]): Set<string> {
   const ids = new Set<string>();
   for (const s of sentences) {
     for (const facts of clauseFacts(s)) {
@@ -903,7 +887,7 @@ function finish(steps: { label: StepLabel; sentences: TipSentence[] }[]): PlaySt
 }
 
 /** A unit's star level as the shown board allows it: 3 when marked 3-star, otherwise up to 2 (2 stars is implied). */
-export const shownStars = (unit: TipUnit | undefined) => (!unit ? 0 : unit.stars >= 3 ? 3 : 2);
+const shownStars = (unit: TipUnit | undefined) => (!unit ? 0 : unit.stars >= 3 ? 3 : 2);
 
 /** Units a stage plan's steps name. */
 function stepUnitIds(stages: Record<StageKey, NoteStep[]>): Set<string> {
@@ -1087,7 +1071,7 @@ function stagedSteps(input: TipInput, carry: TipUnit): PlayStep[] {
           out.push({
             text: leaving
               ? addWords.length > 0
-                ? `${cap(listWords(addWords))} for ${traitWords}.`
+                ? `${capitalize(listWords(addWords))} for ${traitWords}.`
                 : `Aim for ${traitWords}.`
               : `${lead} to ${step.to}${addWords.length > 0 ? ` and ${listWords(addWords)}` : ""} for ${traitWords}.`,
             facts: [...(leaving ? [] : [...wideFacts, timing(step.to)]), goal, ...unitFacts([...fresh, ...back])],
@@ -1306,7 +1290,7 @@ export function bestTraitCount(units: TipUnit[], traitId: string, spaces: number
 }
 
 /** A fact's identity, for "no fact said twice". */
-export function factKey(f: TipFact): string {
+function factKey(f: TipFact): string {
   if (f.kind === "trait") return `trait:${f.id}:${f.reaches}`;
   if (f.kind === "level") return `${f.is === "extra" ? "extra" : "level"}:${f.level}`;
   if (f.kind === "timing") return `timing:${f.level}:${f.round ?? ""}`;

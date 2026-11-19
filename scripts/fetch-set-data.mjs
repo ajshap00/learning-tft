@@ -120,8 +120,12 @@ const OUT_ARG = (() => {
   const eq = args.find((a) => a.startsWith("--out="));
   if (eq) return eq.slice("--out=".length);
   const at = args.indexOf("--out");
-  return at >= 0 ? args[at + 1] : null;
+  return at >= 0 ? (args[at + 1] ?? "") : null;
 })();
+if (OUT_ARG !== null && (OUT_ARG === "" || OUT_ARG.startsWith("--"))) {
+  console.error("fetch-set-data: give a folder after --out, for example --out /tmp/set-try");
+  process.exit(1);
+}
 const writeRoot = OUT_ARG ? path.resolve(OUT_ARG) : root;
 /**
  * Where game facts the public game files lack come from: MetaTFT's public set

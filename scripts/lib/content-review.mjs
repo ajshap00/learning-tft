@@ -47,7 +47,7 @@ export function currentOf(root) {
     hasData: (n) => existsSync(path.join(root, "data", "sets", String(n), "manifest.json")),
     calendar: PATCH_CALENDAR,
   });
-  return preview && preview.setNumber !== setNumber ? preview : { setNumber, patch };
+  return preview && preview.setNumber !== setNumber ? { ...preview, from: "PREVIEW_SET" } : { setNumber, patch, from: "data/sets/current.json" };
 }
 
 /**
@@ -98,10 +98,10 @@ export function needsReview(entries, patch) {
 
 /** The report as lines of text. */
 export function reportLines(root) {
-  const { setNumber, patch } = currentOf(root);
+  const { setNumber, patch, from } = currentOf(root);
   const entries = collectContent(root, setNumber);
   const flagged = needsReview(entries, patch);
-  const lines = [`Set ${setNumber}, patch ${patch} (data/sets/current.json).`, ""];
+  const lines = [`Set ${setNumber}, patch ${patch} (${from}).`, ""];
   if (flagged.length === 0) lines.push("Everything was checked on this patch.");
   for (const group of GROUPS) {
     const inGroup = flagged.filter((e) => e.group === group);

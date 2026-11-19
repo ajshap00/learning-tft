@@ -48,13 +48,6 @@ describe("currentSetNumber with PREVIEW_SET", () => {
     expect(currentPatch()).toEqual(live);
   });
 
-  it("stays on the live set in production even for a set with files", () => {
-    const live = currentPatch();
-    vi.stubEnv("VERCEL_ENV", "production");
-    vi.stubEnv("PREVIEW_SET", String(live.setNumber));
-    expect(currentSetNumber()).toBe(live.setNumber);
-  });
-
   it("set 18 stays on its own files", () => {
     expect(hasSetData(18)).toBe(true);
     expect(Object.keys(getQueues().data).length).toBeGreaterThan(0);

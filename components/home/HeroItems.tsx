@@ -9,6 +9,7 @@ import { POP, RISE } from "@/components/home/motion";
 import { ArrowRightIcon } from "@/components/lesson/icons";
 import { Button } from "@/components/ui/Button";
 import type { HeroRoundView } from "@/lib/hero-rounds/load";
+import { LESSONS_HREF } from "@/lib/lessons/types";
 import { gradeBuild, pairKey, proBuild, type HeroBuild, type HeroRoundUnit, type HeroTier } from "@/lib/hero-rounds/types";
 import { componentShortName, type ItemView } from "@/lib/sets/catalog";
 
@@ -43,6 +44,9 @@ function Art({ item, size }: { item: ItemView; size: number }) {
     </span>
   );
 }
+
+/** A unit's item slot, empty or filled: the item picture's own size (px). */
+const SLOT = 36;
 
 /** A tap on an item picture opens its card; it must not also count as a tap on the unit under it. */
 const keepTap = (event: MouseEvent) => event.stopPropagation();
@@ -290,13 +294,17 @@ export function HeroItems({ view }: { view: HeroRoundView }) {
                     {mine ? (
                       <ItemChip b={mine} item={items[mine.id]} line={round.itemLines[mine.id]} picked={pick?.kind === "item" && pick.key === mine.key} bind={bind} onTap={tapItem} onSplit={split} compact />
                     ) : (
+                      // The empty slot is exactly an item's size (SLOT), so a placed item fills it with no box around it.
                       <button
                         type="button"
                         onClick={() => tapUnit(u.unit)}
                         aria-label={`Open item slot on ${unitName(u.unit)}`}
-                        className="inline-flex h-12 shrink-0 cursor-pointer items-center justify-center rounded-control border-2 border-dashed border-line-strong px-3 text-small font-bold text-ink-muted"
+                        className="flex min-h-12 shrink-0 cursor-pointer items-center gap-2 rounded-control pr-2 text-small font-bold text-ink-muted"
                       >
-                        Item slot
+                        <span aria-hidden="true" style={{ width: SLOT, height: SLOT }} className="shrink-0 rounded-md border-2 border-dashed border-line-strong" />
+                        <span aria-hidden="true" className="hidden min-[480px]:block">
+                          Item slot
+                        </span>
                       </button>
                     )}
                   </li>
@@ -389,8 +397,8 @@ export function HeroItems({ view }: { view: HeroRoundView }) {
               <Button variant="quiet" onClick={reset} className="px-0!">
                 Try again
               </Button>
-              <Link href="/quizzes" className="group inline-flex min-h-12 items-center gap-1.5 text-body font-bold text-primary underline underline-offset-4 hover:text-ink">
-                Try another board
+              <Link href={LESSONS_HREF} className="group inline-flex min-h-12 items-center gap-1.5 text-body font-bold text-primary underline underline-offset-4 hover:text-ink">
+                Try a full lesson
                 <ArrowRightIcon size={18} className="transition-transform group-hover:translate-x-1" />
               </Link>
             </p>
@@ -407,8 +415,9 @@ type BindFn = ReturnType<typeof useDrag<Pick>>["bind"];
 
 /**
  * A made item: drag it or tap it to pick it up; "Undo" pulls it back into its
- * two components. `compact` (in a unit's slot) shows its name only where the
- * row has room; the hint line names it on narrow screens.
+ * two components. `compact` (in a unit's slot) is the bare picture at the
+ * slot's size, named by its tooltip, its label and the hint line (the row has
+ * no room for the name beside the unit's).
  */
 function ItemChip({
   b,
@@ -432,6 +441,36 @@ function ItemChip({
   compact?: boolean;
 }) {
   const nameText = item?.name ?? b.id;
+  if (compact) {
+    // In a unit's slot: no box of its own. The picture fills the slot (SLOT) and takes the yellow ring when picked up.
+    return (
+      <span className={`inline-flex min-w-0 shrink-0 ${POP} items-center ${dim ? "opacity-40" : ""}`}>
+        <button
+          type="button"
+          {...bind({ kind: "item", key: b.key })}
+          onClick={() => onTap(b.key)}
+          aria-pressed={picked}
+          aria-label={line ? `${nameText}: ${line}` : nameText}
+          title={nameText}
+          className="flex min-h-12 shrink-0 cursor-grab touch-none items-center rounded-control active:cursor-grabbing"
+        >
+          {item && (
+            <span className={`inline-flex rounded-md ring-2 transition-[translate] duration-fast ${picked ? "-translate-y-1 shadow-halo-yellow ring-accent" : "ring-transparent"}`}>
+              <Art item={item} size={SLOT} />
+            </span>
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={() => onSplit(b.key)}
+          aria-label={`Pull ${nameText} apart`}
+          className="inline-flex min-h-12 shrink-0 cursor-pointer items-center rounded-control px-2 text-small font-bold text-ink-muted underline underline-offset-2 hover:text-ink"
+        >
+          Undo
+        </button>
+      </span>
+    );
+  }
   return (
     <span
       className={`inline-flex min-w-0 shrink-0 ${POP} items-center rounded-control bg-surface ring-2 transition-[translate] duration-fast ${picked ? "-translate-y-1 shadow-halo-yellow ring-accent" : "ring-line-strong/60"} ${dim ? "opacity-40" : ""}`}
@@ -445,8 +484,8 @@ function ItemChip({
         title={nameText}
         className="flex min-h-12 min-w-0 cursor-grab touch-none items-center gap-2 rounded-control py-1 pr-1 pl-1.5 text-left active:cursor-grabbing"
       >
-        {item && <Art item={item} size={compact ? 28 : 32} />}
-        <span className={`text-small leading-tight font-bold whitespace-nowrap ${compact ? "hidden min-[480px]:block" : ""}`}>{nameText}</span>
+        {item && <Art item={item} size={32} />}
+        <span className="text-small leading-tight font-bold whitespace-nowrap">{nameText}</span>
       </button>
       <button
         type="button"

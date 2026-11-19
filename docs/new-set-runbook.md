@@ -63,7 +63,7 @@ Plan for moving the site to a new set. Written for Set 19 ("Prismatic Tour": PBE
 ## Phase 5: launch day (2026-12-01)
 
 1. Confirm the patch start date in `config/patches.ts` (19.1 starts 2026-12-01, the owner's date; check the real go-live, as 18.7 came 6 days after its scheduled date).
-2. `npm run fetch-set-data -- 19` from Data Dragon (live files replace PBE ones; check for changes from PBE), then `npm run build-hero-atlas -- 19` for the home hero mural (`public/hero/19/`; until it exists the hero falls back to a few separate splash files, about 6 MB). On 18.7 CommunityDragon's set data lagged the live game by a patch (fixed with `data/sets/18/site-override.json`, owner 2026-11-19); check the new set's traits against the launch notes the same way (`data/sets/<set>/patch-notes-<patch>.json`, `tests/sets-patch-notes.test.ts`). Delete `data/sets/18/site-override.json` then: it applies only to 18.7.
+2. `npm run fetch-set-data -- 19` from Data Dragon (live files replace PBE ones; check for changes from PBE). On 18.7 CommunityDragon's set data lagged the live game by a patch (fixed with `data/sets/18/site-override.json`, owner 2026-11-19); check the new set's traits against the launch notes the same way (`data/sets/<set>/patch-notes-<patch>.json`, `tests/sets-patch-notes.test.ts`). Delete `data/sets/18/site-override.json` then: it applies only to 18.7.
 3. Point `data/sets/current.json` at `{ "setNumber": 19, "patch": "19.1" }`.
 4. Tests, typecheck, build, `npm run check-pages`; push.
 5. Check learningtft.com: home, boards, cheat sheet, a lesson, a quiz, an old match's grade (still Set 18).

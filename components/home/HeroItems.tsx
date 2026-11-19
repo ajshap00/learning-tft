@@ -5,9 +5,7 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { ItemArt, ItemFrame, ItemIcon } from "@/components/game/ItemIcon";
 import { COST_FILL, UnitPortrait } from "@/components/game/UnitPortrait";
 import { DragGhost, useDrag } from "@/components/game/useDrag";
-import { POP, RISE } from "@/components/home/motion";
 import { ArrowRightIcon } from "@/components/lesson/icons";
-import { Button } from "@/components/ui/Button";
 import type { HeroRoundView } from "@/lib/hero-rounds/load";
 import { LESSONS_HREF } from "@/lib/lessons/types";
 import { gradeBuild, pairKey, proBuild, type HeroBuild, type HeroRoundUnit, type HeroTier } from "@/lib/hero-rounds/types";
@@ -20,9 +18,9 @@ type Pick = { kind: "part"; id: string } | { kind: "item"; key: number };
 /** How each grade reads: its word and colour. */
 const VERDICT: Record<HeroTier, { word: string; text: string }> = {
   great: { word: "Great build", text: "text-correct" },
-  good: { word: "Good build", text: "text-correct" },
+  good: { word: "Good build", text: "text-sky" },
   weak: { word: "Weak build", text: "text-retry" },
-  oops: { word: "Oops", text: "text-retry" },
+  oops: { word: "Oops", text: "text-primary" },
 };
 
 /** Each job's short label: "Hecarim · Tank". */
@@ -190,16 +188,16 @@ export function HeroItems({ view }: { view: HeroRoundView }) {
   const clues = round.units.flatMap((u) => u.holds.filter((x) => x.clue).map((x) => ({ item: x.item, clue: x.clue as string })));
 
   return (
-    <section ref={root} aria-labelledby="hero-items-title" className="gloss rounded-card bg-surface p-5 text-left sm:p-6">
-      <p className="m-0 text-small font-bold text-ink-muted">
+    <section ref={root} aria-labelledby="hero-items-title" className="rounded-card bg-surface p-5 text-left shadow-lift sm:p-6">
+      <p className="m-0 text-sm font-bold text-ink-muted">
         Try a round <span aria-hidden="true">·</span> Items
       </p>
-      <h2 id="hero-items-title" className="mt-1 text-h3 font-extrabold">
+      <h2 id="hero-items-title" className="mt-1 text-xl leading-snug font-extrabold sm:text-2xl">
         {round.title}
       </h2>
 
       {/* Which way the board faces: the enemy is across the top edge. */}
-      <p aria-hidden="true" className="m-0 mx-auto mt-3 flex max-w-[20rem] items-center gap-2 text-small font-bold tracking-wider text-ink-muted uppercase">
+      <p aria-hidden="true" className="m-0 mx-auto mt-3 flex max-w-[20rem] items-center gap-2 text-xs font-bold tracking-wider text-ink-muted uppercase">
         <span className="h-px flex-1 border-t border-dashed border-line-strong" />
         Enemy side
         <span className="h-px flex-1 border-t border-dashed border-line-strong" />
@@ -237,7 +235,7 @@ export function HeroItems({ view }: { view: HeroRoundView }) {
                   <div className="absolute inset-x-0 bottom-[12%] flex justify-center gap-0.5" onClick={keepTap}>
                     {held.map((id, k) =>
                       items[id] ? (
-                        <span key={`${id}-${k}`} className={`flex rounded-md ring-2 ring-paper ${mine && k === held.length - 1 ? POP : ""}`}>
+                        <span key={`${id}-${k}`} className={`flex rounded-md ring-2 ring-paper ${mine && k === held.length - 1 ? "animate-pop" : ""}`}>
                           <ItemIcon item={items[id]} size={22} />
                         </span>
                       ) : null,
@@ -253,7 +251,7 @@ export function HeroItems({ view }: { view: HeroRoundView }) {
       {clues.length > 0 && (
         <p className="m-0 mt-2 flex flex-wrap justify-center gap-1.5">
           {clues.map((c) => (
-            <span key={c.item} className="rounded-md bg-accent-tint px-2 py-0.5 text-small leading-snug font-bold whitespace-nowrap text-accent">
+            <span key={c.item} className="rounded-md bg-accent-tint px-2 py-0.5 text-sm leading-snug font-bold whitespace-nowrap text-accent">
               {c.clue}
             </span>
           ))}
@@ -265,10 +263,8 @@ export function HeroItems({ view }: { view: HeroRoundView }) {
         {result ? `${verdict?.word}. ${result.reason}` : said(hint)}
       </p>
 
-      {/* Below the board: the build (units, hint, tray, check) or, once checked, the result in its place. Same height either way.
-          On wide screens it holds the tallest build (a made item and two components wrap the tray to two rows), so the
-          hero's text, centred against this card, never moves while you play. */}
-      <div className="mt-3 min-h-[19.25rem] lg:min-h-[23.25rem]">
+      {/* Below the board: the build (units, hint, tray, check) or, once checked, the result in its place. Same height either way. */}
+      <div className="mt-3 min-h-[19.25rem]">
         {!result ? (
           <>
             <ul className="m-0 grid list-none gap-1.5 p-0">
@@ -286,7 +282,7 @@ export function HeroItems({ view }: { view: HeroRoundView }) {
                       type="button"
                       onClick={() => tapUnit(u.unit)}
                       aria-label={`${unitName(u.unit)}, your ${JOB[u.job].toLowerCase()}${u.holds.length ? `, holds ${u.holds.map((x) => name(x.item)).join(" and ")}` : ""}${pickedItem ? `: give ${name(pickedItem.id)}` : ""}`}
-                      className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center rounded-control px-1 text-left text-body leading-tight font-bold whitespace-nowrap"
+                      className="flex min-h-11 min-w-0 flex-1 cursor-pointer items-center rounded-control px-1 text-left text-base leading-tight font-bold whitespace-nowrap"
                     >
                       {unitName(u.unit)}
                       <span className="font-normal text-ink-muted">&nbsp;· {JOB[u.job]}</span>
@@ -299,7 +295,7 @@ export function HeroItems({ view }: { view: HeroRoundView }) {
                         type="button"
                         onClick={() => tapUnit(u.unit)}
                         aria-label={`Open item slot on ${unitName(u.unit)}`}
-                        className="flex min-h-12 shrink-0 cursor-pointer items-center gap-2 rounded-control pr-2 text-small font-bold text-ink-muted"
+                        className="flex min-h-12 shrink-0 cursor-pointer items-center gap-2 rounded-control pr-2 text-xs font-bold text-ink-muted"
                       >
                         <span aria-hidden="true" style={{ width: SLOT, height: SLOT }} className="shrink-0 rounded-md border-2 border-dashed border-line-strong" />
                         <span aria-hidden="true" className="hidden min-[480px]:block">
@@ -311,7 +307,7 @@ export function HeroItems({ view }: { view: HeroRoundView }) {
                 );
               })}
             </ul>
-            <p aria-hidden="true" className="m-0 mt-2.5 min-h-[2.75rem] text-small text-ink-muted">
+            <p aria-hidden="true" className="m-0 mt-2.5 min-h-[2.75rem] text-sm leading-snug text-ink-muted sm:text-base">
               {hint.text}
               {hint.strong && <span className="font-bold whitespace-nowrap text-ink">{hint.strong}</span>}
               {pickedItem && !preview && " to"}
@@ -324,7 +320,7 @@ export function HeroItems({ view }: { view: HeroRoundView }) {
                 loose.length === 0 && tray.length === 0 ? "justify-center border border-dashed border-line" : "bg-sunken"
               }`}
             >
-              {loose.length === 0 && tray.length === 0 && <span className="text-small text-ink-muted">Every item is on a unit.</span>}
+              {loose.length === 0 && tray.length === 0 && <span className="text-sm text-ink-muted">Every item is on a unit.</span>}
               {loose.map((id) => {
                 const picked = pickedPart === id;
                 const partnerHere = preview && partner === id;
@@ -341,8 +337,8 @@ export function HeroItems({ view }: { view: HeroRoundView }) {
                     onBlur={() => setPeek((p) => (p === id ? null : p))}
                     aria-pressed={picked}
                     aria-label={name(id)}
-                    className={`flex min-h-14 w-18 cursor-grab touch-none flex-col items-center gap-1 rounded-control px-1 py-1.5 text-small leading-tight font-bold transition-[translate,background-color] duration-fast ease-snap active:cursor-grabbing ${
-                      picked ? "-translate-y-1 bg-raised shadow-halo-yellow ring-2 ring-accent" : partnerHere ? "bg-raised ring-2 ring-accent/60" : "bg-surface hover:-translate-y-0.5 hover:bg-raised"
+                    className={`flex min-h-14 w-16 cursor-grab touch-none flex-col items-center gap-1 rounded-control px-1 py-1.5 text-xs font-bold transition-[translate,background-color,box-shadow] duration-fast ease-snap active:cursor-grabbing ${
+                      picked ? "-translate-y-1 bg-raised ring-2 ring-accent" : partnerHere ? "bg-raised ring-2 ring-accent/60" : "bg-surface hover:-translate-y-0.5 hover:bg-raised"
                     } ${drag?.source.kind === "part" && drag.source.id === id ? "opacity-40" : ""}`}
                   >
                     {items[id] && <Art item={items[id]} size={32} />}
@@ -355,27 +351,34 @@ export function HeroItems({ view }: { view: HeroRoundView }) {
               ))}
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1">
-              <Button variant="secondary" disabled={!allPlaced} onClick={check}>
+              <button
+                type="button"
+                disabled={!allPlaced}
+                onClick={check}
+                className={`inline-flex min-h-12 items-center justify-center gap-2 rounded-control px-5 py-3 text-base font-bold transition-[translate,box-shadow,background-color] duration-fast ease-snap ${
+                  allPlaced ? "cursor-pointer bg-primary text-on-primary shadow-press hover:bg-primary-strong active:translate-y-1 active:shadow-none" : "bg-raised text-ink-muted"
+                }`}
+              >
                 Check my build
-              </Button>
+              </button>
               {built.length > 0 && (
-                <Button variant="quiet" onClick={reset} className="px-0!">
+                <button type="button" onClick={reset} className="inline-flex min-h-12 cursor-pointer items-center text-base font-bold text-ink-muted underline underline-offset-4 hover:text-ink">
                   Start over
-                </Button>
+                </button>
               )}
             </div>
           </>
         ) : (
-          <div className={RISE}>
+          <div className="animate-rise">
             {verdict && (
-              <p ref={verdictRef} tabIndex={-1} className={`m-0 text-xl leading-tight font-extrabold outline-none ${POP} ${verdict.text}`}>
+              <p ref={verdictRef} tabIndex={-1} className={`m-0 text-xl leading-tight font-extrabold outline-none ${verdict.text}`}>
                 {verdict.word}
               </p>
             )}
-            <p className="m-0 mt-1.5 text-small">{result.reason}</p>
+            <p className="m-0 mt-1.5 text-sm leading-snug sm:text-base">{result.reason}</p>
             {pro?.place && (
-              <div className={`mt-3 rounded-control bg-raised/60 px-3 py-2.5 ${RISE} [animation-delay:var(--dur-base)]`}>
-                <p className="m-0 text-small font-bold text-accent">{result.tier === "great" ? "That's the pro pick" : "Pro pick"}</p>
+              <div className="mt-3 rounded-control bg-raised/60 px-3 py-2.5">
+                <p className="m-0 text-sm font-bold text-accent">{result.tier === "great" ? "That's the pro pick" : "Pro pick"}</p>
                 <ul className="m-0 mt-2 flex list-none flex-wrap gap-x-6 gap-y-2 p-0">
                   {round.units.map((u) => {
                     const id = pro.place?.[u.unit];
@@ -388,7 +391,7 @@ export function HeroItems({ view }: { view: HeroRoundView }) {
                             <UnitPortrait unit={unit} sizes="44px" quality={75} card={false} className="absolute inset-0" />
                           </span>
                         </span>
-                        <span className="text-body leading-tight font-bold whitespace-nowrap">
+                        <span className="text-base leading-tight font-bold whitespace-nowrap">
                           {unit.name}
                           <span className="sr-only">: {name(id)}</span>
                         </span>
@@ -400,10 +403,10 @@ export function HeroItems({ view }: { view: HeroRoundView }) {
               </div>
             )}
             <p className="m-0 mt-2 flex flex-wrap items-center gap-x-5">
-              <Button variant="quiet" onClick={reset} className="px-0!">
+              <button type="button" onClick={reset} className="inline-flex min-h-12 cursor-pointer items-center text-base font-bold text-ink-muted underline underline-offset-4 hover:text-ink">
                 Try again
-              </Button>
-              <Link href={LESSONS_HREF} className="group inline-flex min-h-12 items-center gap-1.5 text-body font-bold text-primary underline underline-offset-4 hover:text-ink">
+              </button>
+              <Link href={LESSONS_HREF} className="group inline-flex min-h-12 items-center gap-1.5 text-base font-bold text-primary underline underline-offset-4 hover:text-ink">
                 Try a full lesson
                 <ArrowRightIcon size={18} className="transition-transform group-hover:translate-x-1" />
               </Link>
@@ -450,7 +453,7 @@ function ItemChip({
   if (compact) {
     // In a unit's slot: no box of its own. The picture fills the slot (SLOT) and takes the yellow ring when picked up.
     return (
-      <span className={`inline-flex min-w-0 shrink-0 ${POP} items-center ${dim ? "opacity-40" : ""}`}>
+      <span className={`inline-flex min-w-0 shrink-0 animate-pop items-center ${dim ? "opacity-40" : ""}`}>
         <button
           type="button"
           {...bind({ kind: "item", key: b.key })}
@@ -461,7 +464,7 @@ function ItemChip({
           className="flex min-h-12 shrink-0 cursor-grab touch-none items-center rounded-control active:cursor-grabbing"
         >
           {item && (
-            <span className={`inline-flex rounded-md ring-2 transition-[translate] duration-fast ${picked ? "-translate-y-1 shadow-halo-yellow ring-accent" : "ring-transparent"}`}>
+            <span className={`inline-flex rounded-md ring-2 transition-[box-shadow,translate] duration-fast ${picked ? "-translate-y-1 ring-accent" : "ring-transparent"}`}>
               <Art item={item} size={SLOT} />
             </span>
           )}
@@ -470,7 +473,7 @@ function ItemChip({
           type="button"
           onClick={() => onSplit(b.key)}
           aria-label={`Pull ${nameText} apart`}
-          className="inline-flex min-h-12 shrink-0 cursor-pointer items-center rounded-control px-2 text-small font-bold text-ink-muted underline underline-offset-2 hover:text-ink"
+          className="inline-flex min-h-12 shrink-0 cursor-pointer items-center rounded-control px-2 text-xs font-bold text-ink-muted underline underline-offset-2 hover:bg-raised hover:text-ink"
         >
           Undo
         </button>
@@ -479,7 +482,7 @@ function ItemChip({
   }
   return (
     <span
-      className={`inline-flex min-w-0 shrink-0 ${POP} items-center rounded-control bg-surface ring-2 transition-[translate] duration-fast ${picked ? "-translate-y-1 shadow-halo-yellow ring-accent" : "ring-line-strong/60"} ${dim ? "opacity-40" : ""}`}
+      className={`inline-flex min-w-0 shrink-0 animate-pop items-center rounded-control bg-surface ring-2 transition-[box-shadow,translate] duration-fast ${picked ? "-translate-y-1 ring-accent" : "ring-line-strong/60"} ${dim ? "opacity-40" : ""}`}
     >
       <button
         type="button"
@@ -491,13 +494,13 @@ function ItemChip({
         className="flex min-h-12 min-w-0 cursor-grab touch-none items-center gap-2 rounded-control py-1 pr-1 pl-1.5 text-left active:cursor-grabbing"
       >
         {item && <Art item={item} size={32} />}
-        <span className="text-small leading-tight font-bold whitespace-nowrap">{nameText}</span>
+        <span className="text-sm leading-tight font-bold whitespace-nowrap">{nameText}</span>
       </button>
       <button
         type="button"
         onClick={() => onSplit(b.key)}
         aria-label={`Pull ${nameText} apart`}
-        className="inline-flex min-h-12 shrink-0 cursor-pointer items-center rounded-control px-2 text-small font-bold text-ink-muted underline underline-offset-2 hover:bg-raised hover:text-ink"
+        className="inline-flex min-h-12 shrink-0 cursor-pointer items-center rounded-control px-2 text-xs font-bold text-ink-muted underline underline-offset-2 hover:bg-raised hover:text-ink"
       >
         Undo
       </button>

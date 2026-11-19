@@ -9,6 +9,7 @@ import {
   type LayoutId,
   coverageAt,
   cropRect,
+  fallbackArt,
   featherAlpha,
   fetchWidth,
   layoutFor,
@@ -18,7 +19,9 @@ import {
 } from "@/components/stage/mural";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
-import { getShowcaseArt, readHeroAtlas } from "@/lib/sets/showcase";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { atlasDir, getShowcaseArt, readHeroAtlas, validAtlas, webpSize } from "@/lib/sets/showcase";
 
 const art = (n: number, focused: number[] = []): HeroArt[] =>
   Array.from({ length: n }, (_, i) => ({ id: `u${i}`, src: `/a${i}.png`, focus: focused.includes(i) ? { x: 0.6, y: 0.3 } : null }));
@@ -26,6 +29,7 @@ const art = (n: number, focused: number[] = []): HeroArt[] =>
 /** The test widths per layout, with the hero's measured height there (2026-11-19). Each is also checked 15% shorter and taller. */
 const SIZES: Record<LayoutId, [number, number][]> = {
   phone: [
+    [390, 900],
     [360, 1436],
     [390, 1414],
     [479, 1300],
@@ -37,6 +41,7 @@ const SIZES: Record<LayoutId, [number, number][]> = {
     [1023, 1200],
   ],
   laptop: [
+    [1024, 1000],
     [1024, 962],
     [1366, 962],
     [1439, 962],
@@ -131,6 +136,38 @@ describe("home hero mural", () => {
     }
     const pictures = getShowcaseArt();
     expect(new Set(pictures.map((a) => a.src))).toEqual(new Set([`/hero/${setNumber}/atlas.webp?v=${atlas.version}`]));
+  });
+
+  it("has an atlas tile for every slot of every layout", () => {
+    const atlas = readHeroAtlas(currentSetNumber());
+    if (!atlas) return;
+    for (const slots of Object.values(LAYOUTS)) expect(atlas.tiles.length).toBeGreaterThanOrEqual(slots.length);
+    for (const slots of Object.values(LAYOUTS)) expect(place(slots, getShowcaseArt())).toHaveLength(slots.length);
+  });
+
+  it("trusts an atlas only when its manifest matches the picture file", () => {
+    const setNumber = currentSetNumber();
+    const atlas = readHeroAtlas(setNumber);
+    if (!atlas) return;
+    const size = webpSize(readFileSync(path.join(atlasDir(setNumber), "atlas.webp")));
+    expect(size).toEqual([atlas.width, atlas.height]);
+    expect(validAtlas(atlas, setNumber, size)).toBe(true);
+    expect(validAtlas(atlas, setNumber + 1, size)).toBe(false);
+    expect(validAtlas(atlas, setNumber, [atlas.width - 1, atlas.height])).toBe(false);
+    expect(validAtlas({ ...atlas, tiles: [{ ...atlas.tiles[0], rect: [atlas.width - 10, 0, 560, 448] }] }, setNumber, size)).toBe(false);
+    expect(validAtlas({ ...atlas, tiles: [] }, setNumber, size)).toBe(false);
+    expect(validAtlas(null, setNumber, size)).toBe(false);
+    expect(webpSize(Buffer.from("not a webp file at all, just text"))).toBeNull();
+  });
+
+  it("falls back to each champion's own splash when the atlas fails to load", () => {
+    const pictures = getShowcaseArt();
+    if (!pictures[0]?.rect) return;
+    expect(pictures.every((a) => a.fallback?.src.startsWith("https://ddragon.leagueoflegends.com/"))).toBe(true);
+    const backup = fallbackArt(pictures);
+    expect(backup).toHaveLength(FALLBACK_SIZE);
+    expect(backup.every((a) => !a.rect && !a.file)).toBe(true);
+    expect(new Set(backup.map((a) => a.id)).size).toBe(backup.length);
   });
 
   it("falls back to a few separate splash pictures for a set without an atlas", () => {

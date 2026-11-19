@@ -2,7 +2,7 @@
 
 import { getImageProps } from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { DEPTH_ALPHA, FEATHER, type Depth, type HeroArt, LAYOUTS, UNIT_CAP, featherAt, fetchWidth, layoutFor, place, slotRect, tileCrop } from "./mural";
+import { DEPTH_ALPHA, FEATHER, fallbackArt, type Depth, type HeroArt, LAYOUTS, UNIT_CAP, featherAt, fetchWidth, layoutFor, place, slotRect, tileCrop } from "./mural";
 
 /** Stops along one axis of a picture's faded edge, from the same curve the tests check coverage with. */
 const EDGE_STOPS = [0, 0.25, 0.5, 0.75, 1].map((k) => k * FEATHER);
@@ -78,6 +78,8 @@ export function HeroMural({ art }: { art: HeroArt[] }) {
     if (!nearEl || !farEl || !host || art.length === 0) return;
     let live = true;
     let drawn = "";
+    // The atlas tiles, or each champion's own splash file once the atlas has failed to load.
+    let pieces = art;
     const pictures = new Map<string, Promise<Picture | null>>();
 
     const load = (a: HeroArt, width: number) => {
@@ -96,7 +98,7 @@ export function HeroMural({ art }: { art: HeroArt[] }) {
       drawn = key;
       const layout = layoutFor(width);
       // Without an atlas each picture is its own download, so the far fill stays empty (only near and mid slots).
-      const placed = place(LAYOUTS[layout], art)
+      const placed = place(LAYOUTS[layout], pieces)
         .filter(({ slot, art: a }) => a.rect || slot.depth !== "far")
         .map(({ slot, art: a }) => {
           const box = slotRect(slot, width, height, UNIT_CAP[layout]);
@@ -104,6 +106,13 @@ export function HeroMural({ art }: { art: HeroArt[] }) {
         });
       const pictureOf = await Promise.all(placed.map((p) => p.picture));
       if (!live || drawn !== key) return;
+      // A failed atlas (network error, bad file, a size other than its manifest says): draw from the splash files instead.
+      const atlasFailed = placed.some(({ art: a }, i) => a.file && (!pictureOf[i] || pictureOf[i]!.width !== a.file[0] || pictureOf[i]!.height !== a.file[1]));
+      if (atlasFailed && pieces === art) {
+        pieces = fallbackArt(art);
+        drawn = "";
+        return draw();
+      }
       const tile = document.createElement("canvas");
       const dpr = window.devicePixelRatio || 1;
       const layers: { el: HTMLCanvasElement; depths: Depth[]; scale: number }[] = [

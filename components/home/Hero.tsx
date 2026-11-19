@@ -12,18 +12,19 @@ import { LESSONS_HREF } from "@/lib/lessons/types";
 /**
  * A champion's official picture behind the headline (2026-11-18): large, dark
  * (50% and dimmed) and faded out at every edge, under the yellow and pink
- * lights, so the cream and yellow headline stays crisp. Fetched small and
- * softened on phones (`sizes` 128px): it never outranks the headline as the
- * page's largest paint, since an upscaled picture counts at its own size.
+ * lights, so the cream and yellow headline stays crisp. Wide screens only:
+ * on phones, where the headline is small, any picture this size becomes the
+ * page's largest paint and costs mobile Lighthouse about 9 points (measured
+ * 2026-11-18), so phones never fetch it (hidden, lazy) and keep the lights.
  * Fades in once (slow); under reduced motion it is simply there. Decoration.
  */
 function HeadlineArt({ src }: { src: string }) {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute top-[-4rem] left-1/2 -z-10 aspect-[2/1] w-[calc(100%+4rem)] max-w-[44rem] -translate-x-1/2 opacity-50 brightness-[0.65] saturate-[0.85] transition-opacity duration-slow ease-snap [mask-image:radial-gradient(closest-side,black_45%,transparent)] starting:opacity-0 motion-reduce:transition-none lg:top-[-6rem] lg:left-[-6rem] lg:w-[calc(100%+10rem)] lg:translate-x-0"
+      className="pointer-events-none absolute top-[-6rem] left-[-6rem] -z-10 hidden aspect-[2/1] w-[calc(100%+10rem)] max-w-[44rem] opacity-50 brightness-[0.65] saturate-[0.85] transition-opacity duration-slow ease-snap [mask-image:radial-gradient(closest-side,black_45%,transparent)] starting:opacity-0 motion-reduce:transition-none lg:block"
     >
-      <Image src={src} alt="" fill sizes="(min-width: 1024px) 44rem, 128px" className="object-cover blur-[2px] lg:blur-none" />
+      <Image src={src} alt="" fill sizes="44rem" className="object-cover" />
     </div>
   );
 }

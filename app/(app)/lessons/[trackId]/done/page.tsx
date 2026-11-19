@@ -14,6 +14,7 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Container } from "@/components/ui/Container";
 import { getRiotTester } from "@/lib/access/riot-gate";
 import { TRACK_IDS, type TrackId, getLessons, getTrack, isTrackId } from "@/lib/lessons";
+import { lessonHref } from "@/lib/lessons/types";
 
 type DonePageProps = { params: Promise<{ trackId: string }> };
 
@@ -42,7 +43,7 @@ async function TrackDone({ params }: DonePageProps) {
   const { trackId } = await params;
   if (!isTrackId(trackId)) notFound();
   const track = getTrack(trackId);
-  const lessons = getLessons(trackId).map((l) => ({ id: l.id, title: l.title, href: `/lessons/${trackId}/${l.id}` }));
+  const lessons = getLessons(trackId).map((l) => ({ id: l.id, title: l.title, href: lessonHref(trackId, l.id) }));
   const lessonIds = lessons.map((lesson) => lesson.id);
   const nextTrack = TRACK_IDS[TRACK_IDS.indexOf(trackId) + 1];
   const t = TRACK_IDS.indexOf(trackId);

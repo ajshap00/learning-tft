@@ -5,6 +5,7 @@ import type { DemoTrait } from "@/lib/sets/trait-rows";
 import { unitEffects, type BoardView } from "./derive";
 import { boardAt, levelAtEndOf, levelStages, type ExampleBoard, type ExamplePiece } from "./example-steps";
 import { exampleTraits } from "./examples";
+import { wordCount } from "./tips";
 import { checkLayout, generateLayout, layoutUnit, LAYOUT_ROWS, type Hex, type Layout, type LayoutUnit } from "./positioning";
 
 /**
@@ -37,7 +38,7 @@ export type StageId = "early" | "mid" | "late";
 /** The level the mid board stands for on boards that level up (the usual level late in stage 3 and early in stage 4, data/levelling.json). */
 export const MID_LEVEL = 7;
 /** The level the early board shows at least (the usual level from early stage 2, data/levelling.json). */
-export const EARLY_LEVEL = 4;
+const EARLY_LEVEL = 4;
 /** Most finished items a unit holds on the early board: a third finished item at stage 2 is ahead of any real game. */
 export const EARLY_FINISHED_MAX = 2;
 /** About how many words a stage sentence may take. */
@@ -45,7 +46,7 @@ export const SENTENCE_WORDS = 20;
 /** Most new units a sentence names; with more it counts them (the board marks them "New"). */
 const NAMED_MAX = 5;
 
-export type StageUnit = {
+type StageUnit = {
   unit: UnitView;
   stars: number;
   items: ItemView[];
@@ -57,7 +58,7 @@ export type StageUnit = {
   isNew: boolean;
 };
 
-export type StageChanges = {
+type StageChanges = {
   /** Unit ids new in this stage. */
   added: string[];
   /** Unit ids on the board in the stage before and not in this one. */
@@ -157,7 +158,6 @@ const capFinished = (items: ItemView[]) => {
 const itemHolder = (pieces: readonly { unit: { id: string } }[], board: Pick<ExampleBoard, "carryId" | "holderId">) =>
   pieces.some((p) => p.unit.id === board.carryId) ? board.carryId : board.holderId && pieces.some((p) => p.unit.id === board.holderId) ? board.holderId : null;
 
-const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 
 /** Where the late board's carry fights, in a few words, from its spot and why the engine put it there. */
@@ -197,11 +197,11 @@ export function stageSentence({ stage, units, changes, holderId, carryId, level,
     const play = `Play ${names(units.map((u) => u.unit.id))} while you save.`;
     const ways =
       holderHere && holderId !== carryId
-        ? [`${play} ${name(holderId!)} holds the carry's items for now.`]
+        ? [`${play} ${name(holderId)} holds the carry's items for now.`]
         : holderHere
-          ? [`${play} ${name(holderId!)} is the carry and holds its items.`, `${play} ${name(holderId!)} holds the items.`]
+          ? [`${play} ${name(holderId)} is the carry and holds its items.`, `${play} ${name(holderId)} holds the items.`]
           : [];
-    return ways.find((s) => words(s) <= SENTENCE_WORDS) ?? play;
+    return ways.find((s) => wordCount(s) <= SENTENCE_WORDS) ?? play;
   }
   if (stage === "mid") {
     const added = changes.added;
@@ -210,13 +210,13 @@ export function stageSentence({ stage, units, changes, holderId, carryId, level,
     const addWays = added.length === 0 ? [""] : added.length <= NAMED_MAX ? [names(added), counted] : [counted];
     const roll = rolling.filter((id) => units.some((u) => u.unit.id === id));
     const rollWays = roll.length > 0 && roll.length <= NAMED_MAX ? [` and roll for 3-star ${names(roll)}.`, " and roll for your 3-stars."] : [" and roll for your 3-stars."];
-    const tail = !carryHere && holderHere && holderId !== carryId ? ` ${name(holderId!)} keeps the items until you find ${carryName}.` : "";
+    const tail = !carryHere && holderHere && holderId !== carryId ? ` ${name(holderId)} keeps the items until you find ${carryName}.` : "";
     const ways = addWays.flatMap((add) => {
       if (reroll) return rollWays.map((r) => `${add ? `Add ${add}, then stay` : "Stay"} at level ${level}${r}${tail}`);
       const leads = !add ? ["Level up and keep your strongest units"] : add === counted ? [`Add ${add}`] : [`Add ${add} for a stronger board`, `Add ${add}`];
       return leads.map((lead) => (changes.itemsTo ? `${lead}, and move the items to ${name(changes.itemsTo)}.` : `${lead}.${tail}`));
     });
-    return ways.find((s) => words(s) <= SENTENCE_WORDS) ?? ways[ways.length - 1];
+    return ways.find((s) => wordCount(s) <= SENTENCE_WORDS) ?? ways[ways.length - 1];
   }
   // Late: the carry, where it fights, and the units in front of it.
   const carry = units.find((u) => u.role === "carry") ?? units.find((u) => u.unit.id === carryId);
@@ -228,7 +228,7 @@ export function stageSentence({ stage, units, changes, holderId, carryId, level,
   return `The finished board: ${name(carry.unit.id)} carries${carryWhere(layout, carry.unit.id)}${guarded}.`;
 }
 
-export type StageInputs = {
+type StageInputs = {
   view: BoardView;
   example: ExampleBoard;
   catalog: Catalog;
@@ -301,7 +301,7 @@ export function stageBoards({ view, example, catalog }: StageInputs): StageBoard
     // A mid board shown first (the plan names no opener) still says which units the plan adds.
     const told = i === 0 && step.id === "mid" ? { ...changes, added: units.map((u) => u.unit.id) } : changes;
     const sentence = stageSentence({ stage: step.id, units, changes: told, holderId: example.holderId, carryId: example.carryId, level: step.shownLevel, reroll, rolling, layout: step.layout, carryName: baseName(carryUnit.name) });
-    if (words(sentence) > SENTENCE_WORDS + 2) problems.push(`the sentence takes ${words(sentence)} words`);
+    if (wordCount(sentence) > SENTENCE_WORDS + 2) problems.push(`the sentence takes ${wordCount(sentence)} words`);
     out.push({
       stage: step.id,
       level: step.shownLevel,

@@ -56,7 +56,7 @@ export const PLAN_SETS_UP: Record<OpeningPlan, { gives: string; costs: string }>
   },
 };
 
-export type OpeningVerdict = { plan: OpeningPlan; reason: string; met: number };
+type OpeningVerdict = { plan: OpeningPlan; reason: string; met: number };
 
 /**
  * Play for wins when at least three conditions hold and one of them is the
@@ -98,7 +98,7 @@ export function openingVerdict(c: OpeningCheck): OpeningVerdict {
   };
 }
 
-export type OpeningPiece<U> = { unit: U; row: number; col: number; stars: 1 | 2; holdsItem: boolean };
+type OpeningPiece<U> = { unit: U; row: number; col: number; stars: 1 | 2; holdsItem: boolean };
 
 /**
  * The opening board: the guide's early units on their spaces, in fill order

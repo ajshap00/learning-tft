@@ -7,7 +7,7 @@
  * Vercel and a collector run), which our own in-process limiter cannot see.
  */
 
-export type RateWindowReading = { limit: number; windowSeconds: number; count: number | null };
+type RateWindowReading = { limit: number; windowSeconds: number; count: number | null };
 
 export type RateLimitReading = {
   /** Base address the request went to (no path, no query, no key). */

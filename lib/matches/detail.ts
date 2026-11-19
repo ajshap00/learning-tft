@@ -6,7 +6,7 @@ import { RIOT_REGIONS, type RiotRegion } from "@/config/regions";
 import { companionsFile } from "@/lib/player/companions-file";
 import { getNameCache, getRiotClient } from "@/lib/riot";
 import { getQueueLabel, getSetLookup, standardQueueIds } from "@/lib/sets";
-import { toGameDetail, type GameDetail, type StoredDetailRow } from "./detail-view";
+import { toGameDetail, type GameDetail } from "./detail-view";
 import { ownPuuid } from "./extract";
 import { ensureGrades } from "./grades";
 import { lookupLobbyRanks } from "./ranks";
@@ -79,7 +79,7 @@ export async function getPlayerGameDetail(
     },
   });
   if (!row || !standardQueueIds().has(row.match.queueId)) return null;
-  const detail = toGameDetail(row as unknown as StoredDetailRow, getQueueLabel);
+  const detail = toGameDetail(row, getQueueLabel);
   if (!withLobby) return detail;
   // A game kept from a Riot ID linked before marks that account's seat as "you".
   const you = ownPuuid(row.match.raw as unknown as RiotMatchDto, row, viewerPuuid) ?? viewerPuuid;

@@ -13,7 +13,7 @@ export type CurrentName = { gameName: string; tagLine: string | null };
 /** How long a looked-up name is reused before asking Riot again. */
 export const NAME_CACHE_TTL_MS = 12 * 60_000;
 /** Most names kept at once; the oldest go first. */
-export const NAME_CACHE_MAX = 500;
+const NAME_CACHE_MAX = 500;
 
 type Entry = { expires: number; value: Promise<CurrentName | null> };
 

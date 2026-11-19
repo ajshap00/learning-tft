@@ -265,7 +265,7 @@ describe("reroll", () => {
     const s = createSandbox(KIT, { gold: 10, level: 1, shop: [null, null, null, null, null], rerollShops: [[null, E], [D]] }, rng());
     const first = reroll(s, KIT, seededRng(1));
     expect(first.shop[1]).toBe(E);
-    expect(first.shop.filter((u, i) => i !== 1).every((u) => u?.cost === 1)).toBe(true);
+    expect(first.shop.filter((_u, i) => i !== 1).every((u) => u?.cost === 1)).toBe(true);
     const second = reroll(first, KIT, seededRng(1));
     expect(second.shop[0]).toBe(D);
     // Past the list: the same draw as a round with no list.

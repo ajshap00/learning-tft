@@ -3,7 +3,7 @@ import { TRACK_IDS, getLessons, getTrack } from "@/lib/lessons";
 import { emptyProgress, type Progress } from "@/lib/lessons/progress";
 import { learningReport, type ReportTrack } from "@/lib/player/learning-report";
 import { offeredSubjects } from "@/lib/quizzes/bank";
-import { emptyGradebook, recordAnswer, strongestAndLowest, subjectGrade, type Gradebook } from "@/lib/quizzes/gradebook";
+import { strongestAndLowest, subjectGrade, type Gradebook } from "@/lib/quizzes/gradebook";
 import { quizHubState } from "@/lib/quizzes/hub";
 import { splitQuizKit } from "@/lib/quizzes/kit";
 import { getQuizKit } from "@/lib/quizzes/load";
@@ -11,18 +11,9 @@ import { seededRng } from "@/lib/game/sandbox";
 import { allAugmentFit, makeSpendOrSave } from "@/lib/quizzes/makers";
 import { MAX_MISSED_LESSONS, explanationAfterAnswer, isLowScore, missedLessons, recentTrend, reviewItems, trendWords } from "@/lib/quizzes/review";
 import { QUIZ_SUBJECTS, type QuizSubject } from "@/lib/quizzes/types";
+import { gradebookOf as book } from "./helpers/common";
 
 const q = (id: string, lesson?: string) => ({ id, correctOptionId: "a", ...(lesson ? { lesson: { title: lesson, href: `/lessons/x/${lesson}` } } : {}) });
-
-function book(answers: Partial<Record<QuizSubject, string>>): Gradebook {
-  let b = emptyGradebook();
-  for (const [subject, pattern] of Object.entries(answers) as [QuizSubject, string][]) {
-    [...pattern].forEach((c, i) => {
-      b = recordAnswer(b, subject, c === "1", undefined, 1_000_000 + i * 1000);
-    });
-  }
-  return b;
-}
 
 describe("reviewItems", () => {
   it("lists every question, misses first, each group in the order asked, keeping each one's place", () => {

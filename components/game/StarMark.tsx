@@ -32,32 +32,22 @@ const TONE = {
 export function StarMark({
   stars,
   quiet = false,
-  plain = false,
-  className = "",
 }: {
   stars: number;
   quiet?: boolean;
-  /** Stars only, no plate or glow: for labels such as a table's column headers. */
-  plain?: boolean;
-  className?: string;
 }) {
   const id = useId();
   const count = Math.min(Math.max(stars, 1), 4);
   const tone = count >= 3 ? TONE.gold : count === 2 ? TONE.silver : TONE.bronze;
   const gold = count >= 3;
   const bare = quiet && !gold;
-  const plate = plain
-    ? ""
-    : bare
-      ? "opacity-80"
-      : gold
-        ? "rounded-full bg-game-deep/90 px-[0.28em] py-[0.14em] ring-1 ring-game-tier-gold/70 shadow-[0_0_0.55em_color-mix(in_srgb,var(--color-game-tier-gold)_55%,transparent)]"
-        : "rounded-full bg-game-deep/85 px-[0.24em] py-[0.1em] ring-1 ring-game-tier-silver/35";
+  const plate = bare
+    ? "opacity-80"
+    : gold
+      ? "rounded-full bg-game-deep/90 px-[0.28em] py-[0.14em] ring-1 ring-game-tier-gold/70 shadow-[0_0_0.55em_color-mix(in_srgb,var(--color-game-tier-gold)_55%,transparent)]"
+      : "rounded-full bg-game-deep/85 px-[0.24em] py-[0.1em] ring-1 ring-game-tier-silver/35";
   return (
-    <span
-      aria-hidden="true"
-      className={`inline-flex items-center gap-[0.04em] ${plate} ${className}`}
-    >
+    <span aria-hidden="true" className={`inline-flex items-center gap-[0.04em] ${plate}`}>
       <svg width="0" height="0" className="absolute" focusable="false">
         <defs>
           <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">

@@ -20,8 +20,8 @@
  * Pure, with no imports, so the review script (plain Node) can load it too.
  */
 
-export const VERIFIED_SCOPES = ["patch", "set", "evergreen", "unverified"] as const;
-export type VerifiedScope = (typeof VERIFIED_SCOPES)[number];
+const VERIFIED_SCOPES = ["patch", "set", "evergreen", "unverified"] as const;
+type VerifiedScope = (typeof VERIFIED_SCOPES)[number];
 
 export type Verified = {
   patch: string | null;
@@ -59,7 +59,7 @@ export function comparePatches(a: string, b: string): number {
   return aSet - bSet || aPatch - bPatch;
 }
 
-export type ReviewStatus = "current" | "stale" | "unverified";
+type ReviewStatus = "current" | "stale" | "unverified";
 
 /** Whether content checked as `block` needs another look on `currentPatch` (missing or invalid metadata counts as unverified). */
 export function reviewStatus(block: unknown, currentPatch: string): ReviewStatus {

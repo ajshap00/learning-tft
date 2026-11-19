@@ -97,7 +97,7 @@ function Row({ label, children }: { label: ReactNode; children: ReactNode }) {
   );
 }
 
-function Label({ word, rest, anchor, id }: { word: string; rest: string; anchor: string | undefined; id: string }) {
+function Label({ word, anchor, id }: { word: string; anchor: string | undefined; id: string }) {
   return (
     <span id={id} className={ROW_LABEL}>
       {anchor ? (
@@ -107,7 +107,7 @@ function Label({ word, rest, anchor, id }: { word: string; rest: string; anchor:
       ) : (
         word
       )}{" "}
-      {rest}
+      priority
     </span>
   );
 }
@@ -118,7 +118,7 @@ export function PriorityRows({ board, idBase }: { board: Pick<BoardDetail, "caro
   return (
     <div className="grid gap-3 @3xl:grid-cols-2">
       {carousel.length > 0 && (
-        <Row label={<Label word="Carousel" rest="priority" anchor={anchors.carousel} id={`${idBase}-carousel`} />}>
+        <Row label={<Label word="Carousel" anchor={anchors.carousel} id={`${idBase}-carousel`} />}>
           {/* The three components kept together, a chevron between each. */}
           <ol aria-labelledby={`${idBase}-carousel`} className={`${LINE} gap-x-1`}>
             {carousel.map(({ item, short }, i) => (
@@ -138,7 +138,7 @@ export function PriorityRows({ board, idBase }: { board: Pick<BoardDetail, "caro
         </Row>
       )}
       {augmentOrder.length > 0 && (
-        <Row label={<Label word="Augment" rest="priority" anchor={anchors.augment} id={`${idBase}-augment`} />}>
+        <Row label={<Label word="Augment" anchor={anchors.augment} id={`${idBase}-augment`} />}>
           {/* Spread evenly across the row: each later pick takes an equal share of the room, its chevron centred in it. */}
           <ol aria-labelledby={`${idBase}-augment`} className={`${LINE} max-w-[30rem] gap-x-1`}>
             {augmentOrder.map((kind, i) => {

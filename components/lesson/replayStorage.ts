@@ -11,28 +11,20 @@ import {
   saveReplayStore,
   entryFor,
   type ReplayStore,
-  type StorageLike,
 } from "@/lib/lessons/replay-store";
+import { safeLocalStorage } from "@/components/quiz/deviceStore";
 
 /** Fired on this window when a replay is finished, so the lesson's "Replayed N times" line can update. */
 export const REPLAY_CHANGE_EVENT = "learning-tft:replay-change";
 
 let memory: ReplayStore | null = null;
 
-function getStorage(): StorageLike | null {
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
-  }
-}
-
 function read(): ReplayStore {
-  return memory ?? loadReplayStore(getStorage());
+  return memory ?? loadReplayStore(safeLocalStorage());
 }
 
 function write(store: ReplayStore) {
-  memory = saveReplayStore(getStorage(), store) ? null : store;
+  memory = saveReplayStore(safeLocalStorage(), store) ? null : store;
 }
 
 /** Open a finished lesson's replay: the one already open, or a fresh pick that is remembered. */

@@ -10,7 +10,6 @@ import {
   getLessons,
   getNextLesson,
   getTrack,
-  isCorrect,
   resolvePlaceholders,
   validateLesson,
   validateLessons,
@@ -300,16 +299,6 @@ describe("navigation and answers", () => {
     expect(getNextLesson("quick-start", "positioning")?.id).toBe("first-game-plan");
     expect(getNextLesson("quick-start", "first-game-plan")).toBeUndefined();
     expect(getNextLesson("quick-start", "nope")).toBeUndefined();
-  });
-
-  it("isCorrect matches only the correct option of the asked question", () => {
-    const lesson = getLesson("quick-start", "how-you-win")!;
-    expect(isCorrect(lesson, lesson.checks[0].correctOptionId)).toBe(true);
-    const other = lesson.checks[0].options.find((o) => o.id !== lesson.checks[0].correctOptionId)!;
-    expect(isCorrect(lesson, other.id)).toBe(false);
-    expect(isCorrect(lesson, "zzz")).toBe(false);
-    expect(isCorrect(lesson, lesson.checks[2].correctOptionId, 2)).toBe(true);
-    expect(isCorrect(lesson, "a", 9)).toBe(false);
   });
 
   it("returns copies so callers cannot mutate the cache", () => {

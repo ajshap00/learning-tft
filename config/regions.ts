@@ -9,7 +9,7 @@
 export const RIOT_REGIONS = ["americas", "europe", "asia", "sea"] as const;
 export type RiotRegion = (typeof RIOT_REGIONS)[number];
 
-export const DEFAULT_REGION: RiotRegion = "americas";
+const DEFAULT_REGION: RiotRegion = "americas";
 export const DEFAULT_PLATFORM = "na1";
 
 function isRiotRegion(value: string): value is RiotRegion {

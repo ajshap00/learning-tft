@@ -10,7 +10,7 @@ import type { Hex, Layout, Side } from "./positioning";
  */
 
 /** One unit on the board. */
-export type GuidedUnit = {
+type GuidedUnit = {
   /** Index of the unit in the board's `pieces`. */
   piece: number;
   /** The hex it stands on, as a list (one hex for every unit, a unit that takes two team spaces too). */

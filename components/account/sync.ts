@@ -11,17 +11,10 @@ import type { TrackId } from "@/lib/lessons/types";
 import type { AttemptResult } from "@/lib/quizzes/history";
 import type { QuizSubject } from "@/lib/quizzes/types";
 import { signedInUserId } from "./accountState";
-
-function storage() {
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
-  }
-}
+import { safeLocalStorage } from "@/components/quiz/deviceStore";
 
 /** Sends JSON to one of our routes; true only for a 2xx answer. Never throws. */
-export async function sendJson(method: "POST" | "DELETE", url: string, body: unknown): Promise<boolean> {
+async function sendJson(method: "POST" | "DELETE", url: string, body: unknown): Promise<boolean> {
   try {
     const response = await fetch(url, {
       method,
@@ -38,7 +31,7 @@ export async function sendJson(method: "POST" | "DELETE", url: string, body: unk
 function send(url: string, body: unknown) {
   if (!signedInUserId()) return;
   void sendJson("POST", url, body).then((ok) => {
-    if (!ok) clearMarker(storage());
+    if (!ok) clearMarker(safeLocalStorage());
   });
 }
 

@@ -16,7 +16,7 @@ import type { StarterTrait } from "./starter-boards";
 
 export type StageId = "early" | "mid" | "late";
 
-export type StagePiece = {
+type StagePiece = {
   unit: UnitView;
   row: number;
   col: number;
@@ -26,7 +26,7 @@ export type StagePiece = {
   added: boolean;
 };
 
-export type BoardStage = {
+type BoardStage = {
   id: StageId;
   /** The game stage the step shows the end of (2 for the early board), or null without a stage walk. */
   stage: number | null;

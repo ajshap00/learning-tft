@@ -16,7 +16,7 @@ export { COST_FILL, UnitPortrait };
 const HEX = "polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)";
 
 /** A unit on the board: the catalogue's picture fields plus stars and held items. */
-export type HexUnit = PortraitUnit & {
+type HexUnit = PortraitUnit & {
   name: string;
   stars?: number;
   items?: ItemView[];
@@ -37,7 +37,7 @@ export type HexPiece = {
   card?: ReactNode;
   /** A stable id (the practice round's unit id): the unit's picture carries it as `data-piece`, so a move can slide it from where it was. */
   id?: number | string;
-  /** Not on the board yet (a guided build's later step): faded out, with the empty space showing; on a `fade` board it fades in and out. */
+  /** Not on the board yet (a guided build's later step): faded out, with the empty space showing. */
   hidden?: boolean;
 };
 
@@ -97,7 +97,6 @@ export function HexBoard({
   target,
   glow,
   cardFocus = true,
-  fade = false,
   bare = false,
   className = "",
 }: {
@@ -119,16 +118,11 @@ export function HexBoard({
   glow?: { row: number; col: number }[];
   /** On a still picture, units take keyboard focus to show their card; false inside a picture that is hidden from screen readers (the game screen). */
   cardFocus?: boolean;
-  /** Units fade and grow in and out as they are shown and hidden (`hidden`), over their empty spaces (a guided build). */
-  fade?: boolean;
   /** Only the units, no empty spaces: a layer laid over another board (units leaving it, fading out). */
   bare?: boolean;
   className?: string;
 }) {
   const cells = [];
-  /** A unit's look on a `fade` board: shown, or faded out over its empty space. */
-  const fadeLook = (piece: HexPiece) =>
-    `absolute inset-0 transition-[opacity,scale] duration-slow ease-snap ${piece.hidden ? "scale-75 opacity-0" : ""}`;
   for (let row = 0; row < ROWS; row++) {
     for (let col = 0; col < COLS; col++) {
       const piece = pieces.find((p) => p.row === row && p.col === col);
@@ -139,16 +133,7 @@ export function HexBoard({
       const unitHex = <Hex piece={piece} inviting={inviting || aimed} aimed={aimed} lit={lit} row={row} glowing={glowing} interactive={Boolean(onHex)} />;
       const inner = (
         <>
-          {piece && fade ? (
-            <>
-              <Hex piece={undefined} inviting={false} lit={lit} row={row} />
-              <span aria-hidden="true" className={fadeLook(piece)}>
-                {unitHex}
-              </span>
-            </>
-          ) : (
-            unitHex
-          )}
+          {unitHex}
           {aimed && piece && <span aria-hidden="true" style={{ clipPath: HEX }} className="pointer-events-none absolute inset-[5%] z-10 bg-ink/30" />}
           {onHex && (
             <button

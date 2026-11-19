@@ -47,10 +47,10 @@ export type UnitStats = {
 };
 
 /** Where a fact came from: the game files, or the site named in SetDetails.factSite. */
-export type FactSource = "game" | "site";
+type FactSource = "game" | "site";
 
 /** Where a unit's role came from: the game files, a site that lists it (named in `roleSite`), or, in downloads made before 2026-11-12, our estimate. */
-export type RoleSource = "game" | "site" | "estimated";
+type RoleSource = "game" | "site" | "estimated";
 
 export type SetUnit = {
   id: string;
@@ -302,7 +302,7 @@ export type ItemEffectsFile = {
 };
 
 /** Units shown in "Best on" before the item's own holder list tops it up. */
-export const MIN_BEST_ON = 3;
+const MIN_BEST_ON = 3;
 
 /** Longest recommended-items or best-holders list kept. */
 export const MAX_UNIT_ITEMS = 5;
@@ -361,9 +361,9 @@ export type SetLookup = {
 };
 
 /** The set's Team Planner key ("TFTSet18") and each unit's planner code by unit id. */
-export type TeamPlanner = { setKey: string; codes: Record<string, number> };
+type TeamPlanner = { setKey: string; codes: Record<string, number> };
 
-export type SetFiles = {
+type SetFiles = {
   setNumber: number;
   dataDragonVersion: string;
   champions: DataDragonFile<{ cost?: number }>;
@@ -404,7 +404,7 @@ export function dataDragonImageUrl(version: string, image: DataDragonImage | und
   return `${DATA_DRAGON_BASE_URL}/cdn/${version}/img/${image.group}/${image.full}`;
 }
 
-export function isComponentId(id: string): boolean {
+function isComponentId(id: string): boolean {
   return ITEM_COMPONENT_ID_PATTERN.test(id);
 }
 

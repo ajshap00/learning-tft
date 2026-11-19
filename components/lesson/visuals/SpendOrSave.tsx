@@ -132,7 +132,6 @@ export function SpendOrSave({
           <Ask ask="How much health do you have?" />
           <Choice
             label="How much health do you have?"
-            showLabel={false}
             value={health}
             options={HEALTH_BANDS_ORDER.map((b) => ({ id: b, text: HEALTH_WORDS[b], hint: BAND_HINT[b] }))}
             onPick={(b) => {
@@ -146,7 +145,6 @@ export function SpendOrSave({
             <Ask ask={QUESTION_WORDS[q].ask} hint={QUESTION_WORDS[q].hint} />
             <Choice
               label={QUESTION_WORDS[q].ask}
-              showLabel={false}
               value={answers[q] ? "yes" : "no"}
               options={YES_NO}
               onPick={(id) => {

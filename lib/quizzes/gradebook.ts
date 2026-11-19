@@ -4,9 +4,9 @@
 // coaching grade on games: private, never a rank, never compared.
 import { QUIZ } from "@/config/quiz";
 import type { GradeLetter } from "@/lib/rating/types";
-import type { StorageLike } from "@/lib/lessons/progress";
 import { QUIZ_SUBJECTS, type QuizSubject } from "./types";
 import { isRecord } from "@/lib/util/is-record";
+import { parseJson } from "@/lib/util/parse-json";
 
 export const GRADEBOOK_KEY = "learning-tft:quiz-gradebook:v1";
 
@@ -64,12 +64,7 @@ function cleanAnswers(list: unknown): GradebookAnswer[] {
 export function parseGradebook(raw: string | null | undefined, windowSize: number = QUIZ.windowSize): Gradebook {
   const book = emptyGradebook();
   if (!raw) return book;
-  let data: unknown;
-  try {
-    data = JSON.parse(raw);
-  } catch {
-    return book;
-  }
+  const data = parseJson(raw);
   if (!isRecord(data) || !isRecord(data.answers)) return book;
   for (const id of SUBJECT_IDS) {
     const list = data.answers[id];
@@ -246,26 +241,4 @@ export function gradebookChanges(before: Gradebook, after: Gradebook): { before:
     const same = a.length === b.length && a.every((v, i) => v.correct === b[i].correct);
     return same ? [] : [{ before: subjectGrade(before, id), after: subjectGrade(after, id) }];
   });
-}
-
-// Storage wrappers: every access is guarded, so blocked storage never breaks a quiz.
-
-export function loadGradebook(storage: StorageLike | null | undefined): Gradebook {
-  if (!storage) return emptyGradebook();
-  try {
-    return parseGradebook(storage.getItem(GRADEBOOK_KEY));
-  } catch {
-    return emptyGradebook();
-  }
-}
-
-/** Returns false when the value could not be saved. */
-export function saveGradebook(storage: StorageLike | null | undefined, book: Gradebook): boolean {
-  if (!storage) return false;
-  try {
-    storage.setItem(GRADEBOOK_KEY, serializeGradebook(book));
-    return true;
-  } catch {
-    return false;
-  }
 }

@@ -16,15 +16,11 @@ import {
 } from "@/lib/rating/areas";
 import { upgradeValue } from "@/lib/rating/board";
 import type { AreaFacts, AreaResult, GradeItem, GradeUnit, LobbyBoard } from "@/lib/rating/types";
-import { components, defensive, finished, input, offensive, player, roundOfStage, unit, units } from "./helpers/ratingFakes";
+import { components, defensive, finished, input, named, offensive, player, roundOfStage, unit, units } from "./helpers/ratingFakes";
 
 const score = (result: AreaResult) => (result.status === "graded" ? result.score : null);
 const facts = (result: AreaResult) =>
   result.status === "graded" ? (result.facts as Record<string, unknown>) : null;
-
-function named(id: string, cost: number, stars = 1): GradeUnit {
-  return { characterId: id, cost, stars, items: [] };
-}
 
 describe("helpers", () => {
   it("values units by cost times 1, 3 or 9 for 1, 2 or 3 stars", () => {

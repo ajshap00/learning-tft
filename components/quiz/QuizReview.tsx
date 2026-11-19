@@ -10,7 +10,7 @@ import type { ShownQuestion } from "@/lib/quizzes/types";
 import { QuizFeedback } from "./QuizFeedback";
 
 /** A question as the review reads it: what the question screen shows, plus a stable key and the scenario's one-line why (authored scenarios). */
-export type ReviewQuestion = ShownQuestion & { key: string; answerNote?: string };
+type ReviewQuestion = ShownQuestion & { key: string; answerNote?: string };
 
 /** The two-way filter's buttons: 44px, the pressed one lit. */
 const FILTER =

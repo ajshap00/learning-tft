@@ -18,7 +18,7 @@
 import { fillTemplate, variableValue } from "./tft-text.mjs";
 
 /** Plain stats, in the order the game lists them. Values: AD, AS, CritChance, Omnivamp and DamageAmp in percent; the rest as numbers. */
-export const STAT_KEYS = ["AD", "AP", "AS", "CritChance", "Armor", "MagicResist", "Health", "ManaRegen", "Omnivamp", "DamageAmp"];
+const STAT_KEYS = ["AD", "AP", "AS", "CritChance", "Armor", "MagicResist", "Health", "ManaRegen", "Omnivamp", "DamageAmp"];
 
 /**
  * Stat keys in the game files' `effects` and how each value reads: AD is a

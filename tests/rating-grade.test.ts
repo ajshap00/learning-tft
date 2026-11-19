@@ -1,15 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { AREA_WEIGHTS, RATING_CONFIG_VERSION } from "@/config/rating";
 import { gradeGame, isLetterCapped, letterFor, overallScore } from "@/lib/rating/grade";
-import type { AreaKey, GameGrade, GradeUnit, LobbyBoard } from "@/lib/rating/types";
-import { components, defensive, finished, input, offensive, player, roundOfStage, trait, unit, units } from "./helpers/ratingFakes";
+import type { AreaKey, GameGrade, LobbyBoard } from "@/lib/rating/types";
+import { components, defensive, finished, input, named, offensive, player, roundOfStage, trait, unit, units } from "./helpers/ratingFakes";
 
 function scores(grade: GameGrade): Record<string, number | null> {
   return Object.fromEntries(grade.areas.map((a) => [a.area, a.status === "graded" ? a.score : null]));
-}
-
-function named(id: string, cost: number, stars = 1, items: GradeUnit["items"] = []): GradeUnit {
-  return { characterId: id, cost, stars, items };
 }
 
 describe("weights", () => {

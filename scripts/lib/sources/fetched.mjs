@@ -11,9 +11,9 @@ import { DIFFICULTIES, difficultyOf, itemsOf, parseStyle, rerollLevelOf, statsOf
 /** MetaTFT lists many small clusters; its comps page shows those played in at least this share of games. */
 export const METATFT_MIN_SHARE = 0.01;
 /** An emblem used in at least this share of a stats comp's games is saved as an emblem fact. */
-export const EMBLEM_SHARE_FLOOR = 0.05;
+const EMBLEM_SHARE_FLOOR = 0.05;
 /** MetaTFT's per-item and per-build placements are kept for items and builds seen in at least this many games. */
-export const CONDITIONAL_MIN_GAMES = 500;
+const CONDITIONAL_MIN_GAMES = 500;
 /** Without a catalogue, an item counts as an emblem when its id says so. */
 const defaultIsEmblem = (id) => /Emblem/i.test(String(id));
 

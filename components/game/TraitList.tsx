@@ -24,7 +24,7 @@ import { TraitBadge } from "./TraitBadge";
  * change place slide to their new place and a new row fades in (Web
  * Animations, none under reduced motion and none on the first drawing).
  */
-export function TraitList({ traits, spoken = false, emptyText }: { traits: DemoTrait[]; spoken?: boolean; emptyText?: string }) {
+export function TraitList({ traits, spoken = false }: { traits: DemoTrait[]; spoken?: boolean }) {
   const list = useRef<HTMLUListElement | null>(null);
   const seen = useRef<Map<string, { top: number; count: number; active: boolean }> | null>(null);
   const signature = traits.map((t) => `${t.id}:${t.count}:${t.active ? 1 : 0}`).join("|");
@@ -70,7 +70,7 @@ export function TraitList({ traits, spoken = false, emptyText }: { traits: DemoT
     <ul
       ref={list}
       className="relative m-0 list-none space-y-1 p-0 @max-5xl/screen:grid @max-5xl/screen:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] @max-lg/screen:grid-cols-2 @max-5xl/screen:gap-1 @max-5xl/screen:space-y-0" aria-label={spoken ? "Your traits" : undefined}>
-      {traits.length === 0 && emptyText && <li className="text-xs text-ink-muted">{emptyText}</li>}
+      {traits.length === 0 && <li className="text-xs text-ink-muted">No units on the board yet.</li>}
       {traits.map((trait) => (
         <li key={trait.id} data-trait={trait.id} data-count={trait.count} data-active={trait.active ? "1" : "0"} className="relative">
           <HoverCard

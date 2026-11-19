@@ -7,7 +7,7 @@
  * naming one: the words they add (the stat, the trait's own units) come from
  * the trait's summary. The data files stay as fetched.
  */
-export type TraitStep = { units: number; text: string };
+type TraitStep = { units: number; text: string };
 
 /** "Your team gains 12 Armor and Magic Resist. ..." */
 const TEAM_GAINS = /^Your team gains\b/;

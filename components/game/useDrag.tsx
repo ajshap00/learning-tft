@@ -4,14 +4,24 @@ import { useEffect, useRef, useState, type CSSProperties, type DragEvent, type P
 import { createPortal } from "react-dom";
 import { movedEnough } from "@/lib/game/drag";
 
+/** Stops the next click (the one a drag's release sends) if it comes within `ms`; after that clicks go through again. */
+export function swallowNextClick(ms: number) {
+  const swallow = (c: Event) => {
+    c.stopPropagation();
+    c.preventDefault();
+  };
+  window.addEventListener("click", swallow, { capture: true, once: true });
+  window.setTimeout(() => window.removeEventListener("click", swallow, { capture: true }), ms);
+}
+
 /** A drag in progress: what is being carried, where the pointer is, and the `data-drop` target under it. */
-export type DragState<S> = { source: S; x: number; y: number; over: string | null };
+type DragState<S> = { source: S; x: number; y: number; over: string | null };
 
 /**
  * Props to spread on a draggable button. `touchAction: none` lets a finger drag it instead of scrolling the
  * page; stopping `dragstart` keeps the browser's own picture drag (which would cancel the pointer) out of it.
  */
-export type DragHandlers = {
+type DragHandlers = {
   onPointerDown: (event: PointerEvent<HTMLElement>) => void;
   onDragStart: (event: DragEvent<HTMLElement>) => void;
   style: CSSProperties;
@@ -92,12 +102,7 @@ export function useDrag<S>({
           finish();
           if (!moving) return;
           // The click this release would send is not a "pick up".
-          const swallow = (c: Event) => {
-            c.stopPropagation();
-            c.preventDefault();
-          };
-          window.addEventListener("click", swallow, { capture: true, once: true });
-          setTimeout(() => window.removeEventListener("click", swallow, { capture: true }), 0);
+          swallowNextClick(0);
           handlers.current.onDrop(source, targetAt(e.clientX, e.clientY), { x: e.clientX, y: e.clientY });
         };
         const cancel = (e: globalThis.PointerEvent) => {

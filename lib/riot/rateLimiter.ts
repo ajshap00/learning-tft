@@ -1,13 +1,13 @@
 import { RiotRateLimitedError } from "./errors";
 
-export type LimitWindow = { readonly limit: number; readonly windowMs: number };
+type LimitWindow = { readonly limit: number; readonly windowMs: number };
 
 export type Clock = {
   now: () => number;
   sleep: (ms: number) => Promise<void>;
 };
 
-export const systemClock: Clock = {
+const systemClock: Clock = {
   now: () => Date.now(),
   sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 };

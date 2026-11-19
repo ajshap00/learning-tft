@@ -1,7 +1,7 @@
 import { forgetPlayerData, type ForgetStore } from "./forget";
 
 /** The Riot link fields the claim needs. */
-export type ClaimRiotAccount = { puuid: string; gameName: string; tagLine: string };
+type ClaimRiotAccount = { puuid: string; gameName: string; tagLine: string };
 
 /** Storage the claim needs, inside one transaction. */
 export interface ClaimTx extends ForgetStore {

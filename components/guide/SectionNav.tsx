@@ -37,13 +37,9 @@ const END_LINK =
  */
 export function SectionNav({
   sections,
-  topId = "main",
-  label = "On this page",
   search,
 }: {
   sections: Section[];
-  topId?: string;
-  label?: string;
   /** The page's search, drawn at the start of the bar. */
   search?: ReactNode;
 }) {
@@ -112,7 +108,7 @@ export function SectionNav({
   return (
     <div className="sticky top-0 z-30 -mx-5 mt-8 flex has-[[data-search-panel][data-state=open]]:z-50 min-h-13 items-stretch gap-2 border-b border-line bg-paper/95 px-5 backdrop-blur-md sm:mx-0 sm:px-0">
       {search && <SectionBarSearch.Provider value={{ searching, setSearching }}>{search}</SectionBarSearch.Provider>}
-      <nav aria-label={label} className={`flex min-w-0 flex-1 items-stretch ${aside}`}>
+      <nav aria-label="On this page" className={`flex min-w-0 flex-1 items-stretch ${aside}`}>
         <div ref={strip} className={`min-w-0 flex-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${fade}`}>
           <ul className="m-0 flex h-full w-max min-w-full list-none items-stretch justify-between p-0">
             {sections.map((s) => {
@@ -140,7 +136,7 @@ export function SectionNav({
           </ul>
         </div>
         <div className="flex shrink-0 items-center border-l border-line pl-1">
-          <a href={`#${topId}`} title="Back to the top" className={END_LINK}>
+          <a href="#main" title="Back to the top" className={END_LINK}>
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M7 12V2M2.5 6.5 7 2l4.5 4.5" />
             </svg>

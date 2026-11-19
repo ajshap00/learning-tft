@@ -3,9 +3,6 @@
  * contact address here only: every page and mailto link reads it from here.
  */
 
-/** Product name as the legal pages write it. */
-export const SITE_NAME = "Learning TFT";
-
 /** The site's address. */
 export const SITE_DOMAIN = "learningtft.com";
 

@@ -8,7 +8,7 @@ import type { PatchStart } from "@/config/patches";
  * set number, and when that set has no downloaded files. Pure, so it is tested
  * without the files; lib/sets/index.ts passes in the environment and the checks.
  */
-export type PreviewInput = {
+type PreviewInput = {
   /** process.env.PREVIEW_SET */
   value: string | undefined;
   /** process.env.VERCEL_ENV */

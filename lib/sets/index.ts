@@ -50,7 +50,7 @@ export function currentSetNumber(): number {
   return currentFile().setNumber;
 }
 
-export type CurrentPatch = {
+type CurrentPatch = {
   setNumber: number;
   /** Set-style patch number, like "18.6". */
   patch: string;
@@ -64,7 +64,7 @@ export function currentPatch(): CurrentPatch {
   return { setNumber, patch, startsAt: PATCH_CALENDAR.find((p) => p.set === setNumber && p.patch === patch)?.startsAt ?? null };
 }
 
-export type SetManifest = {
+type SetManifest = {
   setNumber: number;
   dataDragonVersion: string;
   /** "communitydragon-pbe" for files built by `fetch-set-data --pbe` before the set is live; absent for Data Dragon files. */

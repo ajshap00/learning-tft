@@ -3,7 +3,7 @@
 import { useEffect, useState, type RefObject } from "react";
 
 /** Fades a sideways strip's edge where more of it is hidden past that edge (none at an end it has reached). */
-export const SCROLL_FADE = {
+const SCROLL_FADE = {
   both: "[mask-image:linear-gradient(to_right,transparent,black_1.5rem,black_calc(100%-2rem),transparent)]",
   start: "[mask-image:linear-gradient(to_right,transparent,black_1.5rem)]",
   end: "[mask-image:linear-gradient(to_right,black_calc(100%-2rem),transparent)]",

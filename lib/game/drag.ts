@@ -11,7 +11,7 @@ export function movedEnough(from: Point, to: Point, threshold = DRAG_THRESHOLD):
 }
 
 /** Where a dragged unit or item can land: a board space, a bench slot, or the shop (to sell). */
-export type DropTarget = Place | { at: "sell" };
+type DropTarget = Place | { at: "sell" };
 
 /** The `data-drop` value for a target: "board:2:3", "bench:4" or "sell". */
 export function dropId(target: DropTarget): string {

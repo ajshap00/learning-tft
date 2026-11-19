@@ -48,19 +48,19 @@ import { unique } from "./sources/record.mjs";
 /** @typedef {{ unit: (id: string) => ({ key: string, cost: number, melee: boolean, tank?: boolean, traits?: string[] } | undefined), item?: (id: string) => boolean }} MatchCatalog */
 
 /** Two boards from different sources are one comp at this unit overlap (Jaccard, by name) or more. */
-export const SAME_COMP_OVERLAP = 0.6;
+const SAME_COMP_OVERLAP = 0.6;
 /** Two boards from one source with the same carry and style are one comp the site split at this overlap or more. */
-export const TWIN_OVERLAP = 0.85;
+const TWIN_OVERLAP = 0.85;
 /** Two reroll levels further apart than this are different comps. */
-export const REROLL_LEVEL_SLACK = 1;
+const REROLL_LEVEL_SLACK = 1;
 /** A pair of fast boards with different levels needs this much more overlap. */
-export const FAST_LEVEL_PENALTY = 0.1;
+const FAST_LEVEL_PENALTY = 0.1;
 /** A unit on at least this share of a comp's full boards is a core unit; on fewer, a flex unit. */
-export const CORE_SHARE = 0.6;
+const CORE_SHARE = 0.6;
 /** Which source's board stands for a comp, first found: the guide with board spaces, then other guides, then the stats sites. */
-export const BOARD_PREFERENCE = ["tftacademy", "mobalytics", "metatft", "tactics", "metatft-page"];
+const BOARD_PREFERENCE = ["tftacademy", "mobalytics", "metatft", "tactics", "metatft-page"];
 
-const round = (n, places) => Math.round(n * 10 ** places) / 10 ** places;
+export const round = (n, places) => Math.round(n * 10 ** places) / 10 ** places;
 
 /** Share of two sets that overlap: |A and B| / |A or B|. */
 export function overlap(a, b) {
@@ -102,7 +102,7 @@ export function carriesFit(a, b) {
  * How alike two full boards are, or null when they cannot be one comp (rule 4): the unit overlap less any
  * fast-level penalty, which must still reach SAME_COMP_OVERLAP; a shared carry and a shared level break ties.
  */
-export function pairScore(a, b) {
+function pairScore(a, b) {
   if (!carriesFit(a, b)) return null;
   const fit = styleFit(a.style, b.style);
   if (!fit.ok) return null;
@@ -327,7 +327,7 @@ export function compIds(comps, catalog) {
  * @param {{ records: { source: string, units: { unit: string }[] }[] }[]} comps
  * @param {Record<string, { site: string, kind: string }>} readers
  */
-export const LINK_OVERLAP = 0.85;
+const LINK_OVERLAP = 0.85;
 export function linkBoards(boards, comps, catalog, readers) {
   const keysOf = (units) => unique(units.map((u) => catalog.unit(u.unit)?.key).filter(Boolean));
   const readerIds = (site) => Object.entries(readers).filter(([, r]) => r.site === site && r.kind !== "annotation").map(([id]) => id);

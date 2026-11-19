@@ -5,21 +5,9 @@ import { allPieces, buy, buyXp, combine, createSandbox, giveItem, move, reroll, 
 import { lossDamage, stageBaseDamage } from "@/lib/game/player-damage";
 import { getLessons } from "@/lib/lessons";
 import { getLevelling } from "@/lib/levelling";
-import { getLessonArt } from "@/lib/lessons/art";
 import { pickExamples } from "@/lib/lessons/example-needs";
-import { currentSetNumber, getSetLookup } from "@/lib/sets";
-import { teachingBoards, toDemoScreen, toSandboxKit } from "@/lib/sets/demo-screen";
-
-const lookup = getSetLookup(currentSetNumber())!;
-const kit = toSandboxKit(lookup);
-const screen = toDemoScreen(lookup)!;
-// The board as the page hands it to the coach (lean: lib/boards/example-steps `leanExample`), the same one the practice need picks.
-const example = getLessonArt().boards.practice!;
-const ctx = { kit, screen, example };
-
-function start(plan: PracticePlan): SandboxState {
-  return createSandbox(kit, plan.setup!, seededRng(plan.seed ?? 1));
-}
+import { teachingBoards } from "@/lib/sets/demo-screen";
+import { ctx, example, kit, lookup, placeOf, screen, start } from "./helpers/practice";
 
 /** Index of the first task not done, walking in order as the coach does. */
 function progress(plan: PracticePlan, state: SandboxState | null, picked: string | null, first: SandboxState | null) {
@@ -29,14 +17,6 @@ function progress(plan: PracticePlan, state: SandboxState | null, picked: string
 }
 
 /** Where a unit stands (board first, then bench). */
-function placeOf(s: SandboxState, unitId: string, stars?: number): Place {
-  const onBoard = s.board.find((p) => p.unit.id === unitId && (stars === undefined || p.stars === stars));
-  if (onBoard) return { at: "board", row: onBoard.row, col: onBoard.col };
-  const slot = s.bench.findIndex((p) => p?.unit.id === unitId && (stars === undefined || p.stars === stars));
-  if (slot < 0) throw new Error(`${unitId} is not owned`);
-  return { at: "bench", slot };
-}
-
 /** A free board space in `row`. */
 function free(s: SandboxState, row: number): Place {
   const col = [3, 2, 4, 1, 5, 0, 6].find((c) => !s.board.some((p) => p.row === row && p.col === c))!;

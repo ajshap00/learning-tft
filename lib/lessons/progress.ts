@@ -2,6 +2,7 @@
 // Pure functions: storage and lesson lists are passed in as arguments, so this
 // file never touches `window` and can be tested in a node environment.
 import { isRecord } from "@/lib/util/is-record";
+import { parseJson } from "@/lib/util/parse-json";
 
 export const PROGRESS_KEY = "learning-tft:progress:v1";
 
@@ -35,12 +36,7 @@ export function emptyProgress(): Progress {
  */
 export function parseProgress(raw: string | null | undefined): Progress {
   if (!raw) return emptyProgress();
-  let data: unknown;
-  try {
-    data = JSON.parse(raw);
-  } catch {
-    return emptyProgress();
-  }
+  const data = parseJson(raw);
   if (!isRecord(data) || data.version !== 1 || !isRecord(data.completed)) {
     return emptyProgress();
   }
@@ -115,7 +111,7 @@ export function firstUncompletedLessonId(
   return lessonIds.find((id) => !isCompleted(progress, id));
 }
 
-export interface ProgressSummary {
+interface ProgressSummary {
   total: number;
   completed: number;
   firstTryCorrect: number;

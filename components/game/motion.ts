@@ -25,7 +25,7 @@ import { useEffect, useRef, type RefObject } from "react";
  * celebrations.
  */
 export const MOTION = { quick: 120, base: 200, move: 320 } as const;
-export type MotionSpeed = keyof typeof MOTION;
+type MotionSpeed = keyof typeof MOTION;
 
 export function duration(speed: MotionSpeed): number {
   return MOTION[speed];

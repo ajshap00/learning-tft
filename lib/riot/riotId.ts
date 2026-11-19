@@ -1,4 +1,4 @@
-export type RiotIdParseError =
+type RiotIdParseError =
   | "empty"
   | "missing-tag"
   | "missing-name"
@@ -7,7 +7,7 @@ export type RiotIdParseError =
   | "tag-too-long"
   | "tag-has-space";
 
-export type ParsedRiotId =
+type ParsedRiotId =
   | { ok: true; gameName: string; tagLine: string }
   | { ok: false; error: RiotIdParseError; message: string };
 

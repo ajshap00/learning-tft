@@ -26,8 +26,8 @@ import { SCENE_CLAIMS, seenOf } from "./scene-claims";
  */
 
 /** A unit on the scene's board. Items are the catalogue's views (the board shows each item's card on hover). */
-export type ScenePiece = { row: number; col: number; face: FigureFace; stars: number; marked: boolean; items: ItemView[] };
-export type SceneBenchUnit = { face: FigureFace; stars: number; pair: boolean; waiting: boolean };
+type ScenePiece = { row: number; col: number; face: FigureFace; stars: number; marked: boolean; items: ItemView[] };
+type SceneBenchUnit = { face: FigureFace; stars: number; pair: boolean; waiting: boolean };
 
 export type SceneView = {
   label: string;

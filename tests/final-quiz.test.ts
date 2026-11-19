@@ -16,8 +16,6 @@ import {
   isPassed,
   lessonsToRevisit,
   makeFinalAttempt,
-  mergeFinalResults,
-  missingFrom,
   parseFinalAttempt,
   parseFinalDevice,
   passMark,
@@ -272,16 +270,6 @@ describe("results", () => {
     expect(kept[0].at).toBe(NOW + 12);
     expect(kept.at(-1)).toEqual(r(12, 0));
     expect(pruneResults([r(12, 20), ...list]).length).toBe(FINAL_QUIZ.resultsKept);
-  });
-
-  it("merges two copies and finds what only the device has", () => {
-    const server = { "quick-start": [r(8, 1)] };
-    const device = { "quick-start": [r(8, 1), r(11, 2)], decisions: [r(13, 3, 15)] };
-    expect(mergeFinalResults(server, device)).toEqual({ "quick-start": [r(11, 2), r(8, 1)], decisions: [r(13, 3, 15)] });
-    expect(missingFrom(server, device)).toEqual([
-      { trackId: "quick-start", result: r(11, 2) },
-      { trackId: "decisions", result: r(13, 3, 15) },
-    ]);
   });
 
   it("stores device results and the last attempt's ids, dropping anything malformed", () => {

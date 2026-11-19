@@ -12,7 +12,7 @@ import { previewSet } from "../../lib/sets/preview.ts";
 import { PATCH_CALENDAR } from "../../config/patches.ts";
 
 /** Report groups, in the order they print. */
-export const GROUPS = ["Lessons", "Replays", "Quiz banks", "Cheat sheet and game data", "Boards"];
+const GROUPS = ["Lessons", "Replays", "Quiz banks", "Cheat sheet and game data", "Boards"];
 
 /** Hand-made or patch-sensitive data files, by group: data/<name> or data/sets/<set>/<name>. */
 const DATA_FILES = {
@@ -39,7 +39,7 @@ const readJson = (file) => JSON.parse(readFileSync(file, "utf8"));
 const jsonIn = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".json")).sort() : []);
 
 /** The current set and patch from data/sets/current.json, or the PREVIEW_SET set as lib/sets reads it (lib/sets/preview.ts). */
-export function currentOf(root) {
+function currentOf(root) {
   const { setNumber, patch } = readJson(path.join(root, "data", "sets", "current.json"));
   const preview = previewSet({
     value: process.env.PREVIEW_SET,

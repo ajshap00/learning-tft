@@ -1,5 +1,5 @@
 import type { TrackId } from "@/lib/lessons/types";
-import { pruneResults, type FinalResults } from "@/lib/quizzes/final";
+import { pruneResults, resultKey, type FinalResults } from "@/lib/quizzes/final";
 import type { AttemptResult } from "@/lib/quizzes/history";
 
 /**
@@ -23,8 +23,6 @@ export interface FinalQuizTx {
 export interface FinalQuizStore {
   transaction<T>(work: (tx: FinalQuizTx) => Promise<T>): Promise<T>;
 }
-
-const key = (r: AttemptResult) => `${r.at}:${r.right}:${r.total}`;
 
 /** Stored rows in the browser's shape, per track (unknown tracks skipped), pruned. */
 function toResults(rows: StoredFinalResult[], tracks: readonly TrackId[]): FinalResults {
@@ -61,15 +59,15 @@ export async function saveFinalResults(
     for (const track of tracks) {
       const stored = rows.filter((r) => r.trackId === track);
       const added = incoming.filter((i) => i.trackId === track).map((i) => i.result);
-      const keep = new Set(pruneResults([...stored, ...added]).map(key));
+      const keep = new Set(pruneResults([...stored, ...added]).map(resultKey));
       const have = new Set<string>();
       for (const row of stored) {
-        const k = key(row);
+        const k = resultKey(row);
         if (keep.has(k) && !have.has(k)) have.add(k);
         else deletes.push(row.id);
       }
       for (const result of added) {
-        const k = key(result);
+        const k = resultKey(result);
         if (keep.has(k) && !have.has(k)) {
           have.add(k);
           inserts.push({ trackId: track, result: { right: result.right, total: result.total, at: result.at } });

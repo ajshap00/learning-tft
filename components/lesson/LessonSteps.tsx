@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useId, useMemo, useRef, useState,
 import { play } from "@/components/game/motion";
 import { Button } from "@/components/ui/Button";
 import { ArrowLeftIcon, ArrowRightIcon, CheckIcon } from "./icons";
+import { rovingIndex } from "@/components/ui/rovingIndex";
 
 export type LessonStep = {
   id: string;
@@ -31,7 +32,7 @@ function settersFor(stepIds: string, set: Dispatch<SetStateAction<Record<string,
 }
 
 /** The step after this one in the Next walk: its name, and how to open it. */
-export type StepNext = { label: string; go: () => void };
+type StepNext = { label: string; go: () => void };
 
 const StepNextContext = createContext<StepNext | null>(null);
 
@@ -101,12 +102,7 @@ export function LessonSteps({ steps, initialStepId }: { steps: LessonStep[]; /**
 
   /** Arrow keys, Home and End move between the walk steps' tabs (the optional step has no tab). */
   function onTabKey(event: KeyboardEvent<HTMLButtonElement>, at: number) {
-    const last = walk.length - 1;
-    let next: number | null = null;
-    if (event.key === "ArrowRight") next = at === last ? 0 : at + 1;
-    if (event.key === "ArrowLeft") next = at === 0 ? last : at - 1;
-    if (event.key === "Home") next = 0;
-    if (event.key === "End") next = last;
+    const next = rovingIndex(event.key, at, walk.length - 1);
     if (next === null) return;
     event.preventDefault();
     show(walk[next].i);

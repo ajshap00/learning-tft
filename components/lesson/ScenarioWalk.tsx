@@ -9,6 +9,7 @@ import { CHOICE_BASE, CHOICE_LOOK, ChoiceMark, ChoiceTag, playChoice, type Choic
 import { ArrowRightIcon, CheckIcon, CoinIcon, RetryIcon } from "./icons";
 import { useStepReady, useStepStarted } from "./LessonSteps";
 import { ScenarioScene } from "./ScenarioScene";
+import { rovingIndex } from "@/components/ui/rovingIndex";
 
 type ScenarioWalkProps = {
   scenarios: LessonScenario[];
@@ -59,12 +60,7 @@ export function ScenarioWalk({ scenarios, views, figures }: ScenarioWalkProps) {
   const update = (i: number, patch: Partial<Progress>) => setProgress((prev) => prev.map((p, n) => (n === i ? { ...p, ...patch } : p)));
 
   function onTabKey(event: KeyboardEvent<HTMLButtonElement>, i: number) {
-    const last = scenarios.length - 1;
-    let next: number | null = null;
-    if (event.key === "ArrowRight") next = i === last ? 0 : i + 1;
-    if (event.key === "ArrowLeft") next = i === 0 ? last : i - 1;
-    if (event.key === "Home") next = 0;
-    if (event.key === "End") next = last;
+    const next = rovingIndex(event.key, i, scenarios.length - 1);
     if (next === null) return;
     event.preventDefault();
     setActive(next);

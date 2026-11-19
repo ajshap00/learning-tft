@@ -21,13 +21,11 @@ export function LevelGround({
   t,
   strong = false,
   edge = false,
-  className = "inset-0",
 }: {
   t: number;
   strong?: boolean;
   /** The level's 3px top edge: a straight bar along the top, kept clear of the rounded corners. */
   edge?: boolean;
-  className?: string;
 }) {
   const look = lookOf(t);
   const texture = {
@@ -36,7 +34,7 @@ export function LevelGround({
     maskImage: "radial-gradient(60% 90% at 100% 0%, black, transparent 75%)",
   } as CSSProperties;
   return (
-    <span aria-hidden="true" className={`pointer-events-none absolute -z-10 rounded-[inherit] ${className}`}>
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 rounded-[inherit]">
       <span className={`absolute inset-0 rounded-[inherit] bg-linear-135 to-transparent to-70% ${strong ? look.washStrong : look.wash}`} />
       <span className="absolute inset-0 rounded-[inherit] opacity-[0.14]" style={texture} />
       {edge && <span className={`absolute inset-x-5 top-0 h-[3px] rounded-b-full ${look.bg}`} />}
@@ -155,10 +153,10 @@ export function LevelMeter({ t, progress, ready, className = "" }: { t: number; 
  * 2026-11-18), then the level as a small dot and its name in its colour at body size (the semantic layer
  * keeps the 2026-11-16 rule: never a large coloured heading), then the lane's title.
  */
-export function LaneTitle({ id, t, level, title, className }: { id: string; t: number; level: string; title: string; className?: string }) {
+export function LaneTitle({ id, t, level, title }: { id: string; t: number; level: string; title: string }) {
   const look = lookOf(t);
   return (
-    <h2 id={id} className={className}>
+    <h2 id={id}>
       <span aria-hidden="true" className={`inline-flex size-12 shrink-0 items-center justify-center rounded-control font-display text-2xl shadow-highlight ${look.badge}`}>
         {t + 1}
       </span>

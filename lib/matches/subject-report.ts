@@ -1,5 +1,6 @@
 import { GOLD, ITEMS, REPORT } from "@/config/rating";
 import type { AreaKey, AreaResult, GradedArea, GradeLetter } from "@/lib/rating/types";
+import { round1 } from "@/lib/rating/areas";
 
 /**
  * The deeper look at one subject for the report card: how the grades were
@@ -24,10 +25,6 @@ type Graded<K extends AreaKey> = Extract<GradedArea, { area: K }>;
 
 function mean(values: number[]): number {
   return values.reduce((a, b) => a + b, 0) / values.length;
-}
-
-function oneDecimal(value: number): number {
-  return Math.round(value * 10) / 10;
 }
 
 function ofGames(count: number, total: number): string {
@@ -60,8 +57,8 @@ function levellingFacts(games: Graded<"levelling">[]): string[] {
 }
 
 function upgradesFacts(games: Graded<"upgrades">[]): string[] {
-  const yours = oneDecimal(mean(games.map((g) => g.facts.upgradeValue)));
-  const top = oneDecimal(mean(games.map((g) => g.facts.top4MedianUpgradeValue)));
+  const yours = round1(mean(games.map((g) => g.facts.upgradeValue)));
+  const top = round1(mean(games.map((g) => g.facts.top4MedianUpgradeValue)));
   const matched = games.filter((g) => g.facts.upgradeValue >= g.facts.top4MedianUpgradeValue).length;
   return [
     `Your final teams' upgrades were worth ${yours} on average (a 2-star counts its cost, a 3-star three times its cost). The top-4 teams in your games averaged ${top}.`,
@@ -91,7 +88,7 @@ function positioningFacts(games: Graded<"positioning">[]): string[] {
   const above = gaps.filter((g) => g >= 1).length;
   const below = gaps.filter((g) => g <= -1).length;
   const level = games.length - above - below;
-  const average = oneDecimal(mean(gaps));
+  const average = round1(mean(gaps));
   const facts = [
     `You finished higher than your team's strength suggested in ${ofGames(above, games.length)}, about where it suggested in ${level}, and lower in ${below}.`,
   ];
@@ -151,8 +148,8 @@ export function toSubjectDetail(key: AreaKey, results: AreaResult[]): SubjectDet
 
   let trend: SubjectDetail["trend"] = null;
   if (graded.length >= REPORT.trendMinGames) {
-    const recent = oneDecimal(mean(scores.slice(0, REPORT.trendRecentGames)));
-    const earlier = oneDecimal(mean(scores.slice(REPORT.trendRecentGames)));
+    const recent = round1(mean(scores.slice(0, REPORT.trendRecentGames)));
+    const earlier = round1(mean(scores.slice(REPORT.trendRecentGames)));
     const change = recent - earlier;
     const direction = change >= REPORT.trendMinChange ? "up" : change <= -REPORT.trendMinChange ? "down" : "steady";
     trend = { recent, earlier, recentGames: REPORT.trendRecentGames, direction };

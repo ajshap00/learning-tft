@@ -25,7 +25,7 @@ function details(): Details {
 }
 
 /** Active trait counts for a set of unit ids, each unit once. */
-export function traitCounts(ids: string[]): Map<string, number> {
+function traitCounts(ids: string[]): Map<string, number> {
   const counts = new Map<string, number>();
   for (const id of new Set(ids)) for (const t of details().units[id]?.traits ?? []) counts.set(t, (counts.get(t) ?? 0) + 1);
   return counts;
@@ -64,7 +64,7 @@ export function seenOf(b: ExampleBoard, view: SceneView, state: ScenarioState) {
     lowestAll: Math.min(...pieces.map((p) => p.stars)),
   };
 }
-export type Seen = ReturnType<typeof seenOf>;
+type Seen = ReturnType<typeof seenOf>;
 
 /** Traits a unit added from the bench switches on (from none) or raises (to a higher step). */
 function traitLift(v: Seen, add: string, remove?: string) {

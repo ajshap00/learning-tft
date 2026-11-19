@@ -60,8 +60,8 @@ export type WhenContext = {
   traitMembers?(traitId: string): TraitMember[];
 };
 
-export type WhenKind = "plan" | "emblem" | "opener" | "health" | "contest" | "misfit";
-export type WhenLine = { kind: WhenKind; text: string; lead: TextPart[]; rest: TextPart[] };
+type WhenKind = "plan" | "emblem" | "opener" | "health" | "contest" | "misfit";
+type WhenLine = { kind: WhenKind; text: string; lead: TextPart[]; rest: TextPart[] };
 export type WhenBox = { play: WhenLine[]; skip: WhenLine[] };
 
 /** Lines a section (default 2, at most 3) and words a line, unit names left out. */
@@ -69,12 +69,12 @@ export const WHEN_LIMITS = { lines: [1, 3], usual: 2, words: 15 } as const;
 
 /** The glossary-style term that links a trait name to its cheat-sheet entry (lib/boards/detail resolves it). */
 export const TRAIT_TERM_PREFIX = "trait:";
-export const traitTerm = (id: string) => `${TRAIT_TERM_PREFIX}${id}`;
+const traitTerm = (id: string) => `${TRAIT_TERM_PREFIX}${id}`;
 
 /** Glossary words the box may link (each at most once a card). */
 export const WHEN_TERMS = { magic: "AP", attack: "AD", tank: "tank", opener: "opener" } as const;
 /** How each item type reads in a line: AP, attack damage, or tank items for a tank carry. */
-export const DAMAGE_WORDS = { magic: "AP", attack: "attack damage", tank: "tank" } as const;
+const DAMAGE_WORDS = { magic: "AP", attack: "attack damage", tank: "tank" } as const;
 type Damage = keyof typeof DAMAGE_WORDS;
 
 /**
@@ -103,7 +103,7 @@ function targetStars(ctx: WhenContext, id: string): number {
 }
 
 /** Most rivals a contest may be judged on: seven opponents rarely put more than two on one unit. */
-export const MAX_CONTEST_RIVALS = 2;
+const MAX_CONTEST_RIVALS = 2;
 
 /**
  * How much contest a unit bears, from the shared pool: a 3-star target needs
@@ -125,7 +125,7 @@ export function contestFact(ctx: WhenContext, id: string): { stars: 2 | 3; need:
 }
 
 /** The level a reroll board rolls at: the plan's first roll, else the reroll tag or the style's level. */
-export function rollLevelOf(ctx: WhenContext): number | null {
+function rollLevelOf(ctx: WhenContext): number | null {
   const roll = planSteps(ctx).find((s) => s.do === "roll");
   const t = ctx.tipInput;
   return (roll?.do === "roll" ? roll.level : null) ?? t.rollLevel ?? t.style?.level ?? null;
@@ -214,14 +214,14 @@ export function earlyUnits(ctx: WhenContext): TipUnit[] {
   const t = ctx.tipInput;
   const named = new Map((t.notes?.units ?? []).map((u) => [u.id, u]));
   const played = (t.notes?.stages?.["1-2"] ?? []).flatMap((s) => (s.do === "play" || s.do === "add" ? s.units : [])).flatMap((id) => (named.get(id) ? [named.get(id)!] : []));
-  return [...new Map([...t.early, ...played].map((u) => [u.id, u as TipUnit])).values()];
+  return [...new Map([...t.early, ...played].map((u) => [u.id, u])).values()];
 }
 
 /** The most a unit may cost to count as findable early: shops below level 6 offer mostly 1- and 2-cost units. */
 export const EARLY_COST = 2;
 
 /** How many more units leading in another trait needs to be named beside an early carry instead of the carry's own trait. */
-export const CARRY_TRAIT_LEAD_MARGIN = 2;
+const CARRY_TRAIT_LEAD_MARGIN = 2;
 
 /** A unit as the opener rule sees it: a set member of a trait. */
 export type TraitMember = { id: string; name: string; cost: number };
@@ -239,7 +239,7 @@ export type TraitMember = { id: string; name: string; cost: number };
  * `alternative`: a trait-path board whose carry sits outside the opener trait and is bought late (cost above
  * `EARLY_COST` + 1) runs on its items, so an opener of the carry's damage type with the right items can work too.
  */
-export type BoardPath = {
+type BoardPath = {
   kind: "carry" | "trait" | "item";
   trait: { id: string; name: string; carryHasIt: boolean } | null;
   damage: "attack" | "magic" | null;
@@ -247,7 +247,7 @@ export type BoardPath = {
 };
 
 /** A trait the opener could name, with the facts that ranked it. */
-export type OpenerTrait = { id: string; name: string; lead: number; share: number; final: number; score: number; carryHasIt: boolean };
+type OpenerTrait = { id: string; name: string; lead: number; share: number; final: number; score: number; carryHasIt: boolean };
 
 const isTank = (ctx: WhenContext, id: string) => ctx.roleOf(id)?.job === "tank";
 
@@ -259,13 +259,13 @@ const ownTraits = (u: TipUnit) => u.traitIds.filter((id) => !(u.emblemTraitIds ?
  * board without a saved early board, the final board's units costing `EARLY_COST` or less. A trait none of them
  * carries is a final-only trait and is never named as an opener.
  */
-export function earlyCarriers(ctx: WhenContext): TipUnit[] {
+function earlyCarriers(ctx: WhenContext): TipUnit[] {
   const early = earlyUnits(ctx);
   return early.length > 0 ? early : ctx.tipInput.board.filter((u) => u.cost <= EARLY_COST);
 }
 
 /** Whether the carry is findable early: cheap enough, and played early or rolled to 3 stars. */
-export function carryFoundEarly(ctx: WhenContext): boolean {
+function carryFoundEarly(ctx: WhenContext): boolean {
   const t = ctx.tipInput;
   const carry = t.board.find((u) => u.id === t.carryId);
   if (!carry || carry.cost > EARLY_COST + 1) return false;
@@ -427,7 +427,7 @@ export function lineWords(text: string, unitNames: string[]): number {
  * trait-path board, "any strong opener" on an item-path board), and every trait it names as an opener is one an
  * early unit carries (`earlyCarriers`) and is switched on in the final board. An item-path line names no opener trait.
  */
-export function openerProblems(ctx: WhenContext, path: BoardPath, text: string): string[] {
+function openerProblems(ctx: WhenContext, path: BoardPath, text: string): string[] {
   const t = ctx.tipInput;
   const problems: string[] = [];
   const carry = t.board.find((u) => u.id === t.carryId);

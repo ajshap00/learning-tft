@@ -1,19 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { QUIZ } from "@/config/quiz";
 import {
-  GRADEBOOK_KEY,
   allGrades,
   emptyGradebook,
   gradeBarScore,
   gradebookChanges,
   letterForShare,
   needsReview,
-  loadGradebook,
   mergeGradebooks,
   parseGradebook,
   practiseNext,
   recordAnswer,
-  saveGradebook,
   serializeGradebook,
   stampUntimed,
   subjectGrade,
@@ -21,7 +18,6 @@ import {
   type GradebookAnswer,
 } from "@/lib/quizzes/gradebook";
 import { parseAnswerBody } from "@/lib/account/parse";
-import type { StorageLike } from "@/lib/lessons/progress";
 import { QUIZ_SUBJECTS, type QuizSubject } from "@/lib/quizzes/types";
 
 function answers(book: Gradebook, subject: QuizSubject, list: boolean[]): Gradebook {
@@ -136,34 +132,10 @@ describe("gradebook", () => {
     expect(mixed.answers.items).toEqual([]);
     expect(mixed.answers.gold).toEqual([at(false, null)]);
 
-    const data: Record<string, string> = {};
-    const storage: StorageLike = {
-      getItem: (k) => data[k] ?? null,
-      setItem: (k, v) => {
-        data[k] = v;
-      },
-      removeItem: (k) => {
-        delete data[k];
-      },
-    };
     const book = recordAnswer(emptyGradebook(), "traits", true, QUIZ.windowSize, 1234);
     expect(book.answers.traits).toEqual([at(true, 1234)]);
-    expect(saveGradebook(storage, book)).toBe(true);
-    expect(JSON.parse(data[GRADEBOOK_KEY]).version).toBe(2);
-    expect(data[GRADEBOOK_KEY]).toBe(serializeGradebook(book));
-    expect(loadGradebook(storage)).toEqual(book);
-    expect(loadGradebook(null)).toEqual(emptyGradebook());
-    const throwing: StorageLike = {
-      getItem: () => {
-        throw new Error("blocked");
-      },
-      setItem: () => {
-        throw new Error("blocked");
-      },
-      removeItem: () => {},
-    };
-    expect(loadGradebook(throwing)).toEqual(emptyGradebook());
-    expect(saveGradebook(throwing, book)).toBe(false);
+    expect(JSON.parse(serializeGradebook(book)).version).toBe(2);
+    expect(parseGradebook(serializeGradebook(book))).toEqual(book);
   });
 });
 

@@ -165,7 +165,7 @@ export function LevelGuide({
 }
 
 /** Why each level suits one cost band, in numbers from the saved odds. */
-export function oddsSentence(odds: number[][]): string {
+function oddsSentence(odds: number[][]): string {
   const parts: string[] = [];
   for (const cost of [2, 3]) {
     const best = bestLevelIndex(odds, cost);

@@ -37,7 +37,7 @@ export function missingAreaCount(areas: AreaResult[]): number {
 }
 
 /** The letter for an overall score, held back when too many areas had no data. */
-export function letterForGame(overall: number, areas: AreaResult[]): GradeLetter {
+function letterForGame(overall: number, areas: AreaResult[]): GradeLetter {
   const letter = letterFor(overall);
   if (missingAreaCount(areas) < PARTIAL_GRADE.capFromMissingAreas) return letter;
   const best = LETTER_ORDER.indexOf(PARTIAL_GRADE.highestLetter);

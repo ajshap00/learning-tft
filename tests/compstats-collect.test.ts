@@ -5,6 +5,7 @@ import { createRiotClient } from "@/lib/riot/client";
 import { RateLimiter } from "@/lib/riot/rateLimiter";
 import { createFakeClock } from "./helpers/fakeClock";
 import { createMemorySampleStore, sampleMatch } from "./helpers/sampleFakes";
+import { jsonResponse as json } from "./helpers/common";
 
 const START = Date.parse("2026-11-13T00:00:00Z");
 const PLAYED = Date.parse("2026-11-12T20:00:00Z");
@@ -33,10 +34,6 @@ const settings: CollectSettings = {
 };
 
 type Route = (url: URL) => Response | undefined;
-
-function json(body: unknown, init: ResponseInit = {}) {
-  return new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" }, ...init });
-}
 
 /** A fake Riot: ladders, 3 match IDs per player (one shared by everyone), and fixture matches. */
 function fakeRiot(extra: Route[] = [], matchOverrides: (id: string) => { queueId?: number } = () => ({})) {

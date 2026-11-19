@@ -11,7 +11,7 @@ import { finalStatus, type FinalResults, type FinalStatus } from "@/lib/quizzes/
 import { allGrades, practiseNext, strongestAndLowest, type Gradebook, type SubjectGrade } from "@/lib/quizzes/gradebook";
 import { QUIZ_SUBJECTS, SUBJECT_TRACK, type QuizSubject } from "@/lib/quizzes/types";
 
-export type ReportLesson = { id: string; title: string; goal: string };
+type ReportLesson = { id: string; title: string; goal: string };
 export type ReportTrack = { id: TrackId; level: string; title: string; lessons: ReportLesson[] };
 
 export type ReportSubject = SubjectGrade & { name: string; track: TrackId };

@@ -37,7 +37,7 @@ export function SwordsIcon(props: GlyphProps) {
 }
 
 /** A wheel with spokes: the carousel, where everyone takes a pick in turn. */
-export function CarouselIcon(props: GlyphProps) {
+function CarouselIcon(props: GlyphProps) {
   return (
     <Glyph {...props}>
       <circle cx="12" cy="12" r="7.5" />
@@ -48,7 +48,7 @@ export function CarouselIcon(props: GlyphProps) {
 }
 
 /** A faceted diamond: the monster round at the end of a stage. */
-export function MonsterIcon(props: GlyphProps) {
+function MonsterIcon(props: GlyphProps) {
   return (
     <Glyph {...props}>
       <path d="M12 2.8l8 9.2-8 9.2-8-9.2z" />
@@ -145,7 +145,7 @@ export function RerollIcon(props: GlyphProps) {
  * shape as well as colour: circle (1), square (2), triangle (3), diamond (4),
  * pentagon (5). Colour comes from the caller.
  */
-export function CostShape({ cost, size = 10, className }: GlyphProps & { cost: number }) {
+export function CostShape({ cost, size = 10 }: { cost: number; size?: number }) {
   const shapes: Record<number, ReactNode> = {
     1: <circle cx="12" cy="12" r="8" />,
     2: <rect x="5" y="5" width="14" height="14" rx="2" />,
@@ -154,7 +154,7 @@ export function CostShape({ cost, size = 10, className }: GlyphProps & { cost: n
     5: <path d="M12 2.5l9.5 7-3.6 11H6.1L2.5 9.5z" />,
   };
   return (
-    <Glyph size={size} className={className} fill>
+    <Glyph size={size} fill>
       {shapes[cost] ?? shapes[1]}
     </Glyph>
   );

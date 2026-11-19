@@ -16,7 +16,7 @@
  * Until a set has an atlas the page falls back to separate splash files.
  */
 import { createHash } from "node:crypto";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import sharp, { type OverlayOptions } from "sharp";
 import { MURAL_SIZE, SHARP_SIZE, placementOrder } from "@/components/stage/mural";
@@ -86,7 +86,6 @@ if (webp.length > MAX_BYTES) throw new Error(`Atlas is ${Math.round(webp.length 
 
 const dir = atlasDir(setNumber);
 mkdirSync(dir, { recursive: true });
-writeFileSync(path.join(dir, "atlas.webp"), webp);
 const manifest: HeroAtlas & { _about: string } = {
   _about:
     "Tiles of public/hero/<set>/atlas.webp for the home hero mural, written by `npm run build-hero-atlas -- <set>` (scripts/build-hero-atlas.ts) from Riot's Data Dragon splash art. rect is [x, y, w, h] in the file's pixels; focus is the unit's face inside the tile (data/sets/art-focus.json), null for the default crop. Tiles are in the order the mural fills its slots.",
@@ -99,7 +98,11 @@ const manifest: HeroAtlas & { _about: string } = {
 // One tile per line, so a diff after a patch reads unit by unit.
 const { tiles: list, ...head } = manifest;
 const body = JSON.stringify(head, null, 1).replace(/\n}$/, `,\n "tiles": [\n${list.map((t) => `  ${JSON.stringify(t)}`).join(",\n")}\n ]\n}`);
-writeFileSync(path.join(dir, "atlas.json"), `${body}\n`);
+// Both files to temporary names first, then renamed into place, so a failed run never leaves a picture and a manifest that disagree.
+writeFileSync(path.join(dir, "atlas.webp.tmp"), webp);
+writeFileSync(path.join(dir, "atlas.json.tmp"), `${body}\n`);
+renameSync(path.join(dir, "atlas.webp.tmp"), path.join(dir, "atlas.webp"));
+renameSync(path.join(dir, "atlas.json.tmp"), path.join(dir, "atlas.json"));
 console.log(`Set ${setNumber}: ${tiles.length} tiles (${Math.min(SHARP_SIZE, tiles.length)} large), ${SHEET_W}x${height}, ${Math.round(webp.length / 1024)} KB -> public/hero/${setNumber}/`);
 
 function round(n: number) {

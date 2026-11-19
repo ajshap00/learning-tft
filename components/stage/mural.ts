@@ -25,9 +25,19 @@ import type { Focus } from "@/lib/sets/art-focus";
  * A picture: `src` is a file (the atlas, or one splash picture when the set
  * has no atlas yet); `rect` is the tile inside it, as [x, y, w, h] in the
  * file's pixels (none: the whole file). `focus` is relative to the tile.
- * `id` names the champion, so a layout can check none repeats.
+ * `id` names the champion, so a layout can check none repeats. An atlas tile
+ * also carries `file`, the atlas's size in pixels (a decoded file of any other
+ * size is not trusted), and `fallback`, the champion's own splash file and
+ * focus, used when the atlas cannot be loaded.
  */
-export type HeroArt = { id: string; src: string; focus: Focus | null; rect?: readonly [number, number, number, number] };
+export type HeroArt = {
+  id: string;
+  src: string;
+  focus: Focus | null;
+  rect?: readonly [number, number, number, number];
+  file?: readonly [number, number];
+  fallback?: { src: string; focus: Focus | null };
+};
 export type Depth = "near" | "mid" | "far";
 export type Slot = { x: number; y: number; w: number; h: number; depth: Depth; from?: "top" | "bottom"; v?: "h" };
 export type LayoutId = "phone" | "tablet" | "laptop" | "wide";
@@ -176,6 +186,18 @@ export const SHARP_SIZE = Math.max(...Object.values(LAYOUTS).map((s) => s.filter
  * many: the near slots and a few mid ones fill, the far fill stays empty.
  */
 export const FALLBACK_SIZE = 11;
+
+/**
+ * The pictures to draw when the atlas fails to load (a network error, a bad
+ * file): each tile's own splash file, at most FALLBACK_SIZE of them, since
+ * each is a full-size download.
+ */
+export function fallbackArt(art: readonly HeroArt[]): HeroArt[] {
+  return art
+    .filter((a) => a.fallback)
+    .slice(0, FALLBACK_SIZE)
+    .map((a) => ({ id: a.id, src: a.fallback!.src, focus: a.fallback!.focus }));
+}
 
 /** Pictures with a saved focus (the face is known) first, each list keeping its order: the order slots are filled in. */
 export function placementOrder<T extends { focus: Focus | null }>(art: readonly T[]): T[] {

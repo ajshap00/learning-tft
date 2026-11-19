@@ -68,21 +68,26 @@ const OPENED = { boardsOpened: true };
 /** How long the details panel stays drawn on close: its exit below runs for the base duration (200ms). */
 const LEAVE_MS = 240;
 
-/** Shows its children once the box scrolls into view (one entrance per section; none with reduced motion or before the script runs). */
-function useInView<T extends Element>() {
+/**
+ * Shows its children once the box scrolls into view (one entrance per section; none with reduced motion or before the
+ * script runs). The state lives on the box as `data-reveal` ("waiting", then "shown"), set straight on the element and
+ * read by CSS, so the entrance never re-renders the tiles inside it (it used to cost two renders of every tile right
+ * after the page loaded).
+ */
+function useInView<T extends HTMLElement>() {
   const ref = useRef<T>(null);
-  const [state, setState] = useState<"server" | "waiting" | "shown">("server");
   useEffect(() => {
     const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setState("shown");
+    if (!el) return;
+    if (typeof IntersectionObserver === "undefined" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.dataset.reveal = "shown";
       return;
     }
-    setState("waiting");
+    el.dataset.reveal = "waiting";
     const watch = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setState("shown");
+          el.dataset.reveal = "shown";
           watch.disconnect();
         }
       },
@@ -91,7 +96,7 @@ function useInView<T extends Element>() {
     watch.observe(el);
     return () => watch.disconnect();
   }, []);
-  return [ref, state] as const;
+  return ref;
 }
 
 /**
@@ -524,10 +529,10 @@ function Section({
   /** Pointing at a tile starts loading its board early. */
   onIntent: (id: string) => void;
 }) {
-  const [ref, state] = useInView<HTMLElement>();
+  const ref = useInView<HTMLElement>();
   return (
     // Groupings, not a ranking: the same plain heading for every tier (its meter in warm grey and its word), a quiet line beside it.
-    <section ref={ref} aria-labelledby={`section-${tier}`} className="mt-10 first-of-type:mt-7 sm:mt-12 sm:first-of-type:mt-8">
+    <section ref={ref} aria-labelledby={`section-${tier}`} className="group/reveal mt-10 first-of-type:mt-7 sm:mt-12 sm:first-of-type:mt-8">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h2 id={`section-${tier}`} className="m-0 flex items-center gap-2 text-h3">
           <StrengthMeter strength={tier} className="h-3.5 text-ink-muted [&>span]:w-1" />
@@ -542,8 +547,8 @@ function Section({
           return (
             <li
               key={r.id}
-              className={`flex min-w-0 ${state === "waiting" ? "opacity-0" : state === "shown" ? "motion-safe:animate-rise" : ""}`}
-              style={state === "shown" ? { animationDelay: `${Math.min(i, 8) * 45}ms` } : undefined}
+              className="flex min-w-0 group-data-[reveal=waiting]/reveal:opacity-0 motion-safe:group-data-[reveal=shown]/reveal:animate-rise"
+              style={{ animationDelay: `${Math.min(i, 8) * 45}ms` }}
             >
               <CompCard record={r} versions={tabs[id]?.length ?? 0} href={hrefFor(id)} onOpen={onOpen(id)} onIntent={() => onIntent(id)} />
             </li>

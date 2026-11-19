@@ -20,14 +20,14 @@ describe("home hero mural", () => {
   });
 
   it("puts pictures with a known face in the near slots first", () => {
-    const placed = place(LAYOUTS.wide, art(12, [7, 9]));
+    const placed = place(LAYOUTS.wide, art(LAYOUTS.wide.length, [7, 9]));
     const near = placed.filter((p) => p.slot.depth === "near").map((p) => p.art.src);
     expect(near.slice(0, 2)).toEqual(["/a7.png", "/a9.png"]);
-    expect(placed).toHaveLength(12);
+    expect(placed).toHaveLength(LAYOUTS.wide.length);
   });
 
   it("works with no focus data at all (a new set) and with fewer pictures than slots", () => {
-    expect(place(LAYOUTS.wide, art(12)).length).toBe(12);
+    expect(place(LAYOUTS.wide, art(20)).length).toBe(LAYOUTS.wide.length);
     const few = place(LAYOUTS.wide, art(3));
     expect(few).toHaveLength(3);
     expect(few.every((p) => p.slot.depth === "near")).toBe(true);

@@ -35,7 +35,6 @@ const WIDE: Slot[] = [
   { x: 0.27, y: -0.01, w: 0.32, h: 0.18, depth: "near", from: "bottom" },
   { x: 0.56, y: -0.02, w: 0.34, h: 0.19, depth: "far" },
   { x: -0.07, y: 0.2, w: 0.22, h: 0.3, depth: "far" },
-  { x: 0.14, y: -0.04, w: 0.3, h: 0.18, depth: "far" },
   { x: 0.42, y: 0.0, w: 0.2, h: 0.2, depth: "far" },
   { x: 0.86, y: 0.26, w: 0.18, h: 0.22, depth: "far" },
   { x: 0.52, y: -0.02, w: 0.4, h: 0.2, depth: "far", from: "bottom" },

@@ -318,7 +318,13 @@ export function HeroItems({ view }: { view: HeroRoundView }) {
               {hint.line && <span> · {hint.line}</span>}
             </p>
             {/* The tray: components still loose, and made items not yet given out. */}
-            <div className="mt-1 flex min-h-[4.5rem] flex-wrap items-center gap-1.5 rounded-control bg-sunken p-2">
+            {/* Once every item is on a unit the tray is empty: a dashed outline with a short line, not a blank black box. */}
+            <div
+              className={`mt-1 flex min-h-[4.5rem] flex-wrap items-center gap-1.5 rounded-control p-2 ${
+                loose.length === 0 && tray.length === 0 ? "justify-center border border-dashed border-line" : "bg-sunken"
+              }`}
+            >
+              {loose.length === 0 && tray.length === 0 && <span className="text-small text-ink-muted">Every item is on a unit.</span>}
               {loose.map((id) => {
                 const picked = pickedPart === id;
                 const partnerHere = preview && partner === id;

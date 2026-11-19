@@ -43,7 +43,7 @@ import { abilityForBuild, buildFromItems, type BuildKind } from "@/lib/sets/buil
 export type Side = "left" | "right";
 export type Hex = { row: number; col: number };
 
-/** Why a unit stands where it does. The guided build sorts units into its three steps by code (`STEP_OF`). */
+/** Why a unit stands where it does (the validator reads the carry's and the scorer reads the front's). */
 export type ReasonCode =
   | "FRONT_TANK"
   | "FRONT_SOAK"
@@ -65,10 +65,6 @@ export type ReasonCode =
 
 /** How an ability moves its unit: a leap onto a far or weak target, or a rush into a nearby group. */
 export type Dive = "leap" | "rush";
-
-/** The three steps a board is built in, in order: the front line, then the carries and their cover, then the rest. */
-export type BuildStepId = "front" | "carry" | "rest";
-export const BUILD_STEPS: readonly BuildStepId[] = ["front", "carry", "rest"];
 
 /** Row numbers by name: row 0 is the front (nearest the enemy), row 3 the back. */
 export const LAYOUT_ROWS = { front: 0, second: 1, third: 2, back: 3 } as const;
@@ -114,8 +110,6 @@ export type Placement = {
   reason: ReasonCode;
   /** The unit it stands next to on purpose (the carry for its cover, the main tank for a melee carry), or null. */
   neighbor: string | null;
-  /** The build step it belongs to. */
-  step: BuildStepId;
   /** For a diver: how its ability moves it. */
   dive?: Dive;
 };
@@ -129,8 +123,6 @@ export type Layout = {
   tankId: string | null;
   /** The side the carry stands on (and the front line leans toward). */
   side: Side;
-  /** Unit ids in the order a guided build adds them, step by step. */
-  steps: { id: BuildStepId; unitIds: string[] }[];
   /** The formation this layout was built to (docs/rules/positioning.md, "Formation intents"). */
   formation: Formation;
 };
@@ -447,26 +439,6 @@ export const FRONT_ENOUGH = 3;
 // ---------------------------------------------------------------------------
 // The generator
 
-const STEP_OF: Record<ReasonCode, BuildStepId> = {
-  FRONT_TANK: "front",
-  FRONT_SOAK: "front",
-  FRONT_FIGHTER: "front",
-  FRONT_ANCHOR: "front",
-  FRONT_CARRY: "front",
-  SECOND_LINE: "front",
-  SECOND_MELEE_CARRY: "carry",
-  CARRY_BACK_SIDE: "carry",
-  SECOND_CARRY: "carry",
-  SUPPORT_NEAR_CARRY: "carry",
-  SECOND_FIGHTER: "rest",
-  BACK_RANGED: "rest",
-  ASSASSIN_BY_ABILITY: "rest",
-  DIVER_BY_ABILITY: "rest",
-  BACK_FAR_CORNER: "rest",
-  POSITION_EFFECT: "rest",
-  FILL: "rest",
-};
-
 /** One candidate formation's choices. */
 type Choice = { fightersFront: boolean; anchor: "lean" | "middle"; spot: number; cover: number; far: boolean };
 
@@ -628,13 +600,12 @@ const FRONT_ORDER = {
 /** A lone front's anchor stands in the middle of the front row (as a distance from the carry side's edge). */
 const LONE_SPOT = 3;
 
-type Built = { placements: Placement[]; order: number[]; mainTank: number | null };
+type Built = { placements: Placement[]; mainTank: number | null };
 
 function build(r: Reading, c: Choice): Built | null {
   const { units, side, carry } = r;
   const taken = new Map<string, number>();
   const out: (Placement | null)[] = units.map(() => null);
-  const order: number[] = [];
   const at = (i: number | null): Hex | null => (i === null || !out[i] ? null : { row: out[i]!.row, col: out[i]!.col });
   const lone = r.formation.front === "lone" && r.anchor !== null;
   const anchorHex: Hex | null = lone ? { row: LAYOUT_ROWS.front, col: colFrom(LONE_SPOT, side) } : null;
@@ -642,8 +613,7 @@ function build(r: Reading, c: Choice): Built | null {
   const free = (h: Hex) => onBoard(h) && !taken.has(key(h)) && !(anchorHex && (h.row === LAYOUT_ROWS.front || hexesTouch(h, anchorHex)));
   const put = (i: number, h: Hex, reason: ReasonCode, extra: Partial<Placement> = {}) => {
     taken.set(key(h), i);
-    out[i] = { index: i, unitId: units[i].unitId, hexes: [h], row: h.row, col: h.col, reason, neighbor: null, step: STEP_OF[reason], ...extra };
-    order.push(i);
+    out[i] = { index: i, unitId: units[i].unitId, hexes: [h], row: h.row, col: h.col, reason, neighbor: null, ...extra };
   };
   /**
    * The best free hex by `score` (lowest first), trying `rows` one at a time in the order given (with `merge`, all of
@@ -716,7 +686,7 @@ function build(r: Reading, c: Choice): Built | null {
     if (!free(h)) return null;
     if (r.carryKind === "ranged") put(carry, h, "CARRY_BACK_SIDE");
     else if (r.carryKind === "melee") put(carry, h, "SECOND_MELEE_CARRY", { neighbor: tankAt && hexesTouch(h, tankAt) ? tankId : null });
-    else put(carry, h, reasonOf(carry), { dive: r.carryKind as Dive, step: "carry", neighbor: tankAt && hexesTouch(h, tankAt) ? tankId : null });
+    else put(carry, h, reasonOf(carry), { dive: r.carryKind as Dive, neighbor: tankAt && hexesTouch(h, tankAt) ? tankId : null });
   }
   const carryAt = at(carry);
   const carryId = carry === null ? null : units[carry].unitId;
@@ -815,7 +785,7 @@ function build(r: Reading, c: Choice): Built | null {
   for (const i of left(() => true)) place(i, ownRows(i), (h) => [fromMiddle(h.col)], "FILL");
 
   if (out.some((p) => p === null)) return null;
-  return { placements: out as Placement[], order, mainTank };
+  return { placements: out as Placement[], mainTank };
 }
 
 /** How many allies standing next to `h` would really gain from unit `i`'s adjacency bonus (an ally carrying the same text gains nothing more). */
@@ -932,7 +902,7 @@ export function generateLayout(units: readonly LayoutUnit[], options: LayoutOpti
     // Strictly better only: a tie keeps the earlier candidate (the fixed order in `choices`), so the result never depends on anything else.
     if (!best || score > best.score + 1e-9) best = { layout, score };
   }
-  const chosen = best?.layout ?? fallback ?? toLayout(r, { placements: [], order: [], mainTank: null });
+  const chosen = best?.layout ?? fallback ?? toLayout(r, { placements: [], mainTank: null });
   if (!options.ownerMoves?.length) return chosen;
   // The owner's own placement wins when it keeps every hard rule; otherwise the engine's layout stands (the tests fail on it).
   const moved = applyOwnerMoves(units, chosen, options.ownerMoves);
@@ -940,10 +910,8 @@ export function generateLayout(units: readonly LayoutUnit[], options: LayoutOpti
 }
 
 /**
- * The owner's hand placements applied to a layout, in order: each unit keeps its reason and build step (so the
- * guided build highlights the same units) and only changes hex; a tie to a neighbor it no longer touches is dropped.
- * The step lines (lib/boards/positioning-text) read every spot word from the final hexes, so they follow the move. Problems: a unit not on the board, a step off the
- * board or onto a taken hex, or any hard rule (`checkLayout`) the result breaks.
+ * The owner's hand placements applied to a layout, in order: each unit keeps its reason and only changes hex; a tie
+ * to a neighbor it no longer touches is dropped. Problems: a unit not on the board, a step off the board or onto a taken hex, or any hard rule (`checkLayout`) the result breaks.
  */
 export function applyOwnerMoves(units: readonly LayoutUnit[], layout: Layout, moves: readonly OwnerMove[]): { layout: Layout; problems: string[] } {
   const placements = layout.placements.map((p) => ({ ...p, hexes: [...p.hexes] }));
@@ -971,15 +939,12 @@ export function applyOwnerMoves(units: readonly LayoutUnit[], layout: Layout, mo
 }
 
 function toLayout(r: Reading, built: Built): Layout {
-  const { placements, order, mainTank } = built;
-  const byIndex = new Map(placements.map((p) => [p.index, p]));
-  const placed = order.map((i) => byIndex.get(i)!).filter(Boolean);
+  const { placements, mainTank } = built;
   return {
     placements,
     carryId: r.carry === null ? null : r.units[r.carry].unitId,
     tankId: mainTank === null ? null : r.units[mainTank].unitId,
     side: r.side,
-    steps: BUILD_STEPS.map((id) => ({ id, unitIds: placed.filter((p) => p.step === id).map((p) => p.unitId) })),
     formation: r.formation,
   };
 }

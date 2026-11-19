@@ -11,7 +11,7 @@ The site shows a **default** starting position, the same whoever the opponent is
 - the front line takes the shape the board's units ask for (one wall, one tank alone in front, or a split front: "Formation intents" below);
 - a tank is never pulled back to stand beside a carry, and no unit is set beside the carry as a guard.
 
-No opponent-specific move ("move a guard beside your carry against divers", "put a sturdy unit where jumpers land") appears in a formation, in the three build steps, in any generated reason or step line, or in the lessons' board guidance. Scouting and adapting are taught separately: the lessons keep the general idea (scout the next board, keep the carry away from the side its strength attacks, watch which unit gets hit first, then adjust), and the guided board says "This is a starting position. Watch which unit gets hit first, then adjust."
+No opponent-specific move ("move a guard beside your carry against divers", "put a sturdy unit where jumpers land") appears in a formation, in any stage board's sentence, or in the lessons' board guidance. Scouting and adapting are taught separately: the lessons keep the general idea (scout the next board, keep the carry away from the side its strength attacks, watch which unit gets hit first, then adjust), and the guided board says "This is a starting position. Watch which unit gets hit first, then adjust."
 
 ## The board and the mechanics behind every choice
 
@@ -40,7 +40,7 @@ Each unit gets a part to play, read from its data:
 Then the damage dealers:
 
 - **The carry**: the board's named carry when it holds damage items; otherwise the unit holding the most damage items (an item with both damage and defensive stats counts a half). Ties: star level, then cost, then the board's order. A unit holding more defensive than damage items is never the carry. A board with no damage-item holder has no carry; every other rule still applies.
-- **Secondary carries**: other damage dealers holding two damage items or more, or one on a 3-star unit. They join the carry's build step ("Position and protect your carries"). A support whose help reaches allies anywhere is never a secondary carry, whatever it holds: it takes the far back corner.
+- **Secondary carries**: other damage dealers holding two damage items or more, or one on a 3-star unit. They stand near the carry, behind the same front line. A support whose help reaches allies anywhere is never a secondary carry, whatever it holds: it takes the far back corner.
 - **Supports**: an ability sentence that shields or heals allies (help that only comes "on death" does not count). Help tied to allies near the caster ("nearby", "adjacent", "within 2 hexes") has a reach in hexes: the number the text gives, 1 for adjacent, otherwise 2. Help without such words reaches anywhere.
 - **Position items**: items whose text works on enemies within some hexes, adjacent enemies, or while being hit pay off on a melee unit in the front row.
 
@@ -88,7 +88,7 @@ For a melee carry, only a board's intent changes the spot (the default is the se
 
 **Board intents.** Where the general rules would build a different shape than a board wants, `data/sets/<set>/formation-intents.json` gives that board's intent: any of `front`, `carrySpot`, `backline`, plus a `reason` in our own words naming the mechanic (an ability, an item). It never holds a coordinate, row, column or ordering; a test checks the file is words only, and a file with any problem is not used.
 
-**The owner's hand.** The owner is the authority on how a board looks (2026-11-16). Where the owner places a unit by hand, the board's entry gets `ownerMoves`: a `reason` that says "owner, <date>", and moves that each step one unit one hex in a direction on the picture as drawn (`left`, `right`, `up-left`, `up-right`, `down-left`, `down-right`; row 0, the front, is at the top), from its own spot or from the unit named in `of`. They are applied in order to the engine's best layout (`applyOwnerMoves`); each moved unit keeps its reason and build step, so the guided build highlights the same units, and a tie to a neighbor it no longer touches is dropped. Every spot word in the step lines (behind, beside, next to, a corner, a side, a row) is read from the final hexes, never from the reason, so a move never leaves a line that contradicts the picture: a lone front's second line is "behind it" only while one of them stands directly behind the anchor and the rest touch that line; a unit apart from it is placed by its own row, side and an ally it touches that is already shown at that step (tests/boards-positioning-text.test.ts checks every board and every single move a board accepts). A move onto a taken hex or off the board, or a result that breaks a hard rule, leaves the engine's layout and fails the tests. Directions, never coordinates, and never filled from a source. Pictures drawn from a saved board (the /boards page, lesson figures, board quizzes) use that board's intent; boards built only for practice, the guide's early board and the advanced quiz scenarios read it from their units.
+**The owner's hand.** The owner is the authority on how a board looks (2026-11-16). Where the owner places a unit by hand, the board's entry gets `ownerMoves`: a `reason` that says "owner, <date>", and moves that each step one unit one hex in a direction on the picture as drawn (`left`, `right`, `up-left`, `up-right`, `down-left`, `down-right`; row 0, the front, is at the top), from its own spot or from the unit named in `of`. They are applied in order to the engine's best layout (`applyOwnerMoves`); each moved unit keeps its reason, and a tie to a neighbor it no longer touches is dropped. The late board's sentence reads the carry's spot from its final hex (tests/boards-stage-boards.test.ts). A move onto a taken hex or off the board, or a result that breaks a hard rule, leaves the engine's layout and fails the tests. Directions, never coordinates, and never filled from a source. Pictures drawn from a saved board (the /boards page, lesson figures, board quizzes) use that board's intent; boards built only for practice, the guide's early board, the Boards panel's early and mid boards and the advanced quiz scenarios read it from their units.
 
 **Steps before the anchor arrives.** A lesson's or guide's in-between board keeps every unit on its final hex, so a lone front's spot would stand empty until its anchor arrives. On those steps the final board's tank nearest the spot steps onto it (`holdLoneFront` in `lib/boards/example-steps.ts`), and units only on the early board keep off the anchor's neighbors; an early unit moves next to a kept unit whose trait or item rewards adjacent allies when that unit would otherwise stand alone.
 
@@ -176,13 +176,9 @@ Profiles **never move a unit**. The engine places every unit by the rules above;
 - Between equally good hexes: the row the rule names first, then the hex nearer the carry side.
 - A layout for the right side is the same rules with the carry side swapped.
 
-## The guided build's three steps
+## Early, mid and late boards
 
-1. **Build the frontline**: the units the engine put in the front wall, or a lone front's anchor and its second line (two rows back, behind it).
-2. **Position and protect your carries**: the carry, any secondary carries, and a secondary carry or support placed beside the carry (never a guard).
-3. **Position the remaining units to maximize the composition**: everyone else.
-
-The highlighted units in each step are exactly the engine's picks (reason codes in `STEP_OF`), and each step's line is worded from those picks (`lib/boards/positioning-text.ts`).
+The Boards panel's Early / Mid / Late tabs (2026-11-18, replacing the 3-step build) place each stage's units with the same engine: the early and mid boards are generated from their own units (the unit holding the carry's items stands as the carry until the carry arrives; the carry side is the finished board's), and the late board is the finished board's own layout, owner moves included. Every stage passes `checkLayout` at its level. Which units, stars and items each stage has is in `lib/boards/stage-boards.ts` (docs/technical-spec.md, "Boards").
 
 ## Left out on purpose
 

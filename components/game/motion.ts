@@ -72,7 +72,7 @@ export function middle(rect: { left: number; top: number; width: number; height:
  * the two sizes (a board space and a bench slot differ). It is lifted above
  * its neighbours while it travels.
  */
-export function flipFrom(el: HTMLElement, from: DOMRect | { left: number; top: number; width: number; height: number }, id = "flip"): Animation | null {
+export function flipFrom(el: HTMLElement, from: DOMRect | { left: number; top: number; width: number; height: number }, id = "flip", speed: MotionSpeed = "move"): Animation | null {
   const to = el.getBoundingClientRect();
   if (to.width === 0 || from.width === 0) return null;
   const a = middle(from);
@@ -81,7 +81,7 @@ export function flipFrom(el: HTMLElement, from: DOMRect | { left: number; top: n
   const dy = a.y - b.y;
   const scale = from.width / to.width;
   if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(scale - 1) < 0.02) return null;
-  const animation = play(el, [{ transform: `translate(${dx}px, ${dy}px) scale(${scale})` }, { transform: "none" }], { speed: "move", id });
+  const animation = play(el, [{ transform: `translate(${dx}px, ${dy}px) scale(${scale})` }, { transform: "none" }], { speed, id });
   if (!animation) return null;
   const before = el.style.zIndex;
   el.style.zIndex = "30";

@@ -26,7 +26,7 @@ import { resolveFigure } from "@/lib/lessons/figure-resolve";
 import { getReplays } from "@/lib/lessons/replays";
 import { resolveScenarios } from "@/lib/lessons/scenario-scene";
 import type { LessonScenario } from "@/lib/lessons/scenarios";
-import type { LessonCheck as LessonCheckData } from "@/lib/lessons/types";
+import { lessonHref, type LessonCheck as LessonCheckData } from "@/lib/lessons/types";
 import { offeredSubjects } from "@/lib/quizzes/bank";
 import { lessonQuizPointer, practiceHref, subjectLessons } from "@/lib/quizzes/hub";
 import { getQuizKit } from "@/lib/quizzes/load";
@@ -323,8 +323,8 @@ async function LessonContent({ params }: LessonPageProps) {
 function quizPointer(trackId: TrackId, lessonId: string): { name: string; href: string } | undefined {
   const kit = getQuizKit();
   if (!kit) return undefined;
-  const order = TRACK_IDS.flatMap((track) => getLessons(track).map((l) => `/lessons/${track}/${l.id}`));
-  const subject = lessonQuizPointer(`/lessons/${trackId}/${lessonId}`, subjectLessons(kit), order, offeredSubjects(kit));
+  const order = TRACK_IDS.flatMap((track) => getLessons(track).map((l) => lessonHref(track, l.id)));
+  const subject = lessonQuizPointer(lessonHref(trackId, lessonId), subjectLessons(kit), order, offeredSubjects(kit));
   const name = QUIZ_SUBJECTS.find((s) => s.id === subject)?.name;
   return subject && name ? { name, href: practiceHref(subject) } : undefined;
 }

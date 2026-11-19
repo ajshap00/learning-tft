@@ -1,4 +1,5 @@
 import type { ClaimResult } from "./claim";
+import { parseJson } from "@/lib/util/parse-json";
 
 /**
  * The one-time note about what happened to this browser's guest data when
@@ -26,12 +27,7 @@ export function encodeClaimNote(result: ClaimResult): string | null {
 /** Reads a cookie value back; anything unexpected gives null (no note). */
 export function decodeClaimNote(value: string | null | undefined): ClaimNote | null {
   if (!value || value.length > 400) return null;
-  let data: unknown;
-  try {
-    data = JSON.parse(value);
-  } catch {
-    return null;
-  }
+  const data = parseJson(value);
   if (typeof data !== "object" || data === null) return null;
   const { outcome, dropped } = data as Record<string, unknown>;
   if (outcome === "moved" || outcome === "merged-same") return { outcome };

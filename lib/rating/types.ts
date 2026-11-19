@@ -96,7 +96,7 @@ export type GradeInput = {
 };
 
 /** Reroll, high-cost or standard, from the final board (rating spec "Board words"). */
-export type BoardStyleKind = "reroll" | "high-cost" | "standard";
+type BoardStyleKind = "reroll" | "high-cost" | "standard";
 export type BoardStyle = { kind: BoardStyleKind; /** The reroll cost (1 to 3) for a reroll board, else null. */ rerollCost: number | null };
 
 /** A unit named in a subject's line. */
@@ -195,7 +195,7 @@ export type NotEnoughDataReason =
   /** Riot's record of the game has no number for what this area needs (gold left at the end). */
   | "not-recorded";
 
-export type UngradedArea = {
+type UngradedArea = {
   area: AreaKey;
   status: "not-enough-data";
   reason: NotEnoughDataReason;

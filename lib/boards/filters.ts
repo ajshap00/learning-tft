@@ -44,7 +44,7 @@ export type BoardTile = {
 };
 
 /** A board's facts without its tier: what the search and filters read (a tile and a server record both have them). */
-export type BoardFacts = Omit<BoardTile, "tier">;
+type BoardFacts = Omit<BoardTile, "tier">;
 
 /**
  * One comp of the meta database with its consensus (./consensus.ts): server
@@ -86,7 +86,7 @@ export const PICK_KEYS: readonly PickKey[] = ["unit", "trait"];
 export const PICK_WORDS: Record<PickKey, string> = { unit: "Unit", trait: "Trait" };
 export const FILTER_WORDS: Record<FilterKey, string> = { style: "Play style", difficulty: "Difficulty", emblem: "Emblem" };
 export const DIFFICULTY_WORD: Record<Difficulty, string> = { EASY: "Easy", MEDIUM: "Medium", HARD: "Hard" };
-export const EMBLEM_WORD: Record<EmblemNeed, string> = { required: "Needs an emblem", optional: "Stronger with one", none: "No emblem needed" };
+const EMBLEM_WORD: Record<EmblemNeed, string> = { required: "Needs an emblem", optional: "Stronger with one", none: "No emblem needed" };
 
 export const NO_FILTERS: Filters = { q: "", style: [], difficulty: [], emblem: [], unit: [], trait: [] };
 
@@ -100,7 +100,7 @@ export function boardUnits(r: BoardFacts): UnitFace[] {
 const pickNames = (r: BoardFacts, key: PickKey): string[] => (key === "unit" ? boardUnits(r).map((u) => u.name) : r.traits);
 
 /** A record's value for one filter. */
-export function facetValue(r: BoardFacts, key: FilterKey): string | null {
+function facetValue(r: BoardFacts, key: FilterKey): string | null {
   if (key === "style") return r.style.id;
   if (key === "difficulty") return r.difficulty;
   return r.emblem.need;

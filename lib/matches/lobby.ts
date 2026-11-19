@@ -47,7 +47,7 @@ export type LobbyTrait = {
 };
 
 /** An augment the player took, resolved in the set files (left out when it does not resolve). */
-export type LobbyAugment = SetAugment;
+type LobbyAugment = SetAugment;
 
 export type LobbyPlayer = {
   placement: number;
@@ -259,7 +259,7 @@ function byStrength(a: LobbyUnit, b: LobbyUnit): number {
 }
 
 /** One player's line in the games list's lobby peek. Plain values, safe to send to the browser. */
-export type LobbyPeekPlayer = {
+type LobbyPeekPlayer = {
   placement: number;
   name: string;
   isYou: boolean;

@@ -1,6 +1,7 @@
 import type { ItemView } from "@/lib/sets/catalog";
 import type { ItemCategory, ItemStat } from "@/lib/sets/lookup";
 import type { RoleDamage, RoleJob } from "@/lib/sets/roles";
+import { listWords } from "@/lib/format";
 
 /**
  * How well a unit uses an item, judged from set data: the unit's role (damage
@@ -12,7 +13,7 @@ import type { RoleDamage, RoleJob } from "@/lib/sets/roles";
  * rule: attack damage makes Attack units stronger, ability power makes Magic
  * units stronger, Hybrid units use both.
  */
-export type DamageFit = "fits" | "mismatch" | "unknown";
+type DamageFit = "fits" | "mismatch" | "unknown";
 
 const ATTACK_WORDS = ["attack damage", "critical strike chance"];
 const MAGIC_WORDS = ["ability power"];
@@ -92,7 +93,7 @@ export function damageFit(item: FitItem, unit: FitUnit): DamageFit {
  *   the stats it uses; else good. So a defensive item that also gives mana
  *   is never a poor fit there.
  */
-export type HolderFit = "good" | "poor" | "unknown";
+type HolderFit = "good" | "poor" | "unknown";
 
 const DEFENCE = new Set(["Health", "Armor", "MagicResist"]);
 const DAMAGE = new Set(["AD", "AP", "AS", "CritChance", "DamageAmp"]);
@@ -107,7 +108,7 @@ const USES: Record<RoleDamage, readonly string[]> = {
 const STAT_KINDS = new Set<string>(["part", "finished", "radiant"]);
 
 /** Whether the item, or the ordinary item a radiant one upgrades, is on the unit's usual list. */
-export function isUsualItem(item: FitItem, unit: FitUnit): boolean {
+function isUsualItem(item: FitItem, unit: FitUnit): boolean {
   const ids = unit.usualItems ?? unit.recommendedItems?.map((i) => i.id) ?? [];
   return ids.some((id) => id === item.id || id === item.radiantOf?.id);
 }
@@ -151,7 +152,7 @@ export function statFit(item: FitItem, unit: FitUnit): HolderFit {
 // never the item's popularity or the component it leaves.
 
 /** A unit as the reasons read it: its role, max mana and the stats its ability scales with, all from set data. */
-export type ReasonUnit = FitUnit & {
+type ReasonUnit = FitUnit & {
   name: string;
   /** Max mana; 0 for a unit that never casts from mana. */
   mana?: number | null;
@@ -299,13 +300,12 @@ function effect(need: Need, item: ReasonItem, unit: ReasonUnit): string {
       return "omnivamp, so it heals from the damage it deals";
     case "Toughness": {
       const words = (item.stats ?? []).filter((s) => DEFENCE.has(s.key)).map((s) => STAT_WORDS_PLAIN[s.key]);
-      return `${joinWords(words)}, so it stays standing longer`;
+      return `${listWords(words)}, so it stays standing longer`;
     }
   }
 }
 
 const STAT_WORDS_PLAIN: Record<string, string> = { Health: "health", Armor: "armor", MagicResist: "magic resist" };
-const joinWords = (w: string[]) => (w.length <= 1 ? (w[0] ?? "") : `${w.slice(0, -1).join(", ")} and ${w[w.length - 1]}`);
 
 /**
  * Why an item suits a unit, from what the unit needs: "Blue Buff gives Karma
@@ -329,8 +329,8 @@ export function fitReason(item: ReasonItem, unit: ReasonUnit, held: readonly Rea
   const parts = first.map((n) => effect(n, item, unit));
   const sentence = `${item.name} gives ${unit.name} ${parts.join(", and ")}.`;
   if (held.length > 0 && fills.length > 0 && already.length > 0) {
-    const names = joinWords([...new Set(held.map((h) => h.name))]);
-    return `${sentence} It also holds ${names}, which already ${held.length === 1 ? "gives" : "give"} it ${joinWords(already.map((n) => NEED_WORD[n]))}, so the ${joinWords(fills.map((n) => NEED_WORD[n]))} is what it lacks.`;
+    const names = listWords([...new Set(held.map((h) => h.name))]);
+    return `${sentence} It also holds ${names}, which already ${held.length === 1 ? "gives" : "give"} it ${listWords(already.map((n) => NEED_WORD[n]))}, so the ${listWords(fills.map((n) => NEED_WORD[n]))} is what it lacks.`;
   }
   return sentence;
 }

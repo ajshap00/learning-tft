@@ -64,7 +64,7 @@
 import rules from "@/data/rules.json";
 
 export type HealthBand = "high" | "medium" | "low";
-export type GoldAmount = "little" | "lot";
+type GoldAmount = "little" | "lot";
 export type Move = "hold" | "level" | "roll" | "level-roll";
 
 export type Situation = {
@@ -201,7 +201,7 @@ const RULE_MOVE: Record<RuleId, Move> = {
   "high-hold": "hold",
 };
 
-export type Decision = { move: Move; reason: string };
+type Decision = { move: Move; reason: string };
 
 export function decide(s: Situation): Decision {
   const rule = ruleFor(s);
@@ -280,7 +280,7 @@ export function situationKey(s: Situation): string {
 }
 
 /** One change to the moment, and the move it would give. */
-export type Change = { text: string; move: Move };
+type Change = { text: string; move: Move };
 
 const FLIPS: Array<{ apply: (s: Situation) => Situation; text: (s: Situation) => string }> = [
   {
@@ -340,7 +340,7 @@ export const QUESTION_ORDER: Record<HealthBand, readonly Question[]> = {
 
 const QUESTIONS: readonly Question[] = ["reroll", "pairs", "unitReady", "gold", "winStreak"];
 
-export function situationOf(health: HealthBand, a: Answers): Situation {
+function situationOf(health: HealthBand, a: Answers): Situation {
   return { health, reroll: a.reroll, pairs: a.pairs, unitReady: a.unitReady, gold: a.gold ? "lot" : "little", winStreak: a.winStreak };
 }
 
@@ -351,7 +351,7 @@ function completions(fixed: Partial<Answers>): Answers[] {
   return out as Answers[];
 }
 
-export type Path = {
+type Path = {
   /** The questions to show, in order: only those that can still change the move. */
   asked: Question[];
   /** The moment the path describes: asked answers as given, every other answer "no". */

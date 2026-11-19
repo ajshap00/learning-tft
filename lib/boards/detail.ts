@@ -30,7 +30,7 @@ import { TRAIT_TERM_PREFIX } from "./when";
 type Line = { text: string; parts?: TextPart[] };
 
 /** A unit on a stage board: `ref` is its index in the board's `pieces` units, then in `stageUnits`. */
-export type StageDetailUnit = {
+type StageDetailUnit = {
   ref: number;
   stars: number;
   /** Item ids (left out when none): the item views are the pieces' items, then `stageItems`. */
@@ -41,7 +41,7 @@ export type StageDetailUnit = {
   role?: "carry" | "tank";
 };
 /** A switched-on trait on a stage board: its id and count; name, picture and steps come from the board's `traits`, then `stageTraits`. */
-export type StageTrait = Pick<DemoTrait, "id" | "tier" | "count">;
+type StageTrait = Pick<DemoTrait, "id" | "tier" | "count">;
 /** A trait an opener switches on that the finished board does not carry: what its chip needs. */
 export type StageTraitView = Pick<DemoTrait, "id" | "name" | "iconUrl" | "breakpoints" | "tiers">;
 /** An opener unit the final board does not keep: only what its picture needs (its traits are counted on the server, in `traitsOn`). */

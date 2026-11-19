@@ -5,12 +5,12 @@
  */
 
 /** How many components the carousel row shows. */
-export const CAROUSEL_SHOWN = 3;
+const CAROUSEL_SHOWN = 3;
 /** Weight of each component the carry's items need, and the main tank's. */
 export const CAROUSEL_WEIGHT = { carry: 2, tank: 1 } as const;
 
 /** A finished item as the carousel rule reads it: its two components' ids, in recipe order. */
-export type PriorityItem = { recipe: readonly { id: string }[] | null };
+type PriorityItem = { recipe: readonly { id: string }[] | null };
 
 /**
  * The carousel's top components, best first: each component the carry's items are built from counts

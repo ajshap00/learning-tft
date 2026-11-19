@@ -5,7 +5,7 @@ import { HexBoard, type HexPiece } from "@/components/game/HexBoard";
 import { UnitInfo } from "@/components/game/InfoCards";
 import type { BoardStages as Stages, StageId } from "@/lib/lessons/board-stages";
 import { boardLabel } from "@/lib/lessons/example-boards";
-import { listWords } from "@/lib/quizzes/makers";
+import { listWords } from "@/lib/format";
 import { useFlip } from "./useFlip";
 import { Scene, Stage } from "./Stage";
 import { Choice } from "./Switches";

@@ -12,7 +12,7 @@ export type BuildKind = "AD" | "AP";
 export const BUILD_KINDS: readonly BuildKind[] = ["AD", "AP"];
 
 /** One build's facts: its ability line, and the range and raw role that line states (null: the unit's own). */
-export type UnitBuild = { text: string; range: number | null; role: string | null };
+type UnitBuild = { text: string; range: number | null; role: string | null };
 export type UnitBuilds = { default: BuildKind; AD: UnitBuild; AP: UnitBuild };
 
 /** The stat each build follows, in words. */
@@ -25,7 +25,7 @@ export const BUILD_NAME: Record<BuildKind, string> = { AD: "attack damage build"
 const BUILD_STAT: Record<string, BuildKind> = { AD: "AD", "attack damage": "AD", AP: "AP", "ability power": "AP" };
 
 /** Which builds an item's stats feed: attack damage, ability power, both or neither. */
-export function itemBuilds(stats: readonly string[] | undefined): Set<BuildKind> {
+function itemBuilds(stats: readonly string[] | undefined): Set<BuildKind> {
   return new Set((stats ?? []).map((s) => BUILD_STAT[s]).filter((k): k is BuildKind => Boolean(k)));
 }
 

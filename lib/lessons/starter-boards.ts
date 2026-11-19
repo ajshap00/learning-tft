@@ -17,7 +17,7 @@ const BACK_ROW = 3;
 /** Most units on one example board (a full front or back row). */
 const MAX_UNITS = COLS;
 
-export type StarterPiece = { unit: UnitView; row: number; col: number };
+type StarterPiece = { unit: UnitView; row: number; col: number };
 export type StarterTrait = {
   id: string;
   name: string;

@@ -21,9 +21,9 @@ import type { UnitRole } from "@/lib/sets/roles";
 import { SCENARIO_KINDS, KIND_SUBJECT, type Difficulty, type QuizSubject, type ScenarioKind } from "./types";
 
 /** A unit on a scenario's board. Where it stands is never entered: lib/boards/positioning places the board by our rules. */
-export type ScenarioPiece = { unitId: string; stars: number; itemIds?: string[] };
-export type ScenarioBenchUnit = { unitId: string; stars: number };
-export type ScenarioOption = { id: string; text?: string; itemId?: string; unitId?: string; note: string };
+type ScenarioPiece = { unitId: string; stars: number; itemIds?: string[] };
+type ScenarioBenchUnit = { unitId: string; stars: number };
+type ScenarioOption = { id: string; text?: string; itemId?: string; unitId?: string; note: string };
 
 export type AdvancedScenario = {
   id: string;
@@ -85,7 +85,7 @@ export type AdvancedCatalogue = {
 };
 
 /** The rules the checks read from data/rules.json (and its numbers for {{key}} placeholders). */
-export type AdvancedRules = {
+type AdvancedRules = {
   startingHealth: number;
   eliminatedAtHealth: number;
   maxLevel: number;
@@ -98,7 +98,7 @@ export type AdvancedRules = {
   playerDamagePerUnit: number;
 } & HealthReachRules;
 
-export const SCENARIO_SUBJECTS: readonly QuizSubject[] = ["item-decisions", "game-decisions"];
+const SCENARIO_SUBJECTS: readonly QuizSubject[] = ["item-decisions", "game-decisions"];
 
 /** Kinds whose item options must each be built from the scenario's held parts. */
 const FROM_PARTS: ReadonlySet<ScenarioKind> = new Set(["item-from-parts", "item-slam"]);

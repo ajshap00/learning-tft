@@ -45,6 +45,7 @@
 
 import { fightsBefore, healthProblem, healthRange, streakResults, type HealthReachRules } from "@/lib/game/player-damage";
 import type { UnitView } from "@/lib/sets/catalog";
+import { capitalize, escapeRegExp } from "@/lib/format";
 
 /** The three cards of an offer, one per kind the lesson names. */
 export const SLOTS = ["economy", "fight", "plan"] as const;
@@ -58,16 +59,16 @@ export const SLOT_OF: Record<AugmentKind, Slot> = { economy: "economy", combat: 
 
 /** What an economy augment pays in (the lesson's "Kinds of economy"). */
 export const PAYS = ["gold", "xp", "rerolls", "units"] as const;
-export type Pays = (typeof PAYS)[number];
+type Pays = (typeof PAYS)[number];
 
-export const RULES = ["early", "ahead", "low", "trait", "temporary", "flexible", "pairs", "no-plan", "late-nine", "late-fight", "late-items"] as const;
+const RULES = ["early", "ahead", "low", "trait", "temporary", "flexible", "pairs", "no-plan", "late-nine", "late-fight", "late-items"] as const;
 export type Rule = (typeof RULES)[number];
 
 /** The rules for the last augment round, where the team plan decides: the card kind each one wants. */
-export const LATE_RULES = { "late-nine": "economy", "late-fight": "combat", "late-items": "item" } as const satisfies Partial<Record<Rule, AugmentKind>>;
+const LATE_RULES = { "late-nine": "economy", "late-fight": "combat", "late-items": "item" } as const satisfies Partial<Record<Rule, AugmentKind>>;
 const isLate = (rule: Rule): rule is keyof typeof LATE_RULES => rule in LATE_RULES;
 
-export const TIERS = ["silver", "gold", "prismatic"] as const;
+const TIERS = ["silver", "gold", "prismatic"] as const;
 export type Tier = (typeof TIERS)[number];
 
 export type Fit = "best" | "okay" | "poor";
@@ -83,7 +84,7 @@ export const FIT_WORD: Record<Fit, string> = { best: "Best fit", okay: "Okay", p
  * whether the moment marks its trait as the one the final board is built
  * around (`committed`).
  */
-export type FitInput = { kind: AugmentKind; pays?: Pays; playsTrait?: boolean; startsTrait?: boolean; committed?: boolean };
+type FitInput = { kind: AugmentKind; pays?: Pays; playsTrait?: boolean; startsTrait?: boolean; committed?: boolean };
 
 /** How well a card fits a situation's rule (see the module note). */
 export function fitOf(rule: Rule, card: FitInput): Fit {
@@ -137,7 +138,7 @@ export type AugmentCardView = {
   why: string;
 };
 
-export type SituationFacts = { round: string; health: number; gold: number; level: number; streak: number };
+type SituationFacts = { round: string; health: number; gold: number; level: number; streak: number };
 
 export type SituationView = {
   id: string;
@@ -255,7 +256,6 @@ const GENERIC_SITUATIONS: { id: string; rule: Rule; label: string; text: string;
   },
 ];
 
-const cap = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 export const GENERIC_VIEW: AugmentChoiceView = {
   real: false,
@@ -278,7 +278,7 @@ export const GENERIC_VIEW: AugmentChoiceView = {
           imageUrl: null,
           full: null,
           fit: fitOf(s.rule, { kind: card.kind, pays: card.pays, playsTrait, committed }),
-          why: cap(s.why[key]),
+          why: capitalize(s.why[key]),
         })),
       ]),
     ) as Record<Slot, AugmentCardView[]>,
@@ -288,7 +288,7 @@ export const GENERIC_VIEW: AugmentChoiceView = {
 // ---------------------------------------------------------------------------
 // The hand-entered file and its checks.
 
-export type ExampleAugment = {
+type ExampleAugment = {
   kind: AugmentKind;
   /** Economy cards: what it pays in. */
   pays?: Pays;
@@ -300,10 +300,10 @@ export type ExampleAugment = {
   short: string;
 };
 
-export type ExampleOffer = { id: string; why: string };
+type ExampleOffer = { id: string; why: string };
 
 /** The one thing an augment question teaches (one situation, one decision, one objective). */
-export const OBJECTIVES = ["economy", "stabilizing", "strength-now", "itemization", "team-direction", "trait", "rerolls"] as const;
+const OBJECTIVES = ["economy", "stabilizing", "strength-now", "itemization", "team-direction", "trait", "rerolls"] as const;
 export type Objective = (typeof OBJECTIVES)[number];
 
 /** The augment quiz's question when a block gives none. */
@@ -320,7 +320,7 @@ export const sentenceCount = (text: string): number => text.trim().split(/(?<=[.
  * by `fitOf`, a note on each other card and a takeaway. A board is pictured
  * only when the block flags one, because seeing it is needed to answer.
  */
-export type AugmentQuizBlock = {
+type AugmentQuizBlock = {
   offer: [string, string, string];
   best: string;
   /** Why each other card is weaker here; the best card's note (why it wins) may be left out when the moment's offers give its reason. */
@@ -394,7 +394,7 @@ export type ExamplesCatalogue = {
 };
 
 /** The rules the checks read from data/rules.json. */
-export type ExampleRules = {
+type ExampleRules = {
   augmentRounds: string;
   startingHealth: number;
   eliminatedAtHealth: number;
@@ -442,7 +442,7 @@ const PAYS_CLUE: Record<Pays, RegExp> = {
   units: /\bchampions?\b/i,
 };
 
-const has = (text: string, name: string) => new RegExp(`(^|[^\\w'])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}($|[^\\w'])`, "i").test(text);
+const has = (text: string, name: string) => new RegExp(`(^|[^\\w'])${escapeRegExp(name)}($|[^\\w'])`, "i").test(text);
 const numbers = (text: string): string[] => text.match(/\d+(\.\d+)?/g) ?? [];
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 

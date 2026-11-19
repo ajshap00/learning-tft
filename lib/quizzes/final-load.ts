@@ -9,7 +9,7 @@ import type { FinalQuestion } from "./final";
 import { finalBankProblems, resolveFinalBank } from "./final-bank";
 
 /** Where a track's final quiz bank lives. */
-export const finalBankPath = (track: TrackId, root: string = process.cwd()) => path.join(root, "content", "quizzes", "final", `${track}.json`);
+const finalBankPath = (track: TrackId, root: string = process.cwd()) => path.join(root, "content", "quizzes", "final", `${track}.json`);
 
 /**
  * A track's final quiz questions, checked and with placeholders filled, or

@@ -22,22 +22,22 @@ export const TOUGH_WORDS: Record<ToughKind, string> = { health: "Health", armor:
 /** The saved stat key each kind stands for. */
 export const TOUGH_STAT: Record<ToughKind, string> = { health: "Health", armor: "Armor", magicResist: "MagicResist" };
 /** Game-file rows that hold an item's max-health bonus (the files spell it both ways), as raw multipliers (1.06 = +6%). */
-export const MAX_HEALTH_ROWS: readonly string[] = ["MaxHealthMultiplier", "HealthMaxMultiplier"];
+const MAX_HEALTH_ROWS: readonly string[] = ["MaxHealthMultiplier", "HealthMaxMultiplier"];
 /** The shorter bar is a weak spot when it is more than this share below the taller one. */
 export const WEAK_SPOT_GAP = 0.15;
-export const SLOTS = 3;
+const SLOTS = 3;
 
 export type Slots = readonly (ToughKind | null)[];
 /** What one item adds: its kind's flat stat and its max-health bonus (0.18 = +18%). */
-export type ItemAdd = { stat: number; maxHealth: number };
-export type ItemAdds = Record<ToughKind, ItemAdd>;
+type ItemAdd = { stat: number; maxHealth: number };
+type ItemAdds = Record<ToughKind, ItemAdd>;
 /** The tank before items: its real numbers at `stars`. */
-export type TankBase = { health: number; armor: number; magicResist: number; stars: number };
+type TankBase = { health: number; armor: number; magicResist: number; stars: number };
 /** Everything the picture's part one needs, worked out on the server. */
 export type ToughSetup = { items: Record<ToughKind, ItemView>; adds: ItemAdds; base: TankBase };
 type Numbers = Pick<ToughSetup, "adds" | "base">;
 
-export type Toughness = {
+type Toughness = {
   health: number;
   armor: number;
   magicResist: number;

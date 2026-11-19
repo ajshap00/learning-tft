@@ -9,8 +9,10 @@ import { FINAL_QUIZ, QUIZ_SELECTION } from "@/config/quiz";
 import type { Rng } from "@/lib/game/sandbox";
 import { isCompleted, type Progress } from "@/lib/lessons/progress";
 import { TRACK_IDS, type TrackId } from "@/lib/lessons/types";
-import type { AttemptResult } from "./history";
+import { isResult, type AttemptResult } from "./history";
 import { isRecord } from "@/lib/util/is-record";
+import { attemptId, shuffle } from "@/lib/util/rng";
+import { parseJson } from "@/lib/util/parse-json";
 
 // ---------------------------------------------------------------------------
 // The bank
@@ -35,19 +37,11 @@ export type FinalQuestion = {
   optionNotes?: Record<string, string>;
 };
 
-const text = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
+export const text = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
 
 // ---------------------------------------------------------------------------
 // Picking an attempt's questions
 
-function shuffle<T>(list: readonly T[], rng: Rng): T[] {
-  const out = [...list];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
-}
 
 /**
  * The questions for one attempt, or null when the pool cannot fill one.
@@ -68,10 +62,7 @@ export function selectFinalQuestions(
   { rng, avoid = new Set<string>() }: { rng: Rng; avoid?: ReadonlySet<string> },
 ): FinalQuestion[] | null {
   const lessonSet = new Set(lessonIds);
-  const usable = shuffle(
-    pool.filter((q) => lessonSet.has(q.lessons[0])),
-    rng,
-  );
+  const usable = shuffle(rng, pool.filter((q) => lessonSet.has(q.lessons[0])));
   const picked: FinalQuestion[] = [];
   const groups = new Set<string>();
   const kindCount = new Map<string, number>();
@@ -107,13 +98,13 @@ export function selectFinalQuestions(
     if (candidates.length === 0) return null;
     take(best(candidates));
   }
-  return shuffle(picked, rng).map((q) => ({ ...q, options: shuffle(q.options, rng) }));
+  return shuffle(rng, picked).map((q) => ({ ...q, options: shuffle(rng, q.options) }));
 }
 
 // ---------------------------------------------------------------------------
 // The attempt in progress, one per track on this device
 
-export const FINAL_ATTEMPT_VERSION = 1;
+const FINAL_ATTEMPT_VERSION = 1;
 
 /** Where a track's unfinished final quiz is saved (apart from the ordinary quiz's ATTEMPT_KEY, so neither replaces the other). */
 export const finalAttemptKey = (track: TrackId) => `learning-tft:final-quiz-attempt:${track}`;
@@ -140,8 +131,7 @@ export function makeFinalAttempt(
 ): FinalAttempt | null {
   const questions = selectFinalQuestions(pool, lessonIds, count, { rng, avoid });
   if (!questions) return null;
-  const id = `${now.toString(36)}-${Math.floor(rng() * 2 ** 31).toString(36)}`;
-  return { version: FINAL_ATTEMPT_VERSION, id, track, questions, picks: [], index: 0, startedAt: now };
+  return { version: FINAL_ATTEMPT_VERSION, id: attemptId(now, rng), track, questions, picks: [], index: 0, startedAt: now };
 }
 
 function isFinalQuestion(q: unknown): q is FinalQuestion {
@@ -161,12 +151,7 @@ function isFinalQuestion(q: unknown): q is FinalQuestion {
  */
 export function parseFinalAttempt(raw: string | null | undefined, track: TrackId, now: number | null): FinalAttempt | null {
   if (!raw) return null;
-  let data: unknown;
-  try {
-    data = JSON.parse(raw);
-  } catch {
-    return null;
-  }
+  const data = parseJson(raw);
   if (!isRecord(data) || data.version !== FINAL_ATTEMPT_VERSION || data.track !== track || !text(data.id)) return null;
   const { questions, picks, index, startedAt } = data;
   if (typeof startedAt !== "number" || !Number.isFinite(startedAt)) return null;
@@ -200,13 +185,6 @@ export function emptyFinalDevice(): FinalDevice {
   return { version: 1, results: {}, lastAsked: {} };
 }
 
-const whole = (n: unknown): n is number => typeof n === "number" && Number.isInteger(n) && n >= 0;
-
-export function isFinalResult(value: unknown): value is AttemptResult {
-  return isRecord(value) && whole(value.right) && whole(value.total) && value.total > 0 && value.right <= value.total && typeof value.at === "number" && Number.isFinite(value.at);
-}
-
-/** Share right of a result. */
 const share = (r: AttemptResult) => r.right / r.total;
 
 /** The lowest number right that passes `total` questions (12 needs 10, 15 needs 12). */
@@ -219,11 +197,11 @@ export function isPassed(result: AttemptResult, passShare: number = FINAL_QUIZ.p
 }
 
 /** The best result: the highest share right, the earliest on a tie (when it was first reached). */
-export function bestResult(list: readonly AttemptResult[]): AttemptResult | undefined {
+function bestResult(list: readonly AttemptResult[]): AttemptResult | undefined {
   return list.reduce<AttemptResult | undefined>((b, r) => (!b || share(r) > share(b) || (share(r) === share(b) && r.at < b.at) ? r : b), undefined);
 }
 
-const resultKey = (r: AttemptResult) => `${r.at}:${r.right}:${r.total}`;
+export const resultKey = (r: AttemptResult) => `${r.at}:${r.right}:${r.total}`;
 
 /**
  * A track's results as kept: duplicates dropped (same time and score, as a
@@ -233,7 +211,7 @@ const resultKey = (r: AttemptResult) => `${r.at}:${r.right}:${r.total}`;
  */
 export function pruneResults(list: readonly AttemptResult[], keep: number = FINAL_QUIZ.resultsKept): AttemptResult[] {
   const seen = new Set<string>();
-  const unique = list.filter(isFinalResult).filter((r) => {
+  const unique = list.filter(isResult).filter((r) => {
     const key = resultKey(r);
     if (seen.has(key)) return false;
     seen.add(key);
@@ -263,12 +241,7 @@ export function parseFinalResults(value: unknown): FinalResults {
 export function parseFinalDevice(raw: string | null | undefined): FinalDevice {
   const out = emptyFinalDevice();
   if (!raw) return out;
-  let data: unknown;
-  try {
-    data = JSON.parse(raw);
-  } catch {
-    return out;
-  }
+  const data = parseJson(raw);
   if (!isRecord(data) || data.version !== 1) return out;
   out.results = parseFinalResults(data.results);
   if (isRecord(data.lastAsked)) {
@@ -284,27 +257,9 @@ export function serializeFinalDevice(device: FinalDevice): string {
   return JSON.stringify(device);
 }
 
-/** Two copies of the results put together, per track (union, pruned). Neither input is changed. */
-export function mergeFinalResults(a: FinalResults, b: FinalResults): FinalResults {
-  const out: FinalResults = {};
-  for (const track of TRACK_IDS) {
-    const list = pruneResults([...(a[track] ?? []), ...(b[track] ?? [])]);
-    if (list.length > 0) out[track] = list;
-  }
-  return out;
-}
-
 /** The device copy with one finished attempt added to its track. */
 export function addFinalResult(device: FinalDevice, track: TrackId, result: AttemptResult): FinalDevice {
   return { ...device, results: { ...device.results, [track]: pruneResults([result, ...(device.results[track] ?? [])]) } };
-}
-
-/** Results only the device has (missing from `server`), per track: what an upload must send. */
-export function missingFrom(server: FinalResults, device: FinalResults): { trackId: TrackId; result: AttemptResult }[] {
-  return TRACK_IDS.flatMap((trackId) => {
-    const there = new Set((server[trackId] ?? []).map(resultKey));
-    return (device[trackId] ?? []).filter((r) => !there.has(resultKey(r))).map((result) => ({ trackId, result }));
-  });
 }
 
 // ---------------------------------------------------------------------------

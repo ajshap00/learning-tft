@@ -13,10 +13,10 @@ import { roleName } from "@/lib/sets/roles";
 
 export type HandoutRole = "carry" | "tank" | "other";
 
-export type HandoutUnit = { unit: UnitView; role: HandoutRole; row: number; col: number; stars: number };
+type HandoutUnit = { unit: UnitView; role: HandoutRole; row: number; col: number; stars: number };
 
 /** One item on the bench; `key` tells two copies of the same item apart. */
-export type BenchItem = { key: string; item: ItemView };
+type BenchItem = { key: string; item: ItemView };
 
 const ORDER: HandoutRole[] = ["carry", "tank", "other"];
 
@@ -87,7 +87,7 @@ export function give(handout: Handout, key: string, unitId: string, cap: number)
   return { ...handout, [unitId]: [...held, key] };
 }
 
-export type HandoutSummary = {
+type HandoutSummary = {
   /** Items on the carry and the main tank. */
   stacked: number;
   /** Items on the other units. */

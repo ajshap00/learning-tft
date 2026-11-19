@@ -19,8 +19,8 @@ export const STAGE_KEYS = ["1-2", "3", "4", "5+"] as const;
 export type StageKey = (typeof STAGE_KEYS)[number];
 
 /** Augment kinds the notes rank. */
-export const AUGMENT_KINDS = ["ECON", "ITEMS", "COMBAT", "EMBLEM", "REROLL", "TRAIT"] as const;
-export type AugmentKind = (typeof AUGMENT_KINDS)[number];
+const AUGMENT_KINDS = ["ECON", "ITEMS", "COMBAT", "EMBLEM", "REROLL", "TRAIT"] as const;
+type AugmentKind = (typeof AUGMENT_KINDS)[number];
 
 /** One step of a stage, as entered. Units are catalogue ids. */
 export type NoteStep =
@@ -247,7 +247,3 @@ export function validateBoardNotes(file: BoardNotesFile, cat: NotesCatalogue): s
   }
   return problems;
 }
-
-/** Names the condition lines need, looked up by the caller. */
-export type NameOf = (id: string) => string;
-

@@ -1,5 +1,7 @@
 import { damageFit, fitReason, holderFit, itemDamageLean, needSentence, needWords, statFit } from "@/lib/game/item-fit";
-import { sellBackFor, seededRng, shuffle, type Rng } from "@/lib/game/sandbox";
+import { sellBackFor, seededRng, type Rng } from "@/lib/game/sandbox";
+import { shuffle } from "@/lib/util/rng";
+import { capitalize, listWords } from "@/lib/format";
 import {
   HEALTH_BANDS_ORDER,
   HEALTH_WORDS,
@@ -58,12 +60,6 @@ const COLS = 7;
 
 function pick<T>(rng: Rng, list: readonly T[]): T | undefined {
   return list.length === 0 ? undefined : list[Math.floor(rng() * list.length)];
-}
-
-/** "a", "a and b", "a, b and c". */
-export function listWords(words: readonly string[]): string {
-  if (words.length <= 1) return words.join("");
-  return `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
 }
 
 /** Units in front (row 0) and behind (row 3), centred. */
@@ -291,7 +287,7 @@ export const makeCompletesTrait: Maker = (kit, rng) => {
 // ---------------------------------------------------------------------------
 // Levelling: buy experience, refresh the shop, or save (authored moments)
 
-export const LEVEL_OR_ROLL_OPTIONS: QuizOption[] = [
+const LEVEL_OR_ROLL_OPTIONS: QuizOption[] = [
   { id: "level", text: "Buy experience" },
   { id: "roll", text: "Reroll" },
   { id: "save", text: "Hold" },
@@ -304,7 +300,7 @@ const LEVEL_OR_ROLL_TAKEAWAY: Record<LevelOrRollScenario["answer"], string> = {
   save: "Healthy, on pace and nothing worth finishing? Hold, and build toward your next level and your board's big roll.",
 };
 
-export const makeLevelOrRoll: Maker = (kit, rng) => {
+const makeLevelOrRoll: Maker = (kit, rng) => {
   const s = pick(rng, kit.scenarios);
   return s ? levelOrRollQuestion(s) : null;
 };
@@ -508,7 +504,7 @@ export const makeInterestCap: Maker = (kit, rng) => {
 // ---------------------------------------------------------------------------
 // Decisions: spend or save, decided by health (the "Spend or save?" lesson's table)
 
-export const SPEND_OR_SAVE_OPTIONS: QuizOption[] = MOVES.map((move) => ({ id: move, text: MOVE_WORDS[move] }));
+const SPEND_OR_SAVE_OPTIONS: QuizOption[] = MOVES.map((move) => ({ id: move, text: MOVE_WORDS[move] }));
 
 type Fact = Exclude<keyof Situation, "health">;
 const FACTS: readonly Fact[] = ["reroll", "winStreak", "unitReady", "pairs", "gold"];
@@ -709,7 +705,6 @@ function withArticle(words: string): string {
   return `${/^[AEIOU]/i.test(words) ? "an" : "a"} ${words}`;
 }
 
-const cap = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
 /**
  * `answer` plus `count` different wrong numbers from `candidates` (at least
@@ -736,7 +731,7 @@ export const PLACE_OPTIONS = {
   middle: { text: "In the middle rows", spaces: [...rowSpaces(1), ...rowSpaces(2)] },
   back: { text: "In the back row", spaces: rowSpaces(3) },
 } as const;
-export type PlaceOption = keyof typeof PLACE_OPTIONS;
+type PlaceOption = keyof typeof PLACE_OPTIONS;
 const PLACES: PlaceOption[] = ["front", "middle", "back"];
 
 /** Who each place suits, said after a pick of that place. */
@@ -830,9 +825,9 @@ export const makeRoleStands: Maker = (kit, rng) => {
   const otherDamage: RoleDamage = damage === "attack" ? "magic" : "attack";
   const otherJob = pick(rng, [...mana.keys()].filter((j) => mana.get(j) !== mana.get(job)))!;
   const role = roleName(unit.role);
-  const say = (d: RoleDamage, j: RoleJob) => `${cap(DAMAGE_STAT[d]!)} makes it stronger, and ${mana.get(j)}`;
+  const say = (d: RoleDamage, j: RoleJob) => `${capitalize(DAMAGE_STAT[d]!)} makes it stronger, and ${mana.get(j)}`;
   const id = (d: RoleDamage, j: RoleJob) => `${d}-${j}`;
-  const damageNote = `${ROLE_DAMAGE_NAME[damage]}, the first half, means ${DAMAGE_STAT[damage]} makes it stronger. ${cap(DAMAGE_STAT[otherDamage]!)} is for ${ROLE_DAMAGE_NAME[otherDamage]} units.`;
+  const damageNote = `${ROLE_DAMAGE_NAME[damage]}, the first half, means ${DAMAGE_STAT[damage]} makes it stronger. ${capitalize(DAMAGE_STAT[otherDamage]!)} is for ${ROLE_DAMAGE_NAME[otherDamage]} units.`;
   const jobNote = `That's how ${withArticle(ROLE_JOB_NAME[otherJob])} gains mana. ${ROLE_JOB_NAME[job]}, the second half, means ${mana.get(job)}.`;
   const lines = kit.jobRules![job]!;
   return {
@@ -1024,7 +1019,7 @@ export const makeSellBack: Maker = (kit, rng) => {
 // ---------------------------------------------------------------------------
 // Gold: streak gold (data/rules.json streak steps)
 
-export function streakGoldFor(length: number, steps: QuizKit["rules"]["streakSteps"]): number {
+function streakGoldFor(length: number, steps: QuizKit["rules"]["streakSteps"]): number {
   let gold = 0;
   for (const step of steps) if (length >= step.from) gold = step.gold;
   return gold;
@@ -1112,11 +1107,11 @@ export const makeStreakSteps: Maker = (kit, rng) => {
 // Decisions: health lost in a fight (data/rules.json loss damage)
 
 /** Stages where a loss costs some health but does not end the game on its own. */
-export function lossStages(r: QuizKit["rules"]): number[] {
+function lossStages(r: QuizKit["rules"]): number[] {
   return r.playerDamageBaseByStage.flatMap((base, i) => (base > 0 && base < r.startingHealth ? [i + 1] : []));
 }
 
-export function lossDamage(stage: number, unitsLeft: number, r: QuizKit["rules"]): number {
+function lossDamage(stage: number, unitsLeft: number, r: QuizKit["rules"]): number {
   return r.playerDamageBaseByStage[stage - 1] + unitsLeft * r.playerDamagePerUnit;
 }
 
@@ -1197,7 +1192,7 @@ function augmentQuestion(kit: QuizKit, m: QuizAugmentMoment, rng: Rng): QuizQues
       label: `Your board: ${board.map((p) => p.unit.name).join(", ")}.${marked.length ? ` Marked: ${marked.join(", ")}.` : ""}`,
     };
   }
-  const why = cap(best.why.replace(/^same idea:\s*/i, ""));
+  const why = capitalize(best.why.replace(/^same idea:\s*/i, ""));
   return {
     key: `augment-fit:${m.id}`,
     kind: "augment-fit",
@@ -1250,7 +1245,7 @@ function quizUnitInBuild(u: QuizUnit, items: readonly ItemView[]): QuizUnit {
 }
 
 /** The saved boards with their units and items. */
-export function savedBoards(kit: QuizKit): QuizBoard[] {
+function savedBoards(kit: QuizKit): QuizBoard[] {
   return lookups(kit).boards;
 }
 

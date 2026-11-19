@@ -8,6 +8,7 @@
 // the set data. Safe to import from server and client code.
 import rules from "@/data/rules.json";
 import { isRecord } from "@/lib/util/is-record";
+import { wordCount } from "@/lib/format";
 
 /** Every figure kind, in the order the guide lists them. */
 export const FIGURE_KINDS = [
@@ -28,7 +29,7 @@ export const FIGURE_KINDS = [
   "augments",
   "checklist",
 ] as const;
-export type FigureKind = (typeof FIGURE_KINDS)[number];
+type FigureKind = (typeof FIGURE_KINDS)[number];
 
 /** The choices of each kind's enum parameters (the test resolves every one on the current set). */
 export const FIGURE_CHOICES = {
@@ -66,20 +67,20 @@ type Of<K extends keyof typeof FIGURE_CHOICES, P extends string> = P extends key
     : never
   : never;
 
-export type UnitsPick = Of<"units", "pick">;
-export type BenchShow = Of<"bench", "show">;
-export type ShopShow = Of<"shop", "show">;
-export type TraitShow = Of<"trait", "show">;
-export type RecipeItem = Of<"recipe", "item">;
-export type ItemsShow = Of<"items", "show">;
-export type BoardStep = Of<"board", "step">;
-export type BoardHighlight = Of<"board", "highlight">;
-export type GoldShow = Of<"gold", "show">;
-export type HealthShow = Of<"health", "show">;
+type UnitsPick = Of<"units", "pick">;
+type BenchShow = Of<"bench", "show">;
+type ShopShow = Of<"shop", "show">;
+type TraitShow = Of<"trait", "show">;
+type RecipeItem = Of<"recipe", "item">;
+type ItemsShow = Of<"items", "show">;
+type BoardStep = Of<"board", "step">;
+type BoardHighlight = Of<"board", "highlight">;
+type GoldShow = Of<"gold", "show">;
+type HealthShow = Of<"health", "show">;
 export type AugmentsShow = Of<"augments", "show">;
 
 /** Round kinds a stage strip can point at (lib/game/stage-rounds). */
-export const STAGE_FOCUS = ["fight", "augment", "carousel", "monster"] as const;
+const STAGE_FOCUS = ["fight", "augment", "carousel", "monster"] as const;
 export type StageFocus = (typeof STAGE_FOCUS)[number];
 
 export type FigureSpec =
@@ -101,16 +102,16 @@ export type FigureSpec =
   | { kind: "checklist"; title: string; items: string[]; ticked?: number[] };
 
 /** Limits for a checklist's own words (it is lesson text, so the loader also fills its placeholders). */
-export const CHECKLIST_LIMITS = { titleWords: 6, itemWords: 12, items: { min: 2, max: 6 } } as const;
+const CHECKLIST_LIMITS = { titleWords: 6, itemWords: 12, items: { min: 2, max: 6 } } as const;
 
 /** Most gold an interest picture may show (enough to show the top interest step and a little past it). */
-export const MAX_FIGURE_GOLD = 80;
+const MAX_FIGURE_GOLD = 80;
 /** Most rounds a streak picture shows. */
-export const MAX_STREAK_ROUNDS = 10;
+const MAX_STREAK_ROUNDS = 10;
 /** Stages a loss can be pictured in (the damage table in data/rules.json). */
 const DAMAGE_STAGES = rules.playerDamageBaseByStage.length;
 /** Most enemy units left standing a loss picture may show (a full late board). */
-export const MAX_SURVIVORS = rules.maxLevel;
+const MAX_SURVIVORS = rules.maxLevel;
 /** Highlights that outline the finished board's carry and its tank together (early boards have neither yet). */
 export const FINAL_ONLY_HIGHLIGHTS: readonly BoardHighlight[] = ["carry-and-tank", "melee-carry"];
 
@@ -177,7 +178,7 @@ export function validateFigure(raw: unknown, at: string, fail: (problem: string)
       if (raw.level === undefined) return { kind, show };
       if (show !== "buttons") fail(`"${at}.level" goes only with show "buttons"`);
       if (!isWhole(raw.level, 1, rules.maxLevel)) fail(`"${at}.level" must be a whole number from 1 to ${rules.maxLevel}`);
-      return { kind, show, level: raw.level as number };
+      return { kind, show, level: raw.level };
     }
     case "trait":
       return { kind, show: choice("show", C.trait.show) };
@@ -210,37 +211,37 @@ export function validateFigure(raw: unknown, at: string, fail: (problem: string)
       if (raw.gold !== undefined && !isWhole(raw.gold, 0, MAX_FIGURE_GOLD)) fail(`"${at}.gold" must be a whole number from 0 to ${MAX_FIGURE_GOLD}`);
       if (raw.gold !== undefined && show !== "interest") fail(`"${at}.gold" goes only with show "interest"`);
       if (show === "interest" && raw.gold === undefined) fail(`"${at}.gold" is required with show "interest"`);
-      return raw.gold === undefined ? { kind, show } : { kind, show, gold: raw.gold as number };
+      return raw.gold === undefined ? { kind, show } : { kind, show, gold: raw.gold };
     }
     case "level":
       if (!isWhole(raw.level, 1, rules.maxLevel)) fail(`"${at}.level" must be a whole number from 1 to ${rules.maxLevel}`);
-      return { kind, level: raw.level as number };
+      return { kind, level: raw.level };
     case "odds": {
       const levels = raw.levels;
       if (!Array.isArray(levels) || levels.length < 1 || levels.length > 4 || !levels.every((l) => isWhole(l, 1, rules.maxLevel))) {
         fail(`"${at}.levels" must list 1 to 4 levels from 1 to ${rules.maxLevel}`);
       }
-      if (new Set(levels as number[]).size !== (levels as number[]).length) fail(`"${at}.levels" lists a level twice`);
+      if (new Set(levels).size !== levels.length) fail(`"${at}.levels" lists a level twice`);
       if (raw.cost !== undefined && !isWhole(raw.cost, rules.minUnitCost, rules.maxUnitCost)) fail(`"${at}.cost" must be a cost from ${rules.minUnitCost} to ${rules.maxUnitCost}`);
-      const sorted = [...(levels as number[])].sort((a, b) => a - b);
-      return raw.cost === undefined ? { kind, levels: sorted } : { kind, levels: sorted, cost: raw.cost as number };
+      const sorted = [...levels].sort((a, b) => a - b);
+      return raw.cost === undefined ? { kind, levels: sorted } : { kind, levels: sorted, cost: raw.cost };
     }
     case "streak": {
       const results = raw.results;
       if (typeof results !== "string" || !new RegExp(`^[WL]{1,${MAX_STREAK_ROUNDS}}$`).test(results)) {
         fail(`"${at}.results" must be 1 to ${MAX_STREAK_ROUNDS} rounds written as W (win) and L (loss), such as "WWLWW"`);
       }
-      return { kind, results: results as string };
+      return { kind, results };
     }
     case "health": {
       const show = choice("show", C.health.show);
       if (show === "loss") {
         if (!isWhole(raw.stage, 1, DAMAGE_STAGES)) fail(`"${at}.stage" must be a stage from 1 to ${DAMAGE_STAGES}`);
         if (!isWhole(raw.survivors, 1, MAX_SURVIVORS)) fail(`"${at}.survivors" must be a whole number from 1 to ${MAX_SURVIVORS}`);
-        const loss = { kind, show, stage: raw.stage as number, survivors: raw.survivors as number } as const;
+        const loss = { kind, show, stage: raw.stage, survivors: raw.survivors } as const;
         if (raw.health === undefined) return loss;
         if (!isWhole(raw.health, 1, rules.startingHealth)) fail(`"${at}.health" must be a whole number from 1 to ${rules.startingHealth}`);
-        return { ...loss, health: raw.health as number };
+        return { ...loss, health: raw.health };
       }
       if (raw.stage !== undefined || raw.survivors !== undefined || raw.health !== undefined) fail(`"${at}.stage", "survivors" and "health" go only with show "loss"`);
       return { kind, show };
@@ -261,14 +262,13 @@ export function validateFigure(raw: unknown, at: string, fail: (problem: string)
     }
     case "checklist": {
       const L = CHECKLIST_LIMITS;
-      const words = (value: string) => value.trim().split(/\s+/).length;
       const title = text(raw.title, `${at}.title`);
-      if (words(title) > L.titleWords) fail(`"${at}.title" must be at most ${L.titleWords} words`);
+      if (wordCount(title) > L.titleWords) fail(`"${at}.title" must be at most ${L.titleWords} words`);
       const list = raw.items;
       if (!Array.isArray(list) || list.length < L.items.min || list.length > L.items.max) fail(`"${at}.items" must list ${L.items.min} to ${L.items.max} lines`);
       const items = (list as unknown[]).map((item, i) => {
         const line = text(item, `${at}.items[${i}]`);
-        if (words(line) > L.itemWords) fail(`"${at}.items[${i}]" must be at most ${L.itemWords} words`);
+        if (wordCount(line) > L.itemWords) fail(`"${at}.items[${i}]" must be at most ${L.itemWords} words`);
         return line;
       });
       if (raw.ticked === undefined) return { kind, title, items };
@@ -276,7 +276,7 @@ export function validateFigure(raw: unknown, at: string, fail: (problem: string)
       if (!Array.isArray(ticked) || !ticked.every((n) => isWhole(n, 0, items.length - 1)) || new Set(ticked).size !== ticked.length) {
         fail(`"${at}.ticked" must list positions in "items" (0 to ${items.length - 1}), each once`);
       }
-      return { kind, title, items, ticked: [...(ticked as number[])].sort((a, b) => a - b) };
+      return { kind, title, items, ticked: [...ticked].sort((a, b) => a - b) };
     }
   }
 }

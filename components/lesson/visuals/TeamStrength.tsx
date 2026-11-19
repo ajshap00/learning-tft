@@ -17,7 +17,7 @@ import {
   type ToughSetup,
 } from "@/lib/lessons/team-strength";
 import type { ItemView, UnitView } from "@/lib/sets/catalog";
-import { listWords } from "@/lib/quizzes/makers";
+import { listWords } from "@/lib/format";
 import { Delta, TickNumber, useChange } from "./Change";
 import { Scene, Stage, StageButton } from "./Stage";
 import { pickLook } from "./Switches";

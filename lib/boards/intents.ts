@@ -15,8 +15,8 @@ import { SCREEN_DIRECTIONS, type BacklineShape, type CarrySpot, type FormationIn
  * keep every hard rule (`applyOwnerMoves`).
  */
 
-export type OwnerMoves = { reason: string; moves: OwnerMove[] };
-export type BoardIntent = Partial<FormationIntent> & { reason: string; ownerMoves?: OwnerMoves };
+type OwnerMoves = { reason: string; moves: OwnerMove[] };
+type BoardIntent = Partial<FormationIntent> & { reason: string; ownerMoves?: OwnerMoves };
 export type FormationIntentsFile = {
   patch: string;
   checkedOn: string;

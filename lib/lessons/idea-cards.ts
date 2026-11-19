@@ -1,10 +1,11 @@
+import { escapeRegExp } from "@/lib/format";
 import type { LessonSection } from "./types";
 
 /**
  * One card of a lesson's idea step, in reading order. The lesson's new words are not a card of their own: each is
  * explained where it first appears (a toggle-tip on the underlined word) and listed under the last card.
  */
-export type IdeaCardItem = { number: number; heading: string };
+type IdeaCardItem = { number: number; heading: string };
 
 /** The cards in reading order: every section as a numbered card. */
 export function ideaCardItems(sections: Pick<LessonSection, "heading">[]): IdeaCardItem[] {
@@ -39,8 +40,7 @@ export type TermRun = { text: string; term?: string };
 export function markTerms(text: string, terms: readonly string[]): TermRun[] {
   const wanted = [...new Set(terms.map((t) => t.trim()).filter(Boolean))].sort((a, b) => b.length - a.length);
   if (wanted.length === 0) return [{ text }];
-  const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const pattern = new RegExp(`\\b(${wanted.map(escape).join("|")})(?:s|es)?\\b`, "gi");
+  const pattern = new RegExp(`\\b(${wanted.map(escapeRegExp).join("|")})(?:s|es)?\\b`, "gi");
   const runs: TermRun[] = [];
   const used = new Set<string>();
   let at = 0;

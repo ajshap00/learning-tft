@@ -12,7 +12,7 @@ export const COMPANION_LOCAL_BASE = "/companions/";
 /** Where a tactician picture without a saved copy is fetched from (next.config.ts allows only this path on this host). */
 export const COMPANION_ASSET_BASE = "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/";
 /** Only pictures under this folder are used. */
-export const COMPANION_ICON_FOLDER = "assets/loadouts/companions/";
+const COMPANION_ICON_FOLDER = "assets/loadouts/companions/";
 
 export type CompanionsFile = {
   /** `local`: a small copy of the picture is saved in public/companions/ as <icon file name>.webp. */

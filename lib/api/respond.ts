@@ -4,7 +4,7 @@ import { unstable_rethrow } from "next/navigation";
 import { isRiotError, publicRiotError, type PublicError } from "@/lib/riot/errors";
 
 /** Shape of every error the app's API returns. */
-export type ApiError = { error: { code: string; message: string; retryAfterSeconds?: number } };
+type ApiError = { error: { code: string; message: string; retryAfterSeconds?: number } };
 
 export function errorResponse(code: string, message: string, status: number, retryAfterSeconds?: number) {
   const body: ApiError = { error: { code, message, ...(retryAfterSeconds ? { retryAfterSeconds } : {}) } };

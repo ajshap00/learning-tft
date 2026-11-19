@@ -10,11 +10,13 @@ import { parseGradebook, type Gradebook } from "./gradebook";
 import { buildRun } from "./select";
 import { KIND_SUBJECT, PICTURE_TYPES, MIX_CHOICES, QUIZ_SUBJECTS, type QuizKit, type QuizQuestion } from "./types";
 import { isRecord } from "@/lib/util/is-record";
+import { attemptId } from "@/lib/util/rng";
+import { parseJson } from "@/lib/util/parse-json";
 
 export const ATTEMPT_KEY = "learning-tft:quiz-attempt";
 
 /** Bump when QuizQuestion, QuizPicture or this shape changes: older saved attempts are then dropped. */
-export const ATTEMPT_VERSION = 3;
+const ATTEMPT_VERSION = 3;
 
 export type QuizAttempt = {
   version: typeof ATTEMPT_VERSION;
@@ -44,8 +46,7 @@ export function makeAttempt(
 ): QuizAttempt | null {
   const questions = buildRun(kit, choice, { rng, seen, count });
   if (questions.length === 0) return null;
-  const id = `${now.toString(36)}-${Math.floor(rng() * 2 ** 31).toString(36)}`;
-  return { version: ATTEMPT_VERSION, id, choice, questions, picks: [], index: 0, startedAt: now, before };
+  return { version: ATTEMPT_VERSION, id: attemptId(now, rng), choice, questions, picks: [], index: 0, startedAt: now, before };
 }
 
 /** What answering needs from an attempt; quiz attempts and final quiz attempts (lib/quizzes/final.ts) both have it. */
@@ -95,12 +96,7 @@ function isQuestion(q: unknown): q is QuizQuestion {
  */
 export function parseAttempt(raw: string | null | undefined, now: number | null): QuizAttempt | null {
   if (!raw) return null;
-  let data: unknown;
-  try {
-    data = JSON.parse(raw);
-  } catch {
-    return null;
-  }
+  const data = parseJson(raw);
   if (!isRecord(data) || data.version !== ATTEMPT_VERSION || !text(data.id) || !CHOICES.has(data.choice as string)) return null;
   const { questions, picks, index, startedAt } = data;
   if (typeof startedAt !== "number" || !Number.isFinite(startedAt)) return null;

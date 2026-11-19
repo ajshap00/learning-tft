@@ -8,7 +8,7 @@ import { jobRules, ROLE_JOBS, type RoleDamage, type RoleJob, type RoleRule } fro
  * A role from the game files counts in `game`; our estimate (marked on the
  * unit as `role.estimated`) counts in `estimated`.
  */
-export type RoleChartRow = {
+type RoleChartRow = {
   job: RoleJob;
   /** The game's rule lines (mana, then extra effect), or null when not downloaded. */
   rule: string[] | null;

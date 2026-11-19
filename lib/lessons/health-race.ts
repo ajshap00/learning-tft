@@ -49,7 +49,7 @@ export function raceRound(round: number): { name: string; stage: number } {
 }
 
 /** A leveling pace: one of the timing columns in data/levelling.json. */
-export type LevelPace = keyof Omit<LevelRow, "level">;
+type LevelPace = keyof Omit<LevelRow, "level">;
 
 /** Each player's leveling pace, in the order You, then OPPONENTS (made up, so the levels differ a little). */
 const PACES: LevelPace[] = ["mixed", "winning", "losing", "mixed", "winning", "losing", "mixed", "losing"];
@@ -99,7 +99,7 @@ export function fightHit(round: number): number {
   return lossDamage(raceRound(round).stage, YOUR_FIGHT_SURVIVORS);
 }
 
-export type Knockout = { name: string; before: number; after: number };
+type Knockout = { name: string; before: number; after: number };
 
 /**
  * Players knocked out in the same round, worst place first (data/rules.json

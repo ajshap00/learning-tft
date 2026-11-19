@@ -11,6 +11,7 @@ import {
   resolveGuide,
   SAME_BOARD_OVERLAP,
   savedPatch,
+  setMismatch,
   styleKey,
   VARIANT_MIN_SHARED,
 } from "../scripts/lib/meta-boards.mjs";
@@ -491,5 +492,21 @@ describe("a source's saved patch", () => {
     expect(savedPatch("16.22", context)).toEqual({ patch: "18.6", clientVersion: "16.22" });
     expect(savedPatch("16.21", context)).toEqual({ clientVersion: "16.21" });
     expect(savedPatch(null, context)).toEqual({});
+  });
+});
+
+describe("setMismatch", () => {
+  it("accepts the asked set in any label a site gives", () => {
+    for (const label of ["TFTSet18", 18, "18.7"]) expect(setMismatch("Site", 18, label)).toBeNull();
+  });
+
+  it("says plainly that a coming set has no data on the site yet", () => {
+    expect(setMismatch("MetaTFT", 19, "18.7")).toMatch(/^no Set 19 data on MetaTFT yet \(it is on Set 18\)/);
+    expect(setMismatch("tactics.tools", 19, "TFTSet18")).toMatch(/^no Set 19 data on tactics\.tools yet/);
+  });
+
+  it("stops on an older set or an unknown one", () => {
+    expect(setMismatch("Site", 17, "TFTSet18")).toBe("Site is on Set 18, not Set 17. Nothing saved.");
+    expect(setMismatch("Site", 18, null)).toMatch(/does not say which set/);
   });
 });

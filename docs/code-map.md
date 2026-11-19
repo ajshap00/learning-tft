@@ -18,7 +18,7 @@ Where things live, so you can open the right file first. One line per folder: wh
 - `components/ui/`: shared building blocks (buttons, cards, inputs, notices, progress bar, celebrations). `components/ui/Button.tsx`, `components/ui/Card.tsx`, `components/ui/PageHeader.tsx`, `components/ui/ProgressBar.tsx`, `components/ui/Celebrate.tsx`.
 - `components/site/`: header, nav, footer, account menu, legal page frame. `components/site/AppHeader.tsx`, `components/site/sections.ts`, `components/site/SiteFooter.tsx`, `components/site/LegalPage.tsx`.
 - `components/home/`: home page sections. `components/home/Hero.tsx`, `components/home/PracticeRound.tsx`, `components/home/Steps.tsx`.
-- `components/stage/`: home hero backdrop, champion mural and video. `components/stage/HeroBackdrop.tsx`, `components/stage/HeroMural.tsx` (canvas drawing), `components/stage/mural.ts` (per-size compositions, picture placement, crops).
+- `components/stage/`: home hero backdrop, champion mural and video. `components/stage/HeroBackdrop.tsx`, `components/stage/HeroMural.tsx` (canvas drawing), `components/stage/mural.ts` (per-size compositions: phone, tablet, laptop, wide; three depths; picture placement, crops, the edge fade and the coverage check the tests use). Pictures come from `lib/sets/showcase.ts` (`getShowcaseArt`: the set's atlas `public/hero/<set>/atlas.webp` + `atlas.json`, built by `npm run build-hero-atlas -- <set>` (`scripts/build-hero-atlas.ts`); without one, a few separate splash files).
 - `components/lesson/`: lesson player, steps, checks, recap. `components/lesson/LessonPlayer.tsx`, `components/lesson/LessonVisual.tsx`, `components/lesson/TryIt.tsx`.
 - `components/lesson/visuals/`, `components/lesson/figures/`: lesson pictures and card figures. `components/lesson/visuals/Positioning.tsx`, `components/lesson/figures/CardFigure.tsx`.
 - `components/game/`: game-look pictures (hex board, shop, traits, items, portraits). `components/game/HexBoard.tsx`, `components/game/GameScreen.tsx`, `components/game/ShopPanel.tsx`.
@@ -67,6 +67,7 @@ Where things live, so you can open the right file first. One line per folder: wh
 
 ## scripts/
 
+- `scripts/build-hero-atlas.ts` (`npm run build-hero-atlas -- <set>`): the home hero mural's atlas, one WebP of the showcase champions' Data Dragon splash art cropped around each face, plus its tile list, in `public/hero/<set>/`. Run after `fetch-set-data` for a new set or a patch that changes units or art.
 - `scripts/fetch-set-data.mjs` (`npm run fetch-set-data`): downloads set data, portraits, companions, Team Planner codes (`--planner` fetches only those); `scripts/lib/site-override.mjs` for a patch whose game files lag.
 - `scripts/fetch-meta-boards.mjs` (`npm run fetch-meta-boards`): recommended boards and unit items, by hand per patch.
 - `scripts/review-after-patch.mjs` (`npm run review-content`): lists content last checked on an older patch.
@@ -105,7 +106,7 @@ Where things live, so you can open the right file first. One line per folder: wh
 - Cheat sheet: `app/(app)/(player)/cheat-sheet/page.tsx`, `components/guide/`, `lib/sets/cheat-sheet.ts`.
 - Home page: `app/(marketing)/page.tsx`, `components/home/`, `lib/landing.ts`.
 - Nav and header: `components/site/sections.ts`, `components/site/AppHeader.tsx`, `components/site/MainNav.tsx`.
-- Set data after a patch: `data/sets/current.json`, then `npm run fetch-set-data`, `npm run fetch-meta-boards`, `npm run review-content`. Write the patch notes' changes in our own words into `data/sets/<set>/patch-notes-<patch>.json` (checked by `tests/sets-patch-notes.test.ts`); if the game files lag the live game, `data/sets/<set>/site-override.json` (`scripts/lib/site-override.mjs`) lets MetaTFT's numbers replace them for that patch only. A new set is built beside the live one (`fetch-set-data -- <n> --pbe`, then `PREVIEW_SET=<n>` in dev or a Vercel preview; `lib/sets/preview.ts`): docs/new-set-runbook.md.
+- Set data after a patch: `data/sets/current.json`, then `npm run fetch-set-data`, `npm run build-hero-atlas -- <set>`, `npm run fetch-meta-boards`, `npm run review-content`. Write the patch notes' changes in our own words into `data/sets/<set>/patch-notes-<patch>.json` (checked by `tests/sets-patch-notes.test.ts`); if the game files lag the live game, `data/sets/<set>/site-override.json` (`scripts/lib/site-override.mjs`) lets MetaTFT's numbers replace them for that patch only. A new set is built beside the live one (`fetch-set-data -- <n> --pbe`, then `PREVIEW_SET=<n>` in dev or a Vercel preview; `lib/sets/preview.ts`): docs/new-set-runbook.md.
 - Content verified stamps: `_verified` blocks in data files, `verified` in lessons; read by `lib/sets/verified.ts`.
 - Auth and sign-in: `lib/auth/index.ts`, `lib/auth/sign-in.ts`, `config/auth.ts`, `app/(auth)/sign-in/page.tsx`.
 - Tester access (Riot features): `RIOT_TESTERS` env, `lib/access/riot-testers.ts`, `lib/access/riot-gate.ts`.

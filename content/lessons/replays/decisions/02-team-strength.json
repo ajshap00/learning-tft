@@ -1,6 +1,11 @@
 {
   "lessonId": "team-strength",
-  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "Situation states, XP, loss damage, item effects (Dragon's Claw) and scene boards vs rules.json, set-details.json and spending.md." },
+  "verified": {
+    "patch": "18.6",
+    "checkedOn": "2026-11-16",
+    "scope": "patch",
+    "notes": "Situation states, XP, loss damage, item effects (Dragon's Claw) and scene boards vs rules.json, set-details.json and spending.md."
+  },
   "track": "decisions",
   "replays": [
     {
@@ -154,7 +159,7 @@
           "title": "Your tank melts to attack damage",
           "setup": [
             "It's 4-6 and you're level 8. Every unit on your board is 2-star, your 4-cost carry included.",
-            "Your main tank holds one item, which gives magic resist and some health, and the carry holds two.",
+            "Your main tank holds one item, which gives only health, and the carry holds two.",
             "In the last two fights your tank fell early to boards dealing mostly attack damage, and you can build one more item."
           ],
           "state": {
@@ -174,14 +179,14 @@
           "question": "Which item do you build?",
           "options": [
             {
-              "id": "more-mr",
-              "text": "A second magic resist item for the tank",
-              "risk": "Magic resist does nothing against attack damage, so the tank stays soft against the very boards that beat you."
+              "id": "more-health",
+              "text": "A second health item for the tank",
+              "risk": "Health counts against both kinds of damage, but with no armor every attack still lands at full strength, and attack damage is what beat you."
             },
             {
               "id": "armor",
               "text": "An armor item for the tank",
-              "risk": "It does nothing against magic damage, though the item the tank already holds covers that."
+              "risk": "It does nothing against magic damage, though the tank's health still counts against that."
             },
             {
               "id": "hold",
@@ -193,17 +198,17 @@
           "matters": [
             "How you lost: the tank fell early, and the damage that beat it was attack damage.",
             "Armor cuts only attack damage, and magic resist cuts only magic damage, while health counts against both.",
-            "Your tank has magic resist and some health, but nothing that cuts attack damage."
+            "Your tank has health, but nothing that cuts attack damage."
           ],
           "why": [
-            "A second resistance of the same kind leaves the weak spot the enemy already found.",
-            "An armor item covers that weak spot, so the tank holds against both kinds of damage.",
+            "A second health item makes the tank bigger, but every attack still hits it at full strength.",
+            "An armor item cuts the damage that beat you, so the health the tank already has lasts longer.",
             "With the front line holding, your carry gets time to use the two damage items it has, and its third item becomes the next call."
           ],
           "changes": [
             {
               "if": "If magic damage had beaten the tank instead",
-              "then": "Add health, which counts against both kinds. A second magic resist item would leave attack damage as a weak spot."
+              "then": "Build a magic resist item: it cuts the damage that beat you, which a second health item would not."
             },
             {
               "if": "If the tank held but the enemy outlasted you",

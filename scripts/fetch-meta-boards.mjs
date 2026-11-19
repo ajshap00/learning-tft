@@ -53,7 +53,7 @@ import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readdir } from "node:fs/promises";
-import { MAX_BOARDS, MIN_PER_STYLE, TO_SOURCE_READ, mergeBoards, savedPatch } from "./lib/meta-boards.mjs";
+import { MAX_BOARDS, MIN_PER_STYLE, TO_SOURCE_READ, mergeBoards, savedPatch, setMismatch } from "./lib/meta-boards.mjs";
 import { familyOf as familyOfStyle } from "./lib/comp-match.mjs";
 import { buildCompsFile, liftsOf, playedComps, promotedGuides } from "./lib/meta-comps.mjs";
 import { BOARD_PROMOTE, BOARD_STRENGTH } from "../config/boards.ts";
@@ -182,7 +182,9 @@ async function currentPatch(setNumber) {
   } catch {}
   const patch = typeof answer?.patch === "string" && /^\d+\.\d+$/.test(answer.patch) ? answer.patch : null;
   if (!patch) fail(`could not read the current patch (the site answered ${response.status}). Nothing saved; --cache-patch=<patch> rebuilds from saved copies.`);
-  if (!patch.startsWith(`${setNumber}.`)) fail(`the current patch is ${patch}, not a set ${setNumber} patch. Nothing saved.`);
+  // A coming set (asked by name before launch): MetaTFT's patch answer carries only the live patch, so stop plainly.
+  const mismatch = setMismatch("MetaTFT", setNumber, patch);
+  if (mismatch) fail(`${mismatch} (its current patch is ${patch})`);
   const start = typeof answer.start === "string" && !Number.isNaN(Date.parse(answer.start)) ? answer.start.slice(0, 10) : null;
   return { patch, start };
 }
@@ -313,7 +315,8 @@ async function saveUnitItems(setNumber, setDir, patch) {
   const response = await cachedGet(`${source.dataOrigin}${source.data}`);
   if (response.status !== 200) return console.log(`  skipped: the site answered ${response.status}; unit-items.json not changed`);
   const raw = JSON.parse(response.text);
-  if (raw.tft_set !== `TFTSet${setNumber}`) fail(`${source.name}'s unit items are for ${raw.tft_set}, not set ${setNumber}. Nothing saved.`);
+  const mismatch = raw.tft_set === `TFTSet${setNumber}` ? null : setMismatch(`${source.name} (unit items)`, setNumber, raw.tft_set);
+  if (mismatch) fail(mismatch);
   const details = await readJson(path.join(setDir, "set-details.json"));
   const unitIds = new Set(Object.entries(details.units).filter(([, u]) => u.traits?.length).map(([id]) => id));
   const items = new Map(Object.entries(details.items ?? {}));
@@ -374,10 +377,9 @@ async function main() {
       console.log(`  skipped: ${result.error}`);
       continue;
     }
-    const wrongSet = result.sets.find((s) => !new RegExp(`(^|\\D)${setNumber}$`).test(String(s)));
-    if (result.sets.length === 0 || wrongSet !== undefined) {
-      fail(`${source.name} is on set ${wrongSet ?? "unknown"}, not set ${setNumber}. Stopping so no boards from another set are saved.`);
-    }
+    // Stop so no boards from another set are saved (a coming set: "no Set N data on <site> yet").
+    const mismatch = result.sets.length === 0 ? setMismatch(source.name, setNumber, null) : result.sets.map((s) => setMismatch(source.name, setNumber, s)).find(Boolean);
+    if (mismatch) fail(mismatch);
     console.log(`  ${result.boards.length} boards${result.comps ? ` (${result.comps.length} comps with numbers)` : ""}${result.cached ? ` (saved copy from ${result.fetchedOn})` : ""}`);
     read.push(result);
   }

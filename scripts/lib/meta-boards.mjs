@@ -149,6 +149,31 @@ export function savedPatch(raw, { setNumber, currentPatch, clientNow }) {
   return raw === clientNow ? { patch: currentPatch, clientVersion: raw } : { clientVersion: raw };
 }
 
+/** The set number in a site's set label ("TFTSet18", "18", "Set 18"), or null. */
+export const setOfLabel = (label) => {
+  const match = /(\d+)\s*$/.exec(String(label ?? ""));
+  return match ? Number(match[1]) : null;
+};
+
+/**
+ * Why a site's data cannot be used for the asked set, in plain words, or null when it is that
+ * set. A set newer than the site's is a coming set (on the test server or not out yet): the
+ * stats sites' public lookups this script reads carry only live games (checked 2026-11-18:
+ * MetaTFT's patch answer has no test-server entry, its comps and unit items name TFTSet18),
+ * so it says there is no data for it on that site yet.
+ * @param {string} site
+ * @param {number} setNumber the asked set
+ * @param {string | number | null | undefined} siteSet the site's set label or a patch like "18.7"
+ */
+export function setMismatch(site, setNumber, siteSet) {
+  const label = String(siteSet ?? "");
+  const found = /^\d+\.\d+$/.test(label) ? Number(label.split(".")[0]) : setOfLabel(label);
+  if (found === setNumber) return null;
+  if (found === null) return `${site} does not say which set its data is for. Nothing saved.`;
+  if (setNumber > found) return `no Set ${setNumber} data on ${site} yet (it is on Set ${found}). Try again once Set ${setNumber} is live and the site shows it. Nothing saved.`;
+  return `${site} is on Set ${found}, not Set ${setNumber}. Nothing saved.`;
+}
+
 /** TFT Academy's comps page as `mergeBoards` reads it. @returns {SourceRead} */
 export const fromTftAcademy = (html) => TO_SOURCE_READ.tftacademy(readTftAcademy(html));
 /** MetaTFT's comps and their numbers as `mergeBoards` reads them. @returns {SourceRead} */

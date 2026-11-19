@@ -8,7 +8,6 @@ import { getLessonArt } from "@/lib/lessons/art";
 import { getReplays } from "@/lib/lessons/replays";
 import { sceneBoard } from "@/lib/lessons/scenario-scene";
 import { allBuilds, tankBase, toughness, type ToughKind } from "@/lib/lessons/team-strength";
-import { boardAt, walkStageOf } from "@/lib/boards/example-steps";
 import { currentSetNumber, getSetLookup } from "@/lib/sets";
 import { getCatalog } from "@/lib/sets/catalog";
 
@@ -130,29 +129,19 @@ describe("contest wording follows rule 3b (docs/rules/spending.md)", () => {
   });
 });
 
-describe("item calls r3: the front-row unit the tank replaces comes from the board's stage walk", () => {
+describe("item calls r3: the tank item goes to the main tank already on the board", () => {
+  // The picture's facts (carry not yet on the board, holder in back with its two items, main tank in front holding one)
+  // are the situation's claim (lib/lessons/scene-claims); the words here must follow them.
   const replay = getReplays("item-calls").find((r) => r.id === "r3")!;
   const s = replay.situations.find((x) => x.id === "tank-item-early")!;
-  const b = sceneBoard(s.scene)!;
-  const level = s.state.level;
-  const now = boardAt(b, walkStageOf(s.state.stage), level);
-  const next = boardAt(b, walkStageOf(s.state.stage), level + 1);
-  const front = (ps: typeof now) => ps.filter((p) => p.row <= 1);
-  const nextIds = new Set(next.map((p) => p.unit.id));
-  const leaving = front(now).filter((p) => !nextIds.has(p.unit.id));
 
-  it("the main tank is off the board now and joins at the next level, in front", () => {
-    expect(now.some((p) => p.unit.id === b.tankId)).toBe(false);
-    expect(front(next).some((p) => p.unit.id === b.tankId)).toBe(true);
+  it("the board is drawn from a saved board", () => {
+    expect(sceneBoard(s.scene, s.state)).not.toBeNull();
   });
-  it("some, but not all, front-row units leave when it joins, so the text names the one it replaces", () => {
-    expect(leaving.length).toBeGreaterThan(0);
-    expect(leaving.length).toBeLessThan(front(now).length);
-    expect(front(now).every((p) => p.items.length === 0)).toBe(true);
-    const option = s.options.find((o) => o.id === "front")!;
-    expect(option.text).toMatch(/the front-row unit your main tank will replace/);
-    expect(s.why.join(" ")).toMatch(/sell the unit it replaces/);
-    expect(s.why.join(" ")).not.toMatch(/sell the front-row unit\b/);
+  it("the answer is the main tank, and the holder option says why a tank item does little in the back row", () => {
+    expect(s.bestOptionId).toBe("tank");
+    expect(s.options.find((o) => o.id === "holder")!.risk).toMatch(/back row/);
+    expect(s.setup.join(" ")).toMatch(/main tank is already in your front row/);
   });
 });
 

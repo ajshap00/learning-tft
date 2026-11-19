@@ -10,13 +10,14 @@ import type { TraitTier } from "@/lib/sets/tiers";
 import { boardTraits, type FigureFace, type FigureItem, type FigureTrait } from "./figure-resolve";
 import { PICTURE_WHAT } from "./example-boards";
 import { bandOf, type LessonScenario, type SceneSpec, type ScenarioState } from "./scenarios";
+import { SCENE_CLAIMS, seenOf } from "./scene-claims";
 
 /*
  * Turns a situation's scene spec (./scenarios) into the plain props its
  * picture draws (components/lesson/ScenarioScene), on the server, from the
  * current set's saved recommended boards. The board is picked by rule (the
- * first general example board of the spec's plan and carry cost, most popular
- * first) and shown at the situation's own stage and level as the board's
+ * most popular general example board of the spec's plan and carry cost whose
+ * picture shows what the situation's words say, ./scene-claims) and shown at the situation's own stage and level as the board's
  * stage walk has it then (lib/boards/example-steps `boardAt`), so its units
  * and items are a saved board's. Extras (a carry's star level, pairs, a unit
  * waiting, components, items taken off) make it a made-up moment, and the label says so.
@@ -88,17 +89,57 @@ const interestOn = (gold: number) => Math.min(Math.floor(gold / rules.interestPe
 /** Whether a board's play style is the plan's: "fast-8" and "fast-9" level first; "reroll-…" stays and rolls. */
 const planOf = (styleId: string | undefined) => (styleId?.startsWith("fast-") ? "fast-level" : styleId?.startsWith("reroll") ? "reroll" : null);
 
-/** The board a spec picks: the first general example board of its plan (and carry cost), most popular first. */
-export function sceneBoard(spec: Pick<SceneSpec, "plan" | "carryCost">): ExampleBoard | null {
+/** General example boards of the spec's plan (and carry cost), most popular first. */
+function candidates(ctx: Context, spec: Pick<SceneSpec, "plan" | "carryCost">): ExampleBoard[] {
+  return ctx.boards.filter((b) => {
+    if (planOf(ctx.styleOf.get(b.id)) !== spec.plan) return false;
+    const carry = b.final.pieces.find((p) => p.unit.id === b.carryId);
+    return !spec.carryCost || carry?.unit.cost === spec.carryCost;
+  });
+}
+
+/**
+ * Whether a drawn picture fits its situation: a unit ready on the bench is one the level's shop can offer, and
+ * the situation's words hold for it (`SCENE_CLAIMS`, by the situation's id). A situation without a claim fits any.
+ */
+function fits(b: ExampleBoard, view: SceneView, spec: SceneSpec, state: ScenarioState): boolean {
+  const ready = view.bench.find((u) => u?.waiting);
+  if (ready && b.odds && !((b.odds[state.level - 1]?.[ready.face.cost - 1] ?? 0) > 0)) return false;
+  const claim = spec.claim ? SCENE_CLAIMS[spec.claim] : undefined;
+  return !claim || claim(seenOf(b, view, state));
+}
+
+const picks = new Map<string, { board: ExampleBoard; view: SceneView } | null>();
+
+/**
+ * The situation's board and picture: the most popular general board of its plan (and carry cost) whose picture
+ * at the situation's stage and level fits it (`fits`). When none fits, the first one that can be drawn, so the
+ * page still shows a picture; the lesson tests then fail and the situation needs new words. Nothing is chosen by name.
+ */
+function pick(spec: SceneSpec, state: ScenarioState): { board: ExampleBoard; view: SceneView } | null {
   const ctx = context();
   if (!ctx) return null;
-  return (
-    ctx.boards.find((b) => {
-      if (planOf(ctx.styleOf.get(b.id)) !== spec.plan) return false;
-      const carry = b.final.pieces.find((p) => p.unit.id === b.carryId);
-      return !spec.carryCost || carry?.unit.cost === spec.carryCost;
-    }) ?? null
-  );
+  const key = `${currentSetNumber()}|${JSON.stringify(spec)}|${JSON.stringify(state)}`;
+  if (!picks.has(key)) {
+    let first: { board: ExampleBoard; view: SceneView } | null = null;
+    let chosen: { board: ExampleBoard; view: SceneView } | null = null;
+    for (const board of candidates(ctx, spec)) {
+      const view = drawScene(ctx, board, spec, state);
+      if (!view) continue;
+      first ??= { board, view };
+      if (fits(board, view, spec, state)) {
+        chosen = { board, view };
+        break;
+      }
+    }
+    picks.set(key, chosen ?? first);
+  }
+  return picks.get(key) ?? null;
+}
+
+/** The board a situation's picture is drawn from (`pick`). */
+export function sceneBoard(spec: SceneSpec, state: ScenarioState): ExampleBoard | null {
+  return pick(spec, state)?.board ?? null;
 }
 
 /** The moment's numbers for the facts strip. */
@@ -123,11 +164,13 @@ export function sceneFacts(state: ScenarioState): SceneFacts {
   };
 }
 
-/** The pieces of the board at the situation's stage and level, with the spec's extras applied. */
+/** The situation's picture: its board (`pick`) at the situation's stage and level, with the spec's extras applied. */
 export function resolveScene(spec: SceneSpec, state: ScenarioState): SceneView | null {
-  const ctx = context();
-  const b = sceneBoard(spec);
-  if (!ctx || !b) return null;
+  return pick(spec, state)?.view ?? null;
+}
+
+/** One board's picture at the situation's stage and level, with the spec's extras applied; null when it cannot be drawn. */
+function drawScene(ctx: Context, b: ExampleBoard, spec: SceneSpec, state: ScenarioState): SceneView | null {
   const stage = walkStageOf(state.stage);
   const base = boardAt(b, stage, state.level);
   if (base.length !== state.level) return null;

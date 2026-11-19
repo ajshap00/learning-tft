@@ -13,15 +13,15 @@
   "augments": {
     "DA_CognitiveTax": { "kind": "economy", "pays": "gold", "short": "Gain 8 gold and 1 XP." },
     "DA_ElectrochargeI": { "kind": "combat", "short": "Every 4 attacks a unit takes, it deals magic damage to nearby enemies." },
-    "DA_18_BranchingOut": { "kind": "direction", "short": "Gain a random emblem." },
+    "DA_BranchingOut": { "kind": "direction", "short": "Gain a random emblem." },
     "DA_SilverSpoon": { "kind": "economy", "pays": "xp", "short": "Gain 10 XP." },
     "DA_ItemGrabBag": { "kind": "item", "short": "Gain 1 random finished item." },
     "DA_18_SolarTraitAugment": { "kind": "trait", "trait": "DA_18_Solar", "gives": ["DA_18_Leona", "DA_18_Kayle", "DA_18_Sejuani"], "short": "Gain a Leona, Kayle and Sejuani, all Solar. Leona gains max health every round." },
     "DA_MoneyHungryPlus": { "kind": "economy", "pays": "gold", "short": "Gain 13 gold now, and 7 more at the start of every stage." },
-    "DA_PlotArmor": { "kind": "combat", "short": "Your team gains 8 armor and magic resist, rising to 40 below half health." },
+    "DA_PlotArmor": { "kind": "combat", "short": "Your team gains 10 armor and magic resist, rising to 40 below half health." },
     "DA_SpreadingRootsPlus": { "kind": "direction", "short": "Gain 2 random emblems and 2 gold." },
     "DA_ExplosiveGrowth": { "kind": "economy", "pays": "xp", "short": "Gain 7 XP now and at the start of each of the next 3 rounds." },
-    "DA_18_BigGrabBag": { "kind": "item", "short": "Gain 3 random components, 2 gold and a Reforger." },
+    "DA_BigGrabBag": { "kind": "item", "short": "Gain 3 random components, 2 gold and a Reforger." },
     "DA_18_LunarTraitAugment": { "kind": "trait", "trait": "DA_18_Lunar", "gives": ["DA_18_Leona", "DA_18_Kayle", "DA_18_Diana"], "short": "Lunar units gain 100 health and 8% damage amp per Solar unit. Gain Leona, Kayle, Diana." },
     "DA_GainGold": { "kind": "economy", "pays": "gold", "short": "Gain 21 gold." },
     "DA_CelestialBlessingII": { "kind": "combat", "short": "Your units heal for 18% of the damage they deal; extra healing becomes a shield." },
@@ -40,18 +40,18 @@
     "DA_MaliciousMonetization": { "kind": "economy", "pays": "gold", "short": "Gain 6 gold; for the next 2 rounds, enemy units drop 2 gold when killed." },
     "DA_Swordsmith": { "kind": "item", "short": "Gain 2 random finished items made with a B.F. Sword." },
     "DA_18_BlossomTraitAugment": { "kind": "trait", "trait": "DA_18_Blossom", "gives": ["DA_18_Yunara", "DA_18_Yorick", "DA_Karma18"], "short": "Buying a Wisp gives a random Blossom unit. Gain a Yunara, Yorick and Karma." },
-    "DA_ClockworkAccelerator": { "kind": "combat", "short": "Your team gains 10% attack speed every 3 seconds of a fight." },
+    "DA_ClockworkAccelerator": { "kind": "combat", "short": "Your team gains 12% attack speed every 3 seconds of a fight." },
     "DA_18_SprykinAugment": { "kind": "trait", "trait": "DA_18_Sprykin", "gives": ["DA_18_Teemo", "DA_18_Veigar", "DA_18_Kobuko"], "short": "With Sprykin on, gain a second BFF summon, 45% as strong. Gain a Teemo, Veigar and Kobuko." },
     "DA_RollingForDays": { "kind": "economy", "pays": "rerolls", "short": "Gain 10 free shop rerolls." },
     "DA_CelestialBlessingI": { "kind": "combat", "short": "Your units heal for 12% of the damage they deal; extra healing becomes a shield." },
-    "DA_18_BranchingOutPlus": { "kind": "direction", "short": "Gain a random emblem and a Reforger." },
+    "DA_BranchingOutPlus": { "kind": "direction", "short": "Gain a random emblem and a Reforger." },
     "DA_CognitiveTaxPlus": { "kind": "economy", "pays": "gold", "short": "Gain 12 gold and 3 XP." },
     "DA_SmallGrabBag": { "kind": "item", "short": "Gain 2 random item components." },
     "DA_HedgeFund": { "kind": "economy", "pays": "gold", "short": "Gain 22 gold, and your interest can go up to 10 gold a round." },
     "DA_RadiantRelic": { "kind": "item", "short": "Choose 1 of 5 Radiant items, and gain a Magnetic Remover." },
     "DA_TheTraitTree": { "kind": "direction", "short": "Gain 3 random emblems and 2 gold." },
     "DA_LevelUp": { "kind": "economy", "pays": "xp", "short": "Gain 10 XP now, and 2 extra each time you buy XP." },
-    "DA_ComebackStory": { "kind": "combat", "short": "Your team gains 4 health and 0.3% attack speed for each health your tactician is missing." },
+    "DA_ComebackStory": { "kind": "combat", "short": "Your team gains 4 health and 0.4% attack speed for each health your tactician is missing." },
     "DA_Flexible": { "kind": "direction", "short": "Gain an emblem now and one each stage. Units gain 30 health per emblem held." },
     "DA_MoneyHungry_NotBroken": { "kind": "economy", "pays": "gold", "short": "Gain 7 gold now, and 7 more at the start of every stage." },
     "DA_BodyguardTraining": { "kind": "combat", "short": "Your units gain 15 armor and magic resist, plus 2 for each player level." },
@@ -78,14 +78,14 @@
       "board": ["DA_Karma18", "DA_18_Rakan", "DA_18_Yorick", "DA_18_Yunara"],
       "bench": [],
       "quiz": {
-        "offer": ["DA_CognitiveTax", "DA_ElectrochargeI", "DA_18_BranchingOut"],
+        "offer": ["DA_CognitiveTax", "DA_ElectrochargeI", "DA_BranchingOut"],
         "best": "DA_CognitiveTax",
         "situation": "It's 2-1, you're at full health, and your opening is strong. Blossom is on with three units, and two of them are already 2-star.",
         "objective": "economy",
         "notes": {
           "DA_CognitiveTax": "A board this strong should win most of stage 2 without help, so this pick doesn't need to add power now. 8 gold and 1 XP do something your board can't: the gold earns interest every round from here. Your strong opening covers the fights, so the card can cover your economy.",
           "DA_ElectrochargeI": "It's a fair pick: every few hits your units take, they zap nearby enemies, and it lasts all game. But your board already looks like it wins its early fights, so most of that damage would go to fights you'd win anyway. If scouting showed boards as strong as yours, it would be the stronger pick.",
-          "DA_18_BranchingOut": "An emblem at 2-1 can be a good pick, because it sets a direction while your board is still small. But your opening already has a direction, Blossom, and the emblem is random, so it may or may not add to it. The economy card helps whichever way your board goes."
+          "DA_BranchingOut": "An emblem at 2-1 can be a good pick, because it sets a direction while your board is still small. But your opening already has a direction, Blossom, and the emblem is random, so it may or may not add to it. The economy card helps whichever way your board goes."
         },
         "takeaway": "Strong opening at 2-1? It covers the fights, so an economy card is often the best pick.",
         "difficulty": 2
@@ -100,7 +100,7 @@
           { "id": "DA_ItemGrabBag", "why": "A finished item helps every fight. A strong opening needs that help less than a weak one does." }
         ],
         "plan": [
-          { "id": "DA_18_BranchingOut", "why": "A random emblem can set a direction early. Your opening already has one, Blossom, and the emblem may not be a Blossom one." },
+          { "id": "DA_BranchingOut", "why": "A random emblem can set a direction early. Your opening already has one, Blossom, and the emblem may not be a Blossom one." },
           { "id": "DA_18_SolarTraitAugment", "why": "Its Leona, Kayle and Sejuani would start Solar. But your opening is built on Blossom, and they'd compete for board slots." }
         ]
       }
@@ -138,7 +138,7 @@
         ],
         "fight": [
           { "id": "DA_PlotArmor", "why": "Tougher units help any board. With no trait on, emblems to build around add more." },
-          { "id": "DA_18_BigGrabBag", "why": "Components help whatever board you end up with. A trait to build around is what your board lacks most." }
+          { "id": "DA_BigGrabBag", "why": "Components help whatever board you end up with. A trait to build around is what your board lacks most." }
         ],
         "plan": [
           { "id": "DA_SpreadingRootsPlus", "why": "No traits are on yet. Each emblem gives its holder a trait, so two can switch one on and point you toward a board." },
@@ -181,7 +181,7 @@
         ],
         "fight": [
           { "id": "DA_CelestialBlessingII", "why": "Healing helps every unit. The trait card adds healing and attack speed by the plant, plus three units you already play." },
-          { "id": "DA_18_BigGrabBag", "why": "Components help any board. The trait card fits this one better: it boosts the trait your final board is built around." }
+          { "id": "DA_BigGrabBag", "why": "Components help any board. The trait card fits this one better: it boosts the trait your final board is built around." }
         ],
         "plan": [
           { "id": "DA_18_ElderwoodTraitAugment", "why": "Four of your units are Elderwood. It boosts the units next to the plant and gives a second copy of three units you field." },
@@ -222,7 +222,7 @@
         ],
         "fight": [
           { "id": "DA_CelestialBlessingII", "why": "Healing helps every fight. With three pairs waiting, free rerolls are the faster way to more strength." },
-          { "id": "DA_18_BigGrabBag", "why": "Components help your carries. With three pairs waiting, free rerolls add strength sooner." }
+          { "id": "DA_BigGrabBag", "why": "Components help your carries. With three pairs waiting, free rerolls add strength sooner." }
         ],
         "plan": [
           { "id": "DA_SpreadingRootsPlus", "why": "Two random emblems could add a trait step. They're random, though, and your pairs are a sure upgrade." },
@@ -346,7 +346,7 @@
         ],
         "fight": [
           { "id": "DA_CelestialBlessingII", "why": "Healing helps every fight. Your board's big jump comes from 5-cost units at level 9, and XP gets you there." },
-          { "id": "DA_18_BigGrabBag", "why": "Components help, but your plan is level 9, and getting there sooner is what it needs most." }
+          { "id": "DA_BigGrabBag", "why": "Components help, but your plan is level 9, and getting there sooner is what it needs most." }
         ],
         "plan": [
           { "id": "DA_18_LunarTraitAugmentPlus", "why": "None of your units are Lunar, and its units won't help a board headed for level 9." },
@@ -453,7 +453,7 @@
       "bench": [],
       "quizOnly": true,
       "quiz": {
-        "offer": ["DA_ExplosiveGrowth", "DA_18_BigGrabBag", "DA_18_SprykinAugment"],
+        "offer": ["DA_ExplosiveGrowth", "DA_BigGrabBag", "DA_18_SprykinAugment"],
         "best": "DA_18_SprykinAugment",
         "situation": "It's 3-2, and you've decided to commit to a Sprykin reroll board. Teemo, Veigar and Rammus are already part of your planned final board.",
         "question": "Which augment best supports your direction?",
@@ -461,7 +461,7 @@
         "notes": {
           "DA_18_SprykinAugment": "You've committed to Sprykin, so this card boosts the board you're building, not just the one you have today. With Sprykin on, you get a second BFF summon at 45% strength, plus a Teemo and a Veigar, second copies of units you play, and a Kobuko.",
           "DA_ExplosiveGrowth": "XP is a good pick for a board that levels up for pricier units. Your reroll board reaches its rolling level on its usual timing anyway, so the trait card adds more now.",
-          "DA_18_BigGrabBag": "Three components and a Reforger help any board, so it's a fair pick, and it would be the pick if you hadn't decided yet. You have, and the trait card adds power and copies to the board you're committed to."
+          "DA_BigGrabBag": "Three components and a Reforger help any board, so it's a fair pick, and it would be the pick if you hadn't decided yet. You have, and the trait card adds power and copies to the board you're committed to."
         },
         "takeaway": "Committed to a trait's board, and its card shows up? It usually beats a general boost.",
         "difficulty": 2
@@ -472,7 +472,7 @@
           { "id": "DA_TradeSectorPlus", "why": "A free reroll each round helps a reroll board find copies. The trait card strengthens the trait your final board is built on, now." }
         ],
         "fight": [
-          { "id": "DA_18_BigGrabBag", "why": "Components help any board. The trait card gives a boost and copies your Sprykin board uses." },
+          { "id": "DA_BigGrabBag", "why": "Components help any board. The trait card gives a boost and copies your Sprykin board uses." },
           { "id": "DA_CelestialBlessingII", "why": "Healing helps any board. A boost to the trait your final board is built on fits it better." }
         ],
         "plan": [
@@ -518,7 +518,7 @@
         ],
         "fight": [
           { "id": "DA_CelestialBlessingII", "why": "Healing helps every unit, but a boost for your Lunar units fits this board even better." },
-          { "id": "DA_18_BigGrabBag", "why": "Components help any board, but a boost for your Lunar units fits even better." }
+          { "id": "DA_BigGrabBag", "why": "Components help any board, but a boost for your Lunar units fits even better." }
         ],
         "plan": [
           { "id": "DA_18_LunarTraitAugment", "why": "Your board plays Lunar with three Solar units beside it, so every fight gains from this. It also gives copies of three units you play." },
@@ -541,14 +541,14 @@
       "bench": ["DA_18_RekSai", "DA_18_RekSai", "DA_KogMaw18_AD", "DA_KogMaw18_AD"],
       "quizOnly": true,
       "quiz": {
-        "offer": ["DA_RollingForDays", "DA_CelestialBlessingI", "DA_18_BranchingOutPlus"],
+        "offer": ["DA_RollingForDays", "DA_CelestialBlessingI", "DA_BranchingOutPlus"],
         "best": "DA_RollingForDays",
         "situation": "It's 3-2, your health is fine, and you're staying at level 6 to reroll, built around Sprykin and Elderwood. Two pairs sit on your bench, each one copy away from a 2-star.",
         "objective": "rerolls",
         "notes": {
           "DA_RollingForDays": "Ten free rerolls are ten more shops to find the third copies your pairs need. Each pair you finish is a 2-star, a big jump in strength.",
           "DA_CelestialBlessingI": "Healing helps every fight, so it's a fair pick. But your board's biggest next step is finishing those pairs, and free rerolls look for them.",
-          "DA_18_BranchingOutPlus": "A random emblem and a Reforger add flexibility, and the emblem can add a trait step. Here your pairs are the surer upgrade."
+          "DA_BranchingOutPlus": "A random emblem and a Reforger add flexibility, and the emblem can add a trait step. Here your pairs are the surer upgrade."
         },
         "takeaway": "Rolling at a low level with pairs on the bench? Rerolls are the economy that finishes them.",
         "difficulty": 2
@@ -563,7 +563,7 @@
           { "id": "DA_SmallGrabBag", "why": "Two components help, but with two pairs waiting, rerolls add strength sooner." }
         ],
         "plan": [
-          { "id": "DA_18_BranchingOutPlus", "why": "A random emblem could add a trait step. Your two pairs are a surer upgrade." }
+          { "id": "DA_BranchingOutPlus", "why": "A random emblem could add a trait step. Your two pairs are a surer upgrade." }
         ]
       }
     },
@@ -709,14 +709,14 @@
       "bench": [],
       "quizOnly": true,
       "quiz": {
-        "offer": ["DA_ExplosiveGrowth", "DA_18_BigGrabBag", "DA_18_SprykinAugment"],
+        "offer": ["DA_ExplosiveGrowth", "DA_BigGrabBag", "DA_18_SprykinAugment"],
         "best": "DA_ExplosiveGrowth",
         "situation": "It's 3-2, and your Sprykin units Teemo, Rammus and Kobuko are winning you fights. Your plan is to reach level 8 and move to a Morgana board that uses none of them.",
         "question": "Which augment fits your plan best?",
         "objective": "economy",
         "notes": {
           "DA_ExplosiveGrowth": "Your Sprykin board is how you win fights now, not your final board. 7 XP now and at the start of each of the next three rounds brings level 8, and your Morgana board, closer.",
-          "DA_18_BigGrabBag": "Components and a Reforger are a fair pick: they help now and move to your Morgana board later. But your board already wins its fights, so reaching level 8 sooner adds more.",
+          "DA_BigGrabBag": "Components and a Reforger are a fair pick: they help now and move to your Morgana board later. But your board already wins its fights, so reaching level 8 sooner adds more.",
           "DA_18_SprykinAugment": "A second BFF summon would make your board stronger today, so it's a fair pick. But you plan to replace these Sprykin units at level 8, and then the boost stops helping. It's the pick if you decide to stay Sprykin."
         },
         "takeaway": "A trait that's on just for now? Take the card that helps your final board, not the units you plan to sell.",
@@ -728,7 +728,7 @@
           { "id": "DA_TradeSectorPlus", "why": "Gold now and a free reroll every round help you find upgrades on the way to level 8, so it suits a board that's only for now." }
         ],
         "fight": [
-          { "id": "DA_18_BigGrabBag", "why": "Components will move to your Morgana board, so it's a fair pick. Your board already wins, so the move matters more." },
+          { "id": "DA_BigGrabBag", "why": "Components will move to your Morgana board, so it's a fair pick. Your board already wins, so the move matters more." },
           { "id": "DA_CelestialBlessingII", "why": "Healing helps now, but your board is already winning." }
         ],
         "plan": [
@@ -753,12 +753,12 @@
       "bench": [],
       "quizOnly": true,
       "quiz": {
-        "offer": ["DA_ExplosiveGrowth", "DA_18_BigGrabBag", "DA_18_SprykinAugment"],
-        "best": "DA_18_BigGrabBag",
+        "offer": ["DA_ExplosiveGrowth", "DA_BigGrabBag", "DA_18_SprykinAugment"],
+        "best": "DA_BigGrabBag",
         "situation": "It's 3-2, Sprykin is on with Teemo, Rammus and Kobuko, and your fights are close. You haven't decided whether to keep Sprykin or move to a level 8 board.",
         "objective": "team-direction",
         "notes": {
-          "DA_18_BigGrabBag": "You haven't chosen your final board, and your fights are close. Three components make items for your units now and can move to whichever carry you end with, so this card helps both plans.",
+          "DA_BigGrabBag": "You haven't chosen your final board, and your fights are close. Three components make items for your units now and can move to whichever carry you end with, so this card helps both plans.",
           "DA_ExplosiveGrowth": "XP is the pick once you decide to move to level 8, because it gets you there sooner. Before you've decided, it points you one way, and it doesn't help your close fights now.",
           "DA_18_SprykinAugment": "It makes your Sprykin board stronger now, so it's a fair pick. But if you move to a level 8 board, the boost stops helping. It's the pick once you decide to keep Sprykin."
         },
@@ -771,7 +771,7 @@
           { "id": "DA_TradeSectorPlus", "why": "Gold and rerolls fit either plan, but they don't help your close fights now." }
         ],
         "fight": [
-          { "id": "DA_18_BigGrabBag", "why": "Three components fit whichever carry you end with, and items help your close fights now." },
+          { "id": "DA_BigGrabBag", "why": "Three components fit whichever carry you end with, and items help your close fights now." },
           { "id": "DA_CelestialBlessingII", "why": "Healing helps whichever board you play, starting with the next close fight." }
         ],
         "plan": [

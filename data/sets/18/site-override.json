@@ -1,0 +1,18 @@
+{
+  "patch": "18.7",
+  "decidedBy": "owner, 2026-11-19",
+  "why": "On 18.7 the public game files (CommunityDragon) still held set 18's 18.6 values: unit traits, trait numbers, augment numbers and some unit numbers. MetaTFT's public set lookup was built from the 18.7 release and matched Riot's 18.7 patch notes, so its numbers and trait lists replace the stale ones for this patch only, for the traits, units and augments the notes name (scripts/lib/site-override.mjs). Checked against data/sets/18/patch-notes-18.7.json by tests/sets-patch-notes.test.ts.",
+  "scope": {
+    "traits": ["DA_18_Coven", "DA_18_Eclipse", "DA_18_Elderwood", "DA_18_Fae", "DA_18_Inferno", "DA_Primal18", "DA_Riftbeast18", "DA_18_Sprykin"],
+    "units": [
+      "DA_Cinderling18", "DA_18_Kobuko", "DA_18_Leona", "DA_18_Ornn", "DA_18_Sentry",
+      "DA_18_Elise", "DA_18_Kayle", "DA_18_LeBlanc", "DA_18_Teemo", "DA_Scuttlecrab18", "DA_18_Warwick",
+      "DA_18_KhaZix", "DA_Krug18", "DA_18_Aphelios", "DA_18_Kennen", "DA_18_Ivern"
+    ],
+    "augments": [
+      "DA_AdvancedLoan", "DA_ComebackStory", "DA_Corrosion", "DA_ElectrochargeII", "DA_ExpectedUnexpectedness",
+      "DA_FocusedFire", "DA_ForgedInStrength", "DA_InvestmentStrategyI", "DA_InvestmentStrategy",
+      "DA_NoScoutNoPivot", "DA_PandorasItemsIIPlusPlus", "DA_WeStickTogether"
+    ]
+  }
+}

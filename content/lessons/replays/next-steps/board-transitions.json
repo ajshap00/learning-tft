@@ -192,7 +192,7 @@
             {
               "id": "hold",
               "text": "Hold your gold so the interest keeps coming",
-              "risk": "By stage 5, saved gold does little for you. Meanwhile, the strong unit stays on the bench while you keep losing health."
+              "risk": "By stage 5, you spend to win each round, not to save. Meanwhile, the strong unit stays on the bench while you keep losing health."
             },
             {
               "id": "swap-carry",
@@ -202,7 +202,7 @@
           ],
           "bestOptionId": "level",
           "matters": [
-            "It's stage 5, when saved gold does little. There are few rounds left for its interest to pay you back.",
+            "It's stage 5: your board is set, so you spend to win each round. Few rounds are left for interest to pay you back.",
             "Your core units are already upgraded. So the next gain comes from adding a strong unit rather than more copies.",
             "Level 8 costs {{levelGold}} gold and leaves you {{goldAfterLevel}}, enough to keep buying upgrades afterward."
           ],

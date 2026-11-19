@@ -66,6 +66,8 @@ export type StageBoard = {
   level: number;
   /** "around stage 2", "early stage 4": where in a game the board stands. */
   roundLabel: string;
+  /** The stage of the board's stage walk it stands in (index: 0 "Stages 1-2", 1 "Stage 3", 2 "Stage 4", 3 "Stage 5 and later"). */
+  walkStage: number;
   units: StageUnit[];
   /** Switched-on traits, in the game's order. */
   traitsOn: DemoTrait[];
@@ -281,6 +283,7 @@ export function stageBoards({ view, example, catalog }: StageInputs): StageBoard
       stage: step.id,
       level: step.picked.level,
       roundLabel: step.picked.label,
+      walkStage: step.picked.stage,
       units,
       traitsOn: exampleTraits(step.units, catalog).filter((t) => t.active),
       changesFromPrevious: changes,

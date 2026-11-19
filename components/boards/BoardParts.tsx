@@ -22,9 +22,10 @@ import { Badge } from "@/components/ui/Badge";
  * `fill`: a tile of a trait grid (the Boards page details): the name over
  * its steps, so tiles stay narrow, line up in columns and stay a
  * comfortable tap target; without it, a compact chip for a wrapping row
- * (the lesson picture).
+ * (the lesson picture). Without an `id` the chip is a still label, no card
+ * (the stage boards' compact row, smaller than a 44px tap target).
  */
-export function TraitChip({ trait, fill = false }: { trait: Pick<DemoTrait, "id" | "onBoard" | "name" | "iconUrl" | "tier" | "count" | "breakpoints" | "tiers" | "active">; fill?: boolean }) {
+export function TraitChip({ trait, fill = false }: { trait: Pick<DemoTrait, "onBoard" | "name" | "iconUrl" | "tier" | "count" | "breakpoints" | "tiers" | "active"> & { id?: string }; fill?: boolean }) {
   const look = fill ? (trait.active ? "bg-sunken" : "ring-1 ring-line ring-inset") : trait.active ? "bg-sunken ring-1 ring-line-strong" : "bg-sunken/50";
   return (
     <li className={fill ? `flex min-w-0 items-center rounded-control px-2 ${look}` : `inline-flex min-w-0 items-center rounded-full py-1 pr-3 pl-1.5 text-sm ${look}`}>

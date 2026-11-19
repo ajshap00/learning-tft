@@ -18,18 +18,20 @@ import { TraitChip } from "./BoardParts";
  * Early / Mid / Late tabs above it (lib/boards/stage-boards builds them):
  * each tab shows the example board for that point in the game, its level and
  * stage, one plain sentence on what changed and why, and the traits it has
- * on. Late game (the finished board) is open first: the panel is a
- * reference players come back to for the finished board.
+ * on. Late game (the finished board) is open first, drawn as it always was
+ * (3-stars only, items in the Items list): the panel is a reference players
+ * come back to for the finished board. Early and Mid show 2-stars and held
+ * items (the opener's item holder, a reroll's 2-star carry).
  *
  * Between tabs, units that stay slide to their new space, new units grow in
- * with a small "New" dot, and units sold since fade out where they stood
+ * with a small "New" dot (once a tab has been switched), and units sold since fade out where they stood
  * (the base motion token; under reduced motion the board just switches).
  * The picture is decoration for screen readers, which get the units row by
  * row, with their items, in a hidden caption. Without stages (a lesson) it is
  * the finished board alone.
  */
 
-/** Only 3-star units get a star marker on the finished board alone: upgrading to 2 stars is implied, but a 3-star changes how the board is played. */
+/** Only 3-star units get a star marker on the finished board: upgrading to 2 stars is implied, but a 3-star changes how the board is played. */
 const SHOWN_STARS = 3;
 
 const ROW_WORD = ["Front row", "Second row", "Third row", "Back row"];
@@ -78,13 +80,23 @@ export function GuidedBoard({
     ? stage.units.map((u) => ({ key: `u${u.ref}`, unit: unitOf(u.ref), stars: u.stars, items: itemsOf(u.items), row: u.hex.row, col: u.hex.col, role: u.role, isNew: u.isNew }))
     : guide.units.map((u) => {
         const p = pieces[u.piece];
-        // Items are listed beside the board (ItemHolders), so the picture alone stays units, positions and 3-stars.
-        return { key: `u${u.piece}`, unit: p.unit, stars: (p.stars ?? 0) >= SHOWN_STARS ? (p.stars ?? 0) : 0, items: [], row: u.hexes[0].row, col: u.hexes[0].col, role: u.role, isNew: false };
+        return { key: `u${u.piece}`, unit: p.unit, stars: p.stars ?? 1, items: p.items ?? [], row: u.hexes[0].row, col: u.hexes[0].col, role: u.role, isNew: false };
       });
   // Units sold since the stage before: drawn where they stood, fading out over the new board.
-  const [leaving, setLeaving] = useState<Drawn[]>([]);
+  const [leaving, setLeaving] = useState<HexPiece[]>([]);
+  // "New" dots only once a tab has been switched: the finished board opens as it always looked.
+  const [switched, setSwitched] = useState(false);
 
-  const hexPieces: HexPiece[] = drawn.map((d) => ({ id: d.key, row: d.row, col: d.col, unit: { ...d.unit, stars: d.stars, items: d.items } }));
+  /**
+   * A unit as the picture draws it. Early and mid show 2-stars and held items (the opener's item holder, a reroll's
+   * rolled units); the finished board stays as the panel has always drawn it: 3-stars only, items in the Items list.
+   */
+  const pictured = (d: Drawn, at: StageId | null, id?: string): HexPiece => {
+    const finished = at === null || at === "late";
+    const stars = finished ? (d.stars >= SHOWN_STARS ? d.stars : 0) : d.stars;
+    return { ...(id ? { id } : {}), row: d.row, col: d.col, unit: { ...d.unit, stars, items: finished ? [] : d.items } };
+  };
+  const hexPieces: HexPiece[] = drawn.map((d) => pictured(d, stage?.stage ?? null, d.key));
   // Units that stay slide to their new space and new units grow in where they stand (transform only; none under reduced motion).
   useFlip(boardRef, "data-piece", tab, { enter: true, speed: "base" });
   useLayoutEffect(() => {
@@ -99,7 +111,9 @@ export function GuidedBoard({
     const was = stages[tab];
     const now = stages[next];
     const gone = was.units.filter((u) => !now.units.some((n) => n.ref === u.ref));
-    setLeaving(gone.map((u) => ({ key: `g${u.ref}`, unit: unitOf(u.ref), stars: u.stars, items: itemsOf(u.items), row: u.hex.row, col: u.hex.col, role: u.role, isNew: false })));
+    // No piece ids on these: the slide (useFlip) tracks only the units on the board.
+    setLeaving(gone.map((u) => pictured({ key: `g${u.ref}`, unit: unitOf(u.ref), stars: u.stars, items: itemsOf(u.items), row: u.hex.row, col: u.hex.col, role: u.role, isNew: false }, was.stage)));
+    setSwitched(true);
     setTab(next);
   };
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
@@ -128,7 +142,7 @@ export function GuidedBoard({
         }),
     }))
     .filter((r) => r.units.length > 0);
-  const newOnes = drawn.filter((d) => d.isNew);
+  const newOnes = switched ? drawn.filter((d) => d.isNew) : [];
 
   const board = (
     <figure className="m-0 min-w-0">
@@ -143,8 +157,7 @@ export function GuidedBoard({
           <HexBoard pieces={hexPieces} cardFocus={false} />
           {leaving.length > 0 && (
             <div key={tab} ref={ghostRef} className="pointer-events-none absolute inset-0 motion-reduce:hidden">
-              {/* No piece ids here: the slide (useFlip) tracks only the units on the board. */}
-              <HexBoard bare cardFocus={false} pieces={leaving.map((d) => ({ row: d.row, col: d.col, unit: { ...d.unit, stars: d.stars, items: d.items } }))} />
+              <HexBoard bare cardFocus={false} pieces={leaving} />
             </div>
           )}
           {/* A small "New" dot on each unit new in this stage. */}
@@ -218,7 +231,7 @@ export function GuidedBoard({
                 {stage.traitsOn.length > 0 && (
                   <ul aria-label="Traits switched on" className="m-0 mt-2 flex list-none flex-wrap gap-1.5 p-0">
                     {stage.traitsOn.map((t) => (
-                      <TraitChip key={t.id} trait={{ ...t, active: true }} />
+                      <TraitChip key={t.id} trait={{ ...t, id: undefined, active: true }} />
                     ))}
                   </ul>
                 )}

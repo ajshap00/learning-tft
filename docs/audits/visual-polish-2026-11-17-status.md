@@ -99,7 +99,7 @@ Per-run figures: `after/summary.json` (fields `failures`, `onImage`, `washFailur
 
 | # | Item | Status |
 |---|---|---|
-| 6.1 | Home and Boards keep their mobile Lighthouse score; CLS 0; LCP no worse | **Partly met** (see "Lighthouse after (live)"): home 95 to 95, CLS 0 everywhere, LCP level within noise; **Boards 96 to 93, not met** (blocking time 86 to 176ms). The baseline is in `reports/visual-polish-2026-11-17/lighthouse-before.json` (live, mobile, median of 3): home 95, LCP 2875ms, CLS 0; Lessons 100, LCP 1065ms; Boards 96, LCP 2721ms, CLS 0. |
+| 6.1 | Home and Boards keep their mobile Lighthouse score; CLS 0; LCP no worse | **Home met; Boards not reliably met** (see "Lighthouse after (live)"): home 95 to 95, CLS 0 everywhere, LCP level within noise. Boards: 96 before, 93 after the pass, 94 after the follow-up (its runs 93, 96 and 94). An A/B of the same builds found no extra main-thread work from the polish, so the drop is not traced to a code change (see the follow-up below). The baseline is in `reports/visual-polish-2026-11-17/lighthouse-before.json` (live, mobile, median of 3): home 95, LCP 2875ms, CLS 0; Lessons 100, LCP 1065ms; Boards 96, LCP 2721ms, CLS 0. |
 | 6.2 | INP under 200ms on the item builder, quiz options and board panel | **Item builder and quiz options: met.** **Board panel: budget not met, unchanged from before** (200–410ms in phase 6, the same as the baseline). The first open loads the panel's code and data. Making it faster is separate work, not polish. |
 | 6.3 | CSS gradients and inline SVG only; no new raster images; no animation library | **Done**. |
 | 6.4 | `will-change` only during an animation | **Done** (`progress-fill[data-sheen]`). |
@@ -116,16 +116,21 @@ Per-run figures: `after/summary.json` (fields `failures`, `onImage`, `washFailur
 
 ## Lighthouse after (live)
 
-Run on 18 November 2026 against the live site after the deploy of `main` 9c20a1e. Same method as `lighthouse-before.json`: `npx lighthouse`, default mobile preset with simulated throttling, Playwright's Chromium, median of 3 runs per page. Results are in `reports/visual-polish-2026-11-17/lighthouse-after.json`.
+First run on 18 November 2026 against the live site after the deploy of `main` 9c20a1e, results in `reports/visual-polish-2026-11-17/lighthouse-after.json`. Follow-up run the same evening after the deploy of aa14616 (the three performance commits below), results in `reports/visual-polish-2026-11-17/lighthouse-after-fix.json`. Same method as `lighthouse-before.json`: `npx lighthouse`, default mobile preset with simulated throttling, Playwright's Chromium, median of 3 runs per page. In the follow-up, another session was running Lighthouse on the same machine, so only runs with no other Lighthouse run active count, except on home, which never got a quiet run (its numbers held steady anyway).
 
-| Page | Before (score / LCP / CLS / TBT) | After (score / LCP / CLS / TBT) | Budget |
-|---|---|---|---|
-| Home | 95 / 2875ms / 0 / 0ms | 95 / 2929ms / 0 / 34ms | Score met (same). CLS met. LCP +54ms: within run-to-run spread (after runs 2928 to 3048ms), so roughly level, not better |
-| Lessons | 100 / 1065ms / 0 / 30ms | 100 / 1108ms / 0 / 51ms | No score budget; CLS 0; LCP +43ms, within spread |
-| Boards | 96 / 2721ms / 0 / 86ms | 93 / 2734ms / 0 / 176ms | **Score not met** (96 to 93; all three after runs 93 to 94). CLS met. LCP level (+13ms). The drop comes from Total Blocking Time doubling (86 to 176ms): more main-thread work on load |
-| Cheat sheet | 83 / 4366ms / 0 / 88ms | 86 / 3780ms / 0 / 160ms | No score budget; better score and LCP; CLS 0; TBT up |
+| Page | Before (score / LCP / CLS / TBT) | After, 9c20a1e | After follow-up, aa14616 | Budget |
+|---|---|---|---|---|
+| Home | 95 / 2875ms / 0 / 0ms | 95 / 2929ms / 0 / 34ms | 95 / 2865ms / 0 / 9ms | Score met (same). CLS met. LCP level |
+| Lessons | 100 / 1065ms / 0 / 30ms | 100 / 1108ms / 0 / 51ms | 100 / 1064ms / 0 / 36ms | No score budget; CLS 0; LCP level |
+| Boards | 96 / 2721ms / 0 / 86ms | 93 / 2734ms / 0 / 176ms | 94 / 2728ms / 0 / 155ms (runs 93, 96, 94) | **Score not reliably met.** CLS met. LCP level |
+| Cheat sheet | 83 / 4366ms / 0 / 88ms | 86 / 3780ms / 0 / 160ms | 85 / 4066ms / 0 / 89ms | No score budget; CLS 0 |
 
-Summary: CLS stays 0 everywhere. Home keeps its score. Boards misses its score budget by 3 points because blocking time went up; LCP did not get worse beyond noise on any page. TBT rose on every page (most on Boards and the cheat sheet), which points at the new client-side work on load (reveals, progress bars, tile effects) and is the place to look if Boards' score has to come back.
+### Follow-up: why Boards dropped (18 November 2026)
+
+- **No code cause found.** Local production builds of d9e2700 (before the pass) and HEAD were compared under the same Lighthouse settings, interleaved, 7 runs each. JavaScript grew by 3 KB, the page by 2%, and main-thread work (script, style and layout) was the same within noise. Home measured the same on both builds. A live A/B of the 9c20a1e deployment against production gave the same spread on both (scores 92 to 99).
+- **What moves the Boards score is run-to-run spread on this machine.** With simulated throttling, Lighthouse multiplies the main-thread time it observes. That makes blocking time sensitive to machine load, and on Boards one task (the tile grid hydrating, about 140 to 190ms) sits far over the 50ms line. The LCP element on phones is the intro text, and its time is bimodal: about 1.2s in some runs (score 99) and about 2.7s in others (score 93 to 96), before and after the pass alike. The earlier "new client-side work on load" explanation was not confirmed.
+- **Headroom shipped anyway (no change to look or text):** 06eeb45 keeps the tiles' in-view entrance state on the section as a `data-reveal` attribute read by CSS, so the tiles no longer render twice more right after load. c9a28fc loads the first two tiles' art eagerly at high priority (it helps where a tile is the LCP, at desktop widths; on phones the LCP is text) and moves the panel splash from an unconfigured quality 60 to 75. aa14616 drops the unused splash URL from tile faces, about 70 KB less HTML.
+- **What would move Boards next:** the intro text's late paint (LCP 2.7s in the slow runs) and the single tile-grid hydration task. Both were there before the pass.
 
 ## Problems that were already there (found during this pass, not fixed)
 

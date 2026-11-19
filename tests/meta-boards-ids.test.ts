@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { dropSameUnitBoards, keepBoardIds } from "@/scripts/lib/meta-boards.mjs";
 
-const board = (id: string, carry: string, units: string[], extra: object = {}) => ({ id, carry, units: units.map((unit) => ({ unit })), seenOn: [], popularity: 0, ...extra });
+type Board = Parameters<typeof keepBoardIds>[0][number];
+const board = (id: string, carry: string, units: string[], extra: Partial<Board> = {}): Board => ({ id, carry, units: units.map((unit) => ({ unit, items: [] })), seenOn: [], popularity: 0, ...extra });
 
 describe("board ids stay with their board across runs", () => {
   it("swaps ids back when two boards of one carry swap popularity, and moves variantOf with them", () => {
@@ -33,7 +34,7 @@ describe("a board that repeats another board's units", () => {
   it("is dropped, keeping the one with a guide, and variants follow the kept board", () => {
     const boards = [
       board("m", "M", ["M", "A", "B"]),
-      board("m-2", "M", ["B", "A", "M"], { guide: { from: "site" } }),
+      board("m-2", "M", ["B", "A", "M"], { guide: { from: "site" } as Board["guide"] }),
       board("m-3", "M", ["M", "A", "C"], { variantOf: "m" }),
     ];
     expect(dropSameUnitBoards(boards)).toEqual({ m: "m-2" });

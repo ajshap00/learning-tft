@@ -27,6 +27,10 @@
  * downloads them all again. Tactician pictures already saved are kept too;
  * --companions downloads only the missing ones (for the saved companions list).
  * --planner fetches only the Team Planner codes and adds them to the saved set-details.json.
+ * --no-current never writes data/sets/current.json (build a coming set beside the live one).
+ * --pbe reads CommunityDragon's PBE copy (pbe/ instead of latest/) and builds the Data Dragon
+ * set files from it, for a set not live yet (docs/new-set-runbook.md); it implies --no-current.
+ * --out <dir> writes everything into <dir> (same layout) instead of the repo, to try a run.
  *
  * Example: npm run fetch-set-data -- 18
  *
@@ -74,16 +78,25 @@ const FILES = [
 ];
 
 const DDRAGON = "https://ddragon.leagueoflegends.com";
-const CDRAGON_TFT = "https://raw.communitydragon.org/latest/cdragon/tft/en_us.json";
-const CDRAGON_GAME = "https://raw.communitydragon.org/latest/game/";
+/**
+ * --pbe: read CommunityDragon's PBE copy (pbe/) instead of the live one (latest/), for a
+ * set that is on the test server but not live yet. Data Dragon gets a new set only at
+ * launch, so the Data Dragon files are built from CommunityDragon (buildPbeFiles).
+ */
+const PBE = process.argv.includes("--pbe");
+const CDRAGON = `https://raw.communitydragon.org/${PBE ? "pbe" : "latest"}/`;
+const CDRAGON_TFT = `${CDRAGON}cdragon/tft/en_us.json`;
+const CDRAGON_GAME = `${CDRAGON}game/`;
+/** The CommunityDragon build the files come from ({ version }), recorded in a --pbe manifest. */
+const CDRAGON_METADATA = `${CDRAGON}content-metadata.json`;
 /** The TFT map's game data: each set's shop odds per level live here. */
 const CDRAGON_MAP = `${CDRAGON_GAME}data/maps/shipping/map22/map22.bin.json`;
 /** The TFT string table: the role names and rule text the map's role entries point to. */
 const CDRAGON_STRINGS = `${CDRAGON_GAME}en_us/data/menu/en_us/tft.stringtable.json`;
 /** Every Little Legend (tactician) with its name and picture, keyed by the content ID matches carry. */
-const CDRAGON_COMPANIONS = "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/companions.json";
+const CDRAGON_COMPANIONS = `${CDRAGON}plugins/rcp-be-lol-game-data/global/default/v1/companions.json`;
 /** Every unit's Team Planner code (the number a team code is built from), keyed by set ("TFTSet18"). */
-const CDRAGON_TEAM_PLANNER = "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/tftchampions-teamplanner.json";
+const CDRAGON_TEAM_PLANNER = `${CDRAGON}plugins/rcp-be-lol-game-data/global/default/v1/tftchampions-teamplanner.json`;
 /** Only pictures under this folder are kept (next.config.ts allows only this path). */
 const COMPANION_ICON_PREFIX = "/lol-game-data/assets/ASSETS/Loadouts/Companions/";
 /** Saved tactician pictures are this many pixels square: sharp in the 144px student card, small in round frames. */
@@ -96,6 +109,20 @@ const STANDARD_SPECIAL_PARTS = { TFT_Item_FryingPan: "pan", TFT_Item_Spatula: "s
 const plainName = (name) => String(name ?? "").trim().toLowerCase().replace(/['’]/g, "");
 const DETAILS_FILE = "set-details.json";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+/**
+ * Where files are written: the repo, or `--out <dir>` (also `--out=<dir>`) to try a run
+ * into a scratch folder with the same layout (data/sets/<set>/, data/companions.json,
+ * public/...). Hand-made inputs (item-number-review.json, data/rules.json, the test
+ * fixture, current.json) and the site cache are always read from the repo.
+ */
+const OUT_ARG = (() => {
+  const args = process.argv.slice(2);
+  const eq = args.find((a) => a.startsWith("--out="));
+  if (eq) return eq.slice("--out=".length);
+  const at = args.indexOf("--out");
+  return at >= 0 ? args[at + 1] : null;
+})();
+const writeRoot = OUT_ARG ? path.resolve(OUT_ARG) : root;
 /**
  * Where game facts the public game files lack come from: MetaTFT's public set
  * lookup (roles and numbers only, no text or pictures). Fetched politely: its
@@ -510,7 +537,7 @@ async function getBytes(url, tries = 4) {
  * Resized with sharp, which comes with Next.js (its image optimizer uses it).
  */
 async function saveCompanionPictures(file, version) {
-  const folder = path.join(root, "public", "companions");
+  const folder = path.join(writeRoot, "public", "companions");
   await mkdir(folder, { recursive: true });
   const tacticians = await getJson(`${DDRAGON}/cdn/${version}/data/en_US/tft-tactician.json`);
   const spelled = new Map(
@@ -581,14 +608,61 @@ function addTeamPlannerCodes(details, planner, setNumber) {
 
 /** Writes data/companions.json. */
 async function writeCompanions(companions) {
-  await writeFile(path.join(root, "data", "companions.json"), `${JSON.stringify(companions)}\n`);
+  await mkdir(path.join(writeRoot, "data"), { recursive: true });
+  await writeFile(path.join(writeRoot, "data", "companions.json"), `${JSON.stringify(companions)}\n`);
   console.log(`  saved data/companions.json (${Object.keys(companions.companions).length} tacticians)`);
+}
+
+/** A picture entry shaped like Data Dragon's (the app reads `full` and `group`). */
+const pictureEntry = (full, group) => ({ full, group });
+/** The file name of a CommunityDragon asset path, without folder or .tex/.dds ending. */
+const assetName = (assetPath) => String(assetPath ?? "").split("/").pop().replace(/\.(tex|dds|png)$/i, "");
+/** Data Dragon's capitals in a trait icon name ("trait_icon_18_elderwood" to "Trait_Icon_18_Elderwood"); a guess for joined words. */
+const capitalParts = (name) => name.split("_").map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join("_");
+
+/**
+ * --pbe: the four set files Data Dragon would give (tft-champion, tft-trait, tft-item,
+ * tft-augments), built from CommunityDragon for this set only, in Data Dragon's shape
+ * (entries with id, name, picture; units also cost). Units are the set's units with traits
+ * (Data Dragon lists the same ones for a live set); items and augments are the set's own
+ * lists (setData, TFTSet<n>), which include the shared standard items. Picture names follow
+ * Data Dragon's patterns but those pictures exist only once the set is live, and augment
+ * text is left to set-details (Data Dragon's resolved text has no PBE copy).
+ */
+function buildPbeFiles(cdragon, setNumber, cdragonVersion) {
+  const set = cdragon?.sets?.[String(setNumber)];
+  const setData = (cdragon?.setData ?? []).find((d) => d?.mutator === `TFTSet${setNumber}`);
+  if (!set || !Array.isArray(set.champions) || !Array.isArray(set.traits) || !setData || !Array.isArray(setData.items)) {
+    throw new Error(`CommunityDragon PBE has no set ${setNumber} yet (checked ${CDRAGON_TFT})`);
+  }
+  const byId = new Map((cdragon.items ?? []).filter((i) => typeof i?.apiName === "string").map((i) => [i.apiName, i]));
+  const file = (type, entries) => ({ type, version: cdragonVersion, data: Object.fromEntries(entries) });
+  const champions = set.champions
+    .filter((c) => typeof c?.apiName === "string" && Array.isArray(c.traits) && c.traits.length > 0 && Number.isFinite(c.cost))
+    .map((c) => [
+      `Maps/Shipping/Map22/Sets/TFTSet${setNumber}/Shop/${c.apiName}`,
+      { id: c.apiName, name: c.name, tier: c.cost, cost: c.cost, image: pictureEntry(`${c.apiName}.TFT_Set${setNumber}.png`, "tft-champion") },
+    ]);
+  const traits = set.traits
+    .filter((t) => typeof t?.apiName === "string")
+    .map((t) => [t.apiName, { id: t.apiName, name: t.name, image: pictureEntry(`${capitalParts(assetName(t.icon))}.TFT_Set${setNumber}.png`, "tft-trait") }]);
+  const listed = (ids) => [...new Set(ids)].map((id) => byId.get(id)).filter((i) => i && typeof i.name === "string" && i.name);
+  const items = listed(setData.items).map((i) => [i.apiName, { id: i.apiName, name: i.name, image: pictureEntry(`${i.apiName}.png`, "tft-item") }]);
+  const augments = listed(setData.augments ?? []).map((a) => [a.apiName, { id: a.apiName, name: a.name, image: pictureEntry(`${assetName(a.icon)}.png`, "tft-augment") }]);
+  return {
+    "tft-champion.json": file("tft-champion", champions),
+    "tft-trait.json": file("tft-trait", traits),
+    "tft-item.json": file("tft-item", items),
+    "tft-augments.json": file("tft-augment", augments),
+  };
 }
 
 async function main() {
   const args = process.argv.slice(2);
   const refreshPortraits = args.includes("--portraits");
-  const [setArg, versionArg] = args.filter((a) => !a.startsWith("--"));
+  // --pbe never moves the live site: a push is a release, so a PBE set is never made current.
+  const noCurrent = args.includes("--no-current") || PBE;
+  const [setArg, versionArg] = args.filter((a, i) => !a.startsWith("--") && args[i - 1] !== "--out");
   const setNumber = Number(setArg);
   if (!Number.isInteger(setNumber) || setNumber < 1) {
     fail("give the live set number, for example: npm run fetch-set-data -- 18");
@@ -610,7 +684,8 @@ async function main() {
     if (!existsSync(file)) fail(`${file} is missing: run a full fetch-set-data first`);
     const details = JSON.parse(await readFile(file, "utf8"));
     addTeamPlannerCodes(details, await getJson(CDRAGON_TEAM_PLANNER), setNumber);
-    await writeFile(file, `${JSON.stringify(details)}\n`);
+    await mkdir(path.join(writeRoot, "data", "sets", String(setNumber)), { recursive: true });
+    await writeFile(path.join(writeRoot, "data", "sets", String(setNumber), DETAILS_FILE), `${JSON.stringify(details)}\n`);
     console.log(`  saved Team Planner codes into data/sets/${setNumber}/${DETAILS_FILE}`);
     return;
   }
@@ -625,37 +700,48 @@ async function main() {
   }
   if (!/^\d+\.\d+\.\d+$/.test(version)) fail(`"${version}" does not look like a Data Dragon version`);
 
-  const folder = path.join(root, "data", "sets", String(setNumber));
-  await mkdir(folder, { recursive: true });
+  const folder = path.join(writeRoot, "data", "sets", String(setNumber));
   const currentFile = path.join(root, "data", "sets", "current.json");
   const before = existsSync(currentFile) ? JSON.parse(await readFile(currentFile, "utf8")) : {};
   const verified = fetchedVerified(before, setNumber, new Date().toISOString().slice(0, 10));
+  if (PBE) console.log(`Reading CommunityDragon PBE (${CDRAGON}); data/sets/current.json is left as it is`);
 
+  const cdragon = await getJson(CDRAGON_TFT);
+  const cdragonVersion = PBE ? String((await getJson(CDRAGON_METADATA))?.version ?? "unknown") : null;
+  const pbeFiles = PBE ? buildPbeFiles(cdragon, setNumber, cdragonVersion) : null;
+  await mkdir(folder, { recursive: true });
   const saved = {};
   for (const file of FILES) {
-    const url = `${DDRAGON}/cdn/${version}/data/en_US/${file}`;
-    const body = await getJson(url);
+    // --pbe: Data Dragon has no PBE copy. The set files are built from CommunityDragon; the queue
+    // list (not in CommunityDragon) is the live Data Dragon one, since queues do not change per set.
+    const body = pbeFiles?.[file] ?? (await getJson(`${DDRAGON}/cdn/${version}/data/en_US/${file}`));
     saved[file] = body;
     if (typeof body !== "object" || body === null || typeof body.data !== "object") {
       fail(`${file} had an unexpected shape`);
     }
     await writeFile(path.join(folder, file), `${JSON.stringify({ _verified: verified, ...body })}\n`);
-    console.log(`  saved ${file} (${Object.keys(body.data).length} entries)`);
+    const from = !PBE ? "" : pbeFiles[file] ? ", built from CommunityDragon PBE" : `, copied from live Data Dragon ${version} (CommunityDragon has no queue list)`;
+    console.log(`  saved ${file} (${Object.keys(body.data).length} entries${from})`);
   }
 
-  const cdragon = await getJson(CDRAGON_TFT);
   const site = await siteFacts(setNumber, [...idsOf(saved["tft-champion.json"])]);
   const strings = (await getJson(CDRAGON_STRINGS)).entries ?? {};
   // Hand-checked corrections to the automatic matching of item numbers (data/sets/<set>/item-number-review.json).
   let review = {};
   try {
-    review = JSON.parse(await readFile(path.join(folder, "item-number-review.json"), "utf8"));
+    review = JSON.parse(await readFile(path.join(root, "data", "sets", String(setNumber), "item-number-review.json"), "utf8"));
   } catch {
     review = {};
   }
   const details = buildSetDetails(cdragon, setNumber, saved, await fixtureItemIds(), site.units, site.items, strings, review);
   if (site.units.size > 0) details.factSite = { name: FACT_SITE.name, url: site.url };
-  addTeamPlannerCodes(details, await getJson(CDRAGON_TEAM_PLANNER), setNumber);
+  try {
+    addTeamPlannerCodes(details, await getJson(CDRAGON_TEAM_PLANNER), setNumber);
+  } catch (error) {
+    // A PBE set may reach the Team Planner list later: save the rest and add codes with --planner then.
+    if (!PBE) throw error;
+    console.log(`  no Team Planner codes yet (${error instanceof Error ? error.message : error}); run --planner --pbe later`);
+  }
   // Where the game files and the site both give a fact, they should agree; say so when they do not.
   for (const unit of cdragon.sets[String(setNumber)].champions) {
     const fromSite = site.units.get(unit.apiName);
@@ -729,10 +815,12 @@ async function main() {
   // Artifact and radiant icons: most have their kind's frame baked in, some are bare art the game
   // frames on top. Each bare one is marked unframedIcon, and the frame itself (the pixels every framed
   // icon shares) is saved as public/item-frames/<kind>.png for the site to lay over the bare ones.
+  // --pbe: the icons are on Data Dragon only once the set is live, so this waits for the launch-day run.
   const imageOf = new Map(Object.values(saved["tft-item.json"]?.data ?? {}).map((entry) => [entry.id, entry.image]));
-  const frames = path.join(root, "public", "item-frames");
+  const frames = path.join(writeRoot, "public", "item-frames");
   await mkdir(frames, { recursive: true });
-  for (const kind of Object.keys(FRAME_COLOURS)) {
+  if (PBE) console.log("  item frames: skipped for PBE (Data Dragon has no icons for the set yet)");
+  for (const kind of PBE ? [] : Object.keys(FRAME_COLOURS)) {
     const framed = [];
     const bare = [];
     for (const [id, item] of Object.entries(details.items)) {
@@ -754,7 +842,7 @@ async function main() {
 
   // Square unit portraits (face centred) for boards. Saved into public/ so the
   // site serves them itself; Data Dragon only has wide pictures at this size.
-  const portraits = path.join(root, "public", "sets", String(setNumber), "units");
+  const portraits = path.join(writeRoot, "public", "sets", String(setNumber), "units");
   await mkdir(portraits, { recursive: true });
   let savedPortraits = 0;
   let keptPortraits = 0;
@@ -784,17 +872,24 @@ async function main() {
 
   const manifest = {
     setNumber,
+    // --pbe: picture addresses use this live Data Dragon version; the set's own pictures appear there only at launch.
     dataDragonVersion: version,
+    ...(PBE ? { source: "communitydragon-pbe", communityDragonVersion: cdragonVersion } : {}),
     fetchedAt: new Date().toISOString(),
     files: [...FILES, DETAILS_FILE],
   };
   await writeFile(path.join(folder, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+  const where = writeRoot === root ? path.relative(root, folder) : folder;
+  if (noCurrent) {
+    console.log(`Set ${setNumber} data saved from ${PBE ? `CommunityDragon PBE ${cdragonVersion}` : `Data Dragon ${version}`} into ${where}/ (data/sets/current.json not changed)`);
+    return;
+  }
   // current.json also holds the current patch, edited by hand (lib/sets currentPatch): keep it for the same set.
   const sameSet = before.setNumber === setNumber && typeof before.patch === "string";
   const current = { ...(sameSet ? before : {}), setNumber, patch: sameSet ? before.patch : `${setNumber}.1` };
-  await writeFile(currentFile, `${JSON.stringify(current, null, 2)}\n`);
+  await writeFile(path.join(writeRoot, "data", "sets", "current.json"), `${JSON.stringify(current, null, 2)}\n`);
   if (!sameSet) console.log(`  data/sets/current.json now says patch ${current.patch}: check it against the live game, and list the patch in config/patches.ts`);
-  console.log(`Set ${setNumber} data saved from Data Dragon ${version} into data/sets/${setNumber}/`);
+  console.log(`Set ${setNumber} data saved from Data Dragon ${version} into ${where}/`);
 }
 
 main().catch((error) => fail(error instanceof Error ? error.message : String(error)));

@@ -213,7 +213,7 @@ export function BoardCard({ board }: { board: BoardDetail }) {
           </h3>
           {/* The centrepiece, with its Early / Mid / Late boards: capped and centred on wide tablets so it stays whole on screen. */}
           <div className="@2xl:mx-auto @2xl:max-w-[46rem] @5xl:max-w-none">
-            <GuidedBoard pieces={board.pieces} guide={board.guide} stages={board.stages} stageUnits={board.stageUnits} stageItems={board.stageItems} />
+            <GuidedBoard pieces={board.pieces} guide={board.guide} stages={board.stages} stageUnits={board.stageUnits} stageItems={board.stageItems} traits={[...board.traits, ...board.stageTraits]} />
           </div>
         </section>
 

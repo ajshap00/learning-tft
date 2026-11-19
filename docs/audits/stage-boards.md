@@ -4,26 +4,25 @@ The Boards panel's Early / Mid / Late boards (`lib/boards/stage-boards.ts`, 2026
 
 ## How each stage is chosen
 
-- **Early**: the guide's early board (`ExampleBoard.early`), the unit the card says holds items early holding them. Shown at level 4 (4 units).
-- **Mid**: neither saved step fits the spec. `ExampleBoard.mid` (level 6 at the round after reaching 6) repeats the opener on every fast board, because their Stage 3 cards only level up; `transition` is level 8 on fast boards and equals the finished board on 13 boards. Mid is the same stage walk (`boardAt`) read at level 7 in the stage that holds level 7 with the most units (what `stepAt(7)` reads), or, on a reroll board, at its roll level in the stage it rolls for the carry, with units it rolls 3-stars for shown 2-star. The early holder stays (taking the last new unit's place) while the carry has not arrived.
-- **Late**: the finished board on its own layout.
+- **Early**: the guide's early board (`ExampleBoard.early`), the unit the card says holds items early holding them, each unit with at most its first two finished items (`EARLY_FINISHED_MAX`). Shown at the level the card reaches by the end of stage 2 (level 5 on every board today). No Early tab when the plan names no opener.
+- **Mid**: neither saved step fits the spec. `ExampleBoard.mid` (level 6 at the round after reaching 6) repeats the opener on every fast board, because their Stage 3 cards only level up; `transition` is level 8 on fast boards and equals the finished board on 13 boards. Mid is the same stage walk (`boardAt`) read at level 7 in the stage that holds level 7 with the most units (what `stepAt(7)` reads), or, on a reroll board, at its roll level in the stage it rolls for the carry, with units it rolls 3-stars for shown 2-star. The early holder stays (taking the last new unit's place) while the carry has not arrived. A fast board's Mid that the walk cannot fill shows the level its units fill. No Mid tab when it is the finished board.
+- **Late**: the finished board on its own layout. Every tab draws stars and held items.
 
-## Review, 2026-11-18
+## Review, 2026-11-18 (revised after the lead's review the same day)
 
-Checks that pass on every board: units fit the level (two-space units count 2), early units are the card's opener, the card's early holder holds the items, mid units are opener or finished-board units, mid stands at a level the card holds in that stage, the carry holds items once it is on the mid board and the card's early holder keeps them until then, every stage passes `checkLayout`, sentences have no round numbers and at most 20 words.
+Checks that pass on every board: units fit the level (two-space units count 2), Early stands at the card's level for the end of stage 2, early units are the card's opener, the card's early holder holds the items, nobody holds more than two finished items at stage 2, mid units are opener or finished-board units, Mid was read at a level the card holds in that stage, the carry holds items once it is on the mid board and the card's early holder keeps them until then, every stage passes `checkLayout`, sentences have no round numbers and at most 20 words.
 
 What a strong player might question:
 
-1. **Six boards have no opener.** `da-18-ezreal-2`, `da-18-morgana-2`, `da-18-zyra-2`, `da-18-tristana-2`, `da-18-aphelios-4`, `da-18-hecarim`: their saved guide has no early board and their card's Stages 1-2 only levels. Early shows an empty board and says the plan names no opening units. Needs opener data in `board-notes.json` (owner's call) to fix.
-2. **Early is level 4 while the cards say level 5 around 2-5.** The guides save four early units, so the early board shows level 4. A fifth unit would be invented.
-3. **Holders with three finished items at stage 2.** Rengar (`da-draven18`), Varus (`da-18-aphelios`), Akali (`da-18-aphelios-2`), Elise (`da-18-elise`) and Warwick (`da-18-warwick`) hold three items on the early board, as the guides save them. One or two is more usual that early.
-4. **Mid boards one or more units short of level 7.** `da-18-morgana-2` (4 units), `da-18-ashe` and `da-18-aphelios-4` (5), `da-draven18`, `da-draven18-2` and `da-brambleback18` (6): the card adds nothing more before level 8, and Mid never adds units the plan does not name. A strong player fills the spare spots with whatever is strongest.
-5. **Stage 4 units join at level 7.** Fast-board cards say "Level to 8 around 4-2. Add ..."; Mid shows those additions at level 7 ("early stage 4"), one level before the card's order of sentences suggests. The walk the lessons already use reads it the same way.
+1. **Six boards have no opener.** `da-18-ezreal-2`, `da-18-morgana-2`, `da-18-zyra-2`, `da-18-tristana-2`, `da-18-aphelios-4`, `da-18-hecarim`: their saved guide has no early board and their card's Stages 1-2 only levels. They get no Early tab (Mid and Late, Late open first). Opener data in `board-notes.json` (owner's call) would fix it.
+2. **Early is level 5 with four units.** The cards say level 5 around 2-5, and the guides save four early units, so the early board has one open spot. A fifth unit would be invented.
+3. **Early items are capped at two finished items.** Rengar (`da-draven18`), Varus (`da-18-aphelios`), Akali (`da-18-aphelios-2`), Elise (`da-18-elise`) and Warwick (`da-18-warwick`) were saved with three; the third is left off at stage 2 and comes back on Mid or Late. Mid holders keep what they were saved with (stage 3 to 4).
+4. **Mid boards that the walk cannot fill show their own level.** `da-18-morgana-2` (Level 4), `da-18-ashe` and `da-18-aphelios-4` (Level 5), `da-draven18`, `da-draven18-2` and `da-brambleback18` (Level 6): the card adds nothing more before level 8, and Mid never adds units the plan does not name. Their line still says "early stage 4". Reroll boards keep their roll level even with one open spot (`da-18-elise`, `da-18-warwick`, `da-18-kayle-2`: Level 6 with five units; `da-18-veigar-2`: Level 5 with four), because the plan says to roll there.
+5. **Stage 4 units join before level 8.** Fast-board cards say "Level to 8 around 4-2. Add ..."; Mid shows those additions at level 7 or lower ("early stage 4"), one level before the card's order of sentences suggests. The walk the lessons already use reads it the same way.
 6. **`da-18-malphite`: the items Karma holds are Zyra's.** The card says Karma holds items until you find Malphite, so the mid sentence says that; but the saved items Karma holds (Spear of Shojin, Void Staff) end on Zyra, and the late sentence (from the layout) says Zyra carries. The card's holder line, not the stage boards, is what reads oddly.
-7. **`da-18-tristana-2`: Mid repeats Late.** Every unit is saved at 1 star and all seven units fit level 7, so there is no star step to show at the roll level.
+7. **`da-18-tristana-2` shows Late only.** No opener, and its Mid equals Late (every unit saved at 1 star, all seven fit level 7), so the panel shows the finished board with its line and no tabs.
 8. **Reroll boards at level 7 keep full items on Mid.** At the roll level the finished units are all there, so Mid is the finished board with the rolled units one star lower and every item built. Plausible for a 4-1 roll-down, but some players would show one item still in components.
 9. **Some boards show no items at a stage.** Where the card names no early holder, nobody holds items before the carry arrives: the early board of `da-18-masteryi-ad`, `da-draven18-2`, `da-18-akali-ad`, `da-18-tristana`, `da-18-cassiopeia`, `da-18-caitlyn`, `da-18-ashe-2`, `da-18-ahri-3` and `da-18-khazix`, and the mid board of `da-draven18-2`, `da-18-zyra-2` and `da-18-aphelios-4`. A strong player would have components on someone by then; the saved guides do not say who.
-10. **Picture look differs by tab.** Early and Mid show 2-stars and held items (needed for the item holder and a reroll's 2-star carry); Late is drawn as the finished board always was (3-stars only, items in the Items list), so items vanish from the picture when you switch to Late.
 
 <!-- Generated by npm run audit-stage-boards: everything below this line. -->
 
@@ -31,12 +30,12 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Riftbeast Brambleback (`da-brambleback18`, Fast 9)
 
-- **Early** (level 4, around stage 2; 4 units): "Play Pebbles, Yorick, Scuttlecrab and Murkwolf while you save. Murkwolf holds the carry's items for now."
+- **Early** (level 5, around stage 2; 4 units): "Play Pebbles, Yorick, Scuttlecrab and Murkwolf while you save. Murkwolf holds the carry's items for now."
   - Front row, left to right: Scuttlecrab (main tank); Yorick.
   - Second row, left to right: Murkwolf (carry) holding Guinsoo's Rageblade, Edge of Night.
   - Back row, left to right: Pebbles.
   - Traits on: 3 Riftbeast, 2 Juggernaut.
-- **Mid** (level 7, early stage 4; 6 units): "Add Krug and Sentinel for a stronger board. Murkwolf keeps the items until you find Brambleback."
+- **Mid** (level 6, early stage 4; 6 units): "Add Krug and Sentinel for a stronger board. Murkwolf keeps the items until you find Brambleback."
   - Front row, left to right: [new] Krug 2-star (main tank) holding Warmog's Armor; [new] Sentinel; Scuttlecrab; Yorick.
   - Second row, left to right: Murkwolf (carry) holding Guinsoo's Rageblade, Edge of Night.
   - Back row, left to right: Pebbles.
@@ -49,7 +48,7 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Vanguard Alune (`da-18-alune`, Fast 9)
 
-- **Early** (level 4, around stage 2; 4 units): "Play Karma, Rakan, Yorick and Yunara while you save. Karma holds the carry's items for now."
+- **Early** (level 5, around stage 2; 4 units): "Play Karma, Rakan, Yorick and Yunara while you save. Karma holds the carry's items for now."
   - Front row, left to right: Rakan (main tank); Yorick.
   - Back row, left to right: Karma (carry) holding Blue Buff, Jeweled Gauntlet; Yunara.
   - Traits on: 3 Blossom, 2 Juggernaut.
@@ -66,7 +65,7 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Adaptor Master Yi (`da-18-masteryi-ad`, Level 7 reroll (3-cost carry))
 
-- **Early** (level 4, around stage 2; 4 units): "Play Karma, Yorick, Gromp and Master Yi while you save."
+- **Early** (level 5, around stage 2; 4 units): "Play Karma, Yorick, Gromp and Master Yi while you save."
   - Front row, left to right: Yorick (main tank); Master Yi.
   - Back row, left to right: Karma; Gromp.
   - Traits on: 3 Blossom, 2 Adaptor.
@@ -83,7 +82,7 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Invoker Ahri (`da-18-ahri`, Fast 8)
 
-- **Early** (level 4, around stage 2; 4 units): "Play Rakan, Yorick, Karma and Yunara while you save. Karma holds the carry's items for now."
+- **Early** (level 5, around stage 2; 4 units): "Play Rakan, Yorick, Karma and Yunara while you save. Karma holds the carry's items for now."
   - Front row, left to right: Rakan (main tank); Yorick.
   - Back row, left to right: Karma (carry) holding Jeweled Gauntlet, Spear of Shojin; Yunara.
   - Traits on: 3 Blossom, 2 Juggernaut.
@@ -99,11 +98,11 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Elderwood Draven (`da-draven18`, Fast 9)
 
-- **Early** (level 4, around stage 2; 4 units): "Play Rek'Sai, Alistar, Warwick and Rengar while you save. Rengar holds the carry's items for now."
+- **Early** (level 5, around stage 2; 4 units): "Play Rek'Sai, Alistar, Warwick and Rengar while you save. Rengar holds the carry's items for now."
   - Front row, left to right: Alistar (main tank); Rek'Sai; Warwick.
-  - Second row, left to right: Rengar (carry) holding Guinsoo's Rageblade, Last Whisper, Warmog's Armor.
+  - Second row, left to right: Rengar (carry) holding Guinsoo's Rageblade, Last Whisper.
   - Traits on: 1 Rival, 2 Blackthorn, 2 Brawler.
-- **Mid** (level 7, early stage 4; 6 units): "Add Amumu and Ezreal for a stronger board. Rengar keeps the items until you find Draven."
+- **Mid** (level 6, early stage 4; 6 units): "Add Amumu and Ezreal for a stronger board. Rengar keeps the items until you find Draven."
   - Front row, left to right: [new] Amumu (main tank); Alistar; Rek'Sai.
   - Second row, left to right: Rengar (carry) holding Guinsoo's Rageblade, Last Whisper, Warmog's Armor; Warwick.
   - Back row, left to right: [new] Ezreal.
@@ -116,7 +115,7 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Blossom Master Yi (`da-18-masteryi-ad-2`, Level 7 reroll (3-cost carry))
 
-- **Early** (level 4, around stage 2; 4 units): "Play Karma, Yorick, Gromp and Master Yi while you save. Master Yi is the carry and holds its items."
+- **Early** (level 5, around stage 2; 4 units): "Play Karma, Yorick, Gromp and Master Yi while you save. Master Yi is the carry and holds its items."
   - Front row, left to right: Yorick (main tank).
   - Second row, left to right: Master Yi (carry) holding Guinsoo's Rageblade.
   - Back row, left to right: Karma; Gromp.
@@ -136,11 +135,11 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Riftbeast Draven (`da-draven18-2`, Fast 9)
 
-- **Early** (level 4, around stage 2; 4 units): "Play Cinderling, Pebbles, Yorick and Scuttlecrab while you save."
+- **Early** (level 5, around stage 2; 4 units): "Play Cinderling, Pebbles, Yorick and Scuttlecrab while you save."
   - Front row, left to right: Scuttlecrab (main tank); Yorick.
   - Back row, left to right: Cinderling; Pebbles.
   - Traits on: 3 Riftbeast, 2 Juggernaut.
-- **Mid** (level 7, early stage 4; 6 units): "Add Amumu and Sentinel for a stronger board."
+- **Mid** (level 6, early stage 4; 6 units): "Add Amumu and Sentinel for a stronger board."
   - Front row, left to right: [new] Amumu (main tank); [new] Sentinel; Scuttlecrab; Yorick.
   - Back row, left to right: Cinderling; Pebbles.
   - Traits on: 4 Riftbeast, 3 Juggernaut, 2 Invoker.
@@ -152,7 +151,7 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Elderwood Mama Beak (`da-crimsonraptor18`, Level 7 reroll (3-cost carry))
 
-- **Early** (level 4, around stage 2; 4 units): "Play Ornn, Varus, Xayah and Shen while you save. Xayah holds the carry's items for now."
+- **Early** (level 5, around stage 2; 4 units): "Play Ornn, Varus, Xayah and Shen while you save. Xayah holds the carry's items for now."
   - Front row, left to right: Shen (main tank); Ornn.
   - Back row, left to right: Xayah (carry) holding Guinsoo's Rageblade, Hextech Gunblade; Varus.
   - Traits on: 2 Defender, 2 Inferno, 2 Rapidfire.
@@ -167,7 +166,7 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Blossom and Brawler Ahri (`da-18-ahri-2`, Fast 8)
 
-- **Early** (level 4, around stage 2; 4 units): "Play Rakan, Yorick, Karma and Yunara while you save. Karma holds the carry's items for now."
+- **Early** (level 5, around stage 2; 4 units): "Play Rakan, Yorick, Karma and Yunara while you save. Karma holds the carry's items for now."
   - Front row, left to right: Rakan (main tank); Yorick.
   - Back row, left to right: Karma (carry) holding Jeweled Gauntlet, Spear of Shojin; Yunara.
   - Traits on: 3 Blossom, 2 Juggernaut.
@@ -183,7 +182,7 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Solar Karma (`da-karma18`, Level 5 reroll (1-cost carry))
 
-- **Early** (level 4, around stage 2; 4 units): "Play Karma, Yorick, LeBlanc and Yunara while you save. Karma is the carry and holds its items."
+- **Early** (level 5, around stage 2; 4 units): "Play Karma, Yorick, LeBlanc and Yunara while you save. Karma is the carry and holds its items."
   - Front row, left to right: Yorick (main tank) holding Gargoyle Stoneplate.
   - Back row, left to right: Karma (carry) holding Jeweled Gauntlet; LeBlanc; Yunara.
   - Traits on: 3 Blossom, 2 Spellweaver.
@@ -199,9 +198,9 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Elderwood Aphelios (`da-18-aphelios`, Fast 8)
 
-- **Early** (level 4, around stage 2; 4 units): "Play Ornn, Xayah, Varus and Shen while you save. Varus holds the carry's items for now."
+- **Early** (level 5, around stage 2; 4 units): "Play Ornn, Xayah, Varus and Shen while you save. Varus holds the carry's items for now."
   - Front row, left to right: Shen (main tank); Ornn.
-  - Back row, left to right: Varus (carry) holding Elderwood Emblem, Spear of Shojin, Last Whisper; Xayah.
+  - Back row, left to right: Varus (carry) holding Elderwood Emblem, Spear of Shojin; Xayah.
   - Traits on: 3 Elderwood, 2 Defender, 2 Inferno, 2 Rapidfire.
 - **Mid** (level 7, early stage 4; 7 units): "Add Alistar, Diana, Hecarim and Ezreal for a stronger board. Varus keeps the items until you find Aphelios." Sold since: 1.
   - Front row, left to right: [new] Hecarim (main tank) holding Crownguard; [new] Alistar; Ornn.
@@ -216,7 +215,7 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Invoker Teemo (`da-18-teemo`, Level 6 reroll (2-cost carry))
 
-- **Early** (level 4, around stage 2; 4 units): "Play Kobuko, Rek'Sai, Veigar and Teemo while you save. Teemo is the carry and holds its items."
+- **Early** (level 5, around stage 2; 4 units): "Play Kobuko, Rek'Sai, Veigar and Teemo while you save. Teemo is the carry and holds its items."
   - Front row, left to right: Kobuko (main tank); Rek'Sai.
   - Back row, left to right: Teemo (carry) holding Spear of Shojin; Veigar.
   - Traits on: 3 Sprykin, 2 Blackthorn, 2 Brawler.
@@ -232,7 +231,7 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Adaptor Sivir (`da-18-sivir`, Fast 8)
 
-- **Early** (level 4, around stage 2; 4 units): "Play Yorick, Cinderling, Gromp and Scuttlecrab while you save. Cinderling holds the carry's items for now."
+- **Early** (level 5, around stage 2; 4 units): "Play Yorick, Cinderling, Gromp and Scuttlecrab while you save. Cinderling holds the carry's items for now."
   - Front row, left to right: Scuttlecrab (main tank); Yorick.
   - Back row, left to right: Cinderling (carry) holding Blue Buff, Infinity Edge; Gromp.
   - Traits on: 3 Riftbeast, 2 Juggernaut.
@@ -249,7 +248,7 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Sprykin Azir (`da-18-azir`, Level 7 reroll (3-cost carry))
 
-- **Early** (level 4, around stage 2; 4 units): "Play Karma, Yorick, Yunara and Azir while you save. Azir is the carry and holds its items."
+- **Early** (level 5, around stage 2; 4 units): "Play Karma, Yorick, Yunara and Azir while you save. Azir is the carry and holds its items."
   - Front row, left to right: Yorick (main tank).
   - Back row, left to right: Azir (carry) holding Guinsoo's Rageblade; Karma; Yunara.
   - Traits on: 3 Blossom, 2 Executioner, 2 Summoner.
@@ -266,8 +265,8 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Vanguard Elise (`da-18-elise`, Level 6 reroll (2-cost carry))
 
-- **Early** (level 4, around stage 2; 4 units): "Play Camille, Caitlyn, Elise and Diana while you save. Elise is the carry and holds its items."
-  - Front row, left to right: Elise (carry) holding Guinsoo's Rageblade, Titan's Resolve, Gargoyle Stoneplate.
+- **Early** (level 5, around stage 2; 4 units): "Play Camille, Caitlyn, Elise and Diana while you save. Elise is the carry and holds its items."
+  - Front row, left to right: Elise (carry) holding Guinsoo's Rageblade, Titan's Resolve.
   - Third row, left to right: Diana; Camille.
   - Back row, left to right: Caitlyn.
   - Traits on: 3 Coven, 2 Ravager, 2 Vanguard.
@@ -284,7 +283,7 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Spellweaver Veigar (`da-18-veigar`, Level 5 reroll (1-cost carry))
 
-- **Early** (level 4, around stage 2; 4 units): "Play Kobuko, Rek'Sai, Veigar and Teemo while you save. Veigar is the carry and holds its items."
+- **Early** (level 5, around stage 2; 4 units): "Play Kobuko, Rek'Sai, Veigar and Teemo while you save. Veigar is the carry and holds its items."
   - Front row, left to right: Kobuko (main tank); Rek'Sai.
   - Back row, left to right: Veigar (carry) holding Blue Buff, Dawncore; Teemo.
   - Traits on: 3 Sprykin, 2 Blackthorn, 2 Brawler.
@@ -300,9 +299,9 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Adaptor Aphelios (`da-18-aphelios-2`, Fast 8)
 
-- **Early** (level 4, around stage 2; 4 units): "Play Camille, Leona, Akali and Shen while you save. Akali holds the carry's items for now."
+- **Early** (level 5, around stage 2; 4 units): "Play Camille, Leona, Akali and Shen while you save. Akali holds the carry's items for now."
   - Front row, left to right: Shen (main tank); Leona; Camille.
-  - Second row, left to right: Akali (carry) holding Sterak's Gage, Infinity Edge, Guinsoo's Rageblade.
+  - Second row, left to right: Akali (carry) holding Sterak's Gage, Infinity Edge.
   - Traits on: 2 Defender, 2 Inferno, 2 Ravager.
 - **Mid** (level 7, early stage 4; 7 units): "Add six units from the finished board. Akali keeps the items until you find Aphelios." Sold since: 3.
   - Front row, left to right: [new] Amumu (main tank) holding Protector's Vow; [new] Vi; [new] Diana.
@@ -317,7 +316,7 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Juggernaut and Primal Zyra (`da-18-zyra`, Fast 8)
 
-- **Early** (level 4, around stage 2; 4 units): "Play Rakan, Yorick, Karma and Yunara while you save. Karma holds the carry's items for now."
+- **Early** (level 5, around stage 2; 4 units): "Play Rakan, Yorick, Karma and Yunara while you save. Karma holds the carry's items for now."
   - Front row, left to right: Rakan (main tank); Yorick.
   - Back row, left to right: Karma (carry) holding Spear of Shojin, Archangel's Staff; Yunara.
   - Traits on: 3 Blossom, 2 Juggernaut.
@@ -332,7 +331,7 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Summoner Malphite (`da-18-malphite`, Fast 8)
 
-- **Early** (level 4, around stage 2; 4 units): "Play Rakan, Yorick, Karma and Yunara while you save. Karma holds the carry's items for now."
+- **Early** (level 5, around stage 2; 4 units): "Play Rakan, Yorick, Karma and Yunara while you save. Karma holds the carry's items for now."
   - Front row, left to right: Rakan (main tank); Yorick.
   - Back row, left to right: Karma (carry) holding Spear of Shojin, Void Staff; Yunara.
   - Traits on: 3 Blossom, 2 Juggernaut.
@@ -348,7 +347,7 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Solar Akali (`da-18-akali-ad`, Level 5 reroll (1-cost carry))
 
-- **Early** (level 4, around stage 2; 4 units): "Play Akali, Camille, Leona and Ornn while you save."
+- **Early** (level 5, around stage 2; 4 units): "Play Akali, Camille, Leona and Ornn while you save."
   - Front row, left to right: Leona (main tank); Ornn; Camille; Akali.
   - Traits on: 2 Defender, 2 Ravager.
 - **Mid** (level 5, around stage 3; 5 units): "Add Varus, then stay at level 5 and roll for 3-star Akali, Camille, Leona, Ornn and Varus."
@@ -364,7 +363,7 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Riftbeast Sivir (`da-18-sivir-2`, Fast 8)
 
-- **Early** (level 4, around stage 2; 4 units): "Play Yorick, Cinderling, Gromp and Scuttlecrab while you save. Cinderling holds the carry's items for now."
+- **Early** (level 5, around stage 2; 4 units): "Play Yorick, Cinderling, Gromp and Scuttlecrab while you save. Cinderling holds the carry's items for now."
   - Front row, left to right: Scuttlecrab (main tank); Yorick.
   - Back row, left to right: Cinderling (carry) holding Infinity Edge, Spear of Shojin; Gromp.
   - Traits on: 3 Riftbeast, 2 Juggernaut.
@@ -381,11 +380,11 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Juggernaut Ashe (`da-18-ashe`, Fast 9)
 
-- **Early** (level 4, around stage 2; 4 units): "Play Karma, Rakan, Yorick and Yunara while you save. Yunara holds the carry's items for now."
+- **Early** (level 5, around stage 2; 4 units): "Play Karma, Rakan, Yorick and Yunara while you save. Yunara holds the carry's items for now."
   - Front row, left to right: Rakan (main tank); Yorick.
   - Back row, left to right: Yunara (carry) holding Spear of Shojin, Infinity Edge; Karma.
   - Traits on: 3 Blossom, 2 Juggernaut.
-- **Mid** (level 7, early stage 4; 5 units): "Add Vi for a stronger board. Yunara keeps the items until you find Ashe."
+- **Mid** (level 5, early stage 4; 5 units): "Add Vi for a stronger board. Yunara keeps the items until you find Ashe."
   - Front row, left to right: [new] Vi (main tank); Rakan; Yorick.
   - Back row, left to right: Yunara (carry) holding Spear of Shojin, Infinity Edge; Karma.
   - Traits on: 3 Blossom, 3 Juggernaut.
@@ -396,7 +395,7 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Executioner Ezreal (`da-18-ezreal`, Fast 8)
 
-- **Early** (level 4, around stage 2; 4 units): "Play Ornn, Xayah, Shen and LeBlanc while you save. Xayah holds the carry's items for now."
+- **Early** (level 5, around stage 2; 4 units): "Play Ornn, Xayah, Shen and LeBlanc while you save. Xayah holds the carry's items for now."
   - Front row, left to right: Shen (main tank); Ornn.
   - Back row, left to right: Xayah (carry) holding Spear of Shojin, Last Whisper; LeBlanc holding Spear of Shojin.
   - Traits on: 3 Elderwood, 2 Defender.
@@ -411,7 +410,7 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Fae and Sprykin Tristana (`da-18-tristana`, Level 7 reroll (3-cost carry))
 
-- **Early** (level 4, around stage 2; 4 units): "Play Rakan, Varus, Xayah and Hecarim while you save."
+- **Early** (level 5, around stage 2; 4 units): "Play Rakan, Varus, Xayah and Hecarim while you save."
   - Front row, left to right: Hecarim (main tank); Rakan.
   - Back row, left to right: Varus; Xayah.
   - Traits on: 2 Fae, 2 Rapidfire, 2 Vanguard.
@@ -428,7 +427,7 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Solar and Elderwood Kayle (`da-18-kayle`, Level 6 reroll (2-cost carry))
 
-- **Early** (level 4, around stage 2; 4 units): "Play Leona, Ornn, Sejuani and Kayle while you save. Ornn holds the carry's items for now."
+- **Early** (level 5, around stage 2; 4 units): "Play Leona, Ornn, Sejuani and Kayle while you save. Ornn holds the carry's items for now."
   - Front row, left to right: Ornn (main tank) holding Gargoyle Stoneplate; Sejuani; Leona.
   - Back row, left to right: Kayle (carry) holding Guinsoo's Rageblade.
   - Traits on: 3 Solar, 2 Defender.
@@ -444,7 +443,7 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Defender Cassiopeia (`da-18-cassiopeia`, Level 7 reroll (3-cost carry))
 
-- **Early** (level 4, around stage 2; 4 units): "Play Karma, Leona, Ornn and LeBlanc while you save."
+- **Early** (level 5, around stage 2; 4 units): "Play Karma, Leona, Ornn and LeBlanc while you save."
   - Front row, left to right: Leona (main tank); Ornn.
   - Back row, left to right: Karma; LeBlanc.
   - Traits on: 2 Defender, 2 Spellweaver.
@@ -459,7 +458,7 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Juggernaut Caitlyn (`da-18-caitlyn`, Level 6 reroll (2-cost carry))
 
-- **Early** (level 4, around stage 2; 4 units): "Play Rakan, Yorick, Caitlyn and Tristana while you save."
+- **Early** (level 5, around stage 2; 4 units): "Play Rakan, Yorick, Caitlyn and Tristana while you save."
   - Front row, left to right: Rakan (main tank); Yorick.
   - Back row, left to right: Caitlyn; Tristana.
   - Traits on: 2 Fae, 2 Hunter, 2 Juggernaut.
@@ -475,7 +474,7 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Fae Xayah (`da-18-xayah`, Level 5 reroll (1-cost carry))
 
-- **Early** (level 4, around stage 2; 4 units): "Play Ornn, Rakan, Varus and Xayah while you save. Xayah is the carry and holds its items."
+- **Early** (level 5, around stage 2; 4 units): "Play Ornn, Rakan, Varus and Xayah while you save. Xayah is the carry and holds its items."
   - Front row, left to right: Ornn (main tank); Rakan.
   - Back row, left to right: Xayah (carry) holding Guinsoo's Rageblade, Deathblade; Varus.
   - Traits on: 2 Fae, 2 Rapidfire.
@@ -491,7 +490,7 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Solar and Inferno Kayle (`da-18-kayle-2`, Level 6 reroll (2-cost carry))
 
-- **Early** (level 4, around stage 2; 4 units): "Play Leona, Varus, Shen and Kayle while you save. Kayle is the carry and holds its items."
+- **Early** (level 5, around stage 2; 4 units): "Play Leona, Varus, Shen and Kayle while you save. Kayle is the carry and holds its items."
   - Front row, left to right: Shen (main tank); Leona.
   - Back row, left to right: Kayle (carry) holding Guinsoo's Rageblade; Varus.
   - Traits on: 2 Defender, 2 Inferno, 2 Rapidfire.
@@ -507,9 +506,9 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Blackthorn Warwick (`da-18-warwick`, Level 6 reroll (2-cost carry))
 
-- **Early** (level 4, around stage 2; 4 units): "Play Kobuko, Rek'Sai, Murkwolf and Warwick while you save. Warwick is the carry and holds its items."
+- **Early** (level 5, around stage 2; 4 units): "Play Kobuko, Rek'Sai, Murkwolf and Warwick while you save. Warwick is the carry and holds its items."
   - Front row, left to right: Kobuko (main tank); Rek'Sai.
-  - Second row, left to right: Warwick (carry) holding Spear of Shojin, Titan's Resolve, Sterak's Gage.
+  - Second row, left to right: Warwick (carry) holding Spear of Shojin, Titan's Resolve.
   - Third row, left to right: Murkwolf.
   - Traits on: 2 Blackthorn, 2 Brawler, 2 Ravager.
 - **Mid** (level 6, around stage 3; 5 units): "Add Krug, then stay at level 6 and roll for 3-star Murkwolf, Warwick and Krug."
@@ -526,7 +525,7 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Blossom Ashe (`da-18-ashe-2`, Fast 9)
 
-- **Early** (level 4, around stage 2; 4 units): "Play Karma, Rakan, Yorick and Yunara while you save."
+- **Early** (level 5, around stage 2; 4 units): "Play Karma, Rakan, Yorick and Yunara while you save."
   - Front row, left to right: Rakan (main tank); Yorick.
   - Back row, left to right: Karma; Yunara.
   - Traits on: 3 Blossom, 2 Juggernaut.
@@ -542,7 +541,7 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Vanguard Aphelios (`da-18-aphelios-3`, Fast 8)
 
-- **Early** (level 4, around stage 2; 4 units): "Play Ornn, Varus, Xayah and Shen while you save. Xayah holds the carry's items for now."
+- **Early** (level 5, around stage 2; 4 units): "Play Ornn, Varus, Xayah and Shen while you save. Xayah holds the carry's items for now."
   - Front row, left to right: Shen (main tank); Ornn.
   - Back row, left to right: Xayah (carry) holding Last Whisper, Red Buff; Varus.
   - Traits on: 2 Defender, 2 Inferno, 2 Rapidfire.
@@ -558,7 +557,7 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Invoker Morgana (`da-18-morgana`, Fast 8)
 
-- **Early** (level 4, around stage 2; 4 units): "Play Kobuko, Pebbles, Teemo and Rammus while you save. Teemo holds the carry's items for now."
+- **Early** (level 5, around stage 2; 4 units): "Play Kobuko, Pebbles, Teemo and Rammus while you save. Teemo holds the carry's items for now."
   - Front row, left to right: Rammus (main tank); Kobuko.
   - Back row, left to right: Teemo (carry) holding Void Staff, Morellonomicon; Pebbles.
   - Traits on: 3 Sprykin, 2 Invoker.
@@ -575,12 +574,9 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Elderwood Ezreal (`da-18-ezreal-2`, Fast 8)
 
-- **Early** (level 4, around stage 2; 0 units): "This plan names no opening units, so play the strongest cheap units you find while you save."
-  - No units: the plan names no opener.
-  - Traits on: none.
 - **Mid** (level 7, early stage 4; 7 units): "Add seven units from the finished board."
-  - Front row, left to right: [new] Hecarim (main tank) holding Ionic Spark; [new] Fiddlesticks; [new] Alistar; [new] Ornn.
-  - Back row, left to right: [new] Xayah; [new] LeBlanc; [new] Soraka.
+  - Front row, left to right: Hecarim (main tank) holding Ionic Spark; Fiddlesticks; Alistar; Ornn.
+  - Back row, left to right: Xayah; LeBlanc; Soraka.
   - Traits on: 2 Flora Fatalis, 5 Elderwood, 2 Defender, 2 Spellweaver.
 - **Late** (level 9, around stage 5; 9 units): "The finished board: Ezreal carries from the back, protected by Hecarim and Alistar."
   - Front row, left to right: Hecarim (main tank) holding Ionic Spark, Sunfire Cape, Warmog's Armor; Fiddlesticks; Alistar; Ornn.
@@ -590,12 +586,9 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Vanguard Morgana (`da-18-morgana-2`, Fast 9)
 
-- **Early** (level 4, around stage 2; 0 units): "This plan names no opening units, so play the strongest cheap units you find while you save."
-  - No units: the plan names no opener.
-  - Traits on: none.
-- **Mid** (level 7, early stage 4; 4 units): "Add Elise, Cassiopeia, Diana and Sentinel for a stronger board."
-  - Front row, left to right: [new] Sentinel (main tank) holding Gargoyle Stoneplate; [new] Elise; [new] Diana.
-  - Back row, left to right: [new] Cassiopeia.
+- **Mid** (level 4, early stage 4; 4 units): "Add Elise, Cassiopeia, Diana and Sentinel for a stronger board."
+  - Front row, left to right: Sentinel (main tank) holding Gargoyle Stoneplate; Elise; Diana.
+  - Back row, left to right: Cassiopeia.
   - Traits on: 3 Vanguard.
 - **Late** (level 9, around stage 5; 8 units): "The finished board: Morgana carries up close, joining once the fight starts, protected by Sentinel and Elise."
   - Front row, left to right: Sentinel (main tank) holding Gargoyle Stoneplate, Protector's Vow, Warmog's Armor; [new] Taric; Elise.
@@ -606,7 +599,7 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Blossom, Brawler and Hunter Ahri (`da-18-ahri-3`, Fast 8)
 
-- **Early** (level 4, around stage 2; 4 units): "Play Karma, Rakan, Yorick and Yunara while you save."
+- **Early** (level 5, around stage 2; 4 units): "Play Karma, Rakan, Yorick and Yunara while you save."
   - Front row, left to right: Rakan (main tank); Yorick.
   - Back row, left to right: Karma; Yunara.
   - Traits on: 3 Blossom, 2 Juggernaut.
@@ -622,12 +615,9 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Juggernaut and Hunter Zyra (`da-18-zyra-2`, Fast 8)
 
-- **Early** (level 4, around stage 2; 0 units): "This plan names no opening units, so play the strongest cheap units you find while you save."
-  - No units: the plan names no opener.
-  - Traits on: none.
-- **Mid** (level 7, early stage 4; 6 units): "Add six units from the finished board."
-  - Front row, left to right: [new] Amumu (main tank); [new] Vi; [new] Scuttlecrab; [new] Sejuani; [new] Yorick.
-  - Back row, left to right: [new] Sivir.
+- **Mid** (level 6, early stage 4; 6 units): "Add six units from the finished board."
+  - Front row, left to right: Amumu (main tank); Vi; Scuttlecrab; Sejuani; Yorick.
+  - Back row, left to right: Sivir.
   - Traits on: 5 Juggernaut, 2 Primal.
 - **Late** (level 9, around stage 5; 9 units): "The finished board: Zyra carries from the back, protected by Maokai and Sejuani."
   - Front row, left to right: [new] Maokai (main tank) holding Gargoyle Stoneplate, Spirit Visage, Warmog's Armor; Amumu; Vi; Scuttlecrab; Sejuani; Yorick.
@@ -636,7 +626,7 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Sprykin Veigar (`da-18-veigar-2`, Level 5 reroll (1-cost carry))
 
-- **Early** (level 4, around stage 2; 4 units): "Play Kobuko, Rek'Sai, Veigar and Teemo while you save. Veigar is the carry and holds its items."
+- **Early** (level 5, around stage 2; 4 units): "Play Kobuko, Rek'Sai, Veigar and Teemo while you save. Veigar is the carry and holds its items."
   - Front row, left to right: Kobuko (main tank); Rek'Sai.
   - Back row, left to right: Veigar (carry) holding Blue Buff; Teemo.
   - Traits on: 3 Sprykin, 2 Blackthorn, 2 Brawler.
@@ -652,15 +642,6 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Fae and Defender Tristana (`da-18-tristana-2`, Level 7 reroll (3-cost carry))
 
-- **Early** (level 4, around stage 2; 0 units): "This plan names no opening units, so play the strongest cheap units you find while you save."
-  - No units: the plan names no opener.
-  - Traits on: none.
-- **Mid** (level 7, around stage 4; 7 units): "Add seven units from the finished board, then stay at level 7 and roll for 3-star Tristana."
-  - Front row, left to right: [new] Rammus (main tank) holding Crownguard, Spirit Visage, Warmog's Armor.
-  - Second row, left to right: [new] Rengar.
-  - Third row, left to right: [new] Vi; [new] Lillia; [new] Rakan.
-  - Back row, left to right: [new] Tristana (carry) holding Guinsoo's Rageblade, Hextech Gunblade, Kraken's Fury; [new] Sivir.
-  - Traits on: 1 Rival, 3 Fae, 2 Defender, 2 Hunter, 2 Juggernaut, 2 Primal.
 - **Late** (level 7, around stage 4; 7 units): "The finished board: Tristana carries from the back, protected by Rammus and Lillia."
   - Front row, left to right: Rammus (main tank) holding Crownguard, Spirit Visage, Warmog's Armor; Lillia; Vi; Rakan.
   - Second row, left to right: Rengar.
@@ -669,13 +650,10 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Solar Aphelios (`da-18-aphelios-4`, Fast 9)
 
-- **Early** (level 4, around stage 2; 0 units): "This plan names no opening units, so play the strongest cheap units you find while you save."
-  - No units: the plan names no opener.
-  - Traits on: none.
-- **Mid** (level 7, early stage 4; 5 units): "Add Leona, Kayle, Sejuani, Diana and Fiddlesticks for a stronger board."
-  - Front row, left to right: [new] Fiddlesticks (main tank); [new] Sejuani; [new] Leona.
-  - Second row, left to right: [new] Diana.
-  - Back row, left to right: [new] Kayle.
+- **Mid** (level 5, early stage 4; 5 units): "Add Leona, Kayle, Sejuani, Diana and Fiddlesticks for a stronger board."
+  - Front row, left to right: Fiddlesticks (main tank); Sejuani; Leona.
+  - Second row, left to right: Diana.
+  - Back row, left to right: Kayle.
   - Traits on: 3 Solar, 2 Defender, 1 Flora Fatalis.
 - **Late** (level 9, around stage 5; 9 units): "The finished board: Aphelios carries from the back, protected by Maokai and Leona."
   - Front row, left to right: [new] Maokai (main tank) holding Vanguard Emblem, Gargoyle Stoneplate, Warmog's Armor; [new] Taric; Fiddlesticks; Sejuani; Leona.
@@ -685,13 +663,10 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Elderwood Hecarim (`da-18-hecarim`, Level 7 reroll (3-cost carry))
 
-- **Early** (level 4, around stage 2; 0 units): "This plan names no opening units, so play the strongest cheap units you find while you save."
-  - No units: the plan names no opener.
-  - Traits on: none.
 - **Mid** (level 7, around stage 4; 7 units): "Add seven units from the finished board, then stay at level 7 and roll for 3-star Hecarim."
-  - Front row, left to right: [new] Hecarim (main tank) holding Gargoyle Stoneplate, Ionic Spark; [new] Fiddlesticks; [new] Alistar; [new] Ornn.
-  - Second row, left to right: [new] Diana.
-  - Back row, left to right: [new] LeBlanc; [new] Ezreal.
+  - Front row, left to right: Hecarim (main tank) holding Gargoyle Stoneplate, Ionic Spark; Fiddlesticks; Alistar; Ornn.
+  - Second row, left to right: Diana.
+  - Back row, left to right: LeBlanc; Ezreal.
   - Traits on: 5 Elderwood, 2 Defender, 2 Spellweaver, 2 Vanguard, 1 Flora Fatalis.
 - **Late** (level 8, around stage 4; 8 units): "The finished board: Hecarim carries, protected by Alistar and Ornn."
   - Front row, left to right: Hecarim (main tank) holding Gargoyle Stoneplate, Ionic Spark, Warmog's Armor; Fiddlesticks; Alistar; Ornn.
@@ -701,7 +676,7 @@ Set 18, 42 boards, from the current saved data. Carry side left; "left to right"
 
 ### Elderwood Kha'Zix (`da-18-khazix`, Level 7 reroll (3-cost carry))
 
-- **Early** (level 4, around stage 2; 4 units): "Play Kobuko, Rek'Sai, Kha'Zix and Rengar while you save."
+- **Early** (level 5, around stage 2; 4 units): "Play Kobuko, Rek'Sai, Kha'Zix and Rengar while you save."
   - Front row, left to right: Kobuko (main tank); Rek'Sai.
   - Second row, left to right: Kha'Zix.
   - Third row, left to right: Rengar.

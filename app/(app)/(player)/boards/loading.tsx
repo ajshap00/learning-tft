@@ -4,7 +4,7 @@ import { Bone, Skeleton } from "@/components/ui/Skeleton";
 import { getRecommendedBoards } from "@/lib/boards";
 import { boardsPage, getMetaDatabase } from "@/lib/boards/database";
 import { tierSections } from "@/lib/boards/filters";
-import { ratedBoards } from "@/lib/boards/strength";
+import { isRated, ratedBoards } from "@/lib/boards/strength";
 import { currentPatch } from "@/lib/sets";
 
 /**
@@ -26,7 +26,7 @@ export default function BoardsLoading() {
   const now = currentPatch();
   const metaIds = new Set(data && db && data.patch === now.patch && db.patch === now.patch ? boardsPage(data.boards, db.records).meta : []);
   const meta = metaIds.size;
-  const sections = tierSections(ratedBoards(data?.boards ?? []).flatMap((b) => (!b.variantOf && !metaIds.has(b.id) && b.strength !== "unrated" ? [{ tier: b.strength }] : []))).map((s) => s.boards.length);
+  const sections = tierSections(ratedBoards(data?.boards ?? []).flatMap((b) => (!b.variantOf && !metaIds.has(b.id) && isRated(b) ? [{ tier: b.strength }] : []))).map((s) => s.boards.length);
 
   return (
     <Container className="min-h-dvh pt-8 pb-14 sm:pt-12 sm:pb-20">

@@ -113,3 +113,19 @@ describe("what the browser gets", () => {
     expect(JSON.stringify(picture)).not.toMatch(STAT);
   });
 });
+
+describe("each shown board's tier (owner, 2026-11-19: every version by its own numbers)", () => {
+  it("the tile's tier (its comp) and the panel's chip (its board) agree for every shown board and version", () => {
+    const data = getRecommendedBoards();
+    const db = getMetaDatabase();
+    const page = boardsPage(data?.boards ?? [], db?.records ?? []);
+    for (const board of page.boards) {
+      expect(["strong", "playable", "niche"]).toContain(board.strength);
+      const tile = page.tiles.find((t) => t.cardId === board.id);
+      if (tile) expect(tile.tier).toBe(board.strength);
+    }
+    // No board too weak for Niche, or with no numbers, reaches the page, as a main board or a version.
+    const shown = new Set(page.boards.map((b) => b.id));
+    for (const board of data?.boards ?? []) if (board.strength === "weak" || board.strength === "unrated") expect(shown.has(board.id)).toBe(false);
+  });
+});

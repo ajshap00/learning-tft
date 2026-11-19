@@ -300,7 +300,7 @@ export function assessmentOf(c: Pick<Consensus, "numbers" | "emblem" | "strength
   } else {
     const rates = [top4Rate !== null ? `top 4 in ${pct(top4Rate)}` : null, winRate !== null ? `1st in ${pct(winRate)}` : null].filter(Boolean).join(" and ");
     parts.push(`Averages ${avgPlace.toFixed(2)} place${rates ? `, ${rates}` : ""} over ${shortGames(games)} games this patch.`);
-    if (winRate !== null && winRate >= BOARD_STRENGTH.strongWinRate && avgPlace > BOARD_STRENGTH.strongAvgPlace) parts.push("It wins lobbies often but also finishes low often: high risk, high reward.");
+    if (winRate !== null && winRate >= BOARD_CONSENSUS.riskyWinRate && avgPlace > BOARD_STRENGTH.strongAvgPlace) parts.push("It wins lobbies often but also finishes low often: high risk, high reward.");
     else if (avgPlace <= BOARD_STRENGTH.strongAvgPlace && winRate !== null && winRate < 0.1) parts.push("It places steadily but rarely takes 1st.");
     if (games < FEW_GAMES) parts.push("Few games so far, so these numbers can still swing.");
   }

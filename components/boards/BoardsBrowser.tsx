@@ -29,8 +29,11 @@ import { CompCard } from "./CompCard";
 import { StrengthMeter, TIER_TEXT } from "./StrengthChip";
 import { META_MEANING, META_WORD, STRENGTH_WORDS } from "@/lib/boards/tiers";
 
-/** One version of a board with variations: the main board first ("Main"), then each variation, with its label (its name less the carry: "Blossom") and what it changes from Main in one line ("Swaps Sett for Rakan. Switches on Blossom.") and in a few words ("Rakan for Sett"). */
-export type BrowserTab = { id: string; label: string };
+/**
+ * One version of a board with variations: the main board first ("Main"), then each variation, with its label (its
+ * name less the carry: "Blossom") and, only when it differs from the main board's, its own tier (owner, 2026-11-19).
+ */
+export type BrowserTab = { id: string; label: string; tier?: RatedStrength };
 
 const PAGE = "/boards";
 
@@ -533,6 +536,14 @@ export function BoardsBrowser({
                             }`}
                           >
                             {t.label}
+                            {/* A version in another tier than Main: its meter and word, in the tab's own text colour (no new colour pair). */}
+                            {t.tier && (
+                              <span className="ml-2 inline-flex items-center gap-1 text-small font-bold">
+                                <StrengthMeter strength={t.tier} />
+                                <span className="sr-only">Strength right now: </span>
+                                {STRENGTH_WORDS[t.tier]}
+                              </span>
+                            )}
                           </button>
                         );
                       })}

@@ -207,14 +207,14 @@ export function pageOrder(a: Pick<MasterRecord, "strength" | "rank" | "numbers">
 /**
  * The Boards page's data: the saved boards it shows (for their server-drawn cards) and the browser's tiles, both in
  * page order, the main boards' ids, and the Meta row: up to five main boards' ids, best first (./meta.ts; the order
- * only, no score).
+ * only, no numbers).
  */
 export type BoardsPage = { boards: BoardView[]; tiles: BoardTile[]; mains: string[]; meta: string[] };
 
 /**
  * Which boards the Boards page shows, and their tiles. Internal use of the
  * board statistics (owner, 2026-11-15: tier names are shown, the numbers are
- * internal only): only rated boards and comps show (owner, 2026-11-14), a
+ * internal only): only Strong, Playable and Niche boards and comps show (owner, 2026-11-14 and 2026-11-19), a
  * card shows only when its board and its comp are both rated, and the lists
  * come in tier order (Strong, Playable, Niche), then best average place first
  * within a tier (`pageOrder`), as the page draws them. The tiles carry the tier name and no
@@ -242,7 +242,7 @@ export function boardsPage(boards: readonly BoardView[], records: readonly Maste
   const mains = shown.filter((b) => !b.variantOf).map((b) => b.id);
   const mainIds = new Set(mains);
   const meta = metaBoards(
-    firsts.filter((r) => mainIds.has(r.cardId!)).map((r) => ({ id: r.cardId!, strength: r.strength, avgPlace: r.numbers.avgPlace, winRate: r.numbers.winRate })),
+    firsts.filter((r) => mainIds.has(r.cardId!)).map((r) => ({ id: r.cardId!, strength: r.strength, avgPlace: r.numbers.avgPlace })),
   );
   return { boards: shown, tiles: searchable, mains, meta };
 }

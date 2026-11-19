@@ -32,11 +32,12 @@ export function StrengthMeter({ strength, className = "" }: { strength: RatedStr
  * the saved play facts; the name only, the numbers stay internal, owner
  * 2026-11-15), as the one badge (ui/Badge, 2026-11-16 visual audit): the
  * meter and the word, in the tier's colour (TIER_TONE).
- * Draws nothing for a board with no play numbers ("unrated"): the boards
- * page leaves those boards off.
+ * Draws nothing for a board with no play numbers ("unrated") or one too weak
+ * for Niche ("weak"): the boards page leaves those boards off.
  */
 export function StrengthChip({ strength }: { strength: Strength }) {
-  if (strength === "unrated") return null;
+  // Compared here, not through ./strength isRated: client code never loads the rule (config/boards.ts).
+  if (strength === "unrated" || strength === "weak") return null;
   return (
     <Badge tone={TIER_TONE[strength]} className="gap-1.5">
       <StrengthMeter strength={strength} />

@@ -21,15 +21,19 @@ const MAX_FACES = 5;
  * (data/sets/art-focus.json through lib/sets/art-focus; `object-cover`, never
  * stretched), under the same dark fade on every tile. On the fade, in one
  * fixed order packed from the bottom, so the name sits right on top of the
- * play style (owner, 2026-11-15): the requirement badges with the item's own
- * picture (lib/boards/requirements) when there are any, our name, the play
- * style, difficulty · version count, then up to five main units'
- * faces with thin cost-coloured rings. A face grows a little and names its
+ * play style (owner, 2026-11-15): our name, the play style, difficulty ·
+ * version count, then up to five main units' faces with thin cost-coloured
+ * rings. What the board cannot be played without (lib/boards/requirements:
+ * a required emblem, or a special item) shows as the item's own picture in
+ * the art's top-right corner, ringed and lit in pink so it pops on any art
+ * (owner, 2026-11-19: "a picture of the emblem highlighted in the top right
+ * corner"), stacked when there are several; pointing at one shows its name, and
+ * screen readers hear "Requires …" in the link's description. A face grows a little and names its
  * unit on hover or a tap; keyboard and screen-reader users get the names in
  * the tile link's description instead ("With Taric, Lillia, …"), so the faces
  * are no extra tab stops (audit B-13). No numbers (owner, 2026-11-15:
  * board statistics are internal only); the tier shows as the section the
- * tile sits in. In the Meta row (`place`) a Meta violet badge in the art's top
+ * tile sits in. In the Meta row (`place`) a Meta violet badge in the art's top-left
  * corner shows the tile's place, 1 first: the order only, never a number
  * behind it (the list is an `<ol>`, so screen readers hear the place).
  *
@@ -66,9 +70,8 @@ export function CompCard({
   const [named, setNamed] = useState<string | null>(null);
   const requires = record.requires?.length ? record.requires : null;
   const faces = record.core.slice(0, MAX_FACES);
-  // The art: centred on the unit, its face (a zoomed entry) lifted to the top fifth, clear of a two-line name; a
-  // requirement badge adds a row of words, so on those tiles the face goes a little higher (audit B-11).
-  const crop = focusStyle(artFocus(carry.id, "splash"), { imageAspect: 2, target: { x: 0.5, y: requires ? 0.14 : 0.2 }, fallback: "50% 12%" });
+  // The art: centred on the unit, its face (a zoomed entry) lifted to the top fifth, clear of a two-line name (audit B-11).
+  const crop = focusStyle(artFocus(carry.id, "splash"), { imageAspect: 2, target: { x: 0.5, y: 0.2 }, fallback: "50% 12%" });
   return (
     <div className="group/tile relative w-full min-w-0">
       {/*
@@ -131,7 +134,30 @@ export function CompCard({
           aria-labelledby={nameId}
           aria-describedby={[requires ? reqId : "", factsId, faces.length > 0 ? unitsId : ""].filter(Boolean).join(" ")}
           className="absolute inset-0 z-[1] rounded-card outline-none"
-        />
+        >
+          {/*
+            What it requires, in the art's top-right corner (clear of the Meta place badge, top left): each item's picture
+            on a dark disc, ringed and lit in pink. Inside the link, so a click on it still opens the board; pointing at
+            one names it. Screen readers get "Requires …" from the link's description instead.
+          */}
+          {requires && (
+            <span aria-hidden="true" className="absolute top-2.5 right-2.5 flex flex-col items-end gap-1.5 sm:top-3 sm:right-3">
+              {requires.map((r) => (
+                <span key={r.name} className="group/req relative grid size-8 place-items-center rounded-full bg-sunken shadow-halo-pink ring-2 ring-primary sm:size-10">
+                  {r.icon ? (
+                    <Image src={r.icon} alt="" width={40} height={40} sizes="(min-width: 640px) 40px, 32px" quality={90} className="size-full rounded-full" />
+                  ) : (
+                    <span className="text-small font-bold text-ink">{r.name.charAt(0)}</span>
+                  )}
+                  {/* Its name beside it, over the art (a long name wraps instead of running off the tile or over the words). */}
+                  <span className="pointer-events-none absolute top-1/2 right-full mr-2 w-max max-w-28 -translate-y-1/2 rounded-control bg-paper px-1.5 py-0.5 text-right text-small font-bold text-ink opacity-0 shadow-lift transition-opacity duration-fast group-hover/req:opacity-100 motion-reduce:transition-none">
+                    {r.name}
+                  </span>
+                </span>
+              ))}
+            </span>
+          )}
+        </a>
 
         {/*
           The words, on a scrim of their own (`before:`): the tile's colour under the whole word block, fading out just
@@ -139,17 +165,10 @@ export function CompCard({
           Its bottom corners follow the art frame's, so the tile's own edge never shows through on hover.
         */}
         <span className="pointer-events-none absolute inset-x-1 bottom-1 z-[2] flex flex-col px-1.5 pb-2 [--fade:0.75rem] before:absolute before:inset-x-0 before:top-[calc(var(--fade)*-1)] before:bottom-0 before:-z-10 before:rounded-b-[calc(var(--radius-card)-0.25rem)] before:bg-surface/80 before:transition-colors before:duration-fast before:content-[''] before:[mask-image:linear-gradient(to_top,#000_calc(100%-var(--fade)),transparent)] group-hover/tile:before:bg-raised/80 sm:inset-x-1.5 sm:bottom-1.5 sm:px-3 sm:pb-3 sm:[--fade:1.25rem] sm:before:rounded-b-[calc(var(--radius-card)-0.375rem)] motion-reduce:before:transition-none">
-          {/* Requirement badges, only when there is one: the item's picture and name in cream on a solid ground, with a pink edge, so they never read as plain facts. */}
-          {/* Phones: the row reaches 2px into the padding and the gaps tighten; a name too long for one line wraps, never cut off. */}
+          {/* What it requires, for screen readers (the corner pictures are hidden from them). */}
           {requires && (
-            <span id={reqId} className="-mx-0.5 mb-1 flex min-w-0 flex-wrap gap-1 sm:mx-0">
-              {requires.map((r) => (
-                <span key={r.name} className="inline-flex min-h-5 max-w-full items-center gap-0.5 rounded-full bg-paper py-0.5 pr-1.5 pl-0.5 text-micro leading-tight font-bold text-ink ring-1 ring-primary sm:gap-1">
-                  {r.icon ? <Image src={r.icon} alt="" width={16} height={16} sizes="16px" quality={90} className="size-4 shrink-0 rounded-full" /> : null}
-                  <span className="sr-only">Requires </span>
-                  <span className="min-w-0">{r.name}</span>
-                </span>
-              ))}
+            <span id={reqId} className="sr-only">
+              Requires {requires.map((r) => r.name).join(" and ")}.
             </span>
           )}
           {/* Our name, right on top of the play style, never floating mid-art (owner, 2026-11-15). */}

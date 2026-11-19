@@ -135,7 +135,7 @@ export type BoardView = {
   popularity: number;
   /** How the board is played, as the page groups boards (./styles): "Fast 8", "Level 7 reroll (3-cost carry)". */
   style: StyleGroup;
-  /** Strong, Playable, Niche or Not rated yet this patch, from the saved play facts by the rule in config/boards.ts (./strength). */
+  /** Strong, Playable, Niche, Too weak or Not rated yet this patch, from its own saved play facts by the rule in config/boards.ts (./strength). */
   strength: Strength;
   /** The board this one is a variation of (shown as a tab on it), or null for a board of its own. */
   variantOf: string | null;

@@ -38,7 +38,7 @@ Where things live, so you can open the right file first. One line per folder: wh
 - `lib/matches/`: sync, grading and views for stored games. `lib/matches/sync.ts`, `lib/matches/grading.ts`, `lib/matches/detail-view.ts`.
 - `lib/lessons/`: lesson loader, placeholders, picture logic per lesson. `lib/lessons/index.ts`, `lib/lessons/types.ts`, `lib/lessons/figures.ts`.
 - `lib/quizzes/`: question banks, makers, attempts, gradebook. `lib/quizzes/bank.ts`, `lib/quizzes/makers.ts`, `lib/quizzes/final.ts`.
-- `lib/boards/`: recommended boards, strength labels, positions, tips, Team Planner codes. `lib/boards/index.ts`, `lib/boards/positioning.ts`, `lib/boards/tips.ts`, `lib/boards/team-code.ts`.
+- `lib/boards/`: recommended boards, strength labels, positions, tips, Team Planner codes. `lib/boards/index.ts`, `lib/boards/positioning.ts`, `lib/boards/stage-boards.ts`, `lib/boards/tips.ts`, `lib/boards/team-code.ts`.
 - `lib/sets/`: set data loader and catalog, cheat sheet, verified stamps. `lib/sets/index.ts`, `lib/sets/catalog.ts`, `lib/sets/verified.ts`.
 - `lib/game/`: practice round sandbox and game math. `lib/game/sandbox.ts`, `lib/game/practice-frame.ts`.
 - `lib/auth/`: Auth.js setup, adapter, callbacks, sign-in rules. `lib/auth/index.ts`, `lib/auth/sign-in.ts`.
@@ -92,6 +92,7 @@ Where things live, so you can open the right file first. One line per folder: wh
 - Game numbers used in text: `data/rules.json`, `data/levelling.json`.
 - Spending advice: `docs/rules/spending.md`, `lib/lessons/spend-or-save.ts`, `data/levelling.json`.
 - Board positions: `lib/boards/positioning.ts`, `data/sets/18/unit-profiles.json`, `data/sets/18/formation-intents.json`.
+- Board panel's Early / Mid / Late boards (Positioning section tabs): units, stars, items and sentences in `lib/boards/stage-boards.ts` (on top of `lib/boards/examples.ts` and `example-steps.ts`), sent by `lib/boards/detail.ts`, drawn by `components/boards/GuidedBoard.tsx`; tests `tests/boards-stage-boards.test.ts`; review list `docs/audits/stage-boards.md` (`npm run audit-stage-boards`).
 - Board pictures: `components/game/HexBoard.tsx`, `components/boards/BoardCard.tsx`.
 - Board tips: `lib/boards/tips.ts`, `data/sets/18/board-notes.json`.
 - Board strength labels: `config/boards.ts`, `lib/boards/strength.ts`.

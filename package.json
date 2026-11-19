@@ -13,6 +13,7 @@
     "fetch-meta-boards": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/fetch-meta-boards.mjs",
     "check-pages": "node scripts/check-pages.mjs",
     "check-bundle": "node scripts/check-client-bundle.mjs",
+    "audit-stage-boards": "WRITE_STAGE_AUDIT=1 vitest run tests/stage-boards-audit.test.ts",
     "review-content": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/review-after-patch.mjs",
     "collect-sample": "node --experimental-transform-types --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/ts-hooks.mjs scripts/collect-sample.ts",
     "postinstall": "prisma generate"

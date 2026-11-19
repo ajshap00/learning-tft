@@ -1,6 +1,6 @@
 {
   "lessonId": "positioning",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified", "notes": "2026-11-16 positioning engine rework (candidate formations + scoring): round r3 option reworded to match the new picture; later the same day reworded to default positions only (owner: no opponent-specific moves, carry protected by the front line). Re-check against docs/rules/positioning.md." },
+  "verified": {"patch": "18.7", "checkedOn": "2026-11-19", "scope": "patch", "notes": "18.7: every situation's picture re-drawn from the 18.7 boards by its claim (lib/lessons/scene-claims), words and answers re-read against it; tests pass."},
   "track": "quick-start",
   "replays": [
     {

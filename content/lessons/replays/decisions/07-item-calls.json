@@ -1,11 +1,6 @@
 {
   "lessonId": "item-calls",
-  "verified": {
-    "patch": null,
-    "checkedOn": null,
-    "scope": "unverified",
-    "notes": "2026-11-16: the 'sturdy unit beside the carry' placement removed from round r2 (owner: no opponent-specific placements)."
-  },
+  "verified": {"patch": "18.7", "checkedOn": "2026-11-19", "scope": "patch", "notes": "18.7: every situation's picture re-drawn from the 18.7 boards by its claim (lib/lessons/scene-claims), words and answers re-read against it; tests pass."},
   "track": "decisions",
   "replays": [
     {

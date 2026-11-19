@@ -1,6 +1,6 @@
 {
   "lessonId": "how-you-win",
-  "verified": { "patch": "18.6", "checkedOn": "2026-11-16", "scope": "set", "notes": "Loss damage, placements, knockout tie order and health states checked against rules.json; reroll window against spending.md." },
+  "verified": {"patch": "18.7", "checkedOn": "2026-11-19", "scope": "patch", "notes": "18.7: every situation's picture re-drawn from the 18.7 boards by its claim (lib/lessons/scene-claims), words and answers re-read against it; tests pass."},
   "track": "quick-start",
   "replays": [
     {

@@ -27,7 +27,7 @@ export function Hero({ firstLessonId, art, videoSrc, card }: { firstLessonId: st
   return (
     <section aria-labelledby="hero-title" className="relative overflow-hidden">
       <HeroBackdrop art={art} videoSrc={videoSrc} />
-      <Container className="relative grid items-center gap-10 pt-28 pb-16 sm:pt-32 lg:grid-cols-[minmax(0,1fr)_27rem] lg:gap-14 lg:pb-24">
+      <Container className="relative grid items-center gap-10 pt-32 pb-16 lg:grid-cols-[minmax(0,1fr)_27rem] lg:gap-14 lg:pb-24">
         <div className="relative isolate text-center lg:text-left">
           {/* The text's dark pool over the mural: near-solid behind the words, fading out well past them. */}
           <div

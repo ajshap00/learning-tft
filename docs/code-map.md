@@ -18,7 +18,7 @@ Where things live, so you can open the right file first. One line per folder: wh
 - `components/ui/`: shared building blocks (buttons, cards, inputs, notices, progress bar, celebrations). `components/ui/Button.tsx`, `components/ui/Card.tsx`, `components/ui/PageHeader.tsx`, `components/ui/ProgressBar.tsx`, `components/ui/Celebrate.tsx`.
 - `components/site/`: header, nav, footer, account menu, legal page frame. `components/site/AppHeader.tsx`, `components/site/sections.ts`, `components/site/SiteFooter.tsx`, `components/site/LegalPage.tsx`.
 - `components/home/`: home page sections. `components/home/Hero.tsx`, `components/home/PracticeRound.tsx`, `components/home/Steps.tsx`.
-- `components/stage/`: home hero backdrop and video. `components/stage/HeroBackdrop.tsx`.
+- `components/stage/`: home hero backdrop, champion mural and video. `components/stage/HeroBackdrop.tsx`, `components/stage/HeroMural.tsx` (canvas drawing), `components/stage/mural.ts` (per-size compositions, picture placement, crops).
 - `components/lesson/`: lesson player, steps, checks, recap. `components/lesson/LessonPlayer.tsx`, `components/lesson/LessonVisual.tsx`, `components/lesson/TryIt.tsx`.
 - `components/lesson/visuals/`, `components/lesson/figures/`: lesson pictures and card figures. `components/lesson/visuals/Positioning.tsx`, `components/lesson/figures/CardFigure.tsx`.
 - `components/game/`: game-look pictures (hex board, shop, traits, items, portraits). `components/game/HexBoard.tsx`, `components/game/GameScreen.tsx`, `components/game/ShopPanel.tsx`.

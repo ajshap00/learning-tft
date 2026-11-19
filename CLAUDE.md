@@ -28,6 +28,7 @@ Web app that teaches Teamfight Tactics from day 1: quick tutorial, practice game
 - This codebase is ours and we keep building on it. When a change touches code that repeats or has gone stale, tidy it as part of the work (share the common part, delete what is unused) instead of piling new code on top, and report problems you notice anywhere, not only next to your change.
 - Leave nothing running. Run checks in the foreground with a timeout; no wait loops or background commands left behind. Before reporting work as done, stop every process you started (test browsers, scripts) and confirm none remain. A task is not complete while any part is unverified or still running (owner, 2026-11-13).
 - Plan review (owner, 2026-11-19): every website task that is not a direct answer to a question or a short change gets its plan reviewed through the claudex-loop skill (Codex reviews, Claude revises) before building, and its finished change cross-inspected the same way before it is pushed. Skip it for questions, lookups and small edits.
+- Sub-agents and reviewers write their chat replies and reports in caveman style (terse, every technical fact kept; rule in AGENTS.md). Code, comments, commits, docs and site text stay normal.
 - Finish what was asked. Work through ordinary errors, timeouts and flaky tools yourself (diagnose, wait and retry, try another way) and stop only for a real blocker or a decision that is the owner's.
 
 ## Design

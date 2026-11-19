@@ -73,7 +73,6 @@ export function RoleChart({ alt, chart }: { alt: string; chart: Chart | null }) 
       <div {...focusRegion("damage")} className="rounded-control">
         <Choice
           label="Damage type"
-          showLabel={false}
           value={kind.id}
           options={tabs.map((d) => ({ id: d.id, text: d.name }))}
           onPick={setDamage}

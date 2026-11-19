@@ -11,11 +11,9 @@ import { useAccountState } from "./accountState";
  */
 export function GuestPrompt({
   text = "Saved in this browser only.",
-  action = "Sign in to keep this on any device",
   className = "",
 }: {
   text?: string;
-  action?: string;
   className?: string;
 }) {
   const account = useAccountState();
@@ -26,7 +24,7 @@ export function GuestPrompt({
     <div className={`flex flex-col items-center gap-2 text-center sm:flex-row sm:justify-center sm:gap-3 ${className}`}>
       <p className="m-0 text-body text-ink-muted">{text}</p>
       <Button href={href} variant="secondary">
-        {action}
+        Sign in to keep this on any device
       </Button>
     </div>
   );

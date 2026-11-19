@@ -83,7 +83,7 @@ export function BoardStages({ alt, stages }: { alt: string; stages: Stages | nul
     caption = (
       <>
         <strong>{when("End of stage")}:</strong> the {stage.pieces.length} cheap units this board opens with ({costs(stage.pieces)}).
-        {carry && carry.items.length > 0 && (waiting ? <> {carry.unit.name} holds the first items until {finalCarry!.unit.name} arrives.</> : <> {carry.unit.name}, the carry, holds the first items.</>)}
+        {carry && carry.items.length > 0 && (waiting ? <> {carry.unit.name} holds the first items until {finalCarry.unit.name} arrives.</> : <> {carry.unit.name}, the carry, holds the first items.</>)}
       </>
     );
   } else if (step.id === "mid") {
@@ -112,7 +112,6 @@ export function BoardStages({ alt, stages }: { alt: string; stages: Stages | nul
       controls={
         <Choice
           label="Point in the game"
-          showLabel={false}
           value={step.id}
           options={STEPS.map((s, i) => ({ id: s.id, text: s.name, hint: stages.stages[i].stage !== null ? `Stage ${stages.stages[i].stage}` : s.when }))}
           onPick={(id) => setIndex(STEPS.findIndex((s) => s.id === id))}

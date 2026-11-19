@@ -22,24 +22,15 @@ import {
 } from "@/lib/search/match";
 import { SEARCH_EVENT, openEntry, openSearch } from "./open-entry";
 import { SectionBarSearch } from "./SectionNav";
+import { SearchGlyph } from "@/components/ui/SearchGlyph";
 
 /** Results shown at first, and how many more each "Show more" adds. */
 const FIRST = 10;
 const MORE = 20;
 
 /** The id of the search input. */
-export const CHEAT_SEARCH_ID = "cheat-search";
+const CHEAT_SEARCH_ID = "cheat-search";
 const PANEL_ID = "cheat-search-panel";
-
-/** The magnifier, drawn once for the field and the phone's search button. */
-function SearchGlyph({ className }: { className?: string }) {
-  return (
-    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={className}>
-      <circle cx="8" cy="8" r="5.5" />
-      <path d="m12.5 12.5 3.5 3.5" />
-    </svg>
-  );
-}
 
 /**
  * A section's way into the page's one search (audit C-10): drawn like a search field, with a magnifier and

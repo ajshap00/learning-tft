@@ -11,8 +11,8 @@ import { ChevronDownIcon, PlusIcon } from "@/components/lesson/icons";
  * - `quiet`: a small muted text link with a chevron, no fill of its own, so it sits on any ground.
  *
  * `summary` is the row's content (a heading may go inside it); `summaryClassName` adds type to the row (the
- * card row is the h3 step unless the caller sets its own). `className` goes on the <details>, `bodyClassName`
- * on the box around the children. `open` opens it at first; the reader can still close it.
+ * card row is the h3 step unless the caller sets its own). `className` goes on the <details>.
+ * `open` opens it at first; the reader can still close it.
  */
 export function Disclosure({
   summary,
@@ -21,7 +21,6 @@ export function Disclosure({
   open,
   className = "",
   summaryClassName = "",
-  bodyClassName = "",
 }: {
   summary: ReactNode;
   children: ReactNode;
@@ -29,7 +28,6 @@ export function Disclosure({
   open?: boolean;
   className?: string;
   summaryClassName?: string;
-  bodyClassName?: string;
 }) {
   if (look === "quiet") {
     return (
@@ -43,7 +41,7 @@ export function Disclosure({
             className="shrink-0 transition-transform duration-fast ease-snap group-open/disclosure:rotate-180 motion-reduce:transition-none"
           />
         </summary>
-        <div className={bodyClassName}>{children}</div>
+        <div>{children}</div>
       </details>
     );
   }
@@ -60,7 +58,7 @@ export function Disclosure({
           <PlusIcon size={20} />
         </span>
       </summary>
-      <div className={`px-4 pb-6 sm:px-6 ${bodyClassName}`}>{children}</div>
+      <div className="px-4 pb-6 sm:px-6">{children}</div>
     </details>
   );
 }

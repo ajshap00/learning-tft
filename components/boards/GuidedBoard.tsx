@@ -8,6 +8,7 @@ import { useFlip } from "@/components/lesson/visuals/useFlip";
 import type { BoardPiece } from "@/lib/boards/derive";
 import type { StageDetail, StageTraitView, StageUnitFace } from "@/lib/boards/detail";
 import type { GuidedLayout } from "@/lib/boards/positioning-text";
+import { lessonHref } from "@/lib/lessons/types";
 import type { StageId } from "@/lib/boards/stage-boards";
 import { baseName, type ItemView, type UnitView } from "@/lib/sets/catalog";
 import { TraitChip } from "./BoardParts";
@@ -53,7 +54,6 @@ export function GuidedBoard({
   stageUnits = [],
   stageItems = [],
   traits = [],
-  lessonHref = "/lessons/quick-start/positioning",
 }: {
   pieces: (Pick<BoardPiece, "unit" | "stars"> & { items?: ItemView[] })[];
   guide: GuidedLayout;
@@ -65,8 +65,6 @@ export function GuidedBoard({
   stageItems?: ItemView[];
   /** Trait views for the stage chips: the board's traits list, then the traits only openers switch on. */
   traits?: StageTraitView[];
-  /** The positioning lesson the line under the board points to; null leaves the link out (on that lesson itself). */
-  lessonHref?: string | null;
 }) {
   const id = useId();
   // The finished board (the last stage) opens first.
@@ -253,17 +251,13 @@ export function GuidedBoard({
 
       <p className="m-0 text-sm text-ink-muted">
         This is a starting position. Watch which unit gets hit first, then adjust.
-        {lessonHref && (
-          <>
-            {" "}
-            <Link
-              href={lessonHref}
-              className="rounded-sm font-bold text-ink underline decoration-ink-muted underline-offset-[0.2em] hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-            >
-              Positioning lesson
-            </Link>
-          </>
-        )}
+        {" "}
+        <Link
+          href={lessonHref("quick-start", "positioning")}
+          className="rounded-sm font-bold text-ink underline decoration-ink-muted underline-offset-[0.2em] hover:decoration-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+          Positioning lesson
+        </Link>
       </p>
     </div>
   );

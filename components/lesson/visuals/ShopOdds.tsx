@@ -42,7 +42,6 @@ export function ShopOdds({ alt, levels }: { alt: string; levels: number[][] | nu
       controls={
         <Choice
           label="Unit cost"
-          showLabel={false}
           value={cost}
           options={[1, 2, 3, 4, 5].map((c) => ({ id: c, text: `${c}-cost` }))}
           onPick={(c) => setCost(cost === c ? null : c)}

@@ -3,13 +3,13 @@ import { CheckIcon, RetryIcon } from "@/components/lesson/icons";
 
 export type NoticeTone = "info" | "success" | "problem";
 
-function InfoIcon({ size = 22 }: { size?: number }) {
+function InfoIcon() {
   return (
     <svg
       aria-hidden="true"
       viewBox="0 0 24 24"
-      width={size}
-      height={size}
+      width={22}
+      height={22}
       fill="none"
       stroke="currentColor"
       strokeWidth={2.5}

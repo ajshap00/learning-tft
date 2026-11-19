@@ -6,6 +6,7 @@ import { useTraitIconsByName } from "@/components/game/TraitCard";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
 import { PICK_KEYS, suggest, type Filters, type PickKey, type Suggestion } from "@/lib/boards/filters";
 import { normalize } from "@/lib/search/match";
+import { SearchGlyph } from "@/components/ui/SearchGlyph";
 
 const GROUP_WORDS: Record<PickKey, string> = { unit: "Units", trait: "Traits" };
 
@@ -138,10 +139,7 @@ export function BoardSearch({ filters, pool, noun, onChange }: { filters: Filter
     <div ref={box} className="flex min-w-0 flex-1">
       <label className="relative flex min-w-0 flex-1 items-center">
         <span className="sr-only">Search boards by name, unit or trait</span>
-        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="pointer-events-none absolute left-3 text-ink-muted">
-          <circle cx="8" cy="8" r="5.5" />
-          <path d="m12.5 12.5 3.5 3.5" />
-        </svg>
+        <SearchGlyph className="pointer-events-none absolute left-3 text-ink-muted" />
         <input
           ref={input}
           type="search"
@@ -161,7 +159,7 @@ export function BoardSearch({ filters, pool, noun, onChange }: { filters: Filter
           onClick={() => setOpen(true)}
           onKeyDown={onKey}
           onBlur={(e) => {
-            if (!box.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
+            if (!box.current?.contains(e.relatedTarget)) setOpen(false);
           }}
           placeholder="Units, traits…"
           className="min-h-12 w-full min-w-0 rounded-control bg-sunken pr-3 pl-10 text-base text-ink placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-focus"

@@ -32,8 +32,6 @@ export function SubjectSheet({
   kicker,
   meta,
   overall,
-  overallLabel = "Coaching grade",
-  overallNote,
   notice,
   subjects,
   extra,
@@ -41,7 +39,6 @@ export function SubjectSheet({
   footLine,
   nav,
   subjectsLabel = "Subjects",
-  emptyLabel,
   signature = true,
   openLabel,
   closeLabel,
@@ -55,10 +52,6 @@ export function SubjectSheet({
   meta: ReactNode;
   /** The overall grade, circled big under the title with its word and score (a game's test results). */
   overall?: { letter: GradeLetter; score: number };
-  /** What the overall grade is, printed above its word and said to screen readers. Default "Coaching grade". */
-  overallLabel?: string;
-  /** One quiet line beside the overall grade, such as "Marked on 6 of 6 subjects". */
-  overallNote?: ReactNode;
   /** A boxed note under the header, such as "Marked on 4 of 6 subjects". */
   notice?: ReactNode;
   subjects: SheetSubject[];
@@ -72,8 +65,6 @@ export function SubjectSheet({
   nav?: ReactNode;
   /** Small printed label over the subject list. */
   subjectsLabel?: string;
-  /** Words for a subject with no letter (SubjectRow's default "Not enough data"). */
-  emptyLabel?: string;
   /** The "Parent's signature" hairline at the very end. */
   signature?: boolean;
   /** Labels of the unfold button; leave both out for a sheet that does not unfold. */
@@ -102,7 +93,7 @@ export function SubjectSheet({
           {title}
           {overall && (
             <span className="sr-only">
-              : {overallLabel.toLowerCase()} {overall.letter}, {gradeWord(overall.letter)}, {Math.floor(overall.score)} out of 100
+              : coaching grade {overall.letter}, {gradeWord(overall.letter)}, {Math.floor(overall.score)} out of 100
             </span>
           )}
         </h2>
@@ -114,14 +105,13 @@ export function SubjectSheet({
           <div aria-hidden="true" className="mt-5 flex items-center gap-4 border-t border-line pt-5 sm:gap-5">
             <MarkerGrade letter={overall.letter} size="lg" label={false} />
             <div className="min-w-0">
-              <p className={SHEET_LABEL}>{overallLabel}</p>
+              <p className={SHEET_LABEL}>Coaching grade</p>
               <p className={`mt-1 text-3xl leading-none font-extrabold sm:text-4xl ${LETTER_INK[overall.letter]}`}>
                 {gradeWord(overall.letter)}
               </p>
               <p className="mt-1.5 text-sm leading-snug text-ink-muted">
                 <span className="font-bold text-ink tabular">{Math.floor(overall.score)}</span>
                 <span className="tabular"> of 100</span>
-                {overallNote && <> · {overallNote}</>}
               </p>
             </div>
           </div>
@@ -141,7 +131,7 @@ export function SubjectSheet({
       <ul id={listId} className="@container m-0 list-none px-5 sm:px-6">
         {subjects.map((subject, i) => (
           <li key={subject.key} style={{ "--d": `${350 + i * 120}ms` } as CSSProperties} className="border-t border-line py-2.5">
-            <SubjectRow subject={subject} index={i} showAction={!open} emptyLabel={emptyLabel} />
+            <SubjectRow subject={subject} index={i} showAction={!open} />
             {subject.line && <p className="mt-1 min-w-0 text-sm leading-snug text-ink sm:pl-15">{subject.line}</p>}
             {subject.detail && (
               <Collapse open={open} className="mt-2 mb-2 ml-15 min-w-0 border-l-2 border-line-strong pl-4 text-body leading-relaxed text-ink max-sm:ml-1">

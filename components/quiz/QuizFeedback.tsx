@@ -9,7 +9,7 @@ import type { ShownQuestion } from "@/lib/quizzes/types";
  * takeaway for future games and the lesson link. The verdict and the
  * explanation sit above it, in each screen's own frame.
  */
-export function QuizFeedback({ question, picked, openOthers = false }: { question: ShownQuestion; picked: string | null; openOthers?: boolean }) {
+export function QuizFeedback({ question, picked }: { question: ShownQuestion; picked: string | null }) {
   const notes = question.optionNotes ?? {};
   const pickedOption = picked && picked !== question.correctOptionId ? question.options.find((o) => o.id === picked) : undefined;
   const pickedNote = pickedOption ? notes[pickedOption.id] : undefined;
@@ -24,7 +24,7 @@ export function QuizFeedback({ question, picked, openOthers = false }: { questio
         </p>
       )}
       {others.length > 0 && (
-        <details open={openOthers} className="group motion-details rounded-control bg-sunken px-4 py-1">
+        <details className="group motion-details rounded-control bg-sunken px-4 py-1">
           <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 font-bold [&::-webkit-details-marker]:hidden">
             <ArrowRightIcon size={16} className="shrink-0 transition-transform duration-fast ease-snap group-open:rotate-90 motion-reduce:transition-none" />
             {pickedOption ? "Why not the others" : "Why not the other answers"}

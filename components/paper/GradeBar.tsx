@@ -13,19 +13,17 @@ export function GradeBar({
   value,
   letter = null,
   fill,
-  className = "",
 }: {
   /** 0 to 100, or null for an empty track. */
   value: number | null;
   letter?: GradeLetter | null;
   /** A fill class that wins over the letter's colour. */
   fill?: string;
-  className?: string;
 }) {
   const width = value === null ? null : Math.max(0, Math.min(100, value));
   const colour = fill ?? (letter ? LETTER_FILL[letter] : UNGRADED_FILL);
   return (
-    <span aria-hidden="true" className={`block h-2 overflow-hidden rounded-full bg-sunken ring-1 ring-line ${className}`}>
+    <span aria-hidden="true" className="block h-2 overflow-hidden rounded-full bg-sunken ring-1 ring-line">
       {width !== null && width > 0 && (
         <span
           className={`block h-full origin-left animate-fill rounded-full ${colour} [animation-delay:calc(var(--d,0ms)_+_var(--dur-base))]`}

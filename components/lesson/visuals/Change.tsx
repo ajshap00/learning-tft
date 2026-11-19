@@ -12,7 +12,7 @@ import { useLayoutEffect, useRef, useState } from "react";
  * flash; the arrow still appears.
  */
 
-export type ChangeTone = "good" | "bad" | "neutral";
+type ChangeTone = "good" | "bad" | "neutral";
 
 const TONE_TEXT: Record<ChangeTone, string> = {
   good: "text-correct",
@@ -40,14 +40,11 @@ function reducedMotion() {
 export function Delta({
   value,
   tone,
-  suffix,
   spoken,
   className = "",
 }: {
   value: number;
   tone?: ChangeTone;
-  /** A unit after the amount: "%", " gold". */
-  suffix?: string;
   /** Words for screen readers ("health lost"); leave out when the caption says it. */
   spoken?: string;
   className?: string;
@@ -60,10 +57,7 @@ export function Delta({
       <svg aria-hidden="true" viewBox="0 0 10 10" width={9} height={9} className={up ? "" : "rotate-180"}>
         <path d="M5 1.5 9 8.5H1z" fill="currentColor" />
       </svg>
-      <span aria-hidden={spoken ? undefined : true}>
-        {Math.abs(value)}
-        {suffix}
-      </span>
+      <span aria-hidden={spoken ? undefined : true}>{Math.abs(value)}</span>
       {spoken && <span className="sr-only"> {spoken}</span>}
     </span>
   );

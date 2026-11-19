@@ -45,7 +45,7 @@ export function AugmentIcon({ augment, size, fallback }: { augment: Pick<SetAugm
 }
 
 /** The augment's card, in the cards' shared structure: icon, name and tier, then what it does. */
-export function AugmentInfo({ augment }: { augment: SetAugment }) {
+function AugmentInfo({ augment }: { augment: SetAugment }) {
   return (
     <div>
       <div className="flex items-center gap-3">

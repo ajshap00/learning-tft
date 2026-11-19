@@ -3,7 +3,9 @@ import { ItemArt, ItemFrame } from "@/components/game/ItemIcon";
 import { StarMark } from "@/components/game/StarMark";
 import { UnitPortrait } from "@/components/game/UnitPortrait";
 import { PictureLabel } from "@/components/lesson/visuals/Stage";
-import type { FigureItem, FigureUnit, FigureView } from "@/lib/lessons/figure-resolve";
+import { TraitBadge } from "@/components/game/TraitBadge";
+import type { FigureItem, FigureTrait, FigureUnit, FigureView } from "@/lib/lessons/figure-resolve";
+import type { TraitTier } from "@/lib/sets/tiers";
 
 /*
  * Small pieces the card figures share: a unit's face in its cost frame with
@@ -95,5 +97,31 @@ export function FigureFrame({ view, children }: { view: FigureView; children: Re
       </div>
       <figcaption className="sr-only">{view.alt}</figcaption>
     </figure>
+  );
+}
+
+/** A board's trait pills (an inactive trait shows its next step). `className` sets the list's container-query layout. */
+export function TraitPillList({ traits, className }: { traits: { trait: FigureTrait; count: number; tier: TraitTier }[]; className: string }) {
+  return (
+    <ul className={`m-0 flex list-none flex-wrap justify-center gap-1.5 p-0 ${className}`}>
+      {traits.map(({ trait, count, tier }) => (
+        <li
+          key={trait.name}
+          className={`rounded-l-game rounded-r-full py-0.5 pr-2 pl-0.5 ${tier === "inactive" ? "bg-game-navy/50 opacity-70" : "bg-gradient-to-r from-game-navy-hi to-game-navy/70 shadow-game-panel"}`}
+        >
+          <TraitBadge
+            name={trait.name}
+            iconUrl={trait.iconUrl}
+            tier={tier}
+            count={count}
+            breakpoints={trait.breakpoints}
+            tiers={trait.tiers}
+            nextAt={tier === "inactive" ? (trait.breakpoints.find((n) => n > count) ?? null) : null}
+            size={22}
+            className="text-xs"
+          />
+        </li>
+      ))}
+    </ul>
   );
 }

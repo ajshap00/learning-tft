@@ -6,7 +6,7 @@ import type { PlayerCardData } from "@/lib/player/card";
 import { tierName, type RankedStanding } from "@/lib/riot/league";
 
 /** What the strip knows about an invited tester's linked Riot ID. */
-export type ProfileIdentity = {
+type ProfileIdentity = {
   gameName: string;
   tagLine: string;
   /** The tactician picture, games graded and last game (null before any game is stored). */

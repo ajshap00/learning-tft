@@ -221,7 +221,7 @@ export function QuizHome({
     scrollTop();
   }
 
-  if (showResults && finished) {
+  if (showResults) {
     const { attempt } = finished;
     const suggestion = practiseNext(book, { among: subjects, exclude: isMix(attempt.choice) ? undefined : attempt.choice });
     return (
@@ -242,7 +242,7 @@ export function QuizHome({
     );
   }
 
-  if (showQuiz && saved) {
+  if (showQuiz) {
     const q = saved.questions[saved.index];
     return (
       <div ref={topRef} className="mx-auto max-w-3xl scroll-mt-4">

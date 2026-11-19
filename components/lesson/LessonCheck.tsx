@@ -14,7 +14,7 @@ import { useStepReady } from "./LessonSteps";
 import { finishStoredReplay } from "./replayStorage";
 import { completeLesson } from "./useProgress";
 
-export type LessonCheckProps = {
+type LessonCheckProps = {
   lessonId: string;
   /** The lesson's questions, asked one at a time. */
   checks: LessonCheckData[];

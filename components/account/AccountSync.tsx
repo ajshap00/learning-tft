@@ -12,14 +12,7 @@ import { currentGradebook, gradebookSnapshot, replaceGradebook } from "@/compone
 import { StatusNotice } from "@/components/ui/StatusNotice";
 import { setAccountState } from "./accountState";
 import { takeFlash } from "./localData";
-
-function storage() {
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
-  }
-}
+import { safeLocalStorage } from "@/components/quiz/deviceStore";
 
 async function getJson(url: string): Promise<Record<string, unknown> | null> {
   try {
@@ -44,7 +37,7 @@ async function syncFinalResults() {
   const data = await getJson("/api/quizzes/final");
   if (!data) return;
   if (finalSnapshot() !== before) {
-    clearMarker(storage());
+    clearMarker(safeLocalStorage());
     return;
   }
   replaceFinalResults(parseFinalResults(data.results));
@@ -64,7 +57,7 @@ async function syncFinalResults() {
  * marker is set only once the final quiz results were saved too.
  */
 async function syncAccount(userId: string, refresh: () => void) {
-  const store = storage();
+  const store = safeLocalStorage();
   if (readMarker(store) === userId) {
     void syncFinalResults();
     const before = [progressSnapshot(), gradebookSnapshot()];
@@ -129,7 +122,7 @@ export function AccountSync({ userId }: { userId: string | null }) {
     if (!userId) {
       syncedFor = null;
       markProgressSynced(null);
-      clearMarker(storage());
+      clearMarker(safeLocalStorage());
       return;
     }
     if (syncedFor === userId) return;

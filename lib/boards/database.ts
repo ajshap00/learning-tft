@@ -164,6 +164,9 @@ export function getMetaDatabase(setNumber = currentSetNumber()): MetaDatabase | 
   return { checkedOn: data.checkedOn, patch: data.patch, records: toMasterRecords(data, lookup, boards) };
 }
 
+/** A unit face as the browser needs it: a face with its own portrait never shows its splash, so the splash stays off the page's data. */
+const lean = (u: UnitFace): UnitFace => (u.portraitUrl ? { ...u, splashUrl: null } : u);
+
 /**
  * A record as the browser may see it: an allow-list of the `BoardTile`
  * fields, so a field added to `MasterRecord` later never ships by accident.
@@ -179,8 +182,8 @@ export function toTile(r: MasterRecord & { strength: RatedStrength }): BoardTile
     cardId: r.cardId,
     carry: r.carry,
     ...(r.carryDamage ? { carryDamage: r.carryDamage } : {}),
-    core: r.core,
-    flex: r.flex,
+    core: r.core.map(lean),
+    flex: r.flex.map(lean),
     style: r.style,
     difficulty: r.difficulty,
     emblem: r.emblem,

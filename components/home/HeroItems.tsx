@@ -237,7 +237,7 @@ export function HeroItems({ view }: { view: HeroRoundView }) {
                   <div className="absolute inset-x-0 bottom-[12%] flex justify-center gap-0.5" onClick={keepTap}>
                     {held.map((id, k) =>
                       items[id] ? (
-                        <span key={`${id}-${k}`} className={`rounded-md ring-2 ring-paper ${mine && k === held.length - 1 ? POP : ""}`}>
+                        <span key={`${id}-${k}`} className={`flex rounded-md ring-2 ring-paper ${mine && k === held.length - 1 ? POP : ""}`}>
                           <ItemIcon item={items[id]} size={22} />
                         </span>
                       ) : null,

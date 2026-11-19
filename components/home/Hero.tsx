@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { ReactNode } from "react";
 import { RISE } from "@/components/home/motion";
 import { LESSON_HREF } from "@/components/home/Steps";
@@ -7,6 +8,25 @@ import { HeroBackdrop } from "@/components/stage/HeroBackdrop";
 import { Button } from "@/components/ui/Button";
 import { Container } from "@/components/ui/Container";
 import { LESSONS_HREF } from "@/lib/lessons/types";
+
+/**
+ * A champion's official picture behind the headline (2026-11-18): large, dark
+ * (50% and dimmed) and faded out at every edge, under the yellow and pink
+ * lights, so the cream and yellow headline stays crisp. Fetched small and
+ * softened on phones (`sizes` 128px): it never outranks the headline as the
+ * page's largest paint, since an upscaled picture counts at its own size.
+ * Fades in once (slow); under reduced motion it is simply there. Decoration.
+ */
+function HeadlineArt({ src }: { src: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute top-[-4rem] left-1/2 -z-10 aspect-[2/1] w-[calc(100%+4rem)] max-w-[44rem] -translate-x-1/2 opacity-50 brightness-[0.65] saturate-[0.85] transition-opacity duration-slow ease-snap [mask-image:radial-gradient(closest-side,black_45%,transparent)] starting:opacity-0 motion-reduce:transition-none lg:top-[-6rem] lg:left-[-6rem] lg:w-[calc(100%+10rem)] lg:translate-x-0"
+    >
+      <Image src={src} alt="" fill sizes="(min-width: 1024px) 44rem, 128px" className="object-cover blur-[2px] lg:blur-none" />
+    </div>
+  );
+}
 
 /**
  * The hero: what the site is in two lines, one big action and one quiet one,
@@ -19,11 +39,14 @@ import { LESSONS_HREF } from "@/lib/lessons/types";
  * of the game sit outside the text column (stage/HeroBackdrop).
  */
 export function Hero({ firstLessonId, images, videoSrc, card }: { firstLessonId: string; images: string[]; videoSrc?: string; card?: ReactNode }) {
+  // The first two pictures go to the edges (HeroBackdrop); a third, another champion, sits behind the headline.
+  const headlineArt = videoSrc ? undefined : images[2];
   return (
     <section aria-labelledby="hero-title" className="relative overflow-hidden">
       <HeroBackdrop images={images} videoSrc={videoSrc} />
       <Container className="relative grid items-center gap-10 pt-28 pb-16 sm:pt-32 lg:grid-cols-[minmax(0,1fr)_27rem] lg:gap-14 lg:pb-24">
         <div className="relative isolate text-center lg:text-left">
+          {headlineArt && <HeadlineArt src={headlineArt} />}
           {/* A soft yellow light behind the headline, a pink one off to its side (atmosphere, CSS only, no motion). Text here is cream, muted and yellow only. */}
           <div
             aria-hidden="true"

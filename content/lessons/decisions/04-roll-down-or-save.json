@@ -1,11 +1,6 @@
 {
   "id": "roll-down-or-save",
-  "verified": {
-    "patch": "18.6",
-    "checkedOn": "2026-11-16",
-    "scope": "patch",
-    "notes": "XP and roll arithmetic, shop odds, loss damage, scene boards and check answers vs rules.json, set-details.json shopOdds and spending.md 2, 3, 6."
-  },
+  "verified": {"patch": "18.7", "checkedOn": "2026-11-19", "scope": "patch", "notes": "18.7: worked situations re-drawn from the 18.7 boards by their claims (lib/lessons/scene-claims) and re-read; numbers from data/rules.json unchanged on 18.7."},
   "track": "decisions",
   "order": 4,
   "title": "When to spend your savings",

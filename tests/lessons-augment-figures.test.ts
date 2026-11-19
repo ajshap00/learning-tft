@@ -35,7 +35,7 @@ function misfits(s: LessonScenario): string[] {
   if (s.figure?.kind !== "augments") return [];
   const view = resolveFigure(s.figure);
   if (!view || view.kind !== "augments") return [];
-  const b = sceneBoard(s.scene);
+  const b = sceneBoard(s.scene, s.state);
   const units = b ? boardAt(b, walkStageOf(s.state.stage), s.state.level) : [];
   const onBoard = new Set(units.flatMap((p) => (lookup.unit(p.unit.id)?.traits ?? []).map((t) => lookup.trait(t)?.name ?? t)));
   const framed = [...s.setup, s.question, ...s.options.map((o) => o.text)].some((t) => PIVOT.test(t));
@@ -65,7 +65,7 @@ describe("augment pictures beside a board", () => {
     const view = resolveFigure(probe.figure!);
     const trait = view?.kind === "augments" ? view.cards.find((c) => c.kind === "Trait") : undefined;
     if (!trait) return; // the set's kinds picture has no trait card, so there is nothing to catch
-    const units = boardAt(sceneBoard(probe.scene)!, walkStageOf(probe.state.stage), probe.state.level);
+    const units = boardAt(sceneBoard(probe.scene, probe.state)!, walkStageOf(probe.state.stage), probe.state.level);
     const plays = units.some((p) => (lookup.unit(p.unit.id)?.traits ?? []).some((t) => lookup.trait(t)?.name === traitByCard.get(trait.name)));
     expect(misfits(probe).length).toBe(plays ? 0 : 1);
     // Ordinary trait wording ("switched on") is not a change of plan, so it must not excuse the card.

@@ -1,6 +1,6 @@
 {
   "id": "late-game-cap-out",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified", "notes": "Level 9/10 XP, per-unit shop odds at 9, stage 5 spend and late placement lines were checked on 18.6 (2026-11-16); the matchup situation was then reworded from back-line jumpers and a sturdy neighbor to plain scouting (owner, 2026-11-16: no opponent-specific placements). Needs a fresh check." },
+  "verified": {"patch": "18.7", "checkedOn": "2026-11-19", "scope": "patch", "notes": "18.7: worked situations re-drawn from the 18.7 boards by their claims (lib/lessons/scene-claims) and re-read; numbers from data/rules.json unchanged on 18.7."},
   "track": "decisions",
   "order": 10,
   "title": "Win the late game",

@@ -1,6 +1,6 @@
 {
-  "_verified": {"patch": "18.6", "checkedOn": "2026-11-15", "scope": "patch", "notes": "Kept by hand after the 18.6 board refresh (its checkedOn); recheck after every refresh."},
+  "_verified": {"patch": "18.7", "checkedOn": "2026-11-19", "scope": "patch", "notes": "Kept empty after the 18.7 board refresh; no board's card fails the checks."},
   "_note": "Boards npm run fetch-meta-boards would keep but leaves out, because the card the page builds for them fails the checks in lib/boards (checkTips, checkCardLines, checkWhen and the card budget in tests/boards-derive.test.ts). Kept by hand: after a refresh, run npm test, add any board whose card fails with the reason, and re-run with --cache-patch=<that patch>. The script lists ids here it no longer finds, so they can be removed. Shape: { boards: { <meta-boards id>: <reason> } }.",
-  "checkedOn": "2026-11-15",
+  "checkedOn": "2026-11-19",
   "boards": {}
 }

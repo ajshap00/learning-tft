@@ -1,6 +1,6 @@
 {
   "lessonId": "item-calls",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified", "notes": "2026-11-16: the 'sturdy unit beside the carry' placement removed from round r2 (owner: no opponent-specific placements)." },
+  "verified": {"patch": "18.7", "checkedOn": "2026-11-19", "scope": "patch", "notes": "18.7: every situation's picture re-drawn from the 18.7 boards by its claim (lib/lessons/scene-claims), words and answers re-read against it; tests pass."},
   "track": "decisions",
   "replays": [
     {
@@ -299,10 +299,10 @@
       "situations": [
         {
           "id": "tank-item-early",
-          "title": "A tank item before the tank arrives",
+          "title": "A tank item before your carry arrives",
           "setup": [
             "It's 4-1, and your board levels to 8 first. So an early unit in your back row still holds your 4-cost carry's two items.",
-            "Nothing in your front row holds an item, and your main tank joins the board once you level.",
+            "Your main tank is already in your front row, holding one item.",
             "You've just picked up the components to make a tank item."
           ],
           "state": {
@@ -316,14 +316,14 @@
           "scene": {
             "plan": "fast-level",
             "carryCost": 4,
-            "highlight": "carry"
+            "highlight": "carry-and-tank"
           },
           "question": "Who gets the tank item?",
           "options": [
             {
-              "id": "front",
-              "text": "Build it now for the front-row unit your main tank will replace",
-              "risk": "That unit leaves once your main tank arrives, so you'll have to move the item then."
+              "id": "tank",
+              "text": "Build it now for your main tank",
+              "risk": "You spend these components on defense, so your carry's last item waits a little longer."
             },
             {
               "id": "holder",
@@ -332,25 +332,25 @@
             },
             {
               "id": "wait",
-              "text": "Keep the components until your main tank arrives",
+              "text": "Keep the components until your carry arrives",
               "risk": "Components on the bench help in no fights, and a loss with four enemy units left costs {{lossWith4}} health here."
             }
           ],
-          "bestOptionId": "front",
+          "bestOptionId": "tank",
           "matters": [
             "An item is only as good as the unit holding it, and a tank item needs a unit that gets hit.",
-            "Your front row takes the first hits, and no unit there holds an item.",
+            "Your main tank stands in your front row, takes the first hits and stays on your final board.",
             "Stage 4 losses cost {{stageDamage}} plus the enemy units left, so an item working now beats one waiting on the bench."
           ],
           "why": [
-            "A tank item on a front-row unit wins fights from the next round, for the same reason a holder carries your carry's items.",
-            "When the main tank arrives, sell the unit it replaces, and the item comes back to your bench, ready for the tank.",
-            "A back-row unit is rarely hit, so the same item there would do little."
+            "On your main tank, the item works from the next fight and never has to move.",
+            "The holder only keeps your carry's items until the carry arrives, and in the back row a tank item would do little.",
+            "Waiting for the carry changes nothing for a tank item, because the tank is already here."
           ],
           "changes": [
             {
-              "if": "If your main tank were already on the board",
-              "then": "Give it straight to the tank, because it holds your front line for the rest of the game."
+              "if": "If your main tank weren't on the board yet",
+              "then": "Build it for the front-row unit the tank will replace, then move it to the tank when it arrives."
             },
             {
               "if": "If your front line already held well",

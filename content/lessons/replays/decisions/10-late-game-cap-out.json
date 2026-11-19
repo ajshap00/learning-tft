@@ -1,6 +1,6 @@
 {
   "lessonId": "late-game-cap-out",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified", "notes": "Level 9/10 XP costs, shop odds, loss damage, scene boards and check answers were checked on 18.6 (2026-11-16); two notes that named back-line jumpers were then reworded (owner, 2026-11-16: no opponent-specific placements). Needs a fresh check." },
+  "verified": {"patch": "18.7", "checkedOn": "2026-11-19", "scope": "patch", "notes": "18.7: every situation's picture re-drawn from the 18.7 boards by its claim (lib/lessons/scene-claims), words and answers re-read against it; tests pass."},
   "track": "decisions",
   "replays": [
     {

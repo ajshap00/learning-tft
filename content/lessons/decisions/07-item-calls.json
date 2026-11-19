@@ -1,6 +1,6 @@
 {
   "id": "item-calls",
-  "verified": { "patch": null, "checkedOn": null, "scope": "unverified", "notes": "Components, item kinds, emblem rule, scene boards and check answers were checked on 18.6 (2026-11-16); the 'next to a sturdy unit' placement was then removed from the carry-safety lines and check (owner, 2026-11-16). Needs a fresh check." },
+  "verified": {"patch": "18.7", "checkedOn": "2026-11-19", "scope": "patch", "notes": "18.7: worked situations re-drawn from the 18.7 boards by their claims (lib/lessons/scene-claims) and re-read; numbers from data/rules.json unchanged on 18.7."},
   "track": "decisions",
   "order": 7,
   "title": "Choose items your board needs",

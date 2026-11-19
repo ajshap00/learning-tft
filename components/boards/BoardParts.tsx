@@ -24,7 +24,7 @@ import { Badge } from "@/components/ui/Badge";
  * comfortable tap target; without it, a compact chip for a wrapping row
  * (the lesson picture).
  */
-export function TraitChip({ trait, fill = false }: { trait: DemoTrait; fill?: boolean }) {
+export function TraitChip({ trait, fill = false }: { trait: Pick<DemoTrait, "id" | "onBoard" | "name" | "iconUrl" | "tier" | "count" | "breakpoints" | "tiers" | "active">; fill?: boolean }) {
   const look = fill ? (trait.active ? "bg-sunken" : "ring-1 ring-line ring-inset") : trait.active ? "bg-sunken ring-1 ring-line-strong" : "bg-sunken/50";
   return (
     <li className={fill ? `flex min-w-0 items-center rounded-control px-2 ${look}` : `inline-flex min-w-0 items-center rounded-full py-1 pr-3 pl-1.5 text-sm ${look}`}>

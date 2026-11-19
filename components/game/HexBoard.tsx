@@ -50,6 +50,11 @@ const W = 100 / (COLS + 0.5);
 const H = 100 / ROWS_TALL;
 const ROW_STEP = H * 0.75;
 
+/** A space's box on the board, in percent of the board (for a layer drawn over it, like a "New" dot). */
+export function hexBox(row: number, col: number) {
+  return { left: `${(col + (row % 2 === 1 ? 0.5 : 0)) * W}%`, top: `${row * ROW_STEP}%`, width: `${W}%`, height: `${H}%` };
+}
+
 /*
  * Marks on a unit are sized from the space's width (1em = one space across,
  * via a container query on the board), so every board, from a phone lesson
@@ -93,6 +98,7 @@ export function HexBoard({
   glow,
   cardFocus = true,
   fade = false,
+  bare = false,
   className = "",
 }: {
   pieces: HexPiece[];
@@ -115,6 +121,8 @@ export function HexBoard({
   cardFocus?: boolean;
   /** Units fade and grow in and out as they are shown and hidden (`hidden`), over their empty spaces (a guided build). */
   fade?: boolean;
+  /** Only the units, no empty spaces: a layer laid over another board (units leaving it, fading out). */
+  bare?: boolean;
   className?: string;
 }) {
   const cells = [];
@@ -124,12 +132,8 @@ export function HexBoard({
   for (let row = 0; row < ROWS; row++) {
     for (let col = 0; col < COLS; col++) {
       const piece = pieces.find((p) => p.row === row && p.col === col);
-      const style = {
-        left: `${(col + (row % 2 === 1 ? 0.5 : 0)) * W}%`,
-        top: `${row * ROW_STEP}%`,
-        width: `${W}%`,
-        height: `${H}%`,
-      };
+      if (bare && !piece) continue;
+      const style = hexBox(row, col);
       const aimed = target?.row === row && target.col === col;
       const glowing = glow?.some((g) => g.row === row && g.col === col) ?? false;
       const unitHex = <Hex piece={piece} inviting={inviting || aimed} aimed={aimed} lit={lit} row={row} glowing={glowing} interactive={Boolean(onHex)} />;

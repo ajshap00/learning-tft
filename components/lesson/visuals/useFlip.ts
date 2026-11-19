@@ -16,9 +16,12 @@ import { flipFrom, play } from "@/components/game/motion";
 export function useFlip(root: RefObject<HTMLElement | null>, attr: string, trigger: unknown, {
     enter = false,
     skip,
+    speed = "move",
   }: {
     /** New arrivals grow in where they land. */
     enter?: boolean;
+    /** How long the slides and arrivals take (a motion token; units travelling by default). */
+    speed?: "base" | "move";
     /** Asked after each change: true when this change should not slide (a unit dropped from the pointer is already where it lands). */
     skip?: () => boolean;
   } = {},
@@ -49,8 +52,8 @@ export function useFlip(root: RefObject<HTMLElement | null>, attr: string, trigg
     }
     places.current = next;
     if (skipRef.current?.()) return;
-    for (const [el, from] of moves) flipFrom(el, from, "lesson-flip");
-    for (const el of arrivals) play(el, [{ opacity: 0, transform: "scale(0.6)" }, { opacity: 1, transform: "none" }], { speed: "move", id: "lesson-enter" });
+    for (const [el, from] of moves) flipFrom(el, from, "lesson-flip", speed);
+    for (const el of arrivals) play(el, [{ opacity: 0, transform: "scale(0.6)" }, { opacity: 1, transform: "none" }], { speed, id: "lesson-enter" });
     // `trigger` is the only input: the picture's state after a press.
-  }, [root, attr, trigger, enter]);
+  }, [root, attr, trigger, enter, speed]);
 }

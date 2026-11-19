@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { getRecommendedBoards } from "@/lib/boards";
+import { getExampleBoards, getRecommendedBoards } from "@/lib/boards";
+import { currentSetNumber, getSetLookup } from "@/lib/sets";
+import { getCatalog } from "@/lib/sets/catalog";
 import { boardsPage, getMetaDatabase } from "@/lib/boards/database";
 import { boardDetails, toBoardDetail } from "@/lib/boards/detail";
 import { readFileSync } from "node:fs";
@@ -10,7 +12,7 @@ import path from "node:path";
  * what the card draws, no statistic, glossary links resolved on the server.
  */
 
-const DETAIL_KEYS = ["anchors", "augmentOrder", "augments", "carousel", "carry", "difficulty", "guide", "id", "name", "pieces", "steps", "teamCode", "tier", "traits", "when"];
+const DETAIL_KEYS = ["anchors", "augmentOrder", "augments", "carousel", "carry", "difficulty", "guide", "id", "name", "pieces", "stageItems", "stageUnits", "stages", "steps", "teamCode", "tier", "traits", "when"];
 /** Key names and words that would mean a statistic (or an internal field) reached the browser. */
 const INTERNAL = /"(rank|strength|numbers|assessment|popularity|games|share|avgPlace|top4Rate|winRate|itemsDependent|carries|lifts|gain|score|tipInput|planFrom|signal)"\s*:|places better|avg place|average place/i;
 
@@ -46,10 +48,10 @@ describe("board details for the panel", () => {
       const { guide, pieces } = toBoardDetail(board);
       expect(guide.units.map((u) => u.piece).sort((a, b) => a - b)).toEqual(pieces.map((_, i) => i));
       for (const u of guide.units) {
-        expect(Object.keys(u).sort()).toEqual(["hexes", "piece", "role", "step"]);
+        expect(Object.keys(u).sort()).toEqual(["hexes", "piece", "role"]);
         expect({ row: u.hexes[0].row, col: u.hexes[0].col }).toEqual({ row: pieces[u.piece].row, col: pieces[u.piece].col });
       }
-      expect(Object.keys(guide).sort()).toEqual(["side", "steps", "units"]);
+      expect(Object.keys(guide).sort()).toEqual(["side", "units"]);
       // The generator's inner workings (scores, item counts, plans) never ride along.
       expect(JSON.stringify(guide)).not.toMatch(/"(index|unitId|neighbor|dive|divers|diversLine|reason|text|carryId|tankId|wish|rows|score|sturdiness|damageItems|defensiveItems)"\s*:/);
     }
@@ -59,7 +61,9 @@ describe("board details for the panel", () => {
     const { version, byId } = boardDetails();
     expect(version).toMatch(/^[0-9a-f]{12}$/);
     expect([...byId.keys()]).toEqual(shown.map((b) => b.id));
-    for (const board of shown) expect(byId.get(board.id)).toEqual(toBoardDetail(board));
+    const examples = new Map(getExampleBoards().map((e) => [e.id, e]));
+    const catalog = getCatalog(getSetLookup(currentSetNumber())!);
+    for (const board of shown) expect(byId.get(board.id)).toEqual(toBoardDetail(board, examples.get(board.id), catalog));
     expect(boardDetails().version).toBe(version);
   });
 

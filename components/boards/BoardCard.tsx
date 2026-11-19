@@ -63,22 +63,22 @@ function Sentences({ step, anchors }: { step: Step; anchors: Anchors }) {
 
 /**
  * The mark's icon of each part of the "When to play it" box (a tick, a cross) as an SVG path on a 16-unit grid.
- * Both halves are neutral (2026-11-16, visual audit: green means a right answer and orange "try again"); the
- * tick, the cross and the words tell them apart.
+ * The heading and its mark are green for "Play it when" and red for "Skip it when" (owner 2026-11-18: play/skip
+ * green/red); the lines under them stay cream. The tick, the cross and the words still tell them apart.
  */
 const WHEN_TONE = {
-  play: { iconPath: "M3 8.5l3.2 3L13 4.5" },
-  skip: { iconPath: "M4 4l8 8M12 4l-8 8" },
+  play: { iconPath: "M3 8.5l3.2 3L13 4.5", text: "text-correct" },
+  skip: { iconPath: "M4 4l8 8M12 4l-8 8", text: "text-game-lost" },
 } as const;
 
 /** One part of the "When to play it" box: a heading with its mark, then short lines, each with its condition in bold (the words to scan for) and glossary words linked. */
 function WhenList({ title, lines, tone, id, anchors }: { title: string; lines: Line[]; tone: keyof typeof WHEN_TONE; id: string; anchors: Anchors }) {
   if (lines.length === 0) return null;
-  const { iconPath } = WHEN_TONE[tone];
+  const { iconPath, text } = WHEN_TONE[tone];
   return (
     <div className="min-w-0">
-      <p id={id} className="m-0 mb-2 flex items-center gap-2 text-small font-bold text-ink">
-        <span aria-hidden="true" className="flex size-5 items-center justify-center rounded-full bg-raised text-ink-muted">
+      <p id={id} className={`m-0 mb-2 flex items-center gap-2 text-small font-bold ${text}`}>
+        <span aria-hidden="true" className="flex size-5 items-center justify-center rounded-full bg-raised">
           <svg viewBox="0 0 16 16" className="size-3" fill="none" stroke="currentColor" strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round">
             <path d={iconPath} />
           </svg>

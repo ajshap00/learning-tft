@@ -1,21 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { emptyGradebook, practiseNext, recordAnswer, type Gradebook } from "@/lib/quizzes/gradebook";
+import { emptyGradebook, practiseNext, type Gradebook } from "@/lib/quizzes/gradebook";
 import { gradebookSummary, lastAnswered, quizHubState, reviewLessons, subjectLessons } from "@/lib/quizzes/hub";
 import type { QuizKit, QuizScenarioData, QuizSubject } from "@/lib/quizzes/types";
+import { gradebookOf as book } from "./helpers/common";
 
 // In QUIZ_SUBJECTS (course) order, as offeredSubjects gives them.
 const OFFERED: QuizSubject[] = ["decisions", "gold", "shop", "traits", "items", "levelling", "positioning", "boards", "augments", "game-decisions", "item-decisions"];
-
-/** A book with these answers ("1" right, "0" not) per subject, timed from `at` up, one second apart. */
-function book(answers: Partial<Record<QuizSubject, string>>, at = 1_000_000): Gradebook {
-  let b = emptyGradebook();
-  for (const [subject, pattern] of Object.entries(answers) as [QuizSubject, string][]) {
-    [...pattern].forEach((c, i) => {
-      b = recordAnswer(b, subject, c === "1", undefined, at + i * 1000);
-    });
-  }
-  return b;
-}
 
 describe("quizHubState", () => {
   it("starts a new visitor at the first subject, nothing graded", () => {

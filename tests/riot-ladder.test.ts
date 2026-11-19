@@ -5,12 +5,9 @@ import { RiotRateLimitedError, RiotResponseError } from "@/lib/riot/errors";
 import { RateLimiter } from "@/lib/riot/rateLimiter";
 import { headroomWaitMs, readRateLimitHeaders, type RateLimitReading } from "@/lib/riot/rateLimitHeaders";
 import { createFakeClock } from "./helpers/fakeClock";
+import { jsonResponse as json } from "./helpers/common";
 
 const API_KEY = "RGAPI-test-0000-secret-key";
-
-function json(body: unknown, init: ResponseInit = {}) {
-  return new Response(JSON.stringify(body), { status: 200, headers: { "content-type": "application/json" }, ...init });
-}
 
 type Responder = (url: string) => Response;
 

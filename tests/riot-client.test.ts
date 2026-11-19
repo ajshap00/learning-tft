@@ -11,18 +11,11 @@ import {
 import { RateLimiter } from "@/lib/riot/rateLimiter";
 import fixture from "./fixtures/match.json";
 import { createFakeClock } from "./helpers/fakeClock";
+import { jsonResponse as json } from "./helpers/common";
 
 const API_KEY = "RGAPI-test-0000-secret-key";
 
 const account = { puuid: "puuid-1", gameName: "nice at pingpong", tagLine: "alex" };
-
-function json(body: unknown, init: ResponseInit = {}) {
-  return new Response(JSON.stringify(body), {
-    status: 200,
-    headers: { "content-type": "application/json" },
-    ...init,
-  });
-}
 
 function riotError(status: number, message: string, headers: Record<string, string> = {}) {
   return json({ status: { status_code: status, message } }, { status, headers });

@@ -1,6 +1,14 @@
 import type { RatedStrength, Strength } from "@/lib/boards/strength";
 import { STRENGTH_WORDS } from "@/lib/boards/tiers";
-import { Badge } from "@/components/ui/Badge";
+import { Badge, type BadgeTone } from "@/components/ui/Badge";
+
+/**
+ * Each tier's colour (owner 2026-11-18: board tiers green/yellow/orange): Strong `correct` green,
+ * Playable yellow, Niche orange. Orange here is a tier colour, not "try again"; the word always
+ * says the tier. Its text class (the section heading's meter) and its badge tone.
+ */
+export const TIER_TEXT: Record<RatedStrength, string> = { strong: "text-correct", playable: "text-accent", niche: "text-retry" };
+const TIER_TONE: Record<RatedStrength, BadgeTone> = { strong: "correct", playable: "accent", niche: "retry" };
 
 /** Bars lit per label: three for Strong, two for Playable, one for Niche. */
 const BARS: Record<RatedStrength, number> = { strong: 3, playable: 2, niche: 1 };
@@ -23,15 +31,14 @@ export function StrengthMeter({ strength, className = "" }: { strength: RatedStr
  * A board's strength tier right now (lib/boards/strength: our own label from
  * the saved play facts; the name only, the numbers stay internal, owner
  * 2026-11-15), as the one badge (ui/Badge, 2026-11-16 visual audit): the
- * meter and the word. Strong is a status (`correct`), Playable and Niche are
- * neutral facts: never sky (info only) or yellow (the one highlight).
+ * meter and the word, in the tier's colour (TIER_TONE).
  * Draws nothing for a board with no play numbers ("unrated"): the boards
  * page leaves those boards off.
  */
 export function StrengthChip({ strength }: { strength: Strength }) {
   if (strength === "unrated") return null;
   return (
-    <Badge tone={strength === "strong" ? "correct" : "neutral"} className="gap-1.5">
+    <Badge tone={TIER_TONE[strength]} className="gap-1.5">
       <StrengthMeter strength={strength} />
       <span className="sr-only">Strength right now: </span>
       {STRENGTH_WORDS[strength]}

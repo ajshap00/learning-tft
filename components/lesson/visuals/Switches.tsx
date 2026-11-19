@@ -31,22 +31,19 @@ const COLUMNS: Record<number, string> = {
 
 /**
  * Small controls for lesson pictures that set up a made-up moment: a row of
- * pick-one buttons (optionally with a hint under each, and a visible label
- * above) and an on/off switch. Both are real buttons with aria-pressed, so
- * keyboards and screen readers can use them. Every picture uses these, so
+ * pick-one buttons (optionally with a hint under each) and an on/off
+ * switch. Both are real buttons with aria-pressed, so keyboards and screen
+ * readers can use them. Every picture uses these, so
  * the same choice looks and moves the same everywhere.
  */
 export function Choice<T extends string | number>({
   label,
-  showLabel = true,
   value,
   options,
   onPick,
   stack = false,
 }: {
   label: string;
-  /** Show the label above the buttons; otherwise it is only spoken. */
-  showLabel?: boolean;
   value: T | null;
   options: { id: T; text: ReactNode; hint?: ReactNode }[];
   onPick: (id: T) => void;
@@ -56,7 +53,6 @@ export function Choice<T extends string | number>({
   const cols = stack ? "grid-cols-1 min-[440px]:grid-cols-2" : (COLUMNS[options.length] ?? "grid-cols-3");
   return (
     <div role="group" aria-label={label} className="grid w-full gap-1.5">
-      {showLabel && <span className="text-small font-bold text-ink-muted">{label}</span>}
       <div className={`grid gap-2 ${cols}`}>
         {options.map((o) => (
           <button

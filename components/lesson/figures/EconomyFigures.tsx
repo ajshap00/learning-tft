@@ -14,7 +14,7 @@ type View<K extends FigureView["kind"]> = Extract<FigureView, { kind: K }>;
 const EXAMPLE_GOLD = 30;
 
 /** Gold: the interest steps lit for the gold held, one round's income line by line, or saved gold growing round by round. */
-export function GoldFigure({ view }: { view: View<"gold"> }) {
+function GoldFigure({ view }: { view: View<"gold"> }) {
   if (view.show === "interest") {
     return (
       <div className="flex flex-col items-center gap-3">
@@ -84,7 +84,7 @@ export function GoldFigure({ view }: { view: View<"gold"> }) {
 }
 
 /** The level box, the team-size mark and the board's spaces for that level, with the shop odds there. */
-export function LevelFigure({ view }: { view: View<"level"> }) {
+function LevelFigure({ view }: { view: View<"level"> }) {
   return (
     <div className="flex flex-wrap items-center justify-center gap-4">
       <div className="w-44">
@@ -108,7 +108,7 @@ export function LevelFigure({ view }: { view: View<"level"> }) {
 }
 
 /** Shop odds as one cost-coloured bar per level; a picked cost stays bright and shows its share, named in a line on top. */
-export function OddsFigure({ view }: { view: View<"odds"> }) {
+function OddsFigure({ view }: { view: View<"odds"> }) {
   const cost = view.cost;
   return (
     <div className="flex flex-col gap-2">
@@ -152,7 +152,7 @@ export function OddsFigure({ view }: { view: View<"odds"> }) {
 }
 
 /** Rounds won and lost, the streak beside the gold as the game shows it, and the streak steps with the one reached lit. */
-export function StreakFigure({ view }: { view: View<"streak"> }) {
+function StreakFigure({ view }: { view: View<"streak"> }) {
   const runFrom = view.results.length - view.length;
   return (
     <div className="flex flex-col gap-3">

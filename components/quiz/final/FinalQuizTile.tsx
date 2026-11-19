@@ -18,14 +18,12 @@ export function FinalQuizTile({
   trackId,
   lessonIds,
   compact = false,
-  className = "",
 }: {
   trackId: TrackId;
   /** The track's lesson ids (unlock needs every one done). */
   lessonIds: readonly string[];
   /** Tighter padding for a lane's end. */
   compact?: boolean;
-  className?: string;
 }) {
   const { status, ready } = useFinalStatus(trackId, lessonIds);
   const passed = ready && status.state === "passed";
@@ -35,7 +33,7 @@ export function FinalQuizTile({
       href={finalQuizHref(trackId)}
       className={`group grid min-h-14 grid-cols-[3rem_minmax(0,1fr)] items-center gap-x-3.5 rounded-control text-ink no-underline transition-[background-color,translate] duration-fast ease-snap hover:translate-x-0.5 hover:bg-raised ${
         compact ? "p-1.5 pr-3" : "bg-surface p-2 pr-4 shadow-card"
-      } ${className}`}
+      }`}
     >
       <span className="relative">
         <span

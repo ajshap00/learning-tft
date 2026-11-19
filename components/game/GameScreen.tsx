@@ -716,7 +716,7 @@ export function GameScreen({
               {part(
                 "traits",
                 "min-w-0 flex-1 @max-5xl/screen:col-start-1 @max-5xl/screen:row-start-3",
-                <TraitList traits={traits} spoken={playing} emptyText="No units on the board yet." />,
+                <TraitList traits={traits} spoken={playing} />,
               )}
             </div>
 
@@ -876,8 +876,8 @@ export function GameScreen({
                   rerollCost={kit ? kit.rules.rerollCost : screen.costs.reroll}
                   gold={gold}
                   atTop={atTop}
-                  onBuyXp={playing && game && kit ? () => apply(buyXp(game, kit)) : undefined}
-                  onReroll={playing && game && kit ? () => apply(reroll(game, kit, rng.current)) : undefined}
+                  onBuyXp={playing && game ? () => apply(buyXp(game, kit)) : undefined}
+                  onReroll={playing && game ? () => apply(reroll(game, kit, rng.current)) : undefined}
                 />,
               )}
               {part("odds", "col-start-3 row-start-1 self-center @max-5xl/screen:col-start-1 @max-5xl/screen:row-start-3", <OddsStrip percents={odds} level={level} spoken={playing} vertical />)}
@@ -990,7 +990,7 @@ export function GameScreen({
           </span>
           {playing ? "How the practice round differs" : "About this picture"}
         </summary>
-        {playing && kit ? (
+        {playing ? (
           <div className="pb-1">
             <p>
               {screen.from.madeUp

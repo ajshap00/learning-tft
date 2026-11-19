@@ -510,7 +510,6 @@ export function BoardsBrowser({
             </div>
             <div className="relative flex flex-col gap-4 px-4 pt-3 pb-10 sm:px-6 sm:pt-12">
               {openTabs && (
-                // The version switch.
                 <div className="flex flex-col gap-2">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
                     <p id="versions-label" className="m-0 text-small font-bold text-ink-muted">

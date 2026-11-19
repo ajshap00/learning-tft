@@ -9,7 +9,7 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "reac
  * outside the lessons. No coloured edges, per-track fills or marquee labels.
  */
 export type ButtonVariant = "primary" | "secondary" | "quiet" | "advance";
-export type ButtonSize = "md" | "lg";
+type ButtonSize = "md" | "lg";
 
 type CommonProps = {
   variant?: ButtonVariant;
@@ -32,7 +32,7 @@ type ButtonAsLink = CommonProps &
     disabled?: boolean;
   };
 
-export type ButtonProps = ButtonAsButton | ButtonAsLink;
+type ButtonProps = ButtonAsButton | ButtonAsLink;
 
 const base =
   "inline-flex select-none items-center justify-center gap-2.5 rounded-control " +

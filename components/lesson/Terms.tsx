@@ -68,7 +68,7 @@ export function TermTip({ text, meaning }: { text: string; meaning: string }) {
         aria-controls={id}
         onClick={toggle}
         onBlur={(event) => {
-          if (!wrapRef.current?.contains(event.relatedTarget as Node | null)) setOpen(false);
+          if (!wrapRef.current?.contains(event.relatedTarget)) setOpen(false);
         }}
         className={`relative cursor-pointer rounded-sm bg-transparent p-0 font-bold after:absolute after:-inset-x-1 after:-inset-y-2.5 after:content-[''] text-ink underline decoration-sky decoration-2 underline-offset-[0.22em] transition-colors duration-fast hover:bg-sky/15 ${
           open ? "bg-sky/15" : ""
@@ -93,7 +93,7 @@ export function TermTip({ text, meaning }: { text: string; meaning: string }) {
 }
 
 /** The lesson's words and their meanings as ruled rows: the word in sky, its meaning beside it (under it on phones). */
-export function WordList({ terms }: { terms: LessonTerm[] }) {
+function WordList({ terms }: { terms: LessonTerm[] }) {
   return (
     // One grid so the meanings line up; each word is a ruled row of it (subgrid). The word column fits the longest word up to 10rem.
     <dl className="m-0 mt-2 grid text-lg sm:grid-cols-[fit-content(10rem)_minmax(0,1fr)] sm:gap-x-6">

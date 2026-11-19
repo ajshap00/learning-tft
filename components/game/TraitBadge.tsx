@@ -22,7 +22,7 @@ const PLATE: Record<TraitTier, string> = {
 };
 
 /** "Riftbeast, 5 units, silver": what a badge says to a screen reader. */
-export function traitLabel(name: string, tier: TraitTier, count?: number): string {
+function traitLabel(name: string, tier: TraitTier, count?: number): string {
   const units = count === undefined ? "" : `, ${count} ${count === 1 ? "unit" : "units"}`;
   return `${name}${units}, ${TIER_WORD[tier]}`;
 }
@@ -37,12 +37,10 @@ export function TraitHex({
   tier,
   iconUrl,
   size = 28,
-  className = "",
 }: {
   tier: TraitTier;
   iconUrl?: string | null;
   size?: number;
-  className?: string;
 }) {
   const lit = tier !== "inactive";
   const icon = Math.round(size * 0.58);
@@ -50,7 +48,7 @@ export function TraitHex({
     <span
       aria-hidden="true"
       style={{ width: size, height: Math.round(size * 1.1547), clipPath: HEX }}
-      className={`relative flex shrink-0 items-center justify-center bg-game-deep ${className}`}
+      className="relative flex shrink-0 items-center justify-center bg-game-deep"
     >
       <span style={{ clipPath: HEX, backgroundImage: PLATE[tier] }} className="absolute inset-[7%]" />
       {tier === "prismatic" && (

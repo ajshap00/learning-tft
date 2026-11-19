@@ -46,7 +46,8 @@ export function ReportCard({ profile, student }: { profile: PlayerProfile; stude
   const best: AreaKey | undefined = byScore[0];
   const focus: AreaKey | undefined = byScore.length > 1 ? byScore[byScore.length - 1] : undefined;
   const apart = best !== undefined && focus !== undefined && (profile.areas[best].average ?? 0) > (profile.areas[focus].average ?? 0);
-  const focusLesson = focus && AREA_INFO[focus].lessonId ? lessonLink(AREA_INFO[focus].lessonId!) : undefined;
+  const focusLessonId = focus && AREA_INFO[focus].lessonId;
+  const focusLesson = focusLessonId ? lessonLink(focusLessonId) : undefined;
 
   const subjects: SheetSubject[] = AREA_KEYS.map((key) => {
     const area = profile.areas[key];

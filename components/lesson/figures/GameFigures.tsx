@@ -13,7 +13,7 @@ import { FaceTile, FigureFrame, Tag } from "./parts";
 type View<K extends FigureView["kind"]> = Extract<FigureView, { kind: K }>;
 
 /** The stage tracker at a round, with a key to its round icons (the one the card is about lit). */
-export function StagesFigure({ view }: { view: View<"stages"> }) {
+function StagesFigure({ view }: { view: View<"stages"> }) {
   return (
     <div className="@container flex flex-col items-center gap-3">
       {/* The game's tracker is small: drawn a third larger where the card has room, so its round icons read. */}
@@ -45,7 +45,7 @@ function Tactician({ picture, you, size = 32 }: { picture: string | null; you: b
 }
 
 /** Health: the lobby's health bars, the finishing places with the top lit, or what one lost fight costs. */
-export function HealthFigure({ view }: { view: View<"health"> }) {
+function HealthFigure({ view }: { view: View<"health"> }) {
   if (view.show === "lobby") {
     return (
       <ol className="m-0 grid list-none grid-cols-1 gap-x-4 gap-y-1.5 p-0 min-[26rem]:grid-cols-2">
@@ -134,7 +134,7 @@ const TIER_PLATE: Record<string, string> = {
 };
 
 /** Augment cards as the game offers them: icon in its tier ring, name, kind and a short version of the text. */
-export function AugmentsFigure({ view }: { view: View<"augments"> }) {
+function AugmentsFigure({ view }: { view: View<"augments"> }) {
   return (
     <ul className="m-0 grid list-none gap-2 p-0 min-[30rem]:grid-cols-3">
       {view.cards.map((card) => (
@@ -152,7 +152,7 @@ export function AugmentsFigure({ view }: { view: View<"augments"> }) {
 }
 
 /** A checklist in the site's own look (not a picture of the game): ticked boxes in green, the rest empty. */
-export function ChecklistFigure({ view }: { view: View<"checklist"> }) {
+function ChecklistFigure({ view }: { view: View<"checklist"> }) {
   return (
     <div>
       <Tag className="text-sky">{view.title}</Tag>

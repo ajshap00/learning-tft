@@ -17,6 +17,7 @@ import {
 import { createPortal } from "react-dom";
 import { calm, EASE_SNAP, MOTION, play } from "./motion";
 import { movedEnough } from "@/lib/game/drag";
+import { swallowNextClick } from "./useDrag";
 
 /** One fixed width, so the card does not jump between units. */
 const CARD_WIDTH = 304;
@@ -39,19 +40,19 @@ const OpenedByFocus = createContext(false);
  * cards: they show their name as a plain tooltip instead), and portraits and
  * badges not inside a trigger that already opens the same card.
  */
-export type HoverScope = "none" | "trigger" | "card";
+type HoverScope = "none" | "trigger" | "card";
 const Scope = createContext<HoverScope>("none");
 export function useHoverScope(): HoverScope {
   return useContext(Scope);
 }
 
 /**
- * Long text inside a card, clipped to about `lines` lines with a fade, and
+ * Long text inside a card, clipped to about six lines with a fade, and
  * scrollable by wheel or touch. Shown in full when the card was opened by
  * keyboard focus. Screen readers always get it all. While it scrolls it is a
  * Tab stop named `label`, so the keyboard can scroll it too.
  */
-export function CardClamp({ lines = 6, label = "Full text", children }: { lines?: number; label?: string; children: ReactNode }) {
+export function CardClamp({ label = "Full text", children }: { label?: string; children: ReactNode }) {
   const byFocus = useContext(OpenedByFocus);
   const box = useRef<HTMLDivElement | null>(null);
   const [clipped, setClipped] = useState(false);
@@ -75,7 +76,7 @@ export function CardClamp({ lines = 6, label = "Full text", children }: { lines?
         setClipped(el.scrollTop + el.clientHeight < el.scrollHeight - 1);
       }}
       className={`overflow-y-auto overscroll-contain ${clipped ? "[mask-image:linear-gradient(to_bottom,black_calc(100%-2rem),transparent)]" : ""}`}
-      style={{ maxHeight: `calc(${lines} * 1.375em)` }}
+      style={{ maxHeight: "calc(6 * 1.375em)" }}
     >
       {children}
     </div>
@@ -214,7 +215,6 @@ export function HoverCard({
   label,
   as: Tag = "div",
   hover = true,
-  title,
   shy = false,
   touch = "tap",
 }: {
@@ -229,8 +229,6 @@ export function HoverCard({
   as?: "div" | "span";
   /** False: only keyboard focus opens it. */
   hover?: boolean;
-  /** Plain tooltip text (used where a card cannot open, see useHoverScope). */
-  title?: string;
   /**
    * For cards added automatically (a portrait or badge that opens its own
    * card): stay off inside a button or link, which has a job of its own, and
@@ -391,7 +389,6 @@ export function HoverCard({
     <Tag
       ref={ref as never}
       className={className}
-      title={title}
       // Mouse only: on touch, the compatibility mouse events after a tap would close the card the tap opened.
       onPointerEnter={pointing ? (event: ReactPointerEvent) => event.pointerType === "mouse" && store.enter(me) : undefined}
       onPointerLeave={pointing ? (event: ReactPointerEvent) => event.pointerType === "mouse" && store.leave(me) : undefined}
@@ -426,7 +423,7 @@ export function HoverCard({
       onBlur={
         canFocus
           ? (event: FocusEvent) =>
-              event.target === event.currentTarget && !cardRef.current?.contains(event.relatedTarget as Node | null) && store.close(me)
+              event.target === event.currentTarget && !cardRef.current?.contains(event.relatedTarget) && store.close(me)
           : undefined
       }
       tabIndex={canFocus ? 0 : undefined}
@@ -479,13 +476,8 @@ function holdToOpen(event: ReactPointerEvent, me: Entry) {
     if (e.pointerId !== id) return;
     end();
     if (!opened) return;
-    const swallow = (c: Event) => {
-      c.stopPropagation();
-      c.preventDefault();
-    };
-    window.addEventListener("click", swallow, { capture: true, once: true });
     // A finger's click comes a little after the lift (not in the same task, as a mouse's does).
-    window.setTimeout(() => window.removeEventListener("click", swallow, { capture: true }), 350);
+    swallowNextClick(350);
   };
   function end() {
     window.clearTimeout(timer);

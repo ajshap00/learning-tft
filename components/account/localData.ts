@@ -4,14 +4,7 @@ import { clearMarker } from "@/lib/account/marker";
 import { resetProgress } from "@/components/lesson/useProgress";
 import { resetFinalQuizDevice } from "@/components/quiz/final/useFinalQuiz";
 import { resetGradebook } from "@/components/quiz/useGradebook";
-
-function storage() {
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
-  }
-}
+import { safeLocalStorage } from "@/components/quiz/deviceStore";
 
 /**
  * Forgets this browser's copies of lesson progress, quiz answers and final
@@ -24,11 +17,11 @@ export function clearLocalLearningData() {
   resetProgress();
   resetGradebook();
   resetFinalQuizDevice();
-  clearMarker(storage());
+  clearMarker(safeLocalStorage());
 }
 
 /** A one-line note to show on the next page (sessionStorage), e.g. after deleting an account. */
-export const FLASH_KEY = "learning-tft:flash";
+const FLASH_KEY = "learning-tft:flash";
 
 export function setFlash(text: string) {
   try {

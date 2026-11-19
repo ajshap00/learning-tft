@@ -106,7 +106,7 @@ function StackOrMix({ alt, setup, tank, madeUp }: { alt: string; setup: ToughSet
                 onClick={() => add(kind)}
                 className={`flex flex-col items-center justify-center gap-1 px-2 py-2 text-center text-small leading-tight font-bold disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-sunken ${pickLook(false)}`}
               >
-                <KindPicture kind={kind} items={items} size={32} />
+                <KindPicture kind={kind} items={items} />
                 {TOUGH_WORDS[kind]}
                 <span className="text-xs font-normal text-ink-muted">{items[kind].name}</span>
                 <span className="text-xs font-normal text-ink-muted">
@@ -149,7 +149,7 @@ function StackOrMix({ alt, setup, tank, madeUp }: { alt: string; setup: ToughSet
                       kind ? "border-game-slate bg-game-deep" : "border-dashed border-game-slate bg-sunken"
                     }`}
                   >
-                    {kind && <KindPicture key={`${kind}-${i}`} kind={kind} items={items} size={32} pop />}
+                    {kind && <KindPicture key={`${kind}-${i}`} kind={kind} items={items} pop />}
                   </button>
                 </li>
               ))}
@@ -193,20 +193,18 @@ function StackOrMix({ alt, setup, tank, madeUp }: { alt: string; setup: ToughSet
 function KindPicture({
   kind,
   items,
-  size,
   pop = false,
 }: {
   kind: ToughKind;
   items: Record<ToughKind, ItemView>;
-  size: number;
   pop?: boolean;
 }) {
   const item = items[kind];
-  if (item?.imageUrl) return <Image src={item.imageUrl} alt="" width={size} height={size} className={`rounded-[3px] ${pop ? "animate-pop" : ""}`} />;
+  if (item?.imageUrl) return <Image src={item.imageUrl} alt="" width={32} height={32} className={`rounded-[3px] ${pop ? "animate-pop" : ""}`} />;
   return (
     <span
       aria-hidden="true"
-      style={{ width: size, height: size }}
+      style={{ width: 32, height: 32 }}
       className="flex items-center justify-center rounded-[3px] bg-game-slate text-xs font-bold"
     >
       {TOUGH_WORDS[kind][0]}

@@ -8,6 +8,7 @@
 // for this visit and everything still works.
 import { useMemo, useSyncExternalStore } from "react";
 import { sendLessonResult } from "@/components/account/sync";
+import { safeLocalStorage } from "@/components/quiz/deviceStore";
 import {
   PROGRESS_KEY,
   clearProgress,
@@ -18,7 +19,6 @@ import {
   saveProgress,
   serializeProgress,
   type Progress,
-  type StorageLike,
 } from "@/lib/lessons/progress";
 
 const CHANGE_EVENT = "learning-tft:progress-change";
@@ -27,17 +27,9 @@ const CHANGE_EVENT = "learning-tft:progress-change";
 let memoryRaw: string | null = null;
 let useMemory = false;
 
-function getStorage(): StorageLike | null {
-  try {
-    return window.localStorage;
-  } catch {
-    return null;
-  }
-}
-
 function readRaw(): string | null {
   if (useMemory) return memoryRaw;
-  const storage = getStorage();
+  const storage = safeLocalStorage();
   if (!storage) return memoryRaw;
   try {
     return storage.getItem(PROGRESS_KEY);
@@ -66,18 +58,18 @@ const getServerSnapshot = () => null;
 
 /** Record a completed lesson. Keeps the first result if it was already done. */
 export function completeLesson(lessonId: string, firstTryCorrect: boolean) {
-  const current = useMemory ? parseProgress(memoryRaw) : loadProgress(getStorage());
+  const current = useMemory ? parseProgress(memoryRaw) : loadProgress(safeLocalStorage());
   const next = recordResult(current, lessonId, firstTryCorrect);
   if (next === current) return;
   memoryRaw = serializeProgress(next);
-  if (!saveProgress(getStorage(), next)) useMemory = true;
+  if (!saveProgress(safeLocalStorage(), next)) useMemory = true;
   notify();
   sendLessonResult(lessonId, next.completed[lessonId]);
 }
 
 /** Progress as stored right now (outside React). */
 export function currentProgress(): Progress {
-  return useMemory ? parseProgress(memoryRaw) : loadProgress(getStorage());
+  return useMemory ? parseProgress(memoryRaw) : loadProgress(safeLocalStorage());
 }
 
 /** The raw stored string, to tell whether progress changed while something was in flight. */
@@ -88,7 +80,7 @@ export function progressSnapshot(): string | null {
 /** Replace this browser's copy with the account's (signed in: the server copy wins after the first upload). */
 export function replaceProgress(progress: Progress) {
   memoryRaw = serializeProgress(progress);
-  if (!saveProgress(getStorage(), progress)) useMemory = true;
+  if (!saveProgress(safeLocalStorage(), progress)) useMemory = true;
   notify();
 }
 
@@ -97,14 +89,14 @@ export function resetProgress(lessonIds?: readonly string[]) {
   if (!lessonIds) {
     memoryRaw = null;
     useMemory = false;
-    clearProgress(getStorage());
+    clearProgress(safeLocalStorage());
     notify();
     return;
   }
-  const current = useMemory ? parseProgress(memoryRaw) : loadProgress(getStorage());
+  const current = useMemory ? parseProgress(memoryRaw) : loadProgress(safeLocalStorage());
   const next = forgetLessons(current, lessonIds);
   memoryRaw = serializeProgress(next);
-  if (!saveProgress(getStorage(), next)) useMemory = true;
+  if (!saveProgress(safeLocalStorage(), next)) useMemory = true;
   notify();
 }
 

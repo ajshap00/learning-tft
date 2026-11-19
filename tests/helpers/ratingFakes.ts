@@ -33,6 +33,11 @@ export function unit(cost: number, stars = 1, items: GradeItem[] = [], extra: Pa
 }
 
 /** n identical units. */
+/** A unit by its id (for checks that name units). */
+export function named(id: string, cost: number, stars = 1, items: GradeUnit["items"] = []): GradeUnit {
+  return { characterId: id, cost, stars, items };
+}
+
 export function units(n: number, cost: number, stars = 1): GradeUnit[] {
   return Array.from({ length: n }, () => unit(cost, stars));
 }

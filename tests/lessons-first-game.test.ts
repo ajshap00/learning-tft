@@ -3,34 +3,14 @@ import rules from "@/data/rules.json";
 import { endRoundReply, guarded, interestFor, practicePlan, type Moment, type PracticePlan } from "@/content/lessons/practice";
 import { framePractice, healthAt, nextRound, stageForLevel } from "@/lib/game/practice-frame";
 import { fightRoundsBefore, healthProblem, healthRange, stageBaseDamage } from "@/lib/game/player-damage";
-import { allPieces, buy, buyXp, createSandbox, giveItem, move, reroll, seededRng, type Place, type SandboxState } from "@/lib/game/sandbox";
+import { allPieces, buy, buyXp, giveItem, move, reroll, seededRng, type Place, type SandboxState } from "@/lib/game/sandbox";
 import { getLevelling } from "@/lib/levelling";
 import { getLessons } from "@/lib/lessons";
-import { getLessonArt } from "@/lib/lessons/art";
-import { currentSetNumber, getSetLookup } from "@/lib/sets";
-import { toDemoScreen, toSandboxKit } from "@/lib/sets/demo-screen";
+import { ctx, example, kit, placeOf, screen, start } from "./helpers/practice";
 
-const lookup = getSetLookup(currentSetNumber())!;
-const kit = toSandboxKit(lookup);
-const screen = toDemoScreen(lookup)!;
-const example = getLessonArt().boards.practice!;
-const ctx = { kit, screen, example };
 const plan = practicePlan("first-game-plan", ctx)!;
 const moments = plan.moments ?? [];
 const moment = (id: string): Moment => moments.find((m) => m.id === id)!;
-
-function start(p: PracticePlan): SandboxState {
-  return createSandbox(kit, p.setup!, seededRng(p.seed ?? 1));
-}
-
-/** Where a unit stands (board first, then bench). */
-function placeOf(s: SandboxState, unitId: string): Place {
-  const onBoard = s.board.find((p) => p.unit.id === unitId);
-  if (onBoard) return { at: "board", row: onBoard.row, col: onBoard.col };
-  const slot = s.bench.findIndex((p) => p?.unit.id === unitId);
-  if (slot < 0) throw new Error(`${unitId} is not owned`);
-  return { at: "bench", slot };
-}
 
 const free = (s: SandboxState, row: number, cols = [3, 2, 4, 1, 5, 0, 6]): Place => ({
   at: "board",

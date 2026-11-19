@@ -5,9 +5,10 @@ import type { Focus } from "@/lib/sets/art-focus";
  * picture sits for each screen size, which picture goes where, and how to
  * crop it around the unit. Pure, so it is tested without a browser.
  *
- * Every number is a fraction of the canvas width (y and h too), so a slot
- * keeps its shape at any width; `from: "bottom"` measures y up from the
- * bottom edge. `near` pictures are drawn sharp and brighter, `far` ones at
+ * x and w are fractions of the canvas width; y and h are fractions of the
+ * same unit, capped at 1.5 times the canvas height, so on a very wide screen
+ * the bands do not grow tall enough to reach the text. `from: "bottom"`
+ * measures y up from the bottom edge. `near` pictures are drawn sharp and brighter, `far` ones at
  * half resolution and dimmer behind them, for depth. Slots are listed by
  * importance: with fewer pictures than slots the last ones stay empty.
  */
@@ -19,6 +20,9 @@ export type LayoutId = "phone" | "tablet" | "wide";
 
 /** How strong each depth is drawn (canvas alpha over the near-black ground). */
 export const DEPTH_ALPHA: Record<Depth, number> = { near: 0.7, far: 0.5 };
+
+/** The phone's crown sits in a band with no text in it, so it is drawn brighter there. */
+export const LAYOUT_ALPHA: Record<LayoutId, number> = { wide: 1, tablet: 1, phone: 1.35 };
 
 /**
  * Wide (1024px and up): text on the left, the round's card on the right. A
@@ -41,9 +45,10 @@ const WIDE: Slot[] = [
 ];
 
 /**
- * Tablet (640 to 1023px): text centred on top, the card centred under it.
+ * Tablet (480 to 1023px): text centred on top, the card centred under it.
  * Champions crown the two top corners and stack in the side columns beside
- * the card, with a faint layer across the top and bottom.
+ * the card; a faint layer at the top centre, between the side stacks and
+ * along the bottom.
  */
 const TABLET: Slot[] = [
   { x: -0.14, y: 0.0, w: 0.5, h: 0.4, depth: "near" },
@@ -59,25 +64,29 @@ const TABLET: Slot[] = [
 ];
 
 /**
- * Phone (under 640px): text full width on top, the card under it edge to
- * edge. Its own picture, not a crop of the wide one: a crown of champions
- * over the wordmark and either side of the headline, and one at each edge
- * beside the buttons.
+ * Phone (under 480px): text full width on top, the card under it edge to
+ * edge, so the only free space is the band over the wordmark and above the
+ * headline. Its own picture, not a crop of the wide one: a crown of four
+ * champions across that band, two near and two far. Its heights stop
+ * growing past 400px wide (UNIT_CAP), since the headline does not move down
+ * as the screen widens.
  */
 const PHONE: Slot[] = [
-  { x: -0.34, y: -0.06, w: 0.86, h: 0.7, depth: "near" },
-  { x: 0.48, y: -0.04, w: 0.86, h: 0.7, depth: "near" },
-  { x: -0.46, y: 0.58, w: 0.8, h: 0.64, depth: "near" },
-  { x: 0.66, y: 0.6, w: 0.8, h: 0.64, depth: "near" },
-  { x: 0.1, y: 0.02, w: 0.8, h: 0.6, depth: "far" },
+  { x: -0.3, y: -0.04, w: 0.84, h: 0.6, depth: "near" },
+  { x: 0.46, y: -0.02, w: 0.84, h: 0.6, depth: "near" },
+  { x: 0.02, y: 0.02, w: 0.5, h: 0.42, depth: "far" },
+  { x: 0.48, y: 0.02, w: 0.5, h: 0.42, depth: "far" },
 ];
 
 export const LAYOUTS: Record<LayoutId, Slot[]> = { wide: WIDE, tablet: TABLET, phone: PHONE };
 
-/** The layout for a canvas this wide (the site's sm and lg breakpoints). */
+/** The most a layout's y and h unit may grow to, in px (phone only; see PHONE). */
+export const UNIT_CAP: Record<LayoutId, number> = { wide: Infinity, tablet: Infinity, phone: 400 };
+
+/** The layout for a canvas this wide (lg is the site's breakpoint for the two-column hero). */
 export function layoutFor(width: number): LayoutId {
   if (width >= 1024) return "wide";
-  return width >= 640 ? "tablet" : "phone";
+  return width >= 480 ? "tablet" : "phone";
 }
 
 /** The largest number of pictures any layout uses: what the page asks for. */
@@ -103,11 +112,12 @@ export function place(slots: readonly Slot[], art: readonly HeroArt[]): { slot: 
   return out;
 }
 
-/** A slot in canvas pixels for a canvas `width` by `height`. */
-export function slotRect(slot: Slot, width: number, height: number) {
+/** A slot in canvas pixels for a canvas `width` by `height`, its y and h unit capped at `cap` px. */
+export function slotRect(slot: Slot, width: number, height: number, cap = Infinity) {
+  const unit = Math.min(width, height * 1.5, cap);
   const w = slot.w * width;
-  const h = slot.h * width;
-  const y = slot.from === "bottom" ? height - slot.y * width - h : slot.y * width;
+  const h = slot.h * unit;
+  const y = slot.from === "bottom" ? height - slot.y * unit - h : slot.y * unit;
   return { x: slot.x * width, y, w, h };
 }
 

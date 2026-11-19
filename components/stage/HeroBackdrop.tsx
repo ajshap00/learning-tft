@@ -28,11 +28,11 @@ export function HeroBackdrop({ art, videoSrc }: { art: HeroArt[]; videoSrc?: str
       ) : (
         <>
           <HeroMural art={art} />
-          {/* The grade: a pink-to-sky colour wash blended into the art (static, no motion). */}
-          <div className="absolute inset-0 bg-linear-120 from-primary via-paper to-sky opacity-25 mix-blend-color" />
+          {/* The grade: pink to sky at 20%, blended as colour only (hue, never brightness), so the pictures read as one piece. Static. */}
+          <div className="absolute inset-0 bg-linear-120 from-primary via-paper to-sky opacity-20 mix-blend-color" />
         </>
       )}
-      <div className="absolute inset-x-0 top-0 h-20 bg-linear-to-b sm:h-32 from-paper from-25% via-paper/75 to-transparent" />
+      <div className="absolute inset-x-0 top-0 h-24 bg-linear-to-b from-paper from-40% via-paper/80 to-transparent sm:h-32 sm:from-25% sm:via-paper/75" />
       <div className="absolute inset-0 bg-[radial-gradient(90%_50%_at_50%_-10%,rgb(255_77_115/0.16),transparent_60%)]" />
       <div className="absolute inset-x-0 bottom-0 h-40 bg-linear-to-t from-paper to-transparent" />
     </div>

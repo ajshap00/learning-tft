@@ -13,6 +13,11 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   images: {
+    // Pictures are served as they are, never through Vercel's image
+    // optimizer: the free plan's monthly optimization quota ran out
+    // (2026-11-19) and every new picture answered 402. The game pictures are
+    // already small (Data Dragon PNGs, every file in public/ under 200 KB).
+    unoptimized: true,
     // Unit and item pictures in match history come only from Riot's Data
     // Dragon (see config/riot.ts DATA_DRAGON_BASE_URL). The one other host is
     // CommunityDragon, for the player's own tactician picture on the games

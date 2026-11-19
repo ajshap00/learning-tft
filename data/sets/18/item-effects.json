@@ -1,8 +1,8 @@
 {
-  "_verified": {"patch": "18.6", "checkedOn": "2026-11-16", "scope": "patch", "notes": "12 recipes and every number vs set-details and MetaTFT rows; Sprykin base Armor/MR present."},
+  "_verified": {"patch": "18.7", "checkedOn": "2026-11-19", "scope": "patch", "notes": "18.7: Riot's notes list no item changes; every numbers row re-read in MetaTFT's rls-18.7 lookup (21 of 21 match); recipes unchanged in set-details."},
   "_note": "What the frying pan and spatula items do beyond the trait an emblem adds, and the team size items' full effect, entered by hand. The set's public game files carry no text for the emblems' extra effects. The three team size items do have game text (set-details.json), with one value left unfilled, so their whole text is restated here in our wording; the gold they drop has no confirming row, so no amount is given. The facts come from the owner's paste of two Mobalytics recipe pages (2026-11-13), each number cross-checked against the item's MetaTFT row (the row is named beside it; all agree). Sentences are written in this site's own item wording; the emblem sentences were rewritten 2026-11-16 from the MetaTFT row names and numbers alone, so no pasted phrasing remains. Read by lib/sets (lookup), not shown as a source anywhere.",
   "source": "Owner's paste of mobalytics.gg/tft/items/recipes (frying_pan, spatula), cross-checked against MetaTFT's set lookup",
-  "checkedOn": "2026-11-13",
+  "checkedOn": "2026-11-19",
   "items": {
     "DA_18_EmblemBrawler": { "recipe": ["DA_Component_FryingPan", "DA_Component_GiantsBelt"], "numbers": { "maxHealthPercent": { "value": 2.5, "row": "MaxHealthDamageRatio", "raw": 0.025 } }, "effect": "Each attack adds damage worth 2.5% of the holder's own max Health." },
     "DA_18_EmblemExecutioner": { "recipe": ["DA_Component_FryingPan", "DA_Component_SparringGloves"], "numbers": { "executeBelowPercent": { "value": 8, "row": "ExecuteThreshold", "raw": 0.08 }, "critDamagePercent": { "value": 8, "row": "CritDamage", "raw": 0.08 } }, "effect": "The holder gets 8% Critical Strike Damage. An enemy the holder damages is defeated at once when it drops below 8% of its max Health." },

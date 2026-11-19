@@ -129,6 +129,7 @@ function measure() {
   function background(el) {
     const layers = [];
     let image = null;
+    let stops = null;
     let opaque = null;
     for (let e = el; e; e = e.parentElement) {
       const s = getComputedStyle(e);
@@ -136,6 +137,10 @@ function measure() {
       // faint graph-paper texture, which is read as the ground colour).
       if (!image && s.backgroundImage && s.backgroundImage !== "none" && e !== document.body && e !== document.documentElement) {
         image = s.backgroundImage.slice(0, 80);
+        // Gradient washes (no url()): keep each colour stop so the worst one can be composited under the text.
+        if (!/url\(/.test(s.backgroundImage)) {
+          stops = (s.backgroundImage.match(/(?:rgba?|hsla?|oklab|oklch|lab|lch|color)\([^()]*\)|#[0-9a-f]{3,8}\b/gi) || []).map(rgba);
+        }
       }
       const c = rgba(s.backgroundColor);
       if (c[3] > 0) layers.push(c);
@@ -143,7 +148,7 @@ function measure() {
     }
     let bg = [255, 255, 255, 1];
     for (let i = layers.length - 1; i >= 0; i--) bg = over(layers[i], bg);
-    return { bg, image, opaque };
+    return { bg, image, stops, opaque };
   }
 
   const seen = new Set();
@@ -165,7 +170,7 @@ function measure() {
     for (let e = el; e; e = e.parentElement) opacity *= parseFloat(getComputedStyle(e).opacity);
     const text = [...el.childNodes].filter((c) => c.nodeType === 3).map((c) => c.textContent).join("").replace(/\s+/g, " ").trim();
     const fg0 = rgba(s.color);
-    let { bg, image, opaque } = background(el);
+    let { bg, image, stops, opaque } = background(el);
     if (!image) {
       // A picture counts only when it is painted above the opaque background found for the text
       // (inside that element); one outside it, e.g. a tile under an open panel, is covered.
@@ -178,6 +183,11 @@ function measure() {
     const weight = parseInt(s.fontWeight, 10);
     const large = size >= 24 || (size >= 18.66 && weight >= 700);
     const cr = ratio(fg, bg);
+    // On a gradient wash: the ratio against its worst stop composited over the background beneath it.
+    let washRatio = null;
+    if (stops && stops.length) {
+      washRatio = Math.min(...stops.map((st) => { const b = over(st, bg); return ratio(over([fg0[0], fg0[1], fg0[2], fg0[3] * opacity], b), b); }));
+    }
     items.push({
       tag: el.tagName.toLowerCase(),
       text: text.slice(0, 70),
@@ -193,6 +203,8 @@ function measure() {
       need: large ? 3 : 4.5,
       pass: cr >= (large ? 3 : 4.5),
       onImage: image,
+      washRatio: washRatio === null ? null : +washRatio.toFixed(2),
+      washPass: washRatio === null ? null : washRatio >= (large ? 3 : 4.5),
       y: Math.round(r.top + scrollY),
     });
   }
@@ -216,7 +228,9 @@ function summarize(m) {
     bungee: { elements: bungee.length, chars: bungee.reduce((s, i) => s + i.chars, 0), samples: bungee.map((i) => `${i.text} (${i.size}px)`) },
     colorRoles: count(m.items, (i) => i.token),
     failures: measured.filter((i) => !i.pass).map(({ text, ratio, need, color, bg, size, weight }) => ({ text, ratio, need, color, bg, size, weight })),
-    onImage: m.items.filter((i) => i.onImage).map(({ text, color, onImage }) => ({ text, color, onImage })),
+    onImage: m.items.filter((i) => i.onImage).map(({ text, color, onImage, washRatio }) => ({ text, color, onImage, washRatio })),
+    washFailures: m.items.filter((i) => i.washPass === false).map(({ text, washRatio, need, color, onImage }) => ({ text, washRatio, need, color, onImage })),
+    washWorst: Math.min(...m.items.filter((i) => i.washRatio !== null).map((i) => i.washRatio / i.need), Infinity),
     horizontalScroll: m.scrollWidth > m.clientWidth,
   };
 }
@@ -262,8 +276,8 @@ async function scrollThrough(page) {
               await page.screenshot({ path: path.join(out, `${id}-top.png`) });
               if (!p.open) await page.screenshot({ path: path.join(out, `${id}-full.png`), fullPage: true });
             }
-            summary.push({ id, url: page.url(), sizes: Object.keys(s.fontSizes).map(Number).sort((a, b) => a - b), bungeeChars: s.bungee.chars, failures: s.failures.length, onImage: s.onImage.length, hscroll: s.horizontalScroll });
-            console.log(`${id}: ${s.textElements} texts, ${s.failures.length} failures, bungee ${s.bungee.chars} chars, hscroll ${s.horizontalScroll}`);
+            summary.push({ id, url: page.url(), sizes: Object.keys(s.fontSizes).map(Number).sort((a, b) => a - b), bungeeChars: s.bungee.chars, failures: s.failures.length, onImage: s.onImage.length, washFailures: s.washFailures.length, hscroll: s.horizontalScroll });
+            console.log(`${id}: ${s.textElements} texts, ${s.failures.length} failures, ${s.washFailures.length} on washes (worst ${s.washWorst === Infinity ? "-" : s.washWorst.toFixed(2)}x need), bungee ${s.bungee.chars} chars, hscroll ${s.horizontalScroll}`);
           } catch (e) {
             console.log(`${id}: ERROR ${e.message.split("\n")[0]}`);
             summary.push({ id, error: e.message.split("\n")[0] });

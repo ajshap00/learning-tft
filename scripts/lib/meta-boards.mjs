@@ -222,12 +222,18 @@ export function resolveGuide(raw, boardUnits, leftOut, from, catalog, onDroppedA
     if (flex) return [{ unit: u.unit, atLevel: Number(flex[1]) }];
     return boardUnits.includes(first) ? [{ unit: u.unit, replaces: first }] : [];
   });
-  // Augments the set data knows, the first MAX_AUGMENTS; an unknown id is dropped and reported.
-  const augments = (raw.augments ?? []).filter((id) => {
-    const known = typeof catalog.augment === "function" && catalog.augment(id);
-    if (!known) onDroppedAugment(id);
-    return known;
-  }).slice(0, MAX_AUGMENTS);
+  // Augments the set data knows, the first MAX_AUGMENTS; an unknown id is dropped and reported. A set's own
+  // copy ("DA_18_BigGrabBag") counts as the shared id ("DA_BigGrabBag") when only that one is known
+  // (the game files renamed some on 18.7 while the stats sites kept the old id).
+  const knows = (id) => typeof catalog.augment === "function" && Boolean(catalog.augment(id));
+  const augments = (raw.augments ?? [])
+    .map((id) => (knows(id) ? id : knows(String(id).replace(/^(DA|TFT)_\d+_/, "$1_")) ? String(id).replace(/^(DA|TFT)_\d+_/, "$1_") : id))
+    .filter((id) => {
+      if (!knows(id)) onDroppedAugment(id);
+      return knows(id);
+    })
+    .filter((id, i, all) => all.indexOf(id) === i)
+    .slice(0, MAX_AUGMENTS);
   const difficulty = DIFFICULTIES.includes(raw.difficulty) ? /** @type {"EASY" | "MEDIUM" | "HARD"} */ (raw.difficulty) : null;
   return {
     from,
@@ -480,6 +486,76 @@ export function mergeBoards(
     if (group) consider(group, false, guides[0]);
   }
   return { boards, dropped, skipped, duplicates, filled, promoted, played, groups: groups.length, seenOnEnough: kept.length, droppedAugments };
+}
+
+/**
+ * Keeps board ids stable across runs. Ids are the carry plus a number in popularity order, so two boards with
+ * the same carry swap ids when their popularity swaps, and hand-made files keyed by id (board-notes.json,
+ * formation-intents.json, lessons) would then describe the other board. Each new board takes the id of the
+ * previous run's board with the same carry and the most units in common (at least `minOverlap`), best matches
+ * first; the rest keep their own id, or the next free number when a matched board took it. `variantOf` follows.
+ * Returns the renames (old id to new id) made.
+ * @param {MergedBoard[]} boards changed in place
+ * @param {{ id: string, carry: string, units: { unit: string }[] }[]} previous the saved boards before this run
+ */
+export function keepBoardIds(boards, previous, minOverlap = 0.5) {
+  const unitsOf = (b) => b.units.map((u) => u.unit);
+  const pairs = [];
+  for (const board of boards) {
+    for (const old of previous) {
+      if (old.carry !== board.carry) continue;
+      const share = jaccard(unitsOf(board), unitsOf(old));
+      if (share >= minOverlap) pairs.push({ board, old, share });
+    }
+  }
+  pairs.sort((a, b) => b.share - a.share || (a.board.id === a.old.id ? -1 : 0) - (b.board.id === b.old.id ? -1 : 0));
+  const chosen = new Map();
+  const taken = new Set();
+  for (const { board, old } of pairs) {
+    if (chosen.has(board) || taken.has(old.id)) continue;
+    chosen.set(board, old.id);
+    taken.add(old.id);
+  }
+  const renames = {};
+  // An unmatched board never takes an id the last run gave a different board.
+  const used = new Set(previous.map((b) => b.id));
+  for (const board of boards) {
+    let id = chosen.get(board);
+    if (!id) {
+      const base = board.id.replace(/-\d+$/, "");
+      id = board.id;
+      for (let n = 2; used.has(id); n++) id = `${base}-${n}`;
+    }
+    used.add(id);
+    if (id !== board.id) renames[board.id] = id;
+  }
+  for (const board of boards) if (renames[board.id]) board.id = renames[board.id];
+  for (const board of boards) if (board.variantOf && renames[board.variantOf]) board.variantOf = renames[board.variantOf];
+  return renames;
+}
+
+/**
+ * Drops a board whose units are exactly another saved board's (a heavily played comp whose play style no site
+ * names, such as MetaTFT's "other" cluster, can repeat a board saved under its real style). The board with a
+ * guide stays, else the earlier one; `variantOf` pointing at a dropped board moves to the kept one. Returns the
+ * dropped ids, each with the id it repeated.
+ * @param {MergedBoard[]} boards changed in place
+ */
+export function dropSameUnitBoards(boards) {
+  const unitsKey = (b) => b.units.map((u) => u.unit).sort().join(",");
+  const dropped = {};
+  for (const board of [...boards]) {
+    const twin = boards.find((b) => b !== board && unitsKey(b) === unitsKey(board) && !dropped[b.id]);
+    if (!twin || dropped[board.id]) continue;
+    const [keep, drop] = !board.guide && twin.guide ? [twin, board] : board.guide && !twin.guide ? [board, twin] : boards.indexOf(board) < boards.indexOf(twin) ? [board, twin] : [twin, board];
+    dropped[drop.id] = keep.id;
+  }
+  for (let i = boards.length - 1; i >= 0; i--) if (dropped[boards[i].id]) boards.splice(i, 1);
+  for (const board of boards) {
+    if (board.variantOf && dropped[board.variantOf]) board.variantOf = dropped[board.variantOf];
+    if (board.variantOf === board.id) delete board.variantOf;
+  }
+  return dropped;
 }
 
 /** A source board's own id: a TFT Academy guide's `sourceId`, a MetaTFT cluster's or tactics.tools group's `comp`. */

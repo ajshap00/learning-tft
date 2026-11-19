@@ -339,17 +339,23 @@ export function linkBoards(boards, comps, catalog, readers) {
     let best = -1;
     let bestScore = LINK_OVERLAP;
     let bestCarry = false;
+    let bestStyle = false;
     comps.forEach((c, i) => {
       for (const r of c.records) {
         if (!from.includes(r.source)) continue;
         const s = overlap(keys, keysOf(r.units));
         // On a tie, a record with the board's carry wins: the same units carried by another unit are another comp
-        // (Morgana at level 9 on Elise's reroll units).
+        // (Morgana at level 9 on Elise's reroll units). Then one with the board's play style: the same units
+        // levelled another way (or in a cluster no style names, MetaTFT's "other") are another comp's numbers.
         const sameCarry = Boolean(r.carry) && (catalog.unit(r.carry)?.key ?? r.carry) === carry;
-        if (s >= bestScore && (best === -1 || s > bestScore || (sameCarry && !bestCarry))) {
+        const style = b.guide?.style;
+        const sameStyle = Boolean(style?.kind) && r.style?.kind === style.kind && (r.style?.level ?? null) === (style.level ?? null);
+        const better = s > bestScore || (sameCarry && !bestCarry) || (sameCarry === bestCarry && sameStyle && !bestStyle);
+        if (s >= bestScore && (best === -1 || better)) {
           best = i;
           bestScore = s;
           bestCarry = sameCarry;
+          bestStyle = sameStyle;
         }
       }
     });

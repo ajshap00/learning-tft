@@ -1,81 +1,62 @@
 /**
- * How a board is labelled Strong, Playable, Niche or Not rated yet
+ * How a board is labelled Strong, Playable, Niche, Too weak or Not rated yet
  * (lib/boards/strength.ts). Owner, 2026-11-15: the Boards page shows the
  * labels as its tiers, names only; the numbers are never shown, and with
- * the labels they decide which boards show (rated ones), pivot targets and
- * viability lines. Our own labels, worked out only
- * from plain facts that `npm run fetch-meta-boards` saves for the whole
- * current patch: each stats site's games, average place (1 is best; every
- * game averages 4.5) and 1st-place rate (every board averages 12.5%, one in
- * eight). No site's tier letters or rankings are used. The same rule labels
- * a saved board (meta-boards.json `stats`) and a meta database comp
+ * the labels they decide which boards show (Strong, Playable and Niche ones)
+ * and the Meta row. Our own labels, worked out only from plain facts that
+ * `npm run fetch-meta-boards` saves for the whole current patch: each stats
+ * site's games and average place (1 is best; every game averages 4.5). No
+ * site's tier letters or rankings are used. The same rule labels a saved
+ * board (meta-boards.json `stats`) and a meta database comp
  * (meta-comps.json `numbers`); a saved board's numbers are its comp's, so
- * the two always agree.
+ * the two always agree. Every version of a board (`variantOf`) is labelled
+ * by its own numbers.
  *
  * Only sites with at least `minGames` games of the board count (a sample
  * floor: reliability, not popularity); when both stats sites count, their
  * numbers are weighted by games (MetaTFT's Platinum-and-up sample is about
  * 30 to 60 times tactics.tools', so it leads).
  *
- * Rule, in order:
+ * Rule (owner, 2026-11-19: "strong be average place of 4.3 or less ...
+ * playable be 4.5 or less, niche be 4.8 or less"), by the games-weighted
+ * average place only, compared at 6 decimals:
  * 1. Not rated yet: no site counts (no play numbers to judge by: no comp
- *    matched, or too few games). Never Niche: no data is not a verdict.
- * 2. Strong: average place at most `strongAvgPlace`, or a 1st-place rate of
- *    at least `strongWinRate` while the average place stays under
- *    `nicheAvgPlace` (a board that wins lobbies often but also finishes low
- *    often, like a fast 9 board, is strong; one that mostly finishes low is not).
- * 3. Niche: average place at least `nicheAvgPlace`.
- * 4. Playable: everything else.
+ *    matched, or too few games). No data is not a verdict.
+ * 2. Strong: at most `strongAvgPlace`.
+ * 3. Playable: at most `playableAvgPlace`.
+ * 4. Niche: at most `nicheAvgPlace`.
+ * 5. Too weak ("weak"): worse than that. Left off the Boards page like a
+ *    board with no numbers, and dropped from its main board's versions.
  *
- * How often a board is played never decides its label (owner's brief,
- * 2026-11-13): the old "play share under 0.5% is Niche" step was dropped;
- * no saved board was under it, so no label changed.
- *
- * Patch 18.6 on 2026-11-13, whole patch: average places fall into
- * 4.14-4.30, then 4.36-4.57, then 4.60-5.69, so 4.35 sits in a gap and 4.6
- * closes the middle group (one reroll board, at 4.60, is on the line: Niche);
- * 1st-place rates are 6.8-13.8% except two fast 9 boards at 20.0% and 20.3%,
- * so 16% sits in that gap (about 1.3 times the 12.5% average).
+ * How often a board is played, or how often it takes 1st, never decides its
+ * label (the 1st-place-rate path to Strong was dropped on 2026-11-19).
  */
 export const BOARD_STRENGTH = {
   /** A site's numbers count only with at least this many games behind them. */
   minGames: 1000,
-  /** Average place at or below this is Strong (0.15 better than the 4.5 every game averages). */
-  strongAvgPlace: 4.35,
-  /** A 1st-place rate (0..1) at or above this is Strong too, while the average place stays under `nicheAvgPlace`. */
-  strongWinRate: 0.16,
-  /** Average place at or above this is Niche (0.1 worse than 4.5). */
-  nicheAvgPlace: 4.6,
+  /** Average place at or below this is Strong. */
+  strongAvgPlace: 4.3,
+  /** Average place at or below this (and above `strongAvgPlace`) is Playable. */
+  playableAvgPlace: 4.5,
+  /** Average place at or below this (and above `playableAvgPlace`) is Niche; above it, Too weak. */
+  nicheAvgPlace: 4.8,
 } as const;
 
 /**
- * The Boards page's Meta row (lib/boards/meta.ts; owner, 2026-11-19: "the
- * top 1-5 comps of the patch"): up to `size` Strong boards in order, 1 first,
- * shown above the tiers as a shortcut (they stay in their tier too). Our own
- * order from the same saved whole-patch facts the tiers use (average place
- * and 1st-place rate, games-weighted over the sites with at least
- * `BOARD_STRENGTH.minGames` games); never a site's tier list or order. Only
- * the order is shown, never the numbers or the score.
+ * The Boards page's Meta row (lib/boards/meta.ts; owner, 2026-11-19: "meta
+ * being the top 5 of that list"): the `size` Strong main boards with the
+ * best games-weighted average place (lowest first; ties by board id), shown
+ * above the tiers as a shortcut. While the row shows, its boards leave their
+ * tier (lib/boards/tiers.ts). Never a site's tier list or order. Only the
+ * order is shown, never the numbers. Saved numbers from another patch than
+ * the current one show no Meta row at all.
  *
- * Score = (4.5 - average place) + `winWeight` x (1st-place rate - 0.125):
- * places better than the 4.5 every game averages, plus 1st places above the
- * one-in-eight average. `winWeight` is the Strong rule's own exchange rate,
- * (4.5 - strongAvgPlace) / (strongWinRate - 0.125) = 0.15 / 0.035, about
- * 4.3, so a board right on the average-place line and one right on the
- * 1st-place-rate line score the same: no new judgment call. A missing
- * 1st-place rate counts as the 0.125 average (its term is 0). Ties: the
- * better average place, then the board id (games never decide: popularity is
- * not strength). Boards with no counted numbers, or not Strong, never
- * qualify; saved numbers from another patch than the current one show no
- * Meta row at all.
- *
- * Patch 18.7 on 2026-11-19: Vanguard Alune, Vanguard Morgana, Elderwood
- * Draven, Summoner Mama Beak, Elderwood Aphelios (scores 0.69, 0.65, 0.45,
- * 0.29, 0.28; next Adaptor Master Yi at 0.27, so places 4 to 6 are close).
+ * Patch 18.7 on 2026-11-19: Summoner Mama Beak (4.12), Invoker Teemo
+ * (4.13), Vanguard Alune and Adaptor Master Yi (both 4.16, by id), then
+ * Executioner Azir, 5th by id over Riftbeast Brambleback (both 4.26).
  */
 export const BOARD_META = {
   size: 5,
-  winWeight: (4.5 - BOARD_STRENGTH.strongAvgPlace) / (BOARD_STRENGTH.strongWinRate - 0.125),
 } as const;
 
 /**
@@ -153,6 +134,12 @@ export const BOARD_PROMOTE = {
  * (MetaTFT's page) or tags the comp emblem-dependent (tactics.tools);
  * "optional" when a stats site sees an emblem in at least
  * `optionalEmblemShare` of its games or a guide's board holds one; else none.
+ *
+ * `riskyWinRate`: the internal assessment's wording only (./consensus.ts
+ * `assessmentOf`, never shown or used for a tier): a 1st-place rate at or
+ * above it with an average place worse than Strong reads "wins lobbies often
+ * but also finishes low often" (patch 18.6: fast 9 boards at 20%, everything
+ * else at 6.8-13.8%).
  */
 export const BOARD_CONSENSUS = {
   shrinkGames: 20_000,
@@ -163,10 +150,12 @@ export const BOARD_CONSENSUS = {
   differWinRate: 0.06,
   wideSites: 3,
   optionalEmblemShare: 0.25,
+  riskyWinRate: 0.16,
 } as const;
 
 /**
- * The "Requires:" line on a Boards page tile (lib/boards/requirements.ts):
+ * What a Boards page tile marks as required, with the item's picture in
+ * the art's top-right corner (lib/boards/requirements.ts):
  * only what a board is built around and cannot realistically be played
  * without, never what it is merely stronger with (owner, 2026-11-14).
  *

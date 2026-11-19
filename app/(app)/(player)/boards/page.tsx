@@ -10,6 +10,7 @@ import { versionLabel } from "@/components/boards/versions";
 import { getRecommendedBoards } from "@/lib/boards";
 import { boardsPage, getMetaDatabase } from "@/lib/boards/database";
 import { boardDetails } from "@/lib/boards/detail";
+import { isRated } from "@/lib/boards/strength";
 import { STRENGTH_MEANING } from "@/lib/boards/tiers";
 import { getGlossary } from "@/lib/glossary";
 import { currentPatch } from "@/lib/sets";
@@ -88,12 +89,13 @@ export default function BoardsPage() {
                 .filter((board) => !board.variantOf)
                 .map((board) => {
                   // Each shown version with its label (its own name less the carry, so the tab matches the name the
-                  // panel shows: "Blossom").
-                  const versions = board.variants.flatMap((id) => {
+                  // panel shows: "Blossom"), and its own tier when that differs from the main board's (owner,
+                  // 2026-11-19: a weaker version says so on its tab; its panel shows its own chip).
+                  const versions = board.variants.flatMap((id): BrowserTab[] => {
                     const version = byId.get(id);
-                    return version
-                      ? [{ id, label: versionLabel(board.name, version.name, version.variation ?? "") }]
-                      : [];
+                    if (!version) return [];
+                    const label = versionLabel(board.name, version.name, version.variation ?? "");
+                    return [isRated(version) && version.strength !== board.strength ? { id, label, tier: version.strength } : { id, label }];
                   });
                   const tabs: BrowserTab[] = [{ id: board.id, label: "Main" }, ...versions];
                   return [board.id, tabs] as const;

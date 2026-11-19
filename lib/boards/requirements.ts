@@ -3,8 +3,8 @@ import type { ItemCategory } from "@/lib/sets/lookup";
 import type { CompRecord, Consensus } from "./consensus";
 
 /**
- * What a board truly cannot do without: the "Requires:" line on its Boards
- * page tile, and the one truth for whether a board needs an emblem. Only
+ * What a board truly cannot do without: the item pictures in the top-right
+ * corner of its Boards page tile (components/boards/CompCard), and the one truth for whether a board needs an emblem. Only
  * facts the meta database saves (meta-comps.json records), rules and numbers
  * in config/boards.ts `BOARD_REQUIRES`. "Stronger with it" is never a
  * requirement (owner, 2026-11-14), so a consensus "required" (./consensus.ts
@@ -57,9 +57,4 @@ export function requiredSpecialItems(records: CompRecord[], carry: string, categ
 /** Every requirement of a board, emblems first, as item ids (the caller names them from the set data). */
 export function requirementsOf(comp: { records: CompRecord[]; carry: string }, categoryOf: (id: string) => ItemCategory | undefined, rule: Rule = BOARD_REQUIRES): string[] {
   return [...new Set([...requiredEmblems(comp.records, rule), ...requiredSpecialItems(comp.records, comp.carry, categoryOf, rule)])];
-}
-
-/** The tile's line: "Requires: Elderwood Emblem + Dawncore", or null with nothing to name. */
-export function requiresLine(names: readonly string[]): string | null {
-  return names.length ? `Requires: ${names.join(" + ")}` : null;
 }

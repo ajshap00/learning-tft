@@ -285,7 +285,7 @@ describe("consensus", () => {
   it("never lets popularity decide: a much-played comp with poor numbers ranks below a less played good one", () => {
     const rows = consensus(file([comp("popular", { guide: true, stats: [[900_000, 5.6, 0.08, 0.28]] }), comp("good", { guide: true, stats: [[60_000, 4.2, 0.15, 0.56]] })]));
     expect(byId(rows, "good").rank).toBeLessThan(byId(rows, "popular").rank);
-    expect(byId(rows, "popular").strength).toBe("niche");
+    expect(byId(rows, "popular").strength).toBe("weak");
   });
 
   it("shrinks a tiny sample toward average (reliability), so 66 great games do not rank top", () => {
@@ -304,9 +304,9 @@ describe("consensus", () => {
     expect(row.numbers.avgPlace).toBeNull();
   });
 
-  it("counts a high win rate (a fast 9 board that wins or busts is Strong)", () => {
+  it("counts a high win rate in the ranking score, while the tier follows the average place alone (owner, 2026-11-19)", () => {
     const rows = consensus(file([comp("fast9", { guide: true, stats: [[1_200_000, 4.43, 0.2, 0.5]] })]));
-    expect(byId(rows, "fast9").strength).toBe("strong");
+    expect(byId(rows, "fast9").strength).toBe("playable");
     expect(byId(rows, "fast9").parts.win).toBeGreaterThan(0.75);
   });
 
@@ -529,7 +529,7 @@ describe("the saved meta database", () => {
     const tiny = rows.find((r) => r.sites.length === 1 && r.sites[0].games < BOARD_STRENGTH.minGames);
     if (tiny) expect(tiny.score).toBeNull();
     const elise = rows.find((r) => db.comps.find((c) => c.id === r.id)?.boardId === "da-18-elise");
-    expect(elise?.strength).toBe("niche");
+    expect(elise?.strength).toBe("weak");
     expect(elise!.rank).toBeGreaterThan(20);
   });
 

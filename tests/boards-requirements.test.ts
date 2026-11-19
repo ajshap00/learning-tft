@@ -4,7 +4,7 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import type { CompRecord, MetaCompsFile } from "@/lib/boards/consensus";
 import type { BoardNotesFile } from "@/lib/boards/notes";
-import { requiredEmblems, requiredSpecialItems, requirementsOf, requiresLine, shownEmblemNeed } from "@/lib/boards/requirements";
+import { requiredEmblems, requiredSpecialItems, requirementsOf, shownEmblemNeed } from "@/lib/boards/requirements";
 import { currentSetNumber, loadSetFile } from "@/lib/sets";
 import type { ItemCategory } from "@/lib/sets/lookup";
 
@@ -67,7 +67,7 @@ describe("requiredEmblems", () => {
   it("labels nothing for an emblem-dependent tag that names no emblem", () => {
     const records = [record("stats", { stats }), record("tags", { tags: { emblemsDependent: true } })];
     expect(requiredEmblems(records)).toEqual([]);
-    expect(requiresLine(requirementsOf({ records, carry: "X_Hero" }, categoryOf))).toBeNull();
+    expect(requirementsOf({ records, carry: "X_Hero" }, categoryOf)).toEqual([]);
   });
 });
 
@@ -136,16 +136,13 @@ describe("requiredSpecialItems", () => {
   });
 });
 
-describe("requirementsOf and requiresLine", () => {
-  it("puts emblems first and joins names with a plus", () => {
+describe("requirementsOf", () => {
+  it("puts emblems first, then special items", () => {
     const records = [
       record("page", { emblems: [{ item: "X_EmblemGlade", required: true }], units: [{ unit: "X_Hero", items: ["X_ArtifactLantern"] }] }),
       record("stats", { stats, emblems: [{ item: "X_EmblemGlade", share: 0.9 }], units: [{ unit: "X_Hero", items: ["X_ArtifactLantern"] }] }),
       build("guide", ["X_ArtifactLantern", "X_Blade"]),
     ];
     expect(requirementsOf({ records, carry: "X_Hero" }, categoryOf)).toEqual(["X_EmblemGlade", "X_ArtifactLantern"]);
-    expect(requiresLine(["Glade Emblem", "Lantern"])).toBe("Requires: Glade Emblem + Lantern");
-    expect(requiresLine(["Glade Emblem"])).toBe("Requires: Glade Emblem");
-    expect(requiresLine([])).toBeNull();
   });
 });

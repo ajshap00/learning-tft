@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { HeadlineArt } from "@/components/home/HeadlineArt";
 import { RISE } from "@/components/home/motion";
 import { LESSON_HREF } from "@/components/home/Steps";
 import { HeroVisitorLine } from "@/components/home/VisitorLines";
@@ -19,11 +20,14 @@ import { LESSONS_HREF } from "@/lib/lessons/types";
  * of the game sit outside the text column (stage/HeroBackdrop).
  */
 export function Hero({ firstLessonId, images, videoSrc, card }: { firstLessonId: string; images: string[]; videoSrc?: string; card?: ReactNode }) {
+  // The first two pictures go to the edges (HeroBackdrop); a third, another champion, sits behind the headline.
+  const headlineArt = videoSrc ? undefined : images[2];
   return (
     <section aria-labelledby="hero-title" className="relative overflow-hidden">
       <HeroBackdrop images={images} videoSrc={videoSrc} />
       <Container className="relative grid items-center gap-10 pt-28 pb-16 sm:pt-32 lg:grid-cols-[minmax(0,1fr)_27rem] lg:gap-14 lg:pb-24">
         <div className="relative isolate text-center lg:text-left">
+          {headlineArt && <HeadlineArt src={headlineArt} />}
           {/* A soft yellow light behind the headline, a pink one off to its side (atmosphere, CSS only, no motion). Text here is cream, muted and yellow only. */}
           <div
             aria-hidden="true"

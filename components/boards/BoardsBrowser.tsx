@@ -26,7 +26,7 @@ import { Collapse } from "@/components/ui/Collapse";
 import { BoardDetails, prefetchBoard } from "./BoardDetails";
 import { BoardSearch, findPick, PickIcon } from "./BoardSearch";
 import { CompCard } from "./CompCard";
-import { StrengthMeter } from "./StrengthChip";
+import { StrengthMeter, TIER_TEXT } from "./StrengthChip";
 import { STRENGTH_WORDS } from "@/lib/boards/tiers";
 
 /** One version of a board with variations: the main board first ("Main"), then each variation, with its label (its name less the carry: "Blossom") and what it changes from Main in one line ("Swaps Sett for Rakan. Switches on Blossom.") and in a few words ("Rakan for Sett"). */
@@ -534,11 +534,11 @@ function Section({
 }) {
   const ref = useInView<HTMLElement>();
   return (
-    // Groupings, not a ranking: the same plain heading for every tier (its meter in warm grey and its word), a quiet line beside it.
+    // Groupings, not a ranking: the same plain heading for every tier (its meter in the tier's colour and its word), a quiet line beside it.
     <section ref={ref} aria-labelledby={`section-${tier}`} className="group/reveal mt-10 first-of-type:mt-7 sm:mt-12 sm:first-of-type:mt-8">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h2 id={`section-${tier}`} className="m-0 flex items-center gap-2 text-h3">
-          <StrengthMeter strength={tier} className="h-3.5 text-ink-muted [&>span]:w-1" />
+          <StrengthMeter strength={tier} className={`h-3.5 ${TIER_TEXT[tier]} [&>span]:w-1`} />
           {STRENGTH_WORDS[tier]}
         </h2>
         <p className="m-0 text-small text-ink-muted">{meaning}</p>

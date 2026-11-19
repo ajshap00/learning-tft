@@ -335,7 +335,7 @@ export default function HomePage() {
     <>
       <Hero
         firstLessonId={preview.firstLesson.id}
-        images={getShowcaseArt(2)}
+        images={getShowcaseArt(3)}
         videoSrc={existsSync(VIDEO_FILE) ? "/hero/gameplay.mp4" : undefined}
         card={round && <HeroItems view={round} />}
       />

@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import {
   activeCount,
   clearPicks,
@@ -27,7 +27,7 @@ import { BoardDetails, prefetchBoard } from "./BoardDetails";
 import { BoardSearch, findPick, PickIcon } from "./BoardSearch";
 import { CompCard } from "./CompCard";
 import { StrengthMeter, TIER_TEXT } from "./StrengthChip";
-import { STRENGTH_WORDS } from "@/lib/boards/tiers";
+import { META_MEANING, META_WORD, STRENGTH_WORDS } from "@/lib/boards/tiers";
 
 /** One version of a board with variations: the main board first ("Main"), then each variation, with its label (its name less the carry: "Blossom") and what it changes from Main in one line ("Swaps Sett for Rakan. Switches on Blossom.") and in a few words ("Rakan for Sett"). */
 export type BrowserTab = { id: string; label: string };
@@ -100,7 +100,9 @@ function useInView<T extends HTMLElement>() {
 }
 
 /**
- * The Boards page's browser. One calm view: the boards with a full plan in
+ * The Boards page's browser. One calm view: the Meta row first (owner,
+ * 2026-11-19: the patch's top boards, up to five, numbered 1 first; hidden
+ * while a search or filter is on), then the boards with a full plan in
  * Strong, Playable and Niche sections (lib/boards/filters `tierSections`;
  * owner, 2026-11-15: tier names shown, the numbers behind them internal
  * only), in the order the server sends (consensus order within a tier),
@@ -118,6 +120,7 @@ function useInView<T extends HTMLElement>() {
 export function BoardsBrowser({
   tiles,
   mains,
+  meta = [],
   tabs,
   meanings,
   dataVersion,
@@ -126,6 +129,11 @@ export function BoardsBrowser({
   tiles: BoardTile[];
   /** The main boards that have a full card (meta-boards.json ids), in page order. */
   mains: string[];
+  /**
+   * The Meta row: up to five main boards' ids, best first (lib/boards/meta, worked out on the server; the order only,
+   * no score). Shown above the tiers while no search or filter is on; empty: no row. The boards stay in their tiers.
+   */
+  meta?: string[];
   /** Versions of each main board that has variations, by main board id. */
   tabs: Record<string, BrowserTab[]>;
   /** Each tier's one-line meaning (lib/boards/tiers), passed in so this bundle needs no strength rule. */
@@ -207,6 +215,8 @@ export function BoardsBrowser({
   const panel = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const last = useRef<string | null>(null);
+  // The tile a board was opened from (focused when the panel opens): a Meta board has two tiles (the Meta row's and its tier's), so focus goes back to the one used.
+  const opener = useRef<HTMLElement | null>(null);
   useLayoutEffect(() => {
     const before = last.current;
     last.current = open;
@@ -218,6 +228,7 @@ export function BoardsBrowser({
       if (gutter > 0) root.style.paddingRight = `${gutter}px`;
       list.current?.setAttribute("inert", "");
       if (open !== before) {
+        if (!before) opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         panel.current?.scrollTo({ top: 0 });
         panel.current?.focus({ preventScroll: true });
       }
@@ -225,7 +236,7 @@ export function BoardsBrowser({
       root.style.overflow = "";
       root.style.paddingRight = "";
       list.current?.removeAttribute("inert");
-      if (before) document.querySelector<HTMLElement>(`[data-tile="${CSS.escape(before)}"], [href$="#${CSS.escape(before)}"]`)?.focus({ preventScroll: false });
+      if (before) focusTile(before, opener);
     }
     return () => {
       root.style.overflow = "";
@@ -262,6 +273,7 @@ export function BoardsBrowser({
   // The picked-filter chips fold open and shut (ui/Collapse). While the row folds away after "Clear all" or
   // the last chip, it keeps showing the chips it had, so it shrinks instead of emptying at once.
   const anyPicked = picked + picks > 0;
+  const metaCards = typed || anyPicked ? [] : meta.flatMap((id) => universe.filter((r) => r.cardId === id));
   const [lastPicked, setLastPicked] = useState<Filters | null>(anyPicked ? filters : null);
   if (anyPicked && JSON.stringify(lastPicked) !== JSON.stringify(filters)) setLastPicked(filters);
   const chips = anyPicked ? filters : lastPicked;
@@ -355,8 +367,28 @@ export function BoardsBrowser({
           {count === total ? `${total} boards` : `${count} of ${total} boards`}
         </p>
 
+        {/* The Meta row: a shortcut to the patch's top boards, in order; hidden while a search or filter is on (the tiers show the results). */}
+        {metaCards.length > 0 && (
+          <Section id="meta" ordered first heading={META_WORD} meaning={META_MEANING} records={metaCards} tabs={tabs} hrefFor={(id) => `${listHref()}#${id}`} onOpen={openBoard} onIntent={(id) => void prefetchBoard(id, dataVersion).catch(() => {})} />
+        )}
         {sections.map((section, n) => (
-          <Section key={section.tier} first={n === 0} tier={section.tier} meaning={meanings[section.tier]} records={section.boards} tabs={tabs} hrefFor={(id) => `${listHref()}#${id}`} onOpen={openBoard} onIntent={(id) => void prefetchBoard(id, dataVersion).catch(() => {})} />
+          <Section
+            key={section.tier}
+            id={section.tier}
+            first={metaCards.length === 0 && n === 0}
+            heading={
+              <>
+                <StrengthMeter strength={section.tier} className={`h-3.5 ${TIER_TEXT[section.tier]} [&>span]:w-1`} />
+                {STRENGTH_WORDS[section.tier]}
+              </>
+            }
+            meaning={meanings[section.tier]}
+            records={section.boards}
+            tabs={tabs}
+            hrefFor={(id) => `${listHref()}#${id}`}
+            onOpen={openBoard}
+            onIntent={(id) => void prefetchBoard(id, dataVersion).catch(() => {})}
+          />
         ))}
         {shownCards.length === 0 && (
           // A real empty state, with the way out as buttons (audit B-12).
@@ -510,21 +542,37 @@ export function BoardsBrowser({
   );
 }
 
-/** One tier section: its chip and meaning, then its cards, rising in once as the section scrolls into view. */
+/**
+ * Puts focus back on a closed board's tile: the one it was opened from when that is still on the page (a Meta board
+ * has two tiles, the Meta row's and its tier's), else its first tile or row.
+ */
+function focusTile(id: string, opener: { current: HTMLElement | null }) {
+  const from = opener.current?.isConnected && opener.current.dataset.tile === id ? opener.current : null;
+  opener.current = null;
+  (from ?? document.querySelector<HTMLElement>(`[data-tile="${CSS.escape(id)}"], [href$="#${CSS.escape(id)}"]`))?.focus({ preventScroll: false });
+}
+
+/** One section (a tier, or the Meta row): its heading and meaning, then its cards, rising in once as the section scrolls into view. */
 function Section({
+  id,
   first,
-  tier,
+  heading,
   meaning,
+  ordered = false,
   records,
   tabs,
   hrefFor,
   onOpen,
   onIntent,
 }: {
+  /** The heading's id stem (`section-<id>`): a tier, or "meta". */
+  id: string;
   /** The page's first section: its first tiles are on the first screen, so their art loads at once. */
   first: boolean;
-  tier: RatedStrength;
+  heading: ReactNode;
   meaning: string;
+  /** The Meta row: a numbered list, each tile with its place (1 first). */
+  ordered?: boolean;
   records: BoardTile[];
   tabs: Record<string, BrowserTab[]>;
   hrefFor: (id: string) => string;
@@ -533,31 +581,31 @@ function Section({
   onIntent: (id: string) => void;
 }) {
   const ref = useInView<HTMLElement>();
+  const List = ordered ? "ol" : "ul";
   return (
-    // Groupings, not a ranking: the same plain heading for every tier (its meter in the tier's colour and its word), a quiet line beside it.
-    <section ref={ref} aria-labelledby={`section-${tier}`} className="group/reveal mt-10 first-of-type:mt-7 sm:mt-12 sm:first-of-type:mt-8">
+    // The same plain heading for every section (a tier's meter in its colour and its word, or "Meta"), a quiet line beside it. The tiers are groupings; only the Meta row is in order.
+    <section ref={ref} aria-labelledby={`section-${id}`} className="group/reveal mt-10 first-of-type:mt-7 sm:mt-12 sm:first-of-type:mt-8">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 id={`section-${tier}`} className="m-0 flex items-center gap-2 text-h3">
-          <StrengthMeter strength={tier} className={`h-3.5 ${TIER_TEXT[tier]} [&>span]:w-1`} />
-          {STRENGTH_WORDS[tier]}
+        <h2 id={`section-${id}`} className="m-0 flex items-center gap-2 text-h3">
+          {heading}
         </h2>
         <p className="m-0 text-small text-ink-muted">{meaning}</p>
       </div>
       {/* Square tiles (./CompCard): more columns as the screen widens, never wider tiles. One column below 360px, where two tiles are too small for their words. */}
-      <ul className="m-0 mt-5 grid list-none grid-cols-1 gap-3 p-0 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
+      <List className="m-0 mt-5 grid list-none grid-cols-1 gap-3 p-0 min-[360px]:grid-cols-2 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
         {records.map((r, i) => {
-          const id = r.cardId!;
+          const cardId = r.cardId!;
           return (
             <li
               key={r.id}
               className="flex min-w-0 group-data-[reveal=waiting]/reveal:opacity-0 motion-safe:group-data-[reveal=shown]/reveal:animate-rise"
               style={{ animationDelay: `${Math.min(i, 8) * 45}ms` }}
             >
-              <CompCard record={r} eager={first && i < 2} versions={tabs[id]?.length ?? 0} href={hrefFor(id)} onOpen={onOpen(id)} onIntent={() => onIntent(id)} />
+              <CompCard record={r} eager={first && i < 2} place={ordered ? i + 1 : undefined} versions={tabs[cardId]?.length ?? 0} href={hrefFor(cardId)} onOpen={onOpen(cardId)} onIntent={() => onIntent(cardId)} />
             </li>
           );
         })}
-      </ul>
+      </List>
     </section>
   );
 }

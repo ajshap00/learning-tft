@@ -21,10 +21,11 @@ export const metadata: Metadata = { title: "Recommended boards · Learning TFT" 
  * read on the server from data/sets/<set>/meta-boards.json (each board's full
  * plan), board-notes.json and meta-comps.json (the cross-site meta database).
  * A reference to read between games; it never reads a live game. Players
- * see them in Strong, Playable and Niche tiers (owner, 2026-11-15); the
- * numbers behind the tiers are internal only: they decide which boards show
- * and their order (lib/boards/database `boardsPage`), and no number is drawn
- * or sent to the browser. No data-source credits (owner,
+ * see them in Strong, Playable and Niche tiers (owner, 2026-11-15), under a
+ * Meta row of the patch's top boards in order (owner, 2026-11-19); the
+ * numbers behind the tiers and the Meta order are internal only: they decide
+ * which boards show and their order (lib/boards/database `boardsPage`), and
+ * no number is drawn or sent to the browser. No data-source credits (owner,
  * 2026-11-12): one set and patch line (lib/sets currentPatch), and a plain
  * pointer to the big stats sites at the bottom.
  * Fully static: the page carries the tiles only; a board's details load
@@ -35,9 +36,11 @@ export const metadata: Metadata = { title: "Recommended boards · Learning TFT" 
 export default function BoardsPage() {
   const data = getRecommendedBoards();
   const db = getMetaDatabase();
-  const { boards, tiles, mains } = boardsPage(data?.boards ?? [], db?.records ?? []);
+  const { boards, tiles, mains, meta } = boardsPage(data?.boards ?? [], db?.records ?? []);
   const byId = new Map(boards.map((b) => [b.id, b]));
   const now = currentPatch();
+  // The Meta row only from this patch's numbers: saved on an older patch, the page shows no Meta row (config/boards.ts BOARD_META).
+  const samePatch = data?.patch === now.patch && db?.patch === now.patch;
   // The tiles' play styles ("Fast 9", "Level 7 reroll"), explained in "What do the labels mean?" and linked to the words' meanings on the cheat sheet.
   const words = getGlossary().groups.flatMap((g) => g.entries);
   const wordLink = (term: string) => words.find((e) => e.term === term)?.anchor;
@@ -77,6 +80,7 @@ export default function BoardsPage() {
           <BoardsBrowser
             tiles={tiles}
             mains={mains}
+            meta={samePatch ? meta : []}
             meanings={STRENGTH_MEANING}
             dataVersion={boardDetails().version}
             tabs={Object.fromEntries(

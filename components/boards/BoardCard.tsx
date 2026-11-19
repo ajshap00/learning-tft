@@ -169,8 +169,6 @@ export function BoardCard({ board }: { board: BoardDetail }) {
             <h2 id={headingId} className="text-h2">
               {board.name}
             </h2>
-            {/* A nicknamed board keeps its traits and carry in view, quietly. */}
-            {board.plainName && <p className="m-0 text-small text-ink-muted">{board.plainName}</p>}
           </div>
           <p className="m-0 flex flex-wrap gap-2">
             <StrengthChip strength={board.tier} />
